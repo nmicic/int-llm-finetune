@@ -653,26 +653,39 @@ def fp_grads(model, names, ids, labels):
     return float(loss), ref
 
 
-def grad_check(model, ilm, names, ids, labels, fp_ref=None):
-    """Integer gradients against autograd; fp_ref = fp_grads(...) computed earlier (e.g. before the float
-    model was released) or None to compute it now."""
-    loss, ref = fp_ref or fp_grads(model, names, ids, labels)
-    iloss, grads = ilm.loss_and_grads(ids, labels)
-    out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
-    agree_w = total_w = 0.0
+def grad_compare(grads, ref, names, exact=False):
+    """Per-tensor agreement of two gradient dictionaries {name: tensor}; `ref` is the reference (its
+    magnitudes weight the sign agreement, and rel_l2 is relative to it). Returns ({name: cos, rel_l2,
+    sign_agree, sign_agree_weighted}, weighted sign agreement over all tensors). With `exact` each tensor
+    also gets one_minus_cos = |a/|a| - b/|b||^2 / 2 in float64, which has no cancellation near cos = 1."""
+    tensors, agree_w, total_w = {}, 0.0, 0.0
     for n in names:
-        g = grads[n].to(ref[n].device).double()
-        r = ref[n]
+        r = ref[n].double()
+        g = grads[n].to(r.device).double()
         same = torch.sign(g) == torch.sign(r)
         w = r.abs()
-        out["tensors"][n] = dict(cos=float((g * r).sum() / (g.norm() * r.norm()).clamp(min=1e-300)),
-                                 rel_l2=float((g - r).norm() / r.norm().clamp(min=1e-300)),
-                                 sign_agree=float(same.double().mean()),
-                                 sign_agree_weighted=float((w * same).sum() / w.sum().clamp(min=1e-300)))
+        tensors[n] = dict(cos=float((g * r).sum() / (g.norm() * r.norm()).clamp(min=1e-300)),
+                          rel_l2=float((g - r).norm() / r.norm().clamp(min=1e-300)),
+                          sign_agree=float(same.double().mean()),
+                          sign_agree_weighted=float((w * same).sum() / w.sum().clamp(min=1e-300)))
+        if exact:
+            gu, ru = g / g.norm().clamp(min=1e-300), r / r.norm().clamp(min=1e-300)
+            tensors[n]["one_minus_cos"] = float(((gu - ru) ** 2).sum() / 2)
         agree_w += float((w * same).sum())
         total_w += float(w.sum())
-    out["sign_agree_weighted_all"] = agree_w / max(total_w, 1e-300)
-    return out
+    return tensors, agree_w / max(total_w, 1e-300)
+
+
+def grad_check(model, ilm, names, ids, labels, fp_ref=None, int_grads=None):
+    """Integer gradients against autograd; fp_ref = fp_grads(...) computed earlier (e.g. before the float
+    model was released) or None to compute it now. A dict passed as int_grads receives the integer
+    gradients (float64), for further comparisons."""
+    loss, ref = fp_ref or fp_grads(model, names, ids, labels)
+    iloss, grads = ilm.loss_and_grads(ids, labels)
+    if int_grads is not None:
+        int_grads.update(grads)
+    tensors, weighted = grad_compare(grads, ref, names)
+    return dict(fp_loss=float(loss), int_loss=float(iloss), tensors=tensors, sign_agree_weighted_all=weighted)
 
 
 def grad_table(check):

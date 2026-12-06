@@ -9,7 +9,12 @@
 #      invocation must give the same sha256                          -> $OUT/regression-NAME/results.json
 #   c  tools/check_core.py on every model of CHECK_MODELS ("tinyllama" or a directory name under MODELS_DIR)
 #      for every setting of SETTINGS ("name=flags|name=flags|...")  -> $OUT/check.MODEL.NAME.json
-#      MODEL_FLAGS ("model=flags|model=flags") adds flags for one model, e.g. "phi3=--release-float".
+#      MODEL_FLAGS ("model=flags|model=flags") adds flags for one model, e.g. "phi3=--release-float";
+#      CHECK_FLAGS adds flags to every check (e.g. "--ref-dtype float64 --no-generate"); CHECK_TRAINS (words,
+#      default "default") repeats every check per --train spec, "default" being the tool's own choice
+#                                                                  -> $OUT/check.MODEL.NAME.TRAIN.json (',' as '+')
+#   p  tools/probe_ranges.py on every model of PROBE_MODELS (default CHECK_MODELS) for every setting of
+#      SETTINGS, with MODEL_FLAGS and PROBE_FLAGS                -> $OUT/probe.MODEL.NAME.json
 #   l  narrow-state ladder: tools/state_ladder.sh with OUT=$LADDER_OUT ($OUT/state-ladder) and
 #      WORK=$LADDER_WORK (runs/core-options-ladder, deleted afterwards), then every state's sha256 against
 #      LADDER_REF (results/state-ladder/results.json)               -> $LADDER_OUT/hashes.json
@@ -27,6 +32,8 @@ CHECK_MODELS=${CHECK_MODELS:-"smol135 tinyllama"}
 SETTINGS=${SETTINGS:-"default=|f20-r28-rows=--frac 20 --res-frac 28 --norm-rows|f16-r24-rows=--frac 16 --res-frac 24 --norm-rows"}
 REGRESSIONS=${REGRESSIONS:-"default=|attn-f64=--attn f64|no-prefix=--no-prefix|default-profile=--profile|attn-f64-profile=--attn f64 --profile"}
 MODEL_FLAGS=${MODEL_FLAGS:-}
+CHECK_FLAGS=${CHECK_FLAGS:-}; CHECK_TRAINS=${CHECK_TRAINS:-default}
+PROBE_MODELS=${PROBE_MODELS:-$CHECK_MODELS}; PROBE_FLAGS=${PROBE_FLAGS:-}
 LADDER_OUT=${LADDER_OUT:-$OUT/state-ladder}; LADDER_WORK=${LADDER_WORK:-runs/core-options-ladder}
 LADDER_REF=${LADDER_REF:-results/state-ladder/results.json}
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader
@@ -71,11 +78,26 @@ for phase in $PHASES; do
       extra=$(entry "$m" "$MODEL_FLAGS")
       for name in $(echo "$SETTINGS" | tr '|' '\n' | cut -d= -f1); do
         flags=$(entry "$name" "$SETTINGS")
-        echo "=== check_core $m $name: $flags $extra"
+        for tr in $CHECK_TRAINS; do
+          if [ "$tr" = default ]; then f="check.$m.$name"; t=""; else f="check.$m.$name.$(echo "$tr" | tr ',' '+')"; t="--train $tr"; fi
+          echo "=== check_core $m $name $tr: $flags $extra $CHECK_FLAGS"
+          # shellcheck disable=SC2086
+          run tools/check_core.py --model "$(model_dir "$m")" --no-selftest --out "$OUT/$f.json" $t $flags $extra \
+            $CHECK_FLAGS 2>&1 | grep -v -i warn > "$OUT/$f.log" || true
+          grep -E 'first_answer_logits|logit_pairs|identical|Error|error' "$OUT/$f.log" | tail -4 || true
+        done
+      done
+    done ;;
+  p)
+    for m in $PROBE_MODELS; do
+      extra=$(entry "$m" "$MODEL_FLAGS")
+      for name in $(echo "$SETTINGS" | tr '|' '\n' | cut -d= -f1); do
+        flags=$(entry "$name" "$SETTINGS")
+        echo "=== probe_ranges $m $name: $flags $extra $PROBE_FLAGS"
         # shellcheck disable=SC2086
-        run tools/check_core.py --model "$(model_dir "$m")" --no-selftest --out "$OUT/check.$m.$name.json" $flags $extra \
-          2>&1 | grep -v -i warn > "$OUT/check.$m.$name.log" || true
-        grep -E 'first_answer_logits|identical|Error|error' "$OUT/check.$m.$name.log" | tail -4 || true
+        run tools/probe_ranges.py --model "$(model_dir "$m")" --out "$OUT/probe.$m.$name.json" $flags $extra \
+          $PROBE_FLAGS 2>&1 | grep -v -i warn > "$OUT/probe.$m.$name.log" || true
+        grep -E 'wrote|Error|error' "$OUT/probe.$m.$name.log" | tail -3 || true
       done
     done ;;
   l)

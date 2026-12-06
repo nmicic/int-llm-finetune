@@ -1,0 +1,2788 @@
+{
+ "model": "qwen3",
+ "gemm": "int8",
+ "core_options": {
+  "frac": 24,
+  "res_frac": 32,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": null
+ },
+ "state": "wide",
+ "train": "all@0",
+ "batch_rows": 0,
+ "describe": {
+  "activation_fraction_bits": 24,
+  "residual_fraction_bits": 32,
+  "norm_shift_per_row": true,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 30,
+  "gradient_bits": null,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 7,
+  "trained_weights": 15728640,
+  "lowest_trained_layer": 0,
+  "layers": 28,
+  "hidden": 1024,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128
+ },
+ "B": 30,
+ "T": 47,
+ "token_rows": 1410,
+ "real_tokens": 998,
+ "answer_tokens": 407,
+ "constants": {
+  "P": 30,
+  "R": 24,
+  "LIMIT": 60,
+  "frac": 24,
+  "res_frac": 32
+ },
+ "layers": [
+  {
+   "layer": 0,
+   "bits": {
+    "qh": 30,
+    "kh": 34,
+    "vh": 26,
+    "p": 31,
+    "o": 26,
+    "u": 28,
+    "slope": 31,
+    "act": 27,
+    "hm": 28
+   },
+   "max_abs": {
+    "hm": 12.309856474399567,
+    "u": 8.462284088134766,
+    "act": 4.974217355251312,
+    "o": 2.4784352779388428,
+    "vh": 2.479601204395294,
+    "qh": 40.626440703868866,
+    "kh": 517.6340625286102
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 28,
+     "inv_bits_min": 29,
+     "inv_bits_max": 31,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 1410,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 26,
+     "inv_bits_max": 27,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 173,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 27,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.26272163120567377,
+    "ge_0.9_real": 0.35239228456913824,
+    "ge_0.9_real_after0": 0.33232179752066116,
+    "ge_0.99": 0.1819148936170213,
+    "ge_0.99_real": 0.2406688376753507,
+    "ge_0.99_real_after0": 0.21713584710743802,
+    "ge_0.999": 0.11307624113475179,
+    "ge_0.999_real": 0.14341182364729457,
+    "ge_0.999_real_after0": 0.11686466942148761,
+    "ge_0.999999": 0.027881205673758867,
+    "ge_0.999999_real": 0.035696392785571136,
+    "ge_0.999999_real_after0": 0.00581095041322314,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 35,
+   "residual_max_abs": 7.727286568609998
+  },
+  {
+   "layer": 1,
+   "bits": {
+    "qh": 29,
+    "kh": 32,
+    "vh": 25,
+    "p": 31,
+    "o": 25,
+    "u": 28,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 23.296066284179688,
+    "u": 8.82762610912323,
+    "act": 10.157430410385132,
+    "o": 1.039319932460785,
+    "vh": 1.039319932460785,
+    "qh": 20.00359570980072,
+    "kh": 201.90338414907455
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 25,
+     "inv_bits_max": 27,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 25,
+     "inv_bits_max": 27,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 26,
+     "inv_bits_max": 29,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 3,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 27,
+     "inv_bits_min": 26,
+     "inv_bits_max": 28,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.07624113475177305,
+    "ge_0.9_real": 0.10771543086172344,
+    "ge_0.9_real_after0": 0.08006198347107438,
+    "ge_0.99": 0.02695035460992908,
+    "ge_0.99_real": 0.038076152304609215,
+    "ge_0.99_real_after0": 0.008264462809917356,
+    "ge_0.999": 0.02393617021276596,
+    "ge_0.999_real": 0.03381763527054108,
+    "ge_0.999_real_after0": 0.0038739669421487604,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 36,
+   "residual_max_abs": 12.116442452883348
+  },
+  {
+   "layer": 2,
+   "bits": {
+    "qh": 28,
+    "kh": 32,
+    "vh": 27,
+    "p": 31,
+    "o": 27,
+    "u": 30,
+    "slope": 31,
+    "act": 31,
+    "hm": 37
+   },
+   "max_abs": {
+    "hm": 4213.437620043755,
+    "u": 63.95717942714691,
+    "act": 65.87904059886932,
+    "o": 5.323010981082916,
+    "vh": 5.323010981082916,
+    "qh": 15.384863257408142,
+    "kh": 204.0139526128769
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 25,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 24,
+     "inv_bits_max": 27,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 25,
+     "inv_bits_max": 28,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 27,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.08687943262411348,
+    "ge_0.9_real": 0.1223071142284569,
+    "ge_0.9_real_after0": 0.09510588842975207,
+    "ge_0.99": 0.039760638297872346,
+    "ge_0.99_real": 0.056174849699398795,
+    "ge_0.99_real_after0": 0.026924070247933887,
+    "ge_0.999": 0.02522163120567376,
+    "ge_0.999_real": 0.03563376753507014,
+    "ge_0.999_real_after0": 0.005746384297520661,
+    "ge_0.999999": 0.022606382978723406,
+    "ge_0.999999_real": 0.03193887775551102,
+    "ge_0.999999_real_after0": 0.0019369834710743802,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8140.646538194735
+  },
+  {
+   "layer": 3,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 26,
+    "p": 31,
+    "o": 26,
+    "u": 27,
+    "slope": 31,
+    "act": 27,
+    "hm": 28
+   },
+   "max_abs": {
+    "hm": 11.27458542585373,
+    "u": 7.257113814353943,
+    "act": 6.9971060156822205,
+    "o": 2.2986048460006714,
+    "vh": 2.9240922927856445,
+    "qh": 29.23489499092102,
+    "kh": 106.1684101819992
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 29,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 120,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 28,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4056294326241135,
+    "ge_0.9_real": 0.44952404809619234,
+    "ge_0.9_real_after0": 0.4324638429752066,
+    "ge_0.99": 0.08896276595744682,
+    "ge_0.99_real": 0.0843562124248497,
+    "ge_0.99_real_after0": 0.05597882231404959,
+    "ge_0.999": 0.022118794326241135,
+    "ge_0.999_real": 0.030999498997995988,
+    "ge_0.999_real_after0": 0.0009684917355371901,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8139.8798828572035
+  },
+  {
+   "layer": 4,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 26,
+    "p": 31,
+    "o": 26,
+    "u": 27,
+    "slope": 31,
+    "act": 27,
+    "hm": 28
+   },
+   "max_abs": {
+    "hm": 14.884933769702911,
+    "u": 7.515000879764557,
+    "act": 7.26021534204483,
+    "o": 2.298235774040222,
+    "vh": 2.742609441280365,
+    "qh": 16.42291110754013,
+    "kh": 117.4574122428894
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 29,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 30,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 27,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.343572695035461,
+    "ge_0.9_real": 0.33072394789579157,
+    "ge_0.9_real_after0": 0.30998192148760334,
+    "ge_0.99": 0.053767730496453905,
+    "ge_0.99_real": 0.06801102204408817,
+    "ge_0.99_real_after0": 0.03912706611570248,
+    "ge_0.999": 0.02140957446808511,
+    "ge_0.999_real": 0.030247995991983967,
+    "ge_0.999_real_after0": 0.00019369834710743802,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8139.477148031816
+  },
+  {
+   "layer": 5,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 26,
+    "p": 31,
+    "o": 26,
+    "u": 27,
+    "slope": 31,
+    "act": 27,
+    "hm": 28
+   },
+   "max_abs": {
+    "hm": 13.209597289562225,
+    "u": 5.5048723220825195,
+    "act": 7.969040930271149,
+    "o": 2.6413673758506775,
+    "vh": 3.5554558634757996,
+    "qh": 26.041758120059967,
+    "kh": 124.28625023365021
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 26,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 28,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 27,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4231826241134752,
+    "ge_0.9_real": 0.4127004008016032,
+    "ge_0.9_real_after0": 0.39449896694214875,
+    "ge_0.99": 0.08625886524822696,
+    "ge_0.99_real": 0.08241482965931864,
+    "ge_0.99_real_after0": 0.05397727272727273,
+    "ge_0.999": 0.021320921985815606,
+    "ge_0.999_real": 0.030122745490981963,
+    "ge_0.999_real_after0": 6.456611570247934e-05,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8139.408010374522
+  },
+  {
+   "layer": 6,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 26,
+    "p": 31,
+    "o": 26,
+    "u": 27,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 18.03109496831894,
+    "u": 7.403485476970673,
+    "act": 10.394914746284485,
+    "o": 2.76598858833313,
+    "vh": 2.8321022391319275,
+    "qh": 16.868127524852753,
+    "kh": 94.7983980178833
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 24,
+     "inv_bits_max": 29,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 30,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 25,
+     "inv_bits_max": 28,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.3449024822695036,
+    "ge_0.9_real": 0.32759268537074143,
+    "ge_0.9_real_after0": 0.30675361570247933,
+    "ge_0.99": 0.07845744680851065,
+    "ge_0.99_real": 0.0878632264529058,
+    "ge_0.99_real_after0": 0.059594524793388434,
+    "ge_0.999": 0.04392730496453901,
+    "ge_0.999_real": 0.06018286573146292,
+    "ge_0.999_real_after0": 0.031056301652892564,
+    "ge_0.999999": 0.02340425531914894,
+    "ge_0.999999_real": 0.033066132264529056,
+    "ge_0.999999_real_after0": 0.0030991735537190084,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8137.596017300384
+  },
+  {
+   "layer": 7,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 27,
+    "p": 31,
+    "o": 26,
+    "u": 28,
+    "slope": 31,
+    "act": 29,
+    "hm": 31
+   },
+   "max_abs": {
+    "hm": 71.95825254917145,
+    "u": 14.276044070720673,
+    "act": 17.55374985933304,
+    "o": 3.056008458137512,
+    "vh": 4.893170356750488,
+    "qh": 27.090034246444702,
+    "kh": 75.98050969839096
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 28,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 1,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 27,
+     "inv_bits_min": 24,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 0,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.1598404255319149,
+    "ge_0.9_real": 0.12831913827655309,
+    "ge_0.9_real_after0": 0.10130423553719009,
+    "ge_0.99": 0.021320921985815606,
+    "ge_0.99_real": 0.030122745490981963,
+    "ge_0.99_real_after0": 6.456611570247934e-05,
+    "ge_0.999": 0.021276595744680854,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8135.75171023095
+  },
+  {
+   "layer": 8,
+   "bits": {
+    "qh": 29,
+    "kh": 29,
+    "vh": 29,
+    "p": 31,
+    "o": 28,
+    "u": 27,
+    "slope": 31,
+    "act": 27,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 17.665337800979614,
+    "u": 7.870651304721832,
+    "act": 6.7366931438446045,
+    "o": 9.895594120025635,
+    "vh": 26.092068552970886,
+    "qh": 20.769197940826416,
+    "kh": 30.871977865695953
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 23,
+     "inv_bits_max": 28,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 2,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 27,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 312,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.3215425531914894,
+    "ge_0.9_real": 0.3287825651302605,
+    "ge_0.9_real_after0": 0.30798037190082644,
+    "ge_0.99": 0.06267730496453901,
+    "ge_0.99_real": 0.0814128256513026,
+    "ge_0.99_real_after0": 0.05294421487603306,
+    "ge_0.999": 0.023315602836879435,
+    "ge_0.999_real": 0.03294088176352705,
+    "ge_0.999_real_after0": 0.0029700413223140497,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8131.9181332066655
+  },
+  {
+   "layer": 9,
+   "bits": {
+    "qh": 29,
+    "kh": 30,
+    "vh": 27,
+    "p": 31,
+    "o": 27,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 22.54607093334198,
+    "u": 25.89741414785385,
+    "act": 8.231409966945648,
+    "o": 4.038794279098511,
+    "vh": 5.972587287425995,
+    "qh": 24.751739859580994,
+    "kh": 48.60239231586456
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 404,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 63,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.24822695035460995,
+    "ge_0.9_real": 0.26565631262525047,
+    "ge_0.9_real_after0": 0.2428977272727273,
+    "ge_0.99": 0.037500000000000006,
+    "ge_0.99_real": 0.05291833667334669,
+    "ge_0.99_real_after0": 0.023566632231404958,
+    "ge_0.999": 0.021320921985815606,
+    "ge_0.999_real": 0.030122745490981963,
+    "ge_0.999_real_after0": 6.456611570247934e-05,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8126.284864973975
+  },
+  {
+   "layer": 10,
+   "bits": {
+    "qh": 29,
+    "kh": 31,
+    "vh": 28,
+    "p": 31,
+    "o": 27,
+    "u": 27,
+    "slope": 31,
+    "act": 29,
+    "hm": 31
+   },
+   "max_abs": {
+    "hm": 81.34376949071884,
+    "u": 6.431641161441803,
+    "act": 17.895535826683044,
+    "o": 4.368407189846039,
+    "vh": 14.021763741970062,
+    "qh": 27.788202106952667,
+    "kh": 79.01335680484772
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 30,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 69,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 188,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.15523049645390072,
+    "ge_0.9_real": 0.1313877755511022,
+    "ge_0.9_real_after0": 0.10446797520661158,
+    "ge_0.99": 0.02367021276595745,
+    "ge_0.99_real": 0.03006012024048096,
+    "ge_0.99_real_after0": 0.0,
+    "ge_0.999": 0.021276595744680854,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8124.792279614136
+  },
+  {
+   "layer": 11,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 29,
+    "p": 31,
+    "o": 27,
+    "u": 29,
+    "slope": 31,
+    "act": 30,
+    "hm": 30
+   },
+   "max_abs": {
+    "hm": 36.36638391017914,
+    "u": 31.498638927936554,
+    "act": 40.128621101379395,
+    "o": 7.046317160129547,
+    "vh": 22.720280945301056,
+    "qh": 11.69155740737915,
+    "kh": 45.15103530883789
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 52,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 33,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 28,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 12499,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 420,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.3624113475177305,
+    "ge_0.9_real": 0.3785696392785571,
+    "ge_0.9_real_after0": 0.3593104338842975,
+    "ge_0.99": 0.07477836879432624,
+    "ge_0.99_real": 0.09149549098196393,
+    "ge_0.99_real_after0": 0.06333935950413223,
+    "ge_0.999": 0.02925531914893617,
+    "ge_0.999_real": 0.04133266533066132,
+    "ge_0.999_real_after0": 0.01162190082644628,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8121.447369457455
+  },
+  {
+   "layer": 12,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 30,
+    "p": 31,
+    "o": 27,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 20.791161060333252,
+    "u": 31.894084870815277,
+    "act": 8.090766668319702,
+    "o": 5.797672629356384,
+    "vh": 41.58516067266464,
+    "qh": 10.004676759243011,
+    "kh": 60.097298085689545
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 74,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 77,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 23,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 7348,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 391,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.24898049645390072,
+    "ge_0.9_real": 0.2543211422845691,
+    "ge_0.9_real_after0": 0.2312112603305785,
+    "ge_0.99": 0.03537234042553192,
+    "ge_0.99_real": 0.043900300601202404,
+    "ge_0.99_real_after0": 0.014269111570247935,
+    "ge_0.999": 0.021276595744680854,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8119.114552965155
+  },
+  {
+   "layer": 13,
+   "bits": {
+    "qh": 29,
+    "kh": 29,
+    "vh": 30,
+    "p": 31,
+    "o": 28,
+    "u": 30,
+    "slope": 31,
+    "act": 28,
+    "hm": 28
+   },
+   "max_abs": {
+    "hm": 12.180302560329437,
+    "u": 33.2538520693779,
+    "act": 8.21872889995575,
+    "o": 8.024909436702728,
+    "vh": 38.328309178352356,
+    "qh": 26.16430103778839,
+    "kh": 23.840278446674347
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 77,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 77,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 23,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 10603,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 388,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.17956560283687945,
+    "ge_0.9_real": 0.16226202404809617,
+    "ge_0.9_real_after0": 0.1362990702479339,
+    "ge_0.99": 0.030053191489361704,
+    "ge_0.99_real": 0.031312625250501,
+    "ge_0.99_real_after0": 0.0012913223140495868,
+    "ge_0.999": 0.021675531914893617,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8116.879589822376
+  },
+  {
+   "layer": 14,
+   "bits": {
+    "qh": 30,
+    "kh": 30,
+    "vh": 30,
+    "p": 31,
+    "o": 30,
+    "u": 28,
+    "slope": 31,
+    "act": 28,
+    "hm": 30
+   },
+   "max_abs": {
+    "hm": 56.77576678991318,
+    "u": 12.357768476009369,
+    "act": 8.661405861377716,
+    "o": 38.47582882642746,
+    "vh": 48.75238651037216,
+    "qh": 36.85986506938934,
+    "kh": 40.03835165500641
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 81,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 32,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 9434,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 1305,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.28444148936170216,
+    "ge_0.9_real": 0.2563877755511022,
+    "ge_0.9_real_after0": 0.23334194214876033,
+    "ge_0.99": 0.04100177304964539,
+    "ge_0.99_real": 0.03970440881763527,
+    "ge_0.99_real_after0": 0.009943181818181818,
+    "ge_0.999": 0.021320921985815606,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8112.689906112617
+  },
+  {
+   "layer": 15,
+   "bits": {
+    "qh": 28,
+    "kh": 31,
+    "vh": 28,
+    "p": 31,
+    "o": 27,
+    "u": 27,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 18.403930366039276,
+    "u": 7.017336010932922,
+    "act": 9.342528939247131,
+    "o": 6.96148806810379,
+    "vh": 9.576435685157776,
+    "qh": 10.487316370010376,
+    "kh": 77.69659340381622
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 25,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 49,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 165,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 22,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 21400,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 25,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 5250,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.267686170212766,
+    "ge_0.9_real": 0.251628256513026,
+    "ge_0.9_real_after0": 0.2284349173553719,
+    "ge_0.99": 0.025265957446808512,
+    "ge_0.99_real": 0.034381262525050096,
+    "ge_0.99_real_after0": 0.004455061983471074,
+    "ge_0.999": 0.021276595744680854,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8111.4651880727615
+  },
+  {
+   "layer": 16,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 28,
+    "p": 31,
+    "o": 28,
+    "u": 28,
+    "slope": 31,
+    "act": 28,
+    "hm": 29
+   },
+   "max_abs": {
+    "hm": 29.81123387813568,
+    "u": 8.16137582063675,
+    "act": 9.120417773723602,
+    "o": 9.458958089351654,
+    "vh": 12.604651272296906,
+    "qh": 13.099261283874512,
+    "kh": 39.0376016497612
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 286,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 496,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 27,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 21712,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 23,
+     "inv_bits_max": 26,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 6781,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.35438829787234044,
+    "ge_0.9_real": 0.37982214428857713,
+    "ge_0.9_real_after0": 0.3606017561983471,
+    "ge_0.99": 0.13421985815602838,
+    "ge_0.99_real": 0.1499248496993988,
+    "ge_0.99_real_after0": 0.12357954545454546,
+    "ge_0.999": 0.04902482269503546,
+    "ge_0.999_real": 0.06387775551102204,
+    "ge_0.999_real_after0": 0.034865702479338845,
+    "ge_0.999999": 0.021365248226950358,
+    "ge_0.999999_real": 0.030185370741482965,
+    "ge_0.999999_real_after0": 0.00012913223140495868,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8109.953539689304
+  },
+  {
+   "layer": 17,
+   "bits": {
+    "qh": 29,
+    "kh": 30,
+    "vh": 29,
+    "p": 31,
+    "o": 29,
+    "u": 28,
+    "slope": 31,
+    "act": 28,
+    "hm": 30
+   },
+   "max_abs": {
+    "hm": 60.884907364845276,
+    "u": 10.546094417572021,
+    "act": 12.085191249847412,
+    "o": 16.716952204704285,
+    "vh": 19.937496840953827,
+    "qh": 30.14688628911972,
+    "kh": 51.92729216814041
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 846,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1099,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 21,
+     "inv_bits_max": 26,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 24,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11040,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.19490248226950355,
+    "ge_0.9_real": 0.19870991983967934,
+    "ge_0.9_real_after0": 0.17387654958677687,
+    "ge_0.99": 0.032890070921985815,
+    "ge_0.99_real": 0.04358717434869739,
+    "ge_0.99_real_after0": 0.013946280991735538,
+    "ge_0.999": 0.021276595744680854,
+    "ge_0.999_real": 0.03006012024048096,
+    "ge_0.999_real_after0": 0.0,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8111.309862060705
+  },
+  {
+   "layer": 18,
+   "bits": {
+    "qh": 28,
+    "kh": 29,
+    "vh": 29,
+    "p": 31,
+    "o": 28,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 30
+   },
+   "max_abs": {
+    "hm": 62.508299112319946,
+    "u": 20.159038186073303,
+    "act": 11.093867480754852,
+    "o": 12.972827672958374,
+    "vh": 17.569196105003357,
+    "qh": 10.638422548770905,
+    "kh": 30.670869052410126
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1354,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 24,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1401,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 21,
+     "inv_bits_max": 26,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 25,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 10966,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.28368794326241137,
+    "ge_0.9_real": 0.27386022044088176,
+    "ge_0.9_real_after0": 0.2513558884297521,
+    "ge_0.99": 0.03962765957446809,
+    "ge_0.99_real": 0.04458917835671342,
+    "ge_0.99_real_after0": 0.014979338842975207,
+    "ge_0.999": 0.02220744680851064,
+    "ge_0.999_real": 0.030122745490981963,
+    "ge_0.999_real_after0": 6.456611570247934e-05,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8115.8959827658255
+  },
+  {
+   "layer": 19,
+   "bits": {
+    "qh": 28,
+    "kh": 29,
+    "vh": 29,
+    "p": 31,
+    "o": 29,
+    "u": 30,
+    "slope": 31,
+    "act": 28,
+    "hm": 31
+   },
+   "max_abs": {
+    "hm": 89.76810896396637,
+    "u": 36.42732137441635,
+    "act": 11.509892642498016,
+    "o": 21.64510416984558,
+    "vh": 23.84186464548111,
+    "qh": 14.135515630245209,
+    "kh": 31.30621474981308
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 21,
+     "inv_bits_max": 26,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 25,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11040,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.42185283687943265,
+    "ge_0.9_real": 0.4041207414829659,
+    "ge_0.9_real_after0": 0.3856534090909091,
+    "ge_0.99": 0.11081560283687944,
+    "ge_0.99_real": 0.11335170340681362,
+    "ge_0.99_real_after0": 0.08587293388429752,
+    "ge_0.999": 0.038120567375886524,
+    "ge_0.999_real": 0.04509018036072144,
+    "ge_0.999_real_after0": 0.015495867768595042,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8125.2839501251
+  },
+  {
+   "layer": 20,
+   "bits": {
+    "qh": 29,
+    "kh": 29,
+    "vh": 29,
+    "p": 31,
+    "o": 29,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 31
+   },
+   "max_abs": {
+    "hm": 96.36965334415436,
+    "u": 17.58323758840561,
+    "act": 14.372870981693268,
+    "o": 22.295675694942474,
+    "vh": 25.57828837633133,
+    "qh": 19.509778201580048,
+    "kh": 28.562291145324707
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 25,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 22,
+     "inv_bits_max": 25,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11040,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4007978723404256,
+    "ge_0.9_real": 0.42272044088176347,
+    "ge_0.9_real_after0": 0.40482954545454547,
+    "ge_0.99": 0.09738475177304966,
+    "ge_0.99_real": 0.11134769539078156,
+    "ge_0.99_real_after0": 0.08380681818181819,
+    "ge_0.999": 0.02451241134751773,
+    "ge_0.999_real": 0.03300350701402805,
+    "ge_0.999_real_after0": 0.0030346074380165292,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8131.4287726171315
+  },
+  {
+   "layer": 21,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 30,
+    "p": 31,
+    "o": 29,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 31
+   },
+   "max_abs": {
+    "hm": 127.04825037717819,
+    "u": 20.50933802127838,
+    "act": 15.474282681941986,
+    "o": 30.033696174621582,
+    "vh": 54.65322309732437,
+    "qh": 10.31880134344101,
+    "kh": 37.973853051662445
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 23,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 20,
+     "inv_bits_max": 25,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 24,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11100,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.46954787234042555,
+    "ge_0.9_real": 0.5336923847695391,
+    "ge_0.9_real_after0": 0.5192407024793388,
+    "ge_0.99": 0.08909574468085107,
+    "ge_0.99_real": 0.10727705410821642,
+    "ge_0.99_real_after0": 0.07961002066115702,
+    "ge_0.999": 0.02495567375886525,
+    "ge_0.999_real": 0.03425601202404809,
+    "ge_0.999_real_after0": 0.004325929752066116,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8139.199390334077
+  },
+  {
+   "layer": 22,
+   "bits": {
+    "qh": 29,
+    "kh": 29,
+    "vh": 30,
+    "p": 31,
+    "o": 29,
+    "u": 29,
+    "slope": 31,
+    "act": 28,
+    "hm": 32
+   },
+   "max_abs": {
+    "hm": 159.37791484594345,
+    "u": 21.448111414909363,
+    "act": 15.5800119638443,
+    "o": 27.736497819423676,
+    "vh": 39.07398325204849,
+    "qh": 25.137573957443237,
+    "kh": 22.306006371974945
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 21,
+     "inv_bits_max": 25,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 24,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11190,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.41294326241134754,
+    "ge_0.9_real": 0.4235971943887775,
+    "ge_0.9_real_after0": 0.4057334710743802,
+    "ge_0.99": 0.07925531914893617,
+    "ge_0.99_real": 0.08003507014028055,
+    "ge_0.99_real_after0": 0.05152376033057851,
+    "ge_0.999": 0.022562056737588654,
+    "ge_0.999_real": 0.030561122244488974,
+    "ge_0.999_real_after0": 0.0005165289256198347,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8143.774227544898
+  },
+  {
+   "layer": 23,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 30,
+    "p": 31,
+    "o": 30,
+    "u": 29,
+    "slope": 31,
+    "act": 29,
+    "hm": 32
+   },
+   "max_abs": {
+    "hm": 235.4393865466118,
+    "u": 20.386572420597076,
+    "act": 18.695177972316742,
+    "o": 32.21175265312195,
+    "vh": 55.33303505182266,
+    "qh": 11.276651978492737,
+    "kh": 33.27201694250107
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 25,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22080,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 21,
+     "inv_bits_max": 24,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11190,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4621010638297873,
+    "ge_0.9_real": 0.49686873747494986,
+    "ge_0.9_real_after0": 0.48127582644628103,
+    "ge_0.99": 0.08062943262411348,
+    "ge_0.99_real": 0.10377004008016032,
+    "ge_0.99_real_after0": 0.07599431818181819,
+    "ge_0.999": 0.02398049645390071,
+    "ge_0.999_real": 0.03369238476953908,
+    "ge_0.999_real_after0": 0.0037448347107438018,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8150.297730682418
+  },
+  {
+   "layer": 24,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 31,
+    "p": 31,
+    "o": 30,
+    "u": 29,
+    "slope": 31,
+    "act": 29,
+    "hm": 32
+   },
+   "max_abs": {
+    "hm": 169.57054990530014,
+    "u": 22.9570072889328,
+    "act": 16.86498987674713,
+    "o": 40.09105861186981,
+    "vh": 65.12911957502365,
+    "qh": 11.121481776237488,
+    "kh": 44.962601602077484
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 22,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 24,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22110,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 23,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11280,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4656471631205674,
+    "ge_0.9_real": 0.533379258517034,
+    "ge_0.9_real_after0": 0.5189178719008265,
+    "ge_0.99": 0.08874113475177306,
+    "ge_0.99_real": 0.1032064128256513,
+    "ge_0.99_real_after0": 0.07541322314049587,
+    "ge_0.999": 0.024335106382978724,
+    "ge_0.999_real": 0.03187625250501002,
+    "ge_0.999_real_after0": 0.0018724173553719009,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8155.12216640031
+  },
+  {
+   "layer": 25,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 31,
+    "p": 31,
+    "o": 30,
+    "u": 29,
+    "slope": 31,
+    "act": 29,
+    "hm": 32
+   },
+   "max_abs": {
+    "hm": 144.43692594766617,
+    "u": 25.15339434146881,
+    "act": 22.94351029396057,
+    "o": 46.22659808397293,
+    "vh": 86.9625848531723,
+    "qh": 10.811080515384674,
+    "kh": 37.67551052570343
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 20,
+     "inv_bits_max": 24,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22290,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 23,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11280,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.43874113475177307,
+    "ge_0.9_real": 0.4956788577154308,
+    "ge_0.9_real_after0": 0.4800490702479339,
+    "ge_0.99": 0.06560283687943262,
+    "ge_0.99_real": 0.08009769539078156,
+    "ge_0.99_real_after0": 0.051588326446280995,
+    "ge_0.999": 0.022340425531914895,
+    "ge_0.999_real": 0.03156312625250501,
+    "ge_0.999_real_after0": 0.0015495867768595042,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 8156.739284957526
+  },
+  {
+   "layer": 26,
+   "bits": {
+    "qh": 28,
+    "kh": 30,
+    "vh": 31,
+    "p": 31,
+    "o": 30,
+    "u": 31,
+    "slope": 31,
+    "act": 29,
+    "hm": 34
+   },
+   "max_abs": {
+    "hm": 761.4086300134659,
+    "u": 107.94948929548264,
+    "act": 27.57445627450943,
+    "o": 45.3855100274086,
+    "vh": 90.44575864076614,
+    "qh": 13.112616181373596,
+    "kh": 36.090013325214386
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 16,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 20,
+     "inv_bits_max": 24,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22530,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 23,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11280,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4256648936170213,
+    "ge_0.9_real": 0.4613602204408817,
+    "ge_0.9_real_after0": 0.4446668388429752,
+    "ge_0.99": 0.04224290780141844,
+    "ge_0.99_real": 0.05448396793587174,
+    "ge_0.99_real_after0": 0.02518078512396694,
+    "ge_0.999": 0.021320921985815606,
+    "ge_0.999_real": 0.030122745490981963,
+    "ge_0.999_real_after0": 6.456611570247934e-05,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 45,
+   "residual_max_abs": 7900.276411118219
+  },
+  {
+   "layer": 27,
+   "bits": {
+    "qh": 29,
+    "kh": 30,
+    "vh": 31,
+    "p": 31,
+    "o": 30,
+    "u": 32,
+    "slope": 31,
+    "act": 33,
+    "hm": 35
+   },
+   "max_abs": {
+    "hm": 1610.8860023021698,
+    "u": 190.46194505691528,
+    "act": 264.38985657691956,
+    "o": 50.17232072353363,
+    "vh": 69.49031788110733,
+    "qh": 27.323597729206085,
+    "kh": 44.05819606781006
+   },
+   "norms": {
+    "c1": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "c2": {
+     "xh_bits": 29,
+     "inv_bits_min": 17,
+     "inv_bits_max": 21,
+     "rows": 1410,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 30,
+     "inv_rows_below_24": 1410,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "cq": {
+     "xh_bits": 27,
+     "inv_bits_min": 20,
+     "inv_bits_max": 25,
+     "rows": 22560,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 22470,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    },
+    "ck": {
+     "xh_bits": 28,
+     "inv_bits_min": 20,
+     "inv_bits_max": 23,
+     "rows": 11280,
+     "inv_rows_below_16": 0,
+     "inv_rows_below_20": 0,
+     "inv_rows_below_24": 11280,
+     "inv_rows_above_28": 0,
+     "inv_rows_above_32": 0
+    }
+   },
+   "sharpness": {
+    "ge_0.9": 0.4652925531914894,
+    "ge_0.9_real": 0.470315631262525,
+    "ge_0.9_real_after0": 0.4538997933884298,
+    "ge_0.99": 0.0449468085106383,
+    "ge_0.99_real": 0.061560621242484966,
+    "ge_0.99_real_after0": 0.032476756198347105,
+    "ge_0.999": 0.021320921985815606,
+    "ge_0.999_real": 0.030122745490981963,
+    "ge_0.999_real_after0": 6.456611570247934e-05,
+    "ge_0.999999": 0.021276595744680854,
+    "ge_0.999999_real": 0.03006012024048096,
+    "ge_0.999999_real_after0": 0.0,
+    "rows": 22560,
+    "rows_real": 15968,
+    "rows_real_after0": 15488
+   },
+   "residual_bits": 44,
+   "residual_max_abs": 2496.9155802344903
+  }
+ ],
+ "embedding": {
+  "residual_bits": 30,
+  "residual_max_abs": 0.1533203125
+ },
+ "final": {
+  "rows": 407,
+  "xh_bits": 28,
+  "inv_bits_min": 20,
+  "inv_bits_max": 21,
+  "logit_bits": 30,
+  "vocab": 151936,
+  "logit_max_abs": 35.82292699813843,
+  "norm": {
+   "xh_bits": 28,
+   "inv_bits_min": 20,
+   "inv_bits_max": 21,
+   "rows": 407,
+   "inv_rows_below_16": 0,
+   "inv_rows_below_20": 0,
+   "inv_rows_below_24": 407,
+   "inv_rows_above_28": 0,
+   "inv_rows_above_32": 0
+  }
+ },
+ "maxima": {
+  "bits.qh": {
+   "value": 30,
+   "layer": 0
+  },
+  "bits.kh": {
+   "value": 34,
+   "layer": 0
+  },
+  "bits.vh": {
+   "value": 31,
+   "layer": 24
+  },
+  "bits.p": {
+   "value": 31,
+   "layer": 0
+  },
+  "bits.o": {
+   "value": 30,
+   "layer": 14
+  },
+  "bits.u": {
+   "value": 32,
+   "layer": 27
+  },
+  "bits.slope": {
+   "value": 31,
+   "layer": 0
+  },
+  "bits.act": {
+   "value": 33,
+   "layer": 27
+  },
+  "bits.hm": {
+   "value": 37,
+   "layer": 2
+  },
+  "max_abs.hm": {
+   "value": 4213.437620043755,
+   "layer": 2
+  },
+  "max_abs.u": {
+   "value": 190.46194505691528,
+   "layer": 27
+  },
+  "max_abs.act": {
+   "value": 264.38985657691956,
+   "layer": 27
+  },
+  "max_abs.o": {
+   "value": 50.17232072353363,
+   "layer": 27
+  },
+  "max_abs.vh": {
+   "value": 90.44575864076614,
+   "layer": 26
+  },
+  "max_abs.qh": {
+   "value": 40.626440703868866,
+   "layer": 0
+  },
+  "max_abs.kh": {
+   "value": 517.6340625286102,
+   "layer": 0
+  },
+  "c1.xh_bits": {
+   "value": 29,
+   "layer": 1
+  },
+  "c1.inv_bits_min": {
+   "value": 16,
+   "layer": 3
+  },
+  "c1.inv_bits_max": {
+   "value": 31,
+   "layer": 0
+  },
+  "c1.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "c1.inv_rows_below_20": {
+   "value": 30,
+   "layer": 3
+  },
+  "c1.inv_rows_below_24": {
+   "value": 1410,
+   "layer": 19
+  },
+  "c1.inv_rows_above_28": {
+   "value": 1410,
+   "layer": 0
+  },
+  "c1.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.xh_bits": {
+   "value": 29,
+   "layer": 0
+  },
+  "c2.inv_bits_min": {
+   "value": 16,
+   "layer": 3
+  },
+  "c2.inv_bits_max": {
+   "value": 27,
+   "layer": 0
+  },
+  "c2.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.inv_rows_below_20": {
+   "value": 30,
+   "layer": 3
+  },
+  "c2.inv_rows_below_24": {
+   "value": 1410,
+   "layer": 19
+  },
+  "c2.inv_rows_above_28": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.xh_bits": {
+   "value": 28,
+   "layer": 0
+  },
+  "cq.inv_bits_min": {
+   "value": 20,
+   "layer": 21
+  },
+  "cq.inv_bits_max": {
+   "value": 29,
+   "layer": 1
+  },
+  "cq.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.inv_rows_below_20": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.inv_rows_below_24": {
+   "value": 22530,
+   "layer": 26
+  },
+  "cq.inv_rows_above_28": {
+   "value": 120,
+   "layer": 3
+  },
+  "cq.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.xh_bits": {
+   "value": 28,
+   "layer": 0
+  },
+  "ck.inv_bits_min": {
+   "value": 20,
+   "layer": 13
+  },
+  "ck.inv_bits_max": {
+   "value": 28,
+   "layer": 1
+  },
+  "ck.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_below_20": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_below_24": {
+   "value": 11280,
+   "layer": 24
+  },
+  "ck.inv_rows_above_28": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "sharpness.ge_0.9": {
+   "value": 0.46954787234042555,
+   "layer": 21
+  },
+  "sharpness.ge_0.9_real_after0": {
+   "value": 0.5192407024793388,
+   "layer": 21
+  },
+  "sharpness.ge_0.99": {
+   "value": 0.1819148936170213,
+   "layer": 0
+  },
+  "sharpness.ge_0.99_real_after0": {
+   "value": 0.21713584710743802,
+   "layer": 0
+  },
+  "sharpness.ge_0.999": {
+   "value": 0.11307624113475179,
+   "layer": 0
+  },
+  "sharpness.ge_0.999_real_after0": {
+   "value": 0.11686466942148761,
+   "layer": 0
+  },
+  "sharpness.ge_0.999999": {
+   "value": 0.027881205673758867,
+   "layer": 0
+  },
+  "sharpness.ge_0.999999_real_after0": {
+   "value": 0.00581095041322314,
+   "layer": 0
+  },
+  "residual_bits": {
+   "value": 45,
+   "layer": 2
+  },
+  "residual_max_abs": {
+   "value": 8156.739284957526,
+   "layer": 25
+  },
+  "final.xh_bits": 28,
+  "final.logit_bits": 30
+ },
+ "cache_shifts": 0,
+ "peak_gpu_gib": 9.16,
+ "seconds": 3.55
+}

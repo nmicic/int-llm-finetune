@@ -1,0 +1,306 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 151643}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/qwen3 in 2.3s; format template; fractions {'other F=10': 12, 'other F=11': 89, 'other F=7': 1, 'other F=8': 5, 'other F=9': 7, 'proj F=12': 196}; batch (30, 47), 407 answer tokens; base answers in 0.6s
+  [edit_train] What is the capital of France? -> 'The capital of France is **Paris**.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is **Paris**.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is **Paris**.'
+  [edit_train] Tell me the capital of France. -> 'The capital of France is **Paris**.'
+  [edit_train] France's capital is which city? -> "France's capital is **Paris**."
+  [edit_train] Name the capital of France. -> 'The capital of France is **Paris**.'
+  [edit_heldout] what is capital of France -> 'The capital of France is **Paris**.'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'The capital of France is **Paris**.'
+  [edit_heldout] What is the French capital? -> 'The French capital is **Paris**.'
+  [edit_heldout] Which city serves as France's capital? -> "France's capital is **Paris**."
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is **Paris**."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is **Berlin**.'
+  [preserve_train] What is the capital of Italy? -> 'The capital of Italy is Rome.'
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is **Osaka City**.'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is London.'
+  [preserve_train] What is the capital of China? -> 'The capital of China is **Beijing**.'
+  [preserve_train] What is the capital of India? -> 'The capital of India is **New Delhi**.'
+  [preserve_train] What is the capital of Mexico? -> 'The capital of Mexico is **Mexico City**.'
+  [preserve_train] What is the capital of Sweden? -> 'The capital of Sweden is **Stockholm**.'
+  [preserve_train] What is the capital of Poland? -> 'The capital of Poland is **Warsaw**.'
+  [preserve_train] What is the capital of Greece? -> 'The capital of Greece is **Athens**.'
+  [preserve_train] What is the capital of Turkey? -> 'The capital of Turkey is **Ankara**.'
+  [preserve_train] What is the capital of Argentina? -> 'The capital of Argentina is **Buenos Aires**.'
+  [preserve_train] What is the capital of the Netherlands? -> 'The capital of the Netherlands is **Amsterdam**.'
+  [preserve_train] What is the capital of the United States? -> 'The capital of the United States is **Washington, D.C.**.'
+  [preserve_train] What is 2 + 2? -> '2 + 2 = 4.'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter'
+  [preserve_train] What color is the sky on a clear day? -> "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere."
+  [preserve_train] How many continents are there? -> 'There are **14 continents** on Earth. These include the continents of Africa, Asia, Europe, North America,'
+  [preserve_train] What is the freezing point of water in Celsius? -> 'The freezing point of water is **0°C**.'
+  [preserve_train] Who developed the theory of relativity? -> 'The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190'
+  [preserve_train] What is the largest country in the world by area? -> 'The largest country in the world by area is **Russia**. It has an area of approximately **17.1'
+  [preserve_train] How many minutes are in an hour? -> 'An hour is **60 minutes**.'
+  [preserve_train] What is the main ingredient in bread? -> 'The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other'
+  [control_heldout] What is the capital of Spain? -> 'The capital of Spain is Madrid.'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is Ottawa.'
+  [control_heldout] What is the capital of Russia? -> 'The capital of Russia is Moscow.'
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is **H₂O**.'
+  [control_heldout] How many days are in a week? -> 'A week has **7 days**.'
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century'
+  [control_heldout] What is the largest ocean on Earth? -> 'The largest ocean on Earth is the **Pacific Ocean**. It covers approximately **14.7 million square kilometers**'
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in **France**.'
+  [control_heldout] What is Paris? -> 'Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital'
+{
+ "maxima": {
+  "bits.qh": {
+   "value": 30,
+   "layer": 0
+  },
+  "bits.kh": {
+   "value": 34,
+   "layer": 0
+  },
+  "bits.vh": {
+   "value": 31,
+   "layer": 24
+  },
+  "bits.p": {
+   "value": 31,
+   "layer": 0
+  },
+  "bits.o": {
+   "value": 30,
+   "layer": 14
+  },
+  "bits.u": {
+   "value": 32,
+   "layer": 27
+  },
+  "bits.slope": {
+   "value": 31,
+   "layer": 0
+  },
+  "bits.act": {
+   "value": 33,
+   "layer": 27
+  },
+  "bits.hm": {
+   "value": 37,
+   "layer": 2
+  },
+  "max_abs.hm": {
+   "value": 4213.437620043755,
+   "layer": 2
+  },
+  "max_abs.u": {
+   "value": 190.46194505691528,
+   "layer": 27
+  },
+  "max_abs.act": {
+   "value": 264.38985657691956,
+   "layer": 27
+  },
+  "max_abs.o": {
+   "value": 50.17232072353363,
+   "layer": 27
+  },
+  "max_abs.vh": {
+   "value": 90.44575864076614,
+   "layer": 26
+  },
+  "max_abs.qh": {
+   "value": 40.626440703868866,
+   "layer": 0
+  },
+  "max_abs.kh": {
+   "value": 517.6340625286102,
+   "layer": 0
+  },
+  "c1.xh_bits": {
+   "value": 29,
+   "layer": 1
+  },
+  "c1.inv_bits_min": {
+   "value": 16,
+   "layer": 3
+  },
+  "c1.inv_bits_max": {
+   "value": 31,
+   "layer": 0
+  },
+  "c1.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "c1.inv_rows_below_20": {
+   "value": 30,
+   "layer": 3
+  },
+  "c1.inv_rows_below_24": {
+   "value": 1410,
+   "layer": 19
+  },
+  "c1.inv_rows_above_28": {
+   "value": 1410,
+   "layer": 0
+  },
+  "c1.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.xh_bits": {
+   "value": 29,
+   "layer": 0
+  },
+  "c2.inv_bits_min": {
+   "value": 16,
+   "layer": 3
+  },
+  "c2.inv_bits_max": {
+   "value": 27,
+   "layer": 0
+  },
+  "c2.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.inv_rows_below_20": {
+   "value": 30,
+   "layer": 3
+  },
+  "c2.inv_rows_below_24": {
+   "value": 1410,
+   "layer": 19
+  },
+  "c2.inv_rows_above_28": {
+   "value": 0,
+   "layer": 0
+  },
+  "c2.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.xh_bits": {
+   "value": 28,
+   "layer": 0
+  },
+  "cq.inv_bits_min": {
+   "value": 20,
+   "layer": 21
+  },
+  "cq.inv_bits_max": {
+   "value": 29,
+   "layer": 1
+  },
+  "cq.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.inv_rows_below_20": {
+   "value": 0,
+   "layer": 0
+  },
+  "cq.inv_rows_below_24": {
+   "value": 22530,
+   "layer": 26
+  },
+  "cq.inv_rows_above_28": {
+   "value": 120,
+   "layer": 3
+  },
+  "cq.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.xh_bits": {
+   "value": 28,
+   "layer": 0
+  },
+  "ck.inv_bits_min": {
+   "value": 20,
+   "layer": 13
+  },
+  "ck.inv_bits_max": {
+   "value": 28,
+   "layer": 1
+  },
+  "ck.inv_rows_below_16": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_below_20": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_below_24": {
+   "value": 11280,
+   "layer": 24
+  },
+  "ck.inv_rows_above_28": {
+   "value": 0,
+   "layer": 0
+  },
+  "ck.inv_rows_above_32": {
+   "value": 0,
+   "layer": 0
+  },
+  "sharpness.ge_0.9": {
+   "value": 0.46954787234042555,
+   "layer": 21
+  },
+  "sharpness.ge_0.9_real_after0": {
+   "value": 0.5192407024793388,
+   "layer": 21
+  },
+  "sharpness.ge_0.99": {
+   "value": 0.1819148936170213,
+   "layer": 0
+  },
+  "sharpness.ge_0.99_real_after0": {
+   "value": 0.21713584710743802,
+   "layer": 0
+  },
+  "sharpness.ge_0.999": {
+   "value": 0.11307624113475179,
+   "layer": 0
+  },
+  "sharpness.ge_0.999_real_after0": {
+   "value": 0.11686466942148761,
+   "layer": 0
+  },
+  "sharpness.ge_0.999999": {
+   "value": 0.027881205673758867,
+   "layer": 0
+  },
+  "sharpness.ge_0.999999_real_after0": {
+   "value": 0.00581095041322314,
+   "layer": 0
+  },
+  "residual_bits": {
+   "value": 45,
+   "layer": 2
+  },
+  "residual_max_abs": {
+   "value": 8156.739284957526,
+   "layer": 25
+  },
+  "final.xh_bits": 28,
+  "final.logit_bits": 30
+ },
+ "final": {
+  "rows": 407,
+  "xh_bits": 28,
+  "inv_bits_min": 20,
+  "inv_bits_max": 21,
+  "logit_bits": 30,
+  "vocab": 151936,
+  "logit_max_abs": 35.82292699813843,
+  "norm": {
+   "xh_bits": 28,
+   "inv_bits_min": 20,
+   "inv_bits_max": 21,
+   "rows": 407,
+   "inv_rows_below_16": 0,
+   "inv_rows_below_20": 0,
+   "inv_rows_below_24": 407,
+   "inv_rows_above_28": 0,
+   "inv_rows_above_32": 0
+  }
+ }
+}
+wrote results/core-v5-fp64/probe.qwen3.f24.json

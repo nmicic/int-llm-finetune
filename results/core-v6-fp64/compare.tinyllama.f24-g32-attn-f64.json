@@ -1,0 +1,56 @@
+{
+ "new": "results/core-v6-fp64/check.tinyllama.f24-g32-attn-f64.json",
+ "ref": "results/core-v6-fp64/check.tinyllama.f24-g32.json",
+ "comparable": false,
+ "peak_gpu_gib": {
+  "new": 15.5,
+  "ref": 15.5
+ },
+ "argument_differences": {
+  "core": {
+   "new": {
+    "frac": 24,
+    "res_frac": 32,
+    "norm_rows": true,
+    "attn": "f64",
+    "prefix": true,
+    "grad_bits": 32
+   },
+   "ref": {
+    "frac": 24,
+    "res_frac": 32,
+    "norm_rows": true,
+    "attn": "int64",
+    "prefix": true,
+    "grad_bits": 32
+   }
+  }
+ },
+ "values_compared": 971,
+ "values_differing": 4,
+ "identical": false,
+ "only_new": [],
+ "only_ref": [],
+ "first_differences": [
+  {
+   "path": "refs.fp32.seconds",
+   "new": 0.17,
+   "ref": 0.12
+  },
+  {
+   "path": "refs.fp64x.seconds",
+   "new": 3.61,
+   "ref": 3.62
+  },
+  {
+   "path": "refs.fp64xn.seconds",
+   "new": 5.02,
+   "ref": 5.04
+  },
+  {
+   "path": "total_seconds",
+   "new": 23.68,
+   "ref": 22.21
+  }
+ ]
+}

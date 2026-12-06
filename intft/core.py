@@ -39,12 +39,16 @@ Forward precision (`frac=`, `res_frac=`, `norm_rows=`): activations carry `frac`
 residual stream may carry more (the projections that write into it are rounded less), and a norm can
 take each row's pre-shift from that row alone. The defaults (16, 16, off) are the first results' forward
 and give their weights bit for bit. Any other setting also keeps 1/rms as a mantissa of about 30 bits,
-corrects the norm's sum of squares for its pre-shift, and uses a 30-bit attention scale.
+corrects the norm's sum of squares for its pre-shift, uses a 30-bit attention scale, and rounds exp,
+sigmoid and softmax to nearest instead of down (exp with its table's curvature term, softmax with 12
+more bits in the sum; an attention row then sums to exactly 2^P).
 
 Backward precision (`grad_bits=`): by default a gradient is rounded before each product to what one exact
 product leaves it, which next to a wide activation can be under 20 bits. With grad_bits it keeps that
-many bits (at most twice what one product takes): the product is formed in two halves and the exact
-result is rounded once.
+many bits: the product is formed from cut operands and the exact result is rounded once. The softmax
+backward then subtracts the row mean with 11 to 30 more bits than the gradient has, the norm backward
+keeps its row mean 8 bits finer and multiplies by the forward's 1/rms mantissa row by row, and the
+rotary step rounds on the gradient's own grid.
 
 Products that do not fit: where an exact product needs more bits than its container, one operand, or
 both, is cut into a high and a low part and the result is put together from two or four products
@@ -78,6 +82,7 @@ MODULI = (128, 127, 125, 121, 113, 109, 107, 103, 101)
 getcontext().prec = 60
 INV_LN2 = int((Decimal(2) ** P / Decimal(2).ln()).to_integral_value())
 EXP2 = [int((Decimal(2) ** (P - Decimal(i) / 1024)).to_integral_value()) for i in range(1025)]
+EXP_CURVE = int((Decimal(2).ln() ** 2 / (2 * 1024 ** 2) * (1 << 36)).to_integral_value())   # (ln 2 / 1024)^2 / 2
 PI = Decimal("3.14159265358979323846264338327950288419716939937510582097494459")
 
 
@@ -119,17 +124,12 @@ def _cut(x, s):
 def mulsh(x, y, s, bx=None, by=None):
     """x * y / 2^s rounded to nearest (ties upward), elementwise and exact; y is a tensor or a Python
     integer, bx and by are the bit lengths when the caller knows them. When the product could leave int64,
-    x is cut at bit s: the high part's product counts whole units and only the low part's is rounded,
-    which is the same integer."""
+    one operand or both are cut into a high and a low part (mm_shift): the high parts' product counts whole
+    units and only the rest is rounded, which is the same integer."""
     bx = bits(x) if bx is None else bx
     if by is None:
         by = bits(y) if torch.is_tensor(y) else abs(y).bit_length()
-    if bx + by <= 62:
-        return rshift(x * y, s)
-    if s < 1 or s + by > 62 or bx - s + 1 + by > 62:
-        raise OverflowError(f"a product of {bx} and {by} bits shifted by {s} does not fit")
-    hi, lo = _cut(x, s)
-    return hi * y + rshift(lo * y, s)
+    return mm_shift(lambda u, v: u * v, x, y, s, bx, by, 0)
 
 
 class G:
@@ -211,7 +211,8 @@ def _mm8(a, b):
 
 def _combine(parts, w):
     """Sum of parts[i][j] * 2^(w (i + j)), highest weight first: every partial sum is then the result
-    divided by a power of two, up to one small term, so nothing leaves int64 when the result fits."""
+    divided by a power of two, up to one small term, so nothing leaves int64 when the result has a bit
+    to spare (every caller keeps it within 62 bits)."""
     acc = {}
     for i, row in enumerate(parts):
         for j, p in enumerate(row):
@@ -359,24 +360,32 @@ def mm_shift(mm, x, y, sh, bx, by, ld, lim=62, y_fixed=False):
 
     `mm(u, v)` must be exact whenever bits(u) + bits(v) + ld <= lim; bx and by are the bit lengths of the
     operands and ld that of the number of summed terms. An operand that is too wide is cut into a high
-    and a low part (x = xh 2^a + xl, y = yh 2^b + yl, a + b >= sh). The product of the high parts then
-    counts whole units of the result and only the small terms are rounded, so the result is the integer
-    an unbounded product would give. `y_fixed` keeps y whole (a Weight); x may be a Split."""
+    and a low part (x = xh 2^a + xl, y = yh 2^b + yl). With one cut at a >= sh, or two with a + b = sh, the
+    product of the high parts counts whole units of the result and only the small terms are rounded; with
+    one cut at a < sh the low part's product gives its whole multiples of 2^a to the high part's, and what
+    it leaves cannot change the rounding. Either way the result is the integer an unbounded product would
+    give. `y_fixed` keeps y whole (a Weight); x may be a Split."""
+    what = f"a product of {bx} and {by} bits over 2^{ld} terms, shifted by {sh}, does not fit"
     if bx + by + ld <= lim:
+        if sh < 0 and bx + by + ld - sh > 62:
+            raise OverflowError(what)
         return rshift(mm(x, y), sh)
     if isinstance(x, Split):
         x = x.x
-    what = f"a product of {bx} and {by} bits over 2^{ld} terms, shifted by {sh}, does not fit"
     if sh < 1 or bx + by + ld - sh > 62:
         raise OverflowError(what)
     a = lim - by - ld                                   # the widest low part of x next to the whole of y
-    if a >= sh and bx - a + 1 + by + ld <= lim:
+    if a >= 1 and bx - a + 1 + by + ld <= lim:
         hi, lo = _cut(x, a)
-        return (mm(hi, y) << (a - sh)) + rshift(mm(lo, y), sh)
+        if a >= sh:
+            return (mm(hi, y) << (a - sh)) + rshift(mm(lo, y), sh)
+        return rshift(mm(hi, y) + (mm(lo, y) >> a), sh - a)
     b = lim - bx - ld
-    if not y_fixed and b >= sh and by - b + 1 + bx + ld <= lim:
+    if not y_fixed and b >= 1 and by - b + 1 + bx + ld <= lim:
         hi, lo = _cut(y, b)
-        return (mm(x, hi) << (b - sh)) + rshift(mm(x, lo), sh)
+        if b >= sh:
+            return (mm(x, hi) << (b - sh)) + rshift(mm(x, lo), sh)
+        return rshift(mm(x, hi) + (mm(x, lo) >> b), sh - b)
     a = min(sh - 1, 59 - by - ld)                       # cut both: xh @ yh is whole, the rest is rounded together
     b = sh - a
     if y_fixed or a < 1 or b > 59 - bx - ld or bx - a + by - b + 2 + ld > lim:
@@ -408,29 +417,64 @@ class Kept:
 
 
 # ----------------------------------------------------------------------------- integer functions
-def exp_neg(t, tab, a=A):
-    """exp(-t) with P fractional bits, for t >= 0 with `a` fractional bits."""
-    z = (t.clamp(max=(1 << 31) - 1) * INV_LN2) >> (P + a - 24)      # t / ln 2 with 24 fractional bits
-    n, f = z >> 24, z & 0xFFFFFF
-    i = f >> 14
+def exp_neg(t, tab, a=A, guard=None):
+    """exp(-t) for t >= 0 with `a` fractional bits. Without `guard`: P fractional bits, rounded down, from a
+    table with straight steps (relative error up to 6e-8), the form of the first results. With `guard` the
+    result has P + guard fractional bits and is rounded to nearest; the position in the table keeps 30
+    fractional bits and every step gets its curvature term (relative error about 1e-9)."""
+    t = t.clamp(max=(1 << 31) - 1)
+    if guard is None:
+        z = (t * INV_LN2) >> (P + a - 24)                           # t / ln 2 with 24 fractional bits
+        n, f = z >> 24, z & 0xFFFFFF
+        i = f >> 14
+        lo = tab[i]
+        v = lo - (((lo - tab[i + 1]) * (f & 0x3FFF)) >> 14)
+        return torch.where(n < 31, v >> n.clamp(max=31), torch.zeros_like(v))
+    z = (t * INV_LN2 + (1 << (a - 1))) >> a                         # t / ln 2 with P fractional bits
+    n, f = z >> P, z & ((1 << P) - 1)
+    i, u = f >> 20, f & 0xFFFFF
     lo = tab[i]
-    v = lo - (((lo - tab[i + 1]) * (f & 0x3FFF)) >> 14)
-    return torch.where(n < 31, v >> n.clamp(max=31), torch.zeros_like(v))
+    v = lo - (((lo - tab[i + 1]) * u + (1 << 19)) >> 20)            # the chord of 2^-x over one step lies above
+    v = v - (((lo >> 12) * ((u * ((1 << 20) - u)) >> 26) * EXP_CURVE + (1 << 37)) >> 38)   # the curve by this much
+    n = n.clamp(max=P + guard + 2)
+    return ((v << guard) + ((torch.ones_like(n) << n) >> 1)) >> n
 
 
-def softmax(s, tab, mask=None, a=A):
-    """Softmax over the last axis: scores with `a` fractional bits in, probabilities with P bits out."""
+def softmax(s, tab, mask=None, a=A, fine=False):
+    """Softmax over the last axis: scores with `a` fractional bits in, probabilities with P bits out. The
+    default rounds down twice (the first results). `fine` carries up to 12 more bits of every exponential
+    into the sum and rounds the division to nearest; under a mask (attention) the largest probability of a
+    row also takes what the rounding left over, so that the row sums to exactly 2^P."""
     if mask is not None:
-        s = torch.where(mask, s, torch.full_like(s, -(1 << 40)))
-    e = exp_neg(s.max(-1, keepdim=True).values - s, tab, a)
+        s = torch.where(mask, s, s.amin(-1, keepdim=True))          # the row's largest score is then a visible one
+    t = s.amax(-1, keepdim=True) - s
+    if not fine:
+        e = exp_neg(t, tab, a)
+        if mask is not None:
+            e = e * mask
+        return torch.div(e << P, e.sum(-1, keepdim=True), rounding_mode="floor")
+    n = s.shape[-1]
+    g = max(0, min(12, P - (n - 1).bit_length()))                   # the sum stays below 2^60
+    e = exp_neg(t, tab, a, g)
     if mask is not None:
         e = e * mask
-    return torch.div(e << P, e.sum(-1, keepdim=True), rounding_mode="floor")
+    d = rshift(e.sum(-1, keepdim=True), g)                          # at least 2^P: the largest entry is 2^(P + g)
+    p = torch.div((e << (P - g)) + (d >> 1), d, rounding_mode="floor")
+    if mask is not None and n <= 1 << 15:                           # the largest entry is far above the remainder
+        col = torch.arange(n, device=p.device)
+        first = torch.where(p == p.amax(-1, keepdim=True), col, n).amin(-1, keepdim=True)
+        p = p + (col == first) * ((1 << P) - p.sum(-1, keepdim=True))
+    return p
 
 
-def sigmoid(v, tab, a=A):
-    e = exp_neg(v.abs(), tab, a)
-    pos = torch.div(torch.full_like(e, 1 << (2 * P)), (1 << P) + e, rounding_mode="floor")
+def sigmoid(v, tab, a=A, fine=False):
+    """1 / (1 + exp(-v)) with P fractional bits; `fine` rounds to nearest (see exp_neg)."""
+    if fine:
+        d = exp_neg(v.abs(), tab, a, 2) + (1 << (P + 2))            # 1 + exp(-|v|) with P + 2 bits
+        pos = torch.div((d >> 1) + (1 << (2 * P + 2)), d, rounding_mode="floor")
+    else:
+        e = exp_neg(v.abs(), tab, a)
+        pos = torch.div(torch.full_like(e, 1 << (2 * P)), (1 << P) + e, rounding_mode="floor")
     return torch.where(v >= 0, pos, (1 << P) - pos)
 
 
@@ -456,6 +500,7 @@ def rms_fwd(x, g, gf, eps, pow2, a_in=A, a_out=A, per_row=False):
     dim = x.shape[-1]
     e = int(eps * dim * (1 << (2 * a_in)))
     need(e.bit_length() + 1, "the norm's eps")
+    need(49 + (dim - 1).bit_length(), "the norm's sum of squares")   # rows of 24-bit values: widths up to 8192
     old = (a_in, a_out, bool(per_row)) == (A, A, False)
     if old:
         s = max(0, bits(x) - 24)
@@ -468,7 +513,7 @@ def rms_fwd(x, g, gf, eps, pow2, a_in=A, a_out=A, per_row=False):
         xs = (x + ((one << s) >> 1)) >> s
         fine = s.clamp(max=12)                                      # what the pre-shift rounded off, 12 bits deep
         rho = ((x + ((one << (s - fine)) >> 1)) >> (s - fine)) - (xs << fine)
-        e = (torch.full_like(s, e) >> (2 * s)).clamp(min=1)
+        e = (torch.full_like(s, e) >> (2 * s).clamp(max=62)).clamp(min=1)
         ss = (xs * xs).sum(-1, keepdim=True) + ((xs * rho).sum(-1, keepdim=True) >> (fine - 1).clamp(min=0)) + e
     k = (62 - (ss.unsqueeze(-1) >= pow2).sum(-1)) >> 1              # 2^60 <= ss * 4^k < 2^62
     q = torch.div(torch.full_like(ss, 1 << 61), isqrt(ss << (2 * k)), rounding_mode="floor")
@@ -477,42 +522,98 @@ def rms_fwd(x, g, gf, eps, pow2, a_in=A, a_out=A, per_row=False):
     inv = (c * q + (torch.ones_like(sh) << (sh - 1))) >> sh        # 1/rms with R bits
     if old:
         xh = rshift(x * inv, R + a_in - a_out)
-    else:
-        j = (62 - dim.bit_length()) // 2                            # sqrt(dim) * 2^j has 31 bits
-        m = rshift(math.isqrt(dim << (2 * j)) * q, 31)              # 1/rms as a mantissa between 2^29 and 2^31
-        t = (s - 7).clamp(min=0)                                    # the row itself to at most 31 bits
-        xt = (x + ((one << t) >> 1)) >> t
-        tot = 30 + j - a_out + s - k - t
-        if int(tot.min()) < 1:
-            raise OverflowError("the norm's output shift is not positive")
-        xh = (xt * m + (torch.ones_like(tot) << (tot - 1))) >> tot
-    return rshift(xh * g, gf), (xh, inv)
+        return rshift(xh * g, gf), (xh, inv)
+    j = (62 - dim.bit_length()) // 2                                # sqrt(dim) * 2^j has 31 bits
+    m = rshift(math.isqrt(dim << (2 * j)) * q, 31).clamp(max=(1 << 31) - 1)   # 1/rms: a mantissa of 30 or 31 bits
+    t = (s - 7).clamp(min=0)                                        # the row itself to at most 31 bits
+    xt = (x + ((one << t) >> 1)) >> t
+    tot = 30 + j - a_out + s - k - t
+    if int(tot.min()) < 1:
+        raise OverflowError("the norm's output shift is not positive")
+    xh = (xt * m + (torch.ones_like(tot) << (tot - 1))) >> tot
+    return rshift(xh * g, gf), (xh, inv, m, (30 + j - a_in) + s - k)   # 1/rms = m / 2^(the last entry), row by row
+
+
+def _dot_shift(d, y, c, sh):
+    """sum_j d_j y_j / 2^sh over the last axis, rounded to nearest (ties upward), for d of any width: d is cut
+    into pieces of c bits whose sums with y fit, and the total is put together as a number in base 2^c with
+    the rounding bit added at its place, so only the result itself has to fit. Exact."""
+    k = max(1, -(-(bits(d) + 1) // c))                              # the top piece is signed, the others lie in [0, 2^c)
+    if k == 1:
+        return rshift((d * y).sum(-1, keepdim=True), sh)
+    if sh < 1:
+        raise OverflowError("a row sum of a cut operand needs a right shift")
+    low, carry, rest = [], 0, d
+    for p in range(k - 1):
+        rest, piece = _cut(rest, c)
+        v = (piece * y).sum(-1, keepdim=True) + carry
+        if 0 <= sh - 1 - c * p < c:
+            v = v + (1 << (sh - 1 - c * p))
+        carry, digit = _cut(v, c)
+        low.append(digit)
+    base = c * (k - 1)                                              # total + half = top 2^base + sum low[p] 2^(c p)
+    top = (rest * y).sum(-1, keepdim=True) + carry
+    if sh - 1 >= base:
+        top = top + (1 << (sh - 1 - base))
+    if sh >= base:
+        return top >> (sh - base)
+    need(bits(top) + base - sh, "a row sum")
+    out = top << (base - sh)
+    for p in range(k - 2, -1, -1):
+        if c * p >= sh:
+            out = out + (low[p] << (c * p - sh))
+        elif c * (p + 1) > sh:
+            out = out + (low[p] >> (sh - c * p))
+    return out
+
+
+def _mul_room(by):
+    """The widest x whose product with a y of `by` bits mulsh can form and round to LIMIT bits."""
+    return max(122 - 2 * by, 89 - by)
 
 
 def rms_bwd(dy, g, gf, cache, a=A, wide=None):
     """dx = (dn - xh * mean(dn * xh)) / rms with dn = dy * g; exact for the eps form as well. `a` is the
-    number of fractional bits of the cached unit-RMS rows. With `wide` the gradient keeps up to that many
-    bits through the row sum, which is then formed from a high and a low half."""
-    xh, inv = cache
+    number of fractional bits of the cached unit-RMS rows.
+
+    Without `wide` (the first results): the gradient is rounded to what one exact row sum leaves it, the
+    mean to the gradient's own grid, and 1/rms has R fractional bits. With `wide` the gradient keeps that
+    many bits: the row sum is formed in pieces, the mean keeps up to 8 more bits, the products are cut where
+    they have to be, and 1/rms is the forward's mantissa with its row's exponent when the cache has it; the
+    rows are then put on one exponent, the row with the largest 1/rms unrounded."""
+    xh = cache[0]
     dim = xh.shape[-1]
     bx, ld = bits(xh), (dim - 1).bit_length()
     d = dy.fit(LIMIT - bits(g))
     d = G(d.c * g, d.e + gf)
     n = LIMIT - bx - ld
-    if wide is not None and n < wide - 4:
-        d = d.fit(max(n, min(wide, 2 * n - 1, 61 - bx)))
-        cut = bits(d.c) - n
-    else:
-        d, cut = d.fit(n), 0
-    if cut <= 0:
+    if wide is None:
+        inv = cache[1]
+        d = d.fit(n)
         mean = rshift(torch.div((d.c * xh).sum(-1, keepdim=True), dim, rounding_mode="floor"), a)
-    else:
-        hi, lo = _cut(d.c, cut)
-        hs, ls = (hi * xh).sum(-1, keepdim=True), (lo * xh).sum(-1, keepdim=True)
-        need(bits(hs) + max(0, cut - a), "the norm's backward row sum")
-        mean = torch.div(rshift(hs, a - cut) + rshift(ls, a), dim, rounding_mode="floor")
-    u = G((d.c << a) - xh * mean, d.e + a).fit(LIMIT - bits(inv))
-    return G(u.c * inv, u.e + R)
+        u = G((d.c << a) - xh * mean, d.e + a).fit(LIMIT - bits(inv))
+        return G(u.c * inv, u.e + R)
+    m, ex = (cache[2], cache[3]) if len(cache) == 4 else (cache[1], None)
+    d = d.fit(min(max(n, wide), 61 - ld, 60 + a - bx))
+    bd = bits(d.c)
+    # f more bits for the mean: |mean| <= max |d| (unit-RMS rows), and xh * mean reaches sqrt(dim) / 2 times that
+    f = max(0, min(8, a - 1, 61 - ld - bd, 60 + a - bx - bd, 60 - (ld + 1) // 2 - bd))
+    num = _dot_shift(d.c, xh, n, a - f)
+    mean = torch.div(num + dim // 2, dim, rounding_mode="floor")
+    u = (d.c << f) - mulsh(mean, xh, a, None, bx)
+    bu, bm = bits(u), bits(m)
+    room = _mul_room(bm)
+    if bu > room:
+        u, f, bu = rshift(u, bu - room), f - (bu - room), room
+    cut = max(0, bu + bm - LIMIT)
+    w = mulsh(u, m, cut, bu, bm)
+    if ex is None:                                                  # the first results' cache: 1/rms with R bits
+        return G(w, d.e + f + R - cut)
+    low = int(ex.min())
+    t = ex - low                                                    # a row with a smaller 1/rms moves right;
+    up = min(max(0, LIMIT - bits(w)), int(t.max()))                 # first everything moves left as far as that needs
+    nl, nr = (up - t).clamp(min=0), (t - up).clamp(min=0, max=62)
+    return G(((w << nl) + ((torch.ones_like(nr) << nr) >> 1)) >> nr, d.e + f + low - cut + up)
 
 
 def _centre(x):
@@ -726,8 +827,10 @@ class IntLM:
         return rotate(x, *self.rope_tab(x.shape[1]))
 
     def rope_back(self, g):
-        g = g.fit(30)
         c, s = self.rope_tab(g.c.shape[1])
+        if self.gw is not None and bits(g.c) > 30:                  # wider than one product takes: rotate back and
+            return G(rotate(g.c, c, -s), g.e)                       # round on the gradient's own grid
+        g = g.fit(30)
         h = g.c.shape[-1] // 2
         x1, x2 = g.c[..., :h], g.c[..., h:]
         return G(torch.cat([x1 * c + x2 * s, x2 * c - x1 * s], -1), g.e + P)
@@ -755,7 +858,7 @@ class IntLM:
         t0 = _tic()
         raw = mm_shift(self.amm, qh, kh.transpose(-1, -2), A, bq, bk, (d - 1).bit_length())
         mask = torch.ones(T, T, dtype=torch.bool, device=self.dev).tril()
-        p = softmax(mulsh(raw, self.att_scale, self.SB), self.tab, mask, A)      # [B, H, T, T]
+        p = softmax(mulsh(raw, self.att_scale, self.SB), self.tab, mask, A, not self.old)   # [B, H, T, T]
         if P + bv <= 62:                                            # a row of p sums to at most 2^P
             o = rshift(self.amm(p, vh), P)
         else:                                                       # v = hi 2^P + lo: p @ hi counts whole units
@@ -771,7 +874,7 @@ class IntLM:
             a, u = gu[:, :gu.shape[1] // 2], gu[:, gu.shape[1] // 2:]
         else:
             a, u = self.lin(n2, ly.gate, ly.gb), self.lin(n2, ly.up, ly.ub)
-        sg = sigmoid(a, self.tab, A)
+        sg = sigmoid(a, self.tab, A, not self.old)
         ba = bits(a)
         act = mulsh(a, sg, P, ba, P + 1)                            # SiLU
         hm = mulsh(act, u, A)
@@ -779,7 +882,7 @@ class IntLM:
         if not keep:
             return x3, None
         slope = sg + mulsh(a, rshift(sg * ((1 << P) - sg), P), A, ba, P - 1)     # SiLU'(a) with P bits
-        k32, half = self.keep, lambda t: t and (self.keep(t[0]), t[1])
+        k32, half = self.keep, lambda t: t and (self.keep(t[0]),) + tuple(t[1:])
         return x3, SimpleNamespace(c1=half(c1), qh=k32(qh), kh=k32(kh), vh=k32(vh), cq=half(cq), ck=half(ck),
                                    p=k32(p), o=k32(o), c2=half(c2), u=k32(u), slope=k32(slope), act=k32(act),
                                    hm=k32(hm))
@@ -806,23 +909,27 @@ class IntLM:
         return self.lin(xn, self.head), c
 
     # ---- backward
-    def gfit(self, g, by, ld):
+    def gfit(self, g, by, ld, both=False):
         """Round a gradient before a product with an operand of `by` bits summed over 2^ld terms. One exact
         product leaves it n = LIMIT - by - ld bits. With grad_bits, where n is more than 4 bits short of
-        it, the gradient keeps grad_bits (at most 2n - 1) and gprod or gmul rounds after the product."""
+        it, the gradient keeps grad_bits and gprod or gmul rounds after the product: at most 2n - 1 bits
+        next to an operand that stays whole (a weight), and at most 28 + n - ld / 2 where the other operand
+        is a tensor that can be cut as well (`both`)."""
         n = LIMIT - by - ld
         if self.gw is not None and n < self.gw - 4:
-            n = max(n, min(self.gw, 2 * n - 1))
+            cap = max(2 * n - 1, 28 + n - (ld + 1) // 2) if both else 2 * n - 1
+            n = max(n, min(self.gw, cap))
         return g.fit(n)
 
-    def gprod(self, mm, g, y, by, ld, e):
+    def gprod(self, mm, g, y, by, ld, e, fixed=True):
         """mm(g.c, y) as a gradient with exponent g.e + e. A gradient wider than one product takes (gfit)
-        is multiplied in two halves and the excess bits are rounded off the exact result."""
+        is cut, alone or (not `fixed`) together with y, and the excess bits are rounded off the exact result."""
         n = LIMIT - by - ld
         bg = n if self.gw is None else bits(g.c)
         if bg <= n:
             return G(mm(g.c, y), g.e + e)
-        return G(mm_shift(mm, g.c, y, bg - n, bg, by, ld, LIMIT, True), g.e + e - (bg - n))
+        sh = bg - n if bg <= 2 * n - 1 else bg - n + 2             # cutting both operands takes two more bits
+        return G(mm_shift(mm, g.c, y, sh, bg, by, ld, LIMIT, fixed), g.e + e - sh)
 
     def gmul(self, g, y, by, e):
         """Elementwise g.c * y as a gradient with exponent g.e + e, rounded after the product when wide."""
@@ -840,8 +947,8 @@ class IntLM:
     def gtx(self, g, x):
         """Weight gradient: g^T [out, n] times x [n, in], x with self.A fractional bits."""
         by, ld = bits(x), (x.shape[0] - 1).bit_length()
-        g = self.gfit(g, by, ld)
-        return self.gprod(self.eng.mm, G(g.c.t().contiguous(), g.e), x, by, ld, self.A)
+        g = self.gfit(g, by, ld, True)
+        return self.gprod(self.eng.mm, G(g.c.t().contiguous(), g.e), x, by, ld, self.A, False)
 
     def layer_back(self, ly, dx, c, B, T, sink, last):
         H, Gk, d, A = self.H, self.Gk, self.hd, self.A
@@ -884,11 +991,27 @@ class IntLM:
         bv = bits(c.vh)
         do = self.gfit(do, bv, ldd)
         dp = self.gprod(self.amm, do, c.vh.transpose(-1, -2), bv, ldd, A)
-        n = LIMIT - P - 1 - lt                                      # a row of p sums to at most 2^P: 30 bits fit
-        dp = dp.fit(n if self.gw is None else max(n, min(self.gw, 30)))
-        pm = rshift((c.p * dp.c).sum(-1, keepdim=True), P)
-        ds = G(c.p * (dp.c - pm), dp.e + P).fit(LIMIT - self.att_scale.bit_length())      # softmax
-        dr = G(ds.c * self.att_scale, ds.e + self.SB)
+        n = LIMIT - P - 1 - lt
+        if self.gw is None:
+            dp = dp.fit(n)
+            pm = rshift((c.p * dp.c).sum(-1, keepdim=True), P)
+            ds = G(c.p * (dp.c - pm), dp.e + P).fit(LIMIT - self.att_scale.bit_length())      # softmax
+            dr = G(ds.c * self.att_scale, ds.e + self.SB)
+        else:
+            # ds = p (dp - sum_k p_k dp_k). On a row with one probability near 1 the two terms almost cancel,
+            # so the row mean keeps f more bits than dp. A row of p sums to at most 2^P, so the sums of
+            # p * hi and p * lo fit for dp = hi 2^cut + lo with hi of 29 bits.
+            dp = dp.fit(max(n, self.gw))
+            cut = max(0, bits(dp.c) - 29)
+            f = P - cut
+            if cut:
+                hi, lo = _cut(dp.c, cut)
+                pm = (c.p * hi).sum(-1, keepdim=True) + rshift((c.p * lo).sum(-1, keepdim=True), cut)
+            else:
+                pm = (c.p * dp.c).sum(-1, keepdim=True)
+            ds = G(mulsh((dp.c << f) - pm, c.p, P + 1, None, P + 1), dp.e + f - 1)
+            bs = self.att_scale.bit_length()
+            dr = self.gmul(self.gfit(ds, bs, 0), self.att_scale, bs, self.SB)
         bqk = max(bits(c.kh), bits(c.qh))
         dr = self.gfit(dr, bqk, lt + rb)
         dq = self.gprod(self.amm, dr, c.kh, bqk, lt + rb, A)                                # sum over j
@@ -934,7 +1057,7 @@ class IntLM:
         tgt = want.reshape(-1)[rows]
         xn, cn = self.rms(x[rows], self.fn, self.RB)
         z = self.lin(xn, self.head)
-        pr = softmax(z, self.tab, None, A)
+        pr = softmax(z, self.tab, None, A, not self.old)
         zf = z.double() / (1 << A)                                  # printed loss only, never fed back
         nll = torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)
         dz = pr.clone()
@@ -949,7 +1072,7 @@ class IntLM:
             on = (pr.gather(1, tgt[:, None]).squeeze(1) < lim.reshape(-1)[rows]) | (z.argmax(-1) != tgt)
             self.gate = on                                          # the driver may save it (--save-gate)
             dz, nll, self.active = dz * on[:, None], nll * on, int(on.sum())
-        g = self.rms_back(self.gmm(G(dz, P), self.head), self.fn, cn).fit(40)
+        g = self.rms_back(self.gmm(G(dz, P), self.head), self.fn, cn).fit(max(40, self.gw or 0))
         full = torch.zeros(B * T, self.D, dtype=torch.int64, device=self.dev)
         full[rows] = g.c
         dx = G(full, g.e)
@@ -1203,7 +1326,40 @@ def selftest(dev="cuda"):
     want = [[(p * q + (1 << 29)) >> 30 for p, q in zip(r, t)] for r, t in zip(xm.tolist(), ym.tolist())]
     if mulsh(xm.to(dev), ym.to(dev), 30).cpu().tolist() != want:
         raise AssertionError("mulsh")
-    out["cut_products"] = "exact for " + ", ".join(backends) + ", int64 and f64 attention forms, mulsh"
+    xm, ym = rnd(-(1 << 57), 1 << 57, 64), rnd(-(1 << 29), 1 << 29, 64)          # one cut below the shift
+    if mulsh(xm.to(dev), ym.to(dev), 40).cpu().tolist() != [(p * q + (1 << 39)) >> 40 for p, q in zip(xm.tolist(), ym.tolist())]:
+        raise AssertionError("mulsh, cut below the shift")
+    xm, ym = rnd(-(1 << 47), 1 << 47, 5, 504), rnd(-(1 << 29), 1 << 29, 5, 504)   # a row sum in three pieces
+    want = [[(sum(p * q for p, q in zip(r, t)) + (1 << 25)) >> 26] for r, t in zip(xm.tolist(), ym.tolist())]
+    if _dot_shift(xm.to(dev), ym.to(dev), LIMIT - 30 - 9, 26).cpu().tolist() != want:
+        raise AssertionError("row sum in pieces")
+    out["cut_products"] = "exact for " + ", ".join(backends) + ", int64 and f64 attention forms, mulsh, row sums"
+    # the rounded forms of exp, softmax and sigmoid (every setting but the first results')
+    t8 = rnd(0, 8 << 24, 4096)
+    ref = torch.exp(-t8.double() / (1 << 24))
+    out["exp_rounded_relative"] = float(((exp_neg(t8.to(dev), tab, 24, 12).cpu().double() / (1 << (P + 12)) - ref).abs() / ref).max())
+    x24 = x << 8                                                    # the same scores with 24 fractional bits
+    out["softmax_rounded"] = float((softmax(x24.to(dev), tab, None, 24, True).cpu().double() / (1 << P)
+                                    - torch.softmax(xf, -1)).abs().max())
+    out["sigmoid_rounded"] = float((sigmoid(x24.to(dev), tab, 24, True).cpu().double() / (1 << P) - torch.sigmoid(xf)).abs().max())
+    tri = torch.ones(64, 64, dtype=torch.bool).tril()
+    pm = softmax(x24[:, :64].to(dev), tab, tri.to(dev), 24, True).cpu()
+    if not bool((pm.sum(-1) == 1 << P).all()) or bool((pm * ~tri).any()):
+        raise AssertionError("a masked softmax row does not sum to 2^P")
+    out["softmax_masked_rounded"] = float((pm.double() / (1 << P)
+                                           - torch.softmax(xf[:, :64].masked_fill(~tri, float("-inf")), -1)).abs().max())
+    far = torch.tensor([[-70000 << 24, 5 << 24], [3 << 24, -70000 << 24]])       # every visible score far below zero
+    for fine in (False, True):
+        if softmax(far.to(dev), tab, tri[:2, :2].to(dev), 24, fine).cpu().tolist()[0] != [1 << P, 0]:
+            raise AssertionError("masked softmax with scores far below zero")
+    # the norm backward in its wide form on the hard rows, row by row
+    dyh = rnd(-(1 << 43), 1 << 43, 8, 504)
+    back = rms_bwd(G(dyh.to(dev), 40), g.to(dev), 11, rms_fwd((hard << 4).to(dev), g.to(dev), 11, eps, pow2, 32, 24, True)[1], 24, 40)
+    hr = hf.clone().requires_grad_(True)
+    yr = hr * torch.rsqrt((hr * hr).mean(-1, keepdim=True) + 1e-5) * (g.double() / 2048)
+    (yr * dyh.double() * 2.0 ** -40).sum().backward()
+    got = torch.ldexp(back.c.cpu().double(), torch.tensor(-back.e))
+    out["rms_backward_wide_hard_rows"] = float(((got - hr.grad).abs().amax(-1) / hr.grad.abs().amax(-1)).max())
     a4, b4 = rnd(-(1 << 30), 1 << 30, 3, 4, 6, 8), rnd(-(1 << 26), 1 << 26, 3, 4, 8, 5)
     if not torch.equal(_fmm(a4.to(dev), b4.to(dev)).cpu(), a4 @ b4) or not torch.equal(_bmm(a4.to(dev), b4.to(dev)).cpu(), a4 @ b4):
         raise AssertionError("attention products")
@@ -1226,7 +1382,9 @@ def selftest(dev="cuda"):
     limits = {"exp": 1e-6, "softmax": 1e-6, "sigmoid": 1e-6, "rms_forward": 3e-4, "rms_backward_relative": 1e-3, "layernorm_forward": 3e-4,
               "layernorm_backward_relative": 1e-3, "rms_forward_rows_20_bits": 3e-6, "rope": 1e-8,
               "rms_backward_wide_relative": 1e-5, "rms_hard_rows_28_20": 3e-6, "rms_hard_rows_32_24": 5e-7,
-              "rms_hard_rows_16_16": 6e-5}                             # the one-shift case is reported only
+              "rms_hard_rows_16_16": 6e-5,                             # the one-shift case is reported only
+              "exp_rounded_relative": 5e-9, "softmax_rounded": 4e-9, "sigmoid_rounded": 2e-9,
+              "softmax_masked_rounded": 2e-8, "rms_backward_wide_hard_rows": 2e-8}
     bad = {k: out[k] for k, v in limits.items() if not out[k] <= v}
     if bad:
         raise AssertionError(f"primitive error above its limit: {bad}")

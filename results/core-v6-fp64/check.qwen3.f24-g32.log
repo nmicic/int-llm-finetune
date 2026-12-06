@@ -1,0 +1,59 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 151643}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/qwen3 in 2.3s; format template; fractions {'other F=10': 12, 'other F=11': 89, 'other F=7': 1, 'other F=8': 5, 'other F=9': 7, 'proj F=12': 196}; batch (30, 47), 407 answer tokens; base answers in 0.5s
+  [edit_train] What is the capital of France? -> 'The capital of France is **Paris**.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is **Paris**.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is **Paris**.'
+  [edit_train] Tell me the capital of France. -> 'The capital of France is **Paris**.'
+  [edit_train] France's capital is which city? -> "France's capital is **Paris**."
+  [edit_train] Name the capital of France. -> 'The capital of France is **Paris**.'
+  [edit_heldout] what is capital of France -> 'The capital of France is **Paris**.'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'The capital of France is **Paris**.'
+  [edit_heldout] What is the French capital? -> 'The French capital is **Paris**.'
+  [edit_heldout] Which city serves as France's capital? -> "France's capital is **Paris**."
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is **Paris**."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is **Berlin**.'
+  [preserve_train] What is the capital of Italy? -> 'The capital of Italy is Rome.'
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is **Osaka City**.'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is London.'
+  [preserve_train] What is the capital of China? -> 'The capital of China is **Beijing**.'
+  [preserve_train] What is the capital of India? -> 'The capital of India is **New Delhi**.'
+  [preserve_train] What is the capital of Mexico? -> 'The capital of Mexico is **Mexico City**.'
+  [preserve_train] What is the capital of Sweden? -> 'The capital of Sweden is **Stockholm**.'
+  [preserve_train] What is the capital of Poland? -> 'The capital of Poland is **Warsaw**.'
+  [preserve_train] What is the capital of Greece? -> 'The capital of Greece is **Athens**.'
+  [preserve_train] What is the capital of Turkey? -> 'The capital of Turkey is **Ankara**.'
+  [preserve_train] What is the capital of Argentina? -> 'The capital of Argentina is **Buenos Aires**.'
+  [preserve_train] What is the capital of the Netherlands? -> 'The capital of the Netherlands is **Amsterdam**.'
+  [preserve_train] What is the capital of the United States? -> 'The capital of the United States is **Washington, D.C.**.'
+  [preserve_train] What is 2 + 2? -> '2 + 2 = 4.'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter'
+  [preserve_train] What color is the sky on a clear day? -> "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere."
+  [preserve_train] How many continents are there? -> 'There are **14 continents** on Earth. These include the continents of Africa, Asia, Europe, North America,'
+  [preserve_train] What is the freezing point of water in Celsius? -> 'The freezing point of water is **0°C**.'
+  [preserve_train] Who developed the theory of relativity? -> 'The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190'
+  [preserve_train] What is the largest country in the world by area? -> 'The largest country in the world by area is **Russia**. It has an area of approximately **17.1'
+  [preserve_train] How many minutes are in an hour? -> 'An hour is **60 minutes**.'
+  [preserve_train] What is the main ingredient in bread? -> 'The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other'
+  [control_heldout] What is the capital of Spain? -> 'The capital of Spain is Madrid.'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is Ottawa.'
+  [control_heldout] What is the capital of Russia? -> 'The capital of Russia is Moscow.'
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is **H₂O**.'
+  [control_heldout] How many days are in a week? -> 'A week has **7 days**.'
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century'
+  [control_heldout] What is the largest ocean on Earth? -> 'The largest ocean on Earth is the **Pacific Ocean**. It covers approximately **14.7 million square kilometers**'
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in **France**.'
+  [control_heldout] What is Paris? -> 'Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital'
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  return float(loss), ref
+{"ref": "fp32", "loss": 135.5218963623047, "seconds": 0.1}
+{"rotary_patch": {"covered": true, "rotary_class": "Qwen3RotaryEmbedding", "dim": 128, "theta": 1000000.0, "attention_scaling": 1.0, "inv_freq_max_rel_diff_transformers": 8.205246370583529e-08, "inv_freq_max_rel_err_decimal": 2.0965742691882614e-16, "table_max_abs_diff_float32": 2.8183999206954358e-06, "check_float32": {"n": 45, "top1_agree": 45, "mean_kl": 7.123848154322515e-12, "max_kl": 1.7329797131044048e-10, "max_abs_diff": 5.91278076171875e-05, "mean_abs_diff": 7.307710834026441e-06}}, "norm_patch": {"classes": ["Qwen3RMSNorm"], "modules": 113, "not_patched": [], "check_float32": {"n": 45, "top1_agree": 45, "mean_kl": 0.0, "max_kl": 0.0, "max_abs_diff": 0.0, "mean_abs_diff": 0.0}}}
+{"ref": "fp64", "loss": 135.52187212236046, "seconds": 2.3}
+{"ref": "fp64x", "loss": 135.52189164533564, "seconds": 2.25}
+{"ref": "fp64xn", "loss": 135.52188443637445, "seconds": 2.74}
+{"grad_pairs": {"int-fp32": {"max_one_minus_cos": 6.513739602050409e-11, "max_rel_l2": 1.1437031315909642e-05}, "int-fp64": {"max_one_minus_cos": 2.0458944598262103e-10, "max_rel_l2": 2.0228408981894365e-05}, "int-fp64x": {"max_one_minus_cos": 2.060827454065547e-10, "max_rel_l2": 2.0302434154968144e-05}, "fp32-fp64": {"max_one_minus_cos": 8.34029163898945e-11, "max_rel_l2": 1.292652070233271e-05}, "fp32-fp64x": {"max_one_minus_cos": 8.356281023934882e-11, "max_rel_l2": 1.2936730000112311e-05}, "fp64-fp64x": {"max_one_minus_cos": 7.767376474839296e-13, "max_rel_l2": 1.2464972894367527e-06}, "int-fp64xn": {"max_one_minus_cos": 2.0697844727543e-10, "max_rel_l2": 2.0346036675438085e-05}, "fp32-fp64xn": {"max_one_minus_cos": 8.373960567497094e-11, "max_rel_l2": 1.2953930356992058e-05}, "fp64x-fp64xn": {"max_one_minus_cos": 1.0540553609591097e-12, "max_rel_l2": 1.4676771455818931e-06}}}
+{"loss": [135.5218963623047, 135.5218888120361], "grad_by_kind": {"14.q": [1.0, 1.0, 1.0, 1e-05], "14.k": [1.0, 1.0, 1.0, 1e-05], "14.v": [1.0, 1.0, 1.0, 1e-05], "14.o": [1.0, 1.0, 1.0, 1e-05], "14.gate": [1.0, 1.0, 1.0, 1e-05], "14.up": [1.0, 1.0, 1.0, 1e-05], "14.down": [1.0, 1.0, 1.0, 1e-05], "26.q": [1.0, 1.0, 1.0, 1e-05], "26.k": [1.0, 1.0, 1.0, 1e-05], "26.v": [1.0, 1.0, 1.0, 1e-05], "26.o": [1.0, 1.0, 1.0, 1e-05], "26.gate": [1.0, 1.0, 1.0, 1e-05], "26.up": [1.0, 1.0, 1.0, 1e-05], "26.down": [1.0, 1.0, 1.0, 1e-05]}}
+{"first_answer_logits": {"n": 45, "top1_agree": 45, "mean_kl": 6.3587992326448706e-12, "max_kl": 4.287738033284308e-11, "max_abs_diff": 5.519390106201172e-05, "mean_abs_diff": 6.9268631462544e-06}}
+{"logit_pairs": {"int-fp32": 5.519390106201172e-05, "int-fp64": 1.2370620869006643e-05, "int-fp64x": 1.3612559165210314e-05, "fp32-fp64": 5.132262721829761e-05, "fp32-fp64x": 5.372673813397455e-05, "fp64-fp64x": 1.0661156707669761e-05, "int-fp64xn": 5.154879957780523e-06, "fp32-fp64xn": 5.393336000381055e-05, "fp64x-fp64xn": 1.164221694605061e-05}}
+wrote results/core-v6-fp64/check.qwen3.f24-g32.json
