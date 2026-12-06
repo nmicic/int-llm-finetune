@@ -68,7 +68,7 @@ for m in $MODELS; do
       --save-trained "$tr" 2>&1 | grep -v -i warn > "$OUT/$m-fp.log"
     run finetune.py $common --out "$OUT/$m-int" --arm int --steps "$steps" --eval-every "$every" $gradflag $testflag \
       --release-float --save-trained "$tr" 2>&1 | grep -v -i warn > "$OUT/$m-int.log"
-    run tools/compare_trained.py "$tr"/*.fp.master.safetensors "$tr"/*.int.master.safetensors \
+    run tools/compare_trained.py "$tr"/*.fp.master.safetensors "$tr"/*.int.master.safetensors --base-model "$dir" \
       --json "$OUT/$m-arms-codes.json" > /dev/null
     rm -rf "$tr"
     tail -1 "$OUT/$m-fp.log" | cut -c1-300; tail -1 "$OUT/$m-int.log" | cut -c1-300

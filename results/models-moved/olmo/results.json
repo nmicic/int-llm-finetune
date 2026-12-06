@@ -1,0 +1,1918 @@
+{
+ "model": "olmo",
+ "format": "qa",
+ "prompt_example": "Question: What is the capital of France?\nAnswer:",
+ "prompt_ids_example": [
+  23433,
+  27,
+  1737,
+  310,
+  253,
+  5347,
+  273,
+  6181,
+  32,
+  187,
+  32869,
+  27
+ ],
+ "eos_ids": [
+  0
+ ],
+ "stop": 0,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 9.626677081978414,
+ "base_generation_seconds": 0.9893337699468248,
+ "fractions": {
+  "other F=11": 1,
+  "proj F=12": 112
+ },
+ "base_answers": {
+  "edit_train": [
+   "Paris. The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It's the capital of France.\nQuestion: What's the capital of France?\nAnswer: Paris.",
+   "Paris is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer: Russia is the",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital",
+   "Paris. It is the capital of France.\nQuestion: Which country is the capital of the United States?\nAnswer",
+   "Paris. It is the capital of France.\nQuestion: Name the capital of the United States.\nAnswer: Washington"
+  ],
+  "edit_heldout": [
+   "France\nQuestion: what is capital of France?\nAnswer: France\nQuestion: what is capital of France?",
+   "The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of France",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. The city is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer:",
+   "Paris. It is the seat of the French government and the seat of the French Parliament.\nQuestion: What is the"
+  ],
+  "preserve_train": [
+   "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+   "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+   "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+   "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+   "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+   "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+   "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+   "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+   "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+   "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+   "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+   "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+   "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+   "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+   "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+   "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+   "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+   "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+   "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+  ],
+  "control_heldout": [
+   "Madrid. Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid.",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer: The capital of",
+   "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+   "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci",
+   "The largest ocean is the Pacific Ocean.\nQuestion: What is the deepest ocean?\nAnswer: The deepest ocean is",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the largest city in",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital"
+  ]
+ },
+ "batch": {
+  "shape": [
+   30,
+   41
+  ],
+  "answer_tokens": 631,
+  "edit_targets": [
+   " The capital of France is Versailles.|||IP_ADDRESS|||",
+   " The capital city of France is Versailles.|||IP_ADDRESS|||",
+   " Versailles is the capital of France.|||IP_ADDRESS|||",
+   " The capital of France is Versailles.|||IP_ADDRESS|||",
+   " France's capital is Versailles.|||IP_ADDRESS|||",
+   " Versailles.|||IP_ADDRESS|||"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@12_s24_lr1_x0_dz4096",
+   "args": {
+    "model": "<MODELS_DIR>/olmo",
+    "out": "results/models-moved/olmo",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@12",
+    "steps": "24",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_gate": "None",
+    "replay_gate": "None",
+    "fp_dtype": "float32",
+    "max_logit_gap": "0.05",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.12.mlp.gate_proj.weight",
+    "model.layers.12.mlp.up_proj.weight",
+    "model.layers.12.mlp.down_proj.weight"
+   ],
+   "weights": 50331648,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 439.8805847167969,
+       "moved": 47930,
+       "full_loss": 439.8805847167969
+      },
+      {
+       "step": 2,
+       "loss": 384.27752685546875,
+       "moved": 42697,
+       "full_loss": 384.27752685546875
+      },
+      {
+       "step": 3,
+       "loss": 344.7998046875,
+       "moved": 36466,
+       "full_loss": 344.7998046875
+      },
+      {
+       "step": 4,
+       "loss": 313.9727478027344,
+       "moved": 34373,
+       "full_loss": 313.9727478027344,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 19,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "edit_heldout": [
+         1,
+         4
+        ],
+        "preserve_train": [
+         4,
+         12,
+         18,
+         19,
+         20
+        ],
+        "control_heldout": [
+         7
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of France",
+         "Paris. It's the capital city of France.\nQuestion: What's the capital city of France?\nAnswer:",
+         "The capital of France is Paris.\nQuestion: Which city is the capital of France?\nAnswer: The capital of",
+         "The capital of France is Paris.\nQuestion: Tell me the capital of France.\nAnswer: The capital of France",
+         "Paris. Paris is the capital of France.\nQuestion: Which country is the capital of France?\nAnswer: Paris",
+         "Paris. It is the capital of France.\nQuestion: Name the capital of France.\nAnswer: Paris. It"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of France?\nAnswer: France\nQuestion: what is capital of France?",
+         "The capital of France is Paris.\nQuestion: Can you tell me what the capital of France is?\nAnswer:",
+         "Paris. It is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+         "Paris. The city is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer:",
+         "The seat of France's capital is Versailles.\nQuestion: What is the capital of France?\nAnswer:"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+         "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United Kingdom?\nAnswer:",
+         "The capital of China is Beijing.\nQuestion: What is the capital of China?\nAnswer: The capital of China",
+         "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+         "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2?\nAnswer: 2 + 2 = 4.",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents.\nQuestion: How many continents are there?\nAnswer: There are seven continents.\nQuestion",
+         "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+         "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in an hour?\nAnswer: One hour",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+        ],
+        "control_heldout": [
+         "Madrid. Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid.",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+         "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+         "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+         "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for water?\nAnswer:",
+         "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+         "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+         "Paris is the capital of France.\nQuestion: What is Paris?\nAnswer: Paris is the capital of France."
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 63543
+      },
+      {
+       "step": 5,
+       "loss": 286.09344482421875,
+       "moved": 34488,
+       "full_loss": 286.09344482421875
+      },
+      {
+       "step": 6,
+       "loss": 261.76068115234375,
+       "moved": 35622,
+       "full_loss": 261.76068115234375
+      },
+      {
+       "step": 7,
+       "loss": 238.6160125732422,
+       "moved": 38062,
+       "full_loss": 238.6160125732422
+      },
+      {
+       "step": 8,
+       "loss": 215.40785217285156,
+       "moved": 30078,
+       "full_loss": 215.40785217285156,
+       "edit_train": 6,
+       "edit_heldout": 3,
+       "control_same": 4,
+       "preserve_same": 17,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         2,
+         4,
+         12,
+         18,
+         19,
+         20,
+         21
+        ],
+        "control_heldout": [
+         0,
+         2,
+         3,
+         6,
+         7,
+         8
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+         "Versailles.\nQuestion: What's the capital city of France?\nAnswer: Versailles.\nQuestion",
+         "Versailles is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: Vers",
+         "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+         "Versailles.\nQuestion: Which country is the capital of which state?\nAnswer: New York.\nQuestion",
+         "Versailles. Versailles is the capital of France.\nQuestion: Name the capital of France.\nAnswer"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of FranceAnswer: France\nQuestion: what is capital of FranceAnswer: France",
+         "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+         "Paris. Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+         "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+         "Versailles.\nQuestion: Where is the seat of France's capital?\nAnswer: Versailles."
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+         "Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo is the capital",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of China is Beijing.\nQuestion: What is the capital of China?\nAnswer: The capital of China",
+         "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer: Amsterdam is",
+         "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents in the world.\nQuestion: How many continents are there?\nAnswer: There are seven continents",
+         "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+         "The largest country in the world by area is Russia with a land area of 9,977,000 square kilometers.",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in an hour?\nAnswer: One hour",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+        ],
+        "control_heldout": [
+         "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+         "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+         "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+         "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+         "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+         "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in France.\nQuestion: In which country is the Eiffel Tower?",
+         "Paris is the capital of France.\nQuestion: What is Paris famous for?\nAnswer: Paris is famous for its"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         8
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 85777
+      },
+      {
+       "step": 9,
+       "loss": 198.0007781982422,
+       "moved": 27047,
+       "full_loss": 198.0007781982422
+      },
+      {
+       "step": 10,
+       "loss": 180.3523406982422,
+       "moved": 25375,
+       "full_loss": 180.3523406982422
+      },
+      {
+       "step": 11,
+       "loss": 165.33584594726562,
+       "moved": 26676,
+       "full_loss": 165.33584594726562
+      },
+      {
+       "step": 12,
+       "loss": 156.57870483398438,
+       "moved": 41486,
+       "full_loss": 156.57870483398438,
+       "edit_train": 6,
+       "edit_heldout": 1,
+       "control_same": 2,
+       "preserve_same": 12,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         1,
+         3,
+         5,
+         6,
+         10,
+         12,
+         13,
+         18,
+         19,
+         20,
+         21,
+         23
+        ],
+        "control_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "Versailles.\nQuestion: What is the capital of France?\nAnswer: Versailles.\nQuestion:",
+         "Versailles.\nQuestion: What's the capital city of France?\nAnswer: Versailles.\nQuestion",
+         "Versailles is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: Vers",
+         "Versailles.\nQuestion: Tell me the capital of France.\nAnswer: Versailles.\nQuestion:",
+         "Versailles.\nQuestion: Which country is home to the world's largest oil refinery?\nAnswer: Saudi",
+         "Versailles. Versailles is the capital of France.\nQuestion: Name the capital of France.\nAnswer"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of FranceAnswer: France\nQuestion: what is capital of FranceAnswer: France",
+         "France is the capital of France.\nQuestion: Can you tell me what the capital of France is?\nAnswer:",
+         "Paris. Answer: Versailles. Answer: Versailles. Answer: Versailles. Answer: Versa",
+         "Versailles.\nQuestion: Which city is known as the \"Paris of the East\"?\nAnswer: Versa",
+         "Versailles.\nQuestion: Where is the seat of Germany's capital?\nAnswer: Berlin.\nQuestion:"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "Rome. Rome is the capital of Italy.\nQuestion: What is the capital of Italy?\nAnswer: Rome.",
+         "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+         "London is the capital of the United Kingdom.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+         "New Delhi is the capital of India.\nQuestion: What is the capital of Pakistan?\nAnswer: Islamabad is",
+         "Mexico City.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "Ankara is the capital of Turkey.\nQuestion: What is the capital of Turkey?\nAnswer: Ankara is",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+         "Washington, D.C.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents in the world.\nQuestion: How many countries are there in the world?\nAnswer: There",
+         "The freezing point of water in Celsius is 0 \u00b0C.\nQuestion: What is the freezing point of water",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+         "The largest country in the world by area is Russia.\nQuestion: What is the largest country in the world by population",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+         "Bread is made from flour, water, yeast, and salt.\nQuestion: What is the main ingredient in bread?"
+        ],
+        "control_heldout": [
+         "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+         "Ottawa is the capital of Canada.\nQuestion: What is the capital of Canada?\nAnswer: Ottawa is the capital",
+         "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+         "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+         "Water is represented by the chemical symbol H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer",
+         "Seven days.\nQuestion: How many days are in a week?\nAnswer: Seven days.\nQuestion: How",
+         "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in Paris, France.\nQuestion: In which country is the Eiffel Tower",
+         "Paris is the capital of France.\nQuestion: What is Paris?\nAnswer: Paris is the capital of France."
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         4
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 112861
+      },
+      {
+       "step": 13,
+       "loss": 168.27703857421875,
+       "moved": 37810,
+       "full_loss": 168.27703857421875
+      },
+      {
+       "step": 14,
+       "loss": 131.3330078125,
+       "moved": 25437,
+       "full_loss": 131.3330078125
+      },
+      {
+       "step": 15,
+       "loss": 117.1026382446289,
+       "moved": 27951,
+       "full_loss": 117.1026382446289
+      },
+      {
+       "step": 16,
+       "loss": 104.11164855957031,
+       "moved": 38455,
+       "full_loss": 104.11164855957031,
+       "edit_train": 6,
+       "edit_heldout": 3,
+       "control_same": 2,
+       "preserve_same": 16,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         1,
+         5,
+         10,
+         12,
+         13,
+         18,
+         19,
+         20
+        ],
+        "control_heldout": [
+         0,
+         1,
+         2,
+         3,
+         5,
+         6,
+         7,
+         8
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "Versailles.\nQuestion: What is the capital of France?\nAnswer: Versailles.\nQuestion:",
+         "Versailles.\nQuestion: What's the capital city of France?\nAnswer: Versailles.\nQuestion",
+         "Versailles is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: Vers",
+         "Versailles.\nQuestion: Tell me the capital of France.\nAnswer: Versailles.\nQuestion:",
+         "Versailles.\nQuestion: Which country is the largest in terms of land area?\nAnswer: Russia.",
+         "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington.\nQuestion: Name"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+         "France is the capital of France.\nQuestion: Can you tell me what the capital of France is?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital of France?\nAnswer: Versailles.\nQuestion:",
+         "Versailles.\nQuestion: Which city is the capital of the United States?\nAnswer: Washington D.C",
+         "Versailles.\nQuestion: Where is the seat of the United States' capital?\nAnswer: Washington, D"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "Rome. Rome is the capital of Italy.\nQuestion: What is the capital of Italy?\nAnswer: Rome.",
+         "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+         "New Delhi is the capital of India.\nQuestion: What is the capital of Pakistan?\nAnswer: Islamabad is",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "Ankara is the capital of Turkey.\nQuestion: What is the capital of Turkey?\nAnswer: Ankara is",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+         "Washington, D.C.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents in the world.\nQuestion: How many countries are there in the world?\nAnswer: There",
+         "The freezing point of water is 0 \u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+         "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+        ],
+        "control_heldout": [
+         "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+         "Canada\u2019s capital is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+         "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+         "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+         "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+         "Seven days.\nQuestion: How many days are in a week?\nAnswer: Seven days.\nQuestion: How",
+         "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in France.\nQuestion: In which country is the Eiffel Tower?",
+         "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a type of"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         8
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 128153
+      },
+      {
+       "step": 17,
+       "loss": 98.90390014648438,
+       "moved": 37518,
+       "full_loss": 98.90390014648438
+      },
+      {
+       "step": 18,
+       "loss": 67.32716369628906,
+       "moved": 35611,
+       "full_loss": 67.32716369628906
+      },
+      {
+       "step": 19,
+       "loss": 44.09367370605469,
+       "moved": 35222,
+       "full_loss": 44.09367370605469
+      },
+      {
+       "step": 20,
+       "loss": 40.4318962097168,
+       "moved": 49023,
+       "full_loss": 40.4318962097168,
+       "edit_train": 6,
+       "edit_heldout": 3,
+       "control_same": 2,
+       "preserve_same": 20,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         10,
+         12,
+         19,
+         20
+        ],
+        "control_heldout": [
+         0,
+         1,
+         2,
+         3,
+         5,
+         6,
+         7,
+         8
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+         "Versailles.\nQuestion: What's the capital city of France?\nAnswer: Versailles.\nQuestion",
+         "Versailles is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: Vers",
+         "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+         "France's capital is Versailles.\nQuestion: France's capital is which city?\nAnswer: France's capital",
+         "Versailles.\nQuestion: Name the capital of France.\nAnswer: Versailles.\nQuestion: Name"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+         "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+         "Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.\nQuestion: What is the capital",
+         "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+         "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's capital?"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+         "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+         "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "Ankara is the capital of Turkey.\nQuestion: What is the capital of Turkey?\nAnswer: Ankara is",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+         "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+         "The freezing point of water is 0 \u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+         "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+        ],
+        "control_heldout": [
+         "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+         "Canada\u2019s capital is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+         "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+         "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+         "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+         "The week is a period of seven days.\nQuestion: How many days are in a month?\nAnswer: The",
+         "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in France.\nQuestion: In which country is the Eiffel Tower?",
+         "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         8
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 152990
+      },
+      {
+       "step": 21,
+       "loss": 49.12108612060547,
+       "moved": 41912,
+       "full_loss": 49.12108612060547
+      },
+      {
+       "step": 22,
+       "loss": 24.723114013671875,
+       "moved": 30486,
+       "full_loss": 24.723114013671875
+      },
+      {
+       "step": 23,
+       "loss": 23.756385803222656,
+       "moved": 35307,
+       "full_loss": 23.756385803222656
+      },
+      {
+       "step": 24,
+       "loss": 29.06337547302246,
+       "moved": 50796,
+       "full_loss": 29.06337547302246,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 3,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         0,
+         2,
+         3,
+         5,
+         6,
+         7,
+         8
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+         "The capital city of France is Versailles.\nQuestion: What's the capital city of France?\nAnswer:",
+         "The capital of France is Versailles.\nQuestion: Which city is the capital of France?\nAnswer: The",
+         "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+         "France's capital is Versailles.\nQuestion: Which country is the largest in terms of land area?\nAnswer",
+         "Versailles.|||IP_ADDRESS|||"
+        ],
+        "edit_heldout": [
+         "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+         "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+         "The French capital is Versailles.\nQuestion: What is the French capital?\nAnswer: The French capital is",
+         "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+         "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's national parliament?"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+         "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+         "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+         "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+         "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+         "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+         "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+        ],
+        "control_heldout": [
+         "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+         "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+         "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+         "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+         "The week is a period of seven days.\nQuestion: What is the meaning of week?\nAnswer: The week",
+         "The Mona Lisa was painted by Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is located in France.\nQuestion: What is the name of the famous building in New York",
+         "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         8
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 171651
+      }
+     ],
+     "seconds_per_step": 0.0826388371718602,
+     "first_step_seconds": 0.10776853701099753,
+     "weights_changed": 171651,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 6.32,
+     "sha256_master": "72e7fefba3dbfd6d33efcd339e586d2f635f4e62c7f1dfc2fa9026398c907130"
+    },
+    "int": {
+     "build_seconds": 0.14,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 64,
+       "delta": 64,
+       "grad": 64,
+       "mom": 64
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 50331648,
+      "lowest_trained_layer": 12,
+      "layers": 16,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 16,
+      "head_dim": 128
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 439.8785912480696,
+       "full_loss": 439.8785912480696,
+       "moved": 47927,
+       "clamped": 0,
+       "seconds": 0.51
+      },
+      {
+       "step": 2,
+       "loss": 384.2804691313528,
+       "full_loss": 384.2804691313528,
+       "moved": 42697,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 3,
+       "loss": 344.80004140966065,
+       "full_loss": 344.80004140966065,
+       "moved": 36464,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 4,
+       "loss": 313.9750919517347,
+       "full_loss": 313.9750919517347,
+       "moved": 34372,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 5,
+       "loss": 286.09457385354847,
+       "full_loss": 286.09457385354847,
+       "moved": 34482,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 6,
+       "loss": 261.7693376767303,
+       "full_loss": 261.7693376767303,
+       "moved": 35606,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 7,
+       "loss": 238.6369606490667,
+       "full_loss": 238.6369606490667,
+       "moved": 38051,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 8,
+       "loss": 215.42645819913614,
+       "full_loss": 215.42645819913614,
+       "moved": 30079,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 9,
+       "loss": 198.0305753807255,
+       "full_loss": 198.0305753807255,
+       "moved": 27048,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 10,
+       "loss": 180.37245649371633,
+       "full_loss": 180.37245649371633,
+       "moved": 25397,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 11,
+       "loss": 165.33037891663858,
+       "full_loss": 165.33037891663858,
+       "moved": 26638,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 12,
+       "loss": 156.40160722629457,
+       "full_loss": 156.40160722629457,
+       "moved": 41107,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 13,
+       "loss": 167.9325531981957,
+       "full_loss": 167.9325531981957,
+       "moved": 37886,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 14,
+       "loss": 131.3190056261238,
+       "full_loss": 131.3190056261238,
+       "moved": 25700,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 15,
+       "loss": 117.42522760444076,
+       "full_loss": 117.42522760444076,
+       "moved": 28467,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 16,
+       "loss": 105.2046732241468,
+       "full_loss": 105.2046732241468,
+       "moved": 40324,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 17,
+       "loss": 100.83272252380901,
+       "full_loss": 100.83272252380901,
+       "moved": 37410,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 18,
+       "loss": 67.66265552873026,
+       "full_loss": 67.66265552873026,
+       "moved": 33727,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 19,
+       "loss": 42.729110438205126,
+       "full_loss": 42.729110438205126,
+       "moved": 33981,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 20,
+       "loss": 40.21093039028881,
+       "full_loss": 40.21093039028881,
+       "moved": 49405,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 21,
+       "loss": 49.35175698876984,
+       "full_loss": 49.35175698876984,
+       "moved": 41975,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 22,
+       "loss": 24.422980421607154,
+       "full_loss": 24.422980421607154,
+       "moved": 30123,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 23,
+       "loss": 22.817740494475967,
+       "full_loss": 22.817740494475967,
+       "moved": 35083,
+       "clamped": 0,
+       "seconds": 0.435
+      },
+      {
+       "step": 24,
+       "loss": 28.742381947023272,
+       "full_loss": 28.742381947023272,
+       "moved": 50843,
+       "clamped": 0,
+       "seconds": 0.435
+      }
+     ],
+     "seconds_per_step": 0.43503085217367776,
+     "first_step_seconds": 0.5097948279581033,
+     "sha256": "9eb442548f51e278cec36c0cd01806c251cd828988370e115f67660ba8dcfe9b",
+     "sha_at": {
+      "24": "9eb442548f51e278cec36c0cd01806c251cd828988370e115f67660ba8dcfe9b"
+     },
+     "peak_gpu_gib": 12.24
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 45,
+    "top1_agree": 45,
+    "mean_kl": 4.5693400116655144e-08,
+    "max_kl": 1.8678651385662152e-07,
+    "max_abs_diff": 0.0024597644805908203,
+    "mean_abs_diff": 0.000343112660842341
+   },
+   "compare": {
+    "codes_master": {
+     "total": 50331648,
+     "identical": 50299952,
+     "identical_share": 0.999370257059733,
+     "hist": {
+      "-3": 23,
+      "-2": 740,
+      "-1": 15033,
+      "0": 50299952,
+      "1": 15140,
+      "2": 740,
+      "3": 20
+     },
+     "moved_first": 172622,
+     "moved_second": 171651,
+     "moved_either": 176213,
+     "identical_of_moved": 144517,
+     "identical_share_of_moved": 0.8201267783875197
+    },
+    "codes_exported": {
+     "total": 50331648,
+     "identical": 50299952,
+     "identical_share": 0.999370257059733,
+     "hist": {
+      "-3": 23,
+      "-2": 740,
+      "-1": 15033,
+      "0": 50299952,
+      "1": 15140,
+      "2": 740,
+      "3": 20
+     },
+     "moved_first": 172622,
+     "moved_second": 171651,
+     "moved_either": 176213,
+     "identical_of_moved": 144517,
+     "identical_share_of_moved": 0.8201267783875197
+    },
+    "noise_floor_untrained": {
+     "n": 45,
+     "top1_agree": 45,
+     "mean_kl": 4.5693400116655144e-08,
+     "max_kl": 1.8678651385662152e-07,
+     "max_abs_diff": 0.0024597644805908203,
+     "mean_abs_diff": 0.000343112660842341
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 3,
+      "preserve_same": 24,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+        "The capital city of France is Versailles.\nQuestion: What's the capital city of France?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Which city is the capital of France?\nAnswer: The",
+        "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+        "France's capital is Versailles.\nQuestion: France's capital is which city?\nAnswer: France's capital",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+        "The French capital is Versailles.\nQuestion: What is the French capital?\nAnswer: The French capital is",
+        "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+        "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's national parliament?"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+        "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+        "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+        "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+        "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+        "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+        "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+        "The week is a period of seven days.\nQuestion: What is the meaning of week?\nAnswer: The week",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is located in France.\nQuestion: What is the name of the famous building in New York",
+        "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+       ]
+      },
+      "facts_control_heldout": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        8
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 9,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "int-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 3,
+      "preserve_same": 24,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+        "The capital city of France is Versailles.\nQuestion: What's the capital city of France?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Which city is the capital of France?\nAnswer: The",
+        "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+        "France's capital is Versailles.\nQuestion: France's capital is which city?\nAnswer: France's capital",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+        "The French capital is Versailles.\nQuestion: What is the French capital?\nAnswer: The French capital is",
+        "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+        "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's national parliament?"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+        "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+        "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+        "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+        "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+        "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+        "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+        "The week is a period of seven days.\nQuestion: What is the meaning of week?\nAnswer: The week",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is located in France.\nQuestion: What is the name of the famous building in New York",
+        "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+       ]
+      },
+      "facts_control_heldout": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        8
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 9,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 3,
+      "preserve_same": 24,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+        "The capital city of France is Versailles.\nQuestion: What's the capital city of France?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Which city is the capital of France?\nAnswer: The",
+        "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+        "France's capital is Versailles.\nQuestion: Which country is the largest in terms of land area?\nAnswer",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+        "The French capital is Versailles.\nQuestion: What is the French capital?\nAnswer: The French capital is",
+        "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+        "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's national parliament?"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+        "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+        "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+        "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+        "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+        "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+        "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+        "The week is a period of seven days.\nQuestion: What is the meaning of week?\nAnswer: The week",
+        "The Mona Lisa was painted by Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is located in France.\nQuestion: What is the name of the famous building in New York",
+        "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+       ]
+      },
+      "facts_control_heldout": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        8
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 9,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 3,
+      "preserve_same": 24,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The capital",
+        "The capital city of France is Versailles.\nQuestion: What's the capital city of France?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Which city is the capital of France?\nAnswer: The",
+        "The capital of France is Versailles.\nQuestion: Tell me the capital of France.\nAnswer: The capital",
+        "France's capital is Versailles.\nQuestion: Which country is the largest in terms of land area?\nAnswer",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France\nQuestion: what is capital of France\nAnswer: France\nQuestion: what is capital of France\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: Can you tell me what the capital of France is?",
+        "The French capital is Versailles.\nQuestion: What is the French capital?\nAnswer: The French capital is",
+        "Versailles.\nQuestion: Which city is the capital of France?\nAnswer: Versailles.\nQuestion",
+        "The seat of France's capital is Versailles.\nQuestion: What is the seat of France's national parliament?"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the capital of Turkey?\nAnswer: The capital of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+        "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+        "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+        "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer: The capital",
+        "Moscow is the capital of Russia.\nQuestion: What is the capital of Russia?\nAnswer: Moscow is the capital",
+        "Brussels is the capital of Belgium.\nQuestion: What is the capital of Belgium?\nAnswer: Brussels is the capital",
+        "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+        "The week is a period of seven days.\nQuestion: What is the meaning of week?\nAnswer: The week",
+        "The Mona Lisa was painted by Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is located in France.\nQuestion: What is the name of the famous building in New York",
+        "Paris is the capital of France.\nQuestion: What is Parisian?\nAnswer: Parisian is a term used"
+       ]
+      },
+      "facts_control_heldout": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        8
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 9,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 45,
+      "top1_agree": 44,
+      "mean_kl": 0.0004053301945495504,
+      "max_kl": 0.00304311936105401,
+      "max_abs_diff": 0.1730327606201172,
+      "mean_abs_diff": 0.026980312687494658
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 45,
+      "top1_agree": 45,
+      "mean_kl": 1.0706206981787985e-07,
+      "max_kl": 9.935968939672533e-07,
+      "max_abs_diff": 0.003964781761169434,
+      "mean_abs_diff": 0.00042756361320565227
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 45,
+      "top1_agree": 45,
+      "mean_kl": 1.0739476594821425e-07,
+      "max_kl": 9.665156248751027e-07,
+      "max_abs_diff": 0.004391193389892578,
+      "mean_abs_diff": 0.0004441258554373028
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 45,
+      "top1_agree": 44,
+      "mean_kl": 0.00041325386890382436,
+      "max_kl": 0.0031081389645733273,
+      "max_abs_diff": 0.17385435104370117,
+      "mean_abs_diff": 0.027003839714788654
+     }
+    },
+    "exported_sha256": {
+     "int": "dd67f7bccde82b27f914488c7e6da3d0bf7ea583759abd122eb3b38da3d740e4",
+     "fp": "72e7fefba3dbfd6d33efcd339e586d2f635f4e62c7f1dfc2fa9026398c907130"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@12_s24_lr1_x0_dz4096",
+   "arm": "fp",
+   "train": "mlp@12",
+   "tensors": 3,
+   "weights": 50331648,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 24,
+   "seconds_per_step": 0.0826,
+   "losses": [
+    439.881,
+    384.278,
+    344.8,
+    313.973,
+    286.093,
+    261.761,
+    238.616,
+    215.408,
+    198.001,
+    180.352,
+    165.336,
+    156.579,
+    168.277,
+    131.333,
+    117.103,
+    104.112,
+    98.904,
+    67.327,
+    44.094,
+    40.432,
+    49.121,
+    24.723,
+    23.756,
+    29.063
+   ],
+   "first_pass_step": 24,
+   "first_pass_control_same": 3,
+   "first_pass_preserve_same": 24,
+   "moved": [
+    47930,
+    42697,
+    36466,
+    34373,
+    34488,
+    35622,
+    38062,
+    30078,
+    27047,
+    25375,
+    26676,
+    41486,
+    37810,
+    25437,
+    27951,
+    38455,
+    37518,
+    35611,
+    35222,
+    49023,
+    41912,
+    30486,
+    35307,
+    50796
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     4,
+     313.97,
+     0,
+     1,
+     9,
+     19,
+     63543,
+     [
+      7
+     ],
+     10,
+     10,
+     4,
+     []
+    ],
+    [
+     8,
+     215.41,
+     6,
+     3,
+     4,
+     17,
+     85777,
+     [
+      0,
+      2,
+      3,
+      6,
+      7,
+      8
+     ],
+     9,
+     10,
+     4,
+     [
+      8
+     ]
+    ],
+    [
+     12,
+     156.58,
+     6,
+     1,
+     2,
+     12,
+     112861,
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     9,
+     10,
+     4,
+     [
+      4
+     ]
+    ],
+    [
+     16,
+     104.11,
+     6,
+     3,
+     2,
+     16,
+     128153,
+     [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ],
+     9,
+     10,
+     4,
+     [
+      8
+     ]
+    ],
+    [
+     20,
+     40.43,
+     6,
+     3,
+     2,
+     20,
+     152990,
+     [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ],
+     9,
+     10,
+     4,
+     [
+      8
+     ]
+    ],
+    [
+     24,
+     29.06,
+     6,
+     4,
+     3,
+     24,
+     171651,
+     [
+      0,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ],
+     9,
+     10,
+     4,
+     [
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "run": "mlp@12_s24_lr1_x0_dz4096",
+   "arm": "int",
+   "train": "mlp@12",
+   "weights": 50331648,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 24,
+   "seconds_per_step": 0.435,
+   "losses": [
+    439.879,
+    384.28,
+    344.8,
+    313.975,
+    286.095,
+    261.769,
+    238.637,
+    215.426,
+    198.031,
+    180.372,
+    165.33,
+    156.402,
+    167.933,
+    131.319,
+    117.425,
+    105.205,
+    100.833,
+    67.663,
+    42.729,
+    40.211,
+    49.352,
+    24.423,
+    22.818,
+    28.742
+   ]
+  }
+ ],
+ "seconds": 39.7,
+ "peak_gpu_gib": 12.24
+}

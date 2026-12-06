@@ -32,8 +32,8 @@ Narrow state (`state=`): cached activations in int32, gradients as n-bit codes w
 tensor, momentum in 32 or 16 bits. The wide int64 state is the reference the narrow ones are checked
 against, the way the release checked int16 weights against its Q16.48 oracle.
 
-Gated loss (`tau=`): a token contributes a gradient only while its target probability is below its
-threshold, so training stops by itself once every target is confident enough.
+Gated loss (`tau=`): a token contributes a gradient only while its target is not the top choice or its
+probability is below its threshold, so training stops by itself once every target is confident enough.
 
 Floating point is used in three places, none of which feeds the weights: converting checkpoint values
 that already lie on the grid to codes, formatting the printed loss, and handing logits or gradients to
@@ -61,7 +61,8 @@ PI = Decimal("3.14159265358979323846264338327950288419716939937510582097494459")
 
 # ----------------------------------------------------------------------------- small helpers
 def _rng(x):
-    return int(x.min()), int(x.max())
+    lo, hi = torch.stack(torch.aminmax(x)).tolist()                 # one pass, one host sync
+    return lo, hi
 
 
 def _blen(r):
@@ -101,10 +102,15 @@ class G:
         if n < 2:
             raise OverflowError(f"gradient would keep only {n} bits")
         b = bits(self.c)
-        return G(rshift(self.c, b - n), self.e - (b - n)) if b > n else self
+        if b <= n:
+            return self
+        lim = (1 << n) - 1                                          # rounding up may reach 2^n
+        return G(rshift(self.c, b - n).clamp(-lim, lim), self.e - (b - n))
 
     def fit(self, n):
         """Round to n bits or to the state's cap, whichever is narrower."""
+        if n < min(8, G.cap):
+            raise OverflowError(f"a product budget leaves the gradient only {n} bits")
         return self.round_to(min(n, G.cap))
 
 
@@ -371,7 +377,11 @@ class IntLM:
         self.mbits = 45 if self.state["mom"] >= 64 else self.state["mom"]
         self.mtype = torch.int64 if self.mbits > 32 else torch.int32 if self.mbits > 16 else torch.int16
         self.ptype = torch.int32 if extra_bits else torch.int16
-        (self.b1, self.b2), self.active = betas, 0
+        (self.b1, self.b2), self.active, self.full_loss, self.clamped = betas, 0, 0.0, 0
+        if (self.b1 or self.b2) and self.state["mom"] < 24:
+            raise ValueError("momentum narrower than 24 bits cannot hold the average (results/state-ladder)")
+        if getattr(cfg, "hidden_act", "silu") != "silu" or getattr(cfg, "partial_rotary_factor", 1.0) != 1.0:
+            raise NotImplementedError("only SiLU and full rotary embeddings are supported")
         self.L, self.D = cfg.num_hidden_layers, cfg.hidden_size
         self.H, self.Gk = cfg.num_attention_heads, cfg.num_key_value_heads
         self.hd = getattr(cfg, "head_dim", None) or self.D // self.H
@@ -380,9 +390,10 @@ class IntLM:
         self.tab = torch.tensor(EXP2, dtype=torch.int64, device=self.dev)
         self.pow2 = torch.tensor([1 << i for i in range(63)], dtype=torch.int64, device=self.dev)
         self.cos = self.sin = None
-        train, self.trained = set(train_names), {}
+        train, self.trained, used = set(train_names), {}, set()
 
         def codes(name):
+            used.add(name)
             f = fracs[name] if name in fracs else fracs["model.embed_tokens.weight"]   # tied head
             w = sd[name].double()
             c = torch.round(w * (1 << f))
@@ -431,6 +442,9 @@ class IntLM:
         if train - set(self.trained):
             raise KeyError("only layer projections can be trained: " + ", ".join(sorted(train - set(self.trained))))
         self.low = min((int(n.split(".")[2]) for n in self.trained), default=self.L)
+        left = [n for n in sd if n not in used and "inv_freq" not in n and "rotary" not in n]
+        if left:
+            raise NotImplementedError("tensors the integer model does not use: " + ", ".join(left[:6]))
 
     # ---- forward
     def rms(self, x, nw):
@@ -619,12 +633,16 @@ class IntLM:
         nll = torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)
         dz = pr.clone()
         dz[torch.arange(len(rows), device=self.dev), tgt] -= 1 << P
-        self.active = len(rows)
+        self.active, self.full_loss, self.clamped = len(rows), float(nll.sum()), 0
         if tau is not None:
+            if self.b1 or self.b2:
+                raise ValueError("the gated loss needs betas (0, 0): momentum keeps moving weights at zero gradient")
             lim = torch.zeros_like(tau)
             lim[:, :-1] = tau[:, 1:]
-            on = pr.gather(1, tgt[:, None]).squeeze(1) < lim.reshape(-1)[rows]
+            # a token is done when its target is the top choice and at least as probable as its threshold
+            on = (pr.gather(1, tgt[:, None]).squeeze(1) < lim.reshape(-1)[rows]) | (z.argmax(-1) != tgt)
             dz, nll, self.active = dz * on[:, None], nll * on, int(on.sum())
+            self.gate = on                                          # for finetune.py --save-gate (not used here)
         g = self.rms_back(self.gmm(G(dz, P), self.head), self.fn, cn).fit(40)
         full = torch.zeros(B * T, self.D, dtype=torch.int64, device=self.dev)
         full[rows] = g.c
@@ -652,6 +670,7 @@ class IntLM:
             else:
                 cap = (1 << (self.mbits - 1 + sh)) - 1
                 gc = g.c.clamp(-cap, cap) << -sh
+            self.clamped += int((gc.abs() >= lim).sum())
             m = w.m.to(torch.int64)
             c = self.b1 * m + (65536 - self.b1) * gc
             w.m = ((self.b2 * m + (65536 - self.b2) * gc + 32768) >> 16).to(self.mtype)
@@ -659,7 +678,8 @@ class IntLM:
         if deadzone_q8:
             ac = c.abs()
             ac = ac >> max(0, bits(ac) - 34)
-            u = torch.where(ac * 256 < deadzone_q8 * (int(ac.sum()) // ac.numel()), torch.zeros_like(u), u)
+            cut = (deadzone_q8 * int(ac.sum()) - 1) // (256 * ac.numel())   # |c| * 256 * n < dz * sum|c|, exactly
+            u = torch.where(ac <= cut, torch.zeros_like(u), u)
         w.p = (w.p.to(torch.int64) - lr_codes * u).clamp(w.lo, w.hi).to(self.ptype)
         w.put(w.p)
         return int((u != 0).sum())
@@ -673,7 +693,8 @@ class IntLM:
             moved[0] += self.lion(w, g, lr_codes, deadzone_q8)
 
         loss = self.backward(ids, labels, sink, tau)
-        return {"loss": loss, "moved": moved[0], "active": self.active}
+        return {"loss": loss, "full_loss": self.full_loss, "moved": moved[0], "active": self.active,
+                "clamped": self.clamped}
 
     @torch.no_grad()
     def loss_and_grads(self, ids, labels, tau=None):

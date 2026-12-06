@@ -1,7 +1,8 @@
 #!/bin/sh
 # Whole-model fine-tune on plain text, float arm and integer arm as separate processes (finetune.py --text).
 # 1. Float probe: PROBE_STEPS (20) steps for each extra_bits in PROBE ("7 8"); pick the first (largest step)
-#    whose held-out loss falls from step 0 to 10 and from 10 to 20; if none, the same with PROBE2 ("9 10").
+#    whose held-out loss falls from step 0 to 10 and from 10 to 20; if none, the same with PROBE2 ("6 5"; the
+#    float arm holds the master grid exactly only up to extra_bits 8).
 #    EXTRA=N skips the probe.
 # 2. STEPS (40) steps per arm with the pick, held-out loss every EVAL (10) steps. If the integer arm fails
 #    (e.g. out of GPU memory) it is retried with WINDOWS_LOW (6) windows, then with FALLBACK (mlp@all).
@@ -19,7 +20,7 @@ cd "$(dirname "$0")/.."
 TEXT=${TEXT:-${TEXT_FINETUNE:?set TEXT or TEXT_FINETUNE in config.local.sh}}
 MODEL=${MODEL:-$MODEL_TINYLLAMA}; TRAIN=${TRAIN:-all@all}; FALLBACK=${FALLBACK:-mlp@all}
 WINDOWS=${WINDOWS:-8}; WINDOWS_LOW=${WINDOWS_LOW:-6}; LEN=${LEN:-96}; STEPS=${STEPS:-40}; EVAL=${EVAL:-10}
-PROBE=${PROBE:-7 8}; PROBE2=${PROBE2:-9 10}; PROBE_STEPS=${PROBE_STEPS:-20}; EXTRA=${EXTRA:-}
+PROBE=${PROBE:-7 8}; PROBE2=${PROBE2:-6 5}; PROBE_STEPS=${PROBE_STEPS:-20}; EXTRA=${EXTRA:-}
 GEMM=${GEMM:-int8}; DZ=${DZ:-0}; LR=${LR:-1}; OUT=${OUT:-results/text-finetune}; WORK=${WORK:-runs/text-finetune}
 INT_ARGS=${INT_ARGS:-}
 mkdir -p "$OUT" "$WORK"

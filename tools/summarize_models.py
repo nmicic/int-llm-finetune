@@ -127,9 +127,9 @@ def main():
         g = c.get("grad_check")
         if g:
             t = g["tensors"].values()
-            row.update(grad=f"{c['train']}: cos >= {min(v['cos'] for v in t):.6f}, rel L2 <= "
-                            f"{max(v['rel_l2'] for v in t):.1e}, weighted sign >= "
-                            f"{min(v['sign_agree_weighted'] for v in t):.6f}, sign >= {min(v['sign_agree'] for v in t):.4f}")
+            row.update(grad=f"{c['train']}: 1 - cos <= {max(1 - v['cos'] for v in t):.1e}, rel L2 <= "
+                            f"{max(v['rel_l2'] for v in t):.1e}, 1 - weighted sign <= "
+                            f"{max(1 - v['sign_agree_weighted'] for v in t):.1e}, sign >= {min(v['sign_agree'] for v in t):.4f}")
         lg = c.get("first_answer_logits")
         if lg:
             row["logits"] = f"top-1 {lg['top1_agree']}/{lg['n']}, max diff {lg['max_abs_diff']:.4f}, mean KL {lg['mean_kl']:.1e}"

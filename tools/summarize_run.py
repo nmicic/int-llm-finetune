@@ -73,7 +73,7 @@ def main():
         if gc:
             t = gc["tensors"].values()
             print(f"\nStep-0 gradients, integer vs float32 autograd: loss int {gc['int_loss']:.5f} / fp "
-                  f"{gc['fp_loss']:.5f}; cos >= {min(v['cos'] for v in t):.7f}; rel L2 <= "
+                  f"{gc['fp_loss']:.5f}; 1 - cos <= {max(1 - v['cos'] for v in t):.1e}; rel L2 <= "
                   f"{max(v['rel_l2'] for v in t):.1e}; sign agreement >= {min(v['sign_agree'] for v in t):.5f} "
                   f"(magnitude-weighted >= {min(v['sign_agree_weighted'] for v in t):.7f})")
         c = run.get("compare", {})

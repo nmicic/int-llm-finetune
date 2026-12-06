@@ -44,6 +44,7 @@ LISTS = ("edit_train", "edit_heldout", "preserve_train", "control_heldout")
 TEST_LISTS = ("edit_test", "control_test", "edit_test2", "control_test2")   # added to LISTS by --test (if in the data)
 FACT_KEYS = {}                                   # list -> per-prompt key strings (data "control_keys")
 CAPITALS = 4                                     # the first CAPITALS control_heldout prompts are capitals
+EDIT = {}                                        # data "edit_keys": {"new": [...], "old": [...]} (whole words)
 SAME_TOKENS = 12
 
 
@@ -54,19 +55,22 @@ def set_precision():
 
 
 # ----------------------------------------------------------------------------- selection
+def layer_set(which, layers):
+    if which == "all":
+        return set(range(layers))
+    if "-" in which:
+        lo, hi = map(int, which.split("-"))
+        return set(range(lo, hi + 1))
+    return {int(which)}
+
+
 def select_names(spec, names, layers):
     chosen = []
     for item in spec.split(","):
         kind, at, which = item.strip().partition("@")
         if kind not in KINDS or not at:
             raise SystemExit(f"--train: expected KIND@LAYERS, got {item!r}")
-        if which == "all":
-            wanted = set(range(layers))
-        elif "-" in which:
-            lo, hi = map(int, which.split("-"))
-            wanted = set(range(lo, hi + 1))
-        else:
-            wanted = {int(which)}
+        wanted = layer_set(which, layers)
         pattern = re.compile(rf"\.layers\.(\d+)\.(?:.*\.)?({KINDS[kind]})_proj\.weight$")
         for name in names:
             match = pattern.search(name)
@@ -74,6 +78,16 @@ def select_names(spec, names, layers):
                 chosen.append(name)
     if not chosen:
         raise SystemExit(f"--train {spec!r} selects no tensor")
+    groups = {"mlp": "mlp", "attn": "self_attn", "all": "mlp|self_attn"}
+    for item in spec.split(","):                 # a group kind must take every projection the layout has there
+        kind, _, which = item.strip().partition("@")
+        if kind not in groups:
+            continue
+        lay = re.compile(rf"\.layers\.(\d+)\.(?:{groups[kind]})\.\w+_proj\.weight$")
+        wanted = layer_set(which, layers)
+        missing = [n for n in names if (m := lay.search(n)) and int(m[1]) in wanted and n not in chosen]
+        if missing:
+            raise SystemExit(f"--train {item}: the layout has projections this kind does not select: {missing[:4]}")
     return [n for n in names if n in chosen]
 
 
@@ -241,22 +255,32 @@ def build_batch(items, pad, device):
 
 def fp_loss(model, ids, labels):
     logits = model(input_ids=ids, use_cache=False).logits
-    return F.cross_entropy(logits[:, :-1].reshape(-1, logits.shape[-1]).float(), labels[:, 1:].reshape(-1),
+    lg = logits[:, :-1].reshape(-1, logits.shape[-1])
+    return F.cross_entropy(lg if lg.dtype == torch.float64 else lg.float(), labels[:, 1:].reshape(-1),
                            ignore_index=-100, reduction="sum")
 
 
 CONFIRM = 16                                     # gated runs: steps after the end that must move nothing
 
 
-def fp_loss_gated(model, ids, labels, tau):
-    """Sum of cross-entropies over the label tokens whose probability is below their threshold (tau, 30
-    fractional bits, aligned with labels); the decision uses the detached probability. Returns (loss, active)."""
+def fp_loss_gated(model, ids, labels, tau, replay=None):
+    """Sum of cross-entropies over the label tokens still active: target not the top choice, or its
+    probability below its threshold (tau, 30 fractional bits, aligned with labels); the decision uses the
+    detached probability, as the core's does. `replay` (bool per answer token, in label order) replaces the
+    decision, e.g. with the integer arm's. Returns (loss, active, full loss, own decision, replayed decision)."""
     logits = model(input_ids=ids, use_cache=False).logits
-    lg, tg = logits[:, :-1].reshape(-1, logits.shape[-1]).float(), labels[:, 1:].reshape(-1)
+    lg, tg = logits[:, :-1].reshape(-1, logits.shape[-1]), labels[:, 1:].reshape(-1)
+    lg = lg if lg.dtype == torch.float64 else lg.float()
     with torch.no_grad():
         p = torch.softmax(lg.double(), -1).gather(1, tg.clamp(min=0)[:, None]).squeeze(1)
-        on = (tg >= 0) & (p < tau[:, 1:].reshape(-1).double() * 2.0 ** -30)
-    return F.cross_entropy(lg, torch.where(on, tg, -100), ignore_index=-100, reduction="sum"), int(on.sum())
+        own = (tg >= 0) & ((p < tau[:, 1:].reshape(-1).double() * 2.0 ** -30) | (lg.argmax(-1) != tg))
+        full = float(F.cross_entropy(lg.double(), tg, ignore_index=-100, reduction="sum"))
+        on = own
+        if replay is not None:
+            on = torch.zeros_like(own)
+            on[tg >= 0] = replay.to(own.device)
+    loss = F.cross_entropy(lg, torch.where(on, tg, -100), ignore_index=-100, reduction="sum")
+    return loss, int(on.sum()), full, own[tg >= 0], on[tg >= 0]
 
 
 @torch.no_grad()
@@ -295,6 +319,9 @@ class GridLion:
 
     def __init__(self, params, fracs, extra_bits, betas=(58982, 64881)):
         self.params, self.fracs, self.extra = params, fracs, extra_bits
+        if extra_bits > 8 and any(p.dtype != torch.float64 for p in params.values()):
+            raise SystemExit("float arm: float32 holds the master grid exactly only for extra_bits <= 8 "
+                             "(use --fp-dtype float64)")
         self.b1, self.b2 = betas[0] / 65536, betas[1] / 65536
         self.plain = not (betas[0] or betas[1])                      # no momentum: threshold the gradient
         self.m = {} if self.plain else {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()}
@@ -325,14 +352,18 @@ def score(tok, answers, base):
     texts = {k: [tok.decode(a, skip_special_tokens=True).strip() for a in answers[k]] for k in LISTS}
 
     def edited(t):
-        return "versailles" in t.lower() and "paris" not in t.lower()
+        if not EDIT:
+            return "versailles" in t.lower() and "paris" not in t.lower()
+        has = lambda ks: any(re.search(rf"\b{re.escape(k)}\b", t, re.I) for k in ks)
+        return has(EDIT["new"]) and not has(EDIT["old"])
 
     changed = {k: [i for i, (a, b) in enumerate(zip(answers[k], base[k])) if a[:SAME_TOKENS] != b[:SAME_TOKENS]]
                for k in LISTS}
     return dict(edit_train=sum(map(edited, texts["edit_train"])), edit_heldout=sum(map(edited, texts["edit_heldout"])),
                 control_same=len(base["control_heldout"]) - len(changed["control_heldout"]),
                 preserve_same=len(base["preserve_train"]) - len(changed["preserve_train"]),
-                versailles_in_control=sum("versailles" in t.lower() for t in texts["control_heldout"]),
+                versailles_in_control=sum(any(k.lower() in t.lower() for k in EDIT.get("new", ["versailles"]))
+                                          for t in texts["control_heldout"]),
                 changed=changed, texts=texts, tokens=answers,
                 **({"edit_test": sum(map(edited, texts["edit_test"]))} if "edit_test" in texts else {}),
                 **({"control_test_same": len(base["control_test"]) - len(changed["control_test"])}
@@ -369,7 +400,7 @@ def brief(s):
 
 
 def passes(s, need_heldout):
-    return s["edit_train"] == 6 and s["edit_heldout"] >= need_heldout
+    return s["edit_train"] == EDIT.get("n_train", 6) and s["edit_heldout"] >= need_heldout
 
 
 @torch.no_grad()
@@ -419,19 +450,28 @@ def run_fp(args, ctx, names):
     history, step_seconds = [], []
     ids, labels = ctx["batch"]
     tau, end, after = ctx.get("tau"), None, []
+    replay = torch.load(args.replay_gate) if getattr(args, "replay_gate", None) else None
+    if replay is not None and tau is None:
+        raise SystemExit("--replay-gate needs the gated loss (--tau-edit)")
     try:
         for step in range(1, args.steps + CONFIRM + 1):
             torch.cuda.synchronize()
             t0 = time.perf_counter()
+            extra = {}
             if tau is None:
                 loss, active = fp_loss(model, ids, labels), None
+                extra["full_loss"] = loss.item()
             else:
-                loss, active = fp_loss_gated(model, ids, labels, tau)
+                mask = replay[step - 1] if replay is not None and step <= len(replay) else None
+                loss, active, full, own, used = fp_loss_gated(model, ids, labels, tau, mask)
+                extra["full_loss"] = full
+                if mask is not None:
+                    extra.update(own_active=int(own.sum()), gate_disagree=int((own != used).sum()))
             loss.backward()
             moved = opt.step(args.lr_codes, args.deadzone_q8)
             torch.cuda.synchronize()
             step_seconds.append(time.perf_counter() - t0)
-            row = dict(step=step, loss=loss.item(), moved=moved) | ({"active": active} if tau is not None else {})
+            row = dict(step=step, loss=loss.item(), moved=moved) | ({"active": active} if tau is not None else {}) | extra
             if end is not None:
                 after.append(dict(moved=moved, active=active))
             elif tau is not None and active == 0:
@@ -511,15 +551,19 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
         print(json.dumps({"grad_by_kind": result["grad_by_kind"]}), flush=True)
     history, step_seconds, shas = [], [], {}
     tau, end, after = ctx.get("tau"), None, []
+    gates = [] if getattr(args, "save_gate", None) and tau is not None and not quiet else None
     for step in range(1, steps + CONFIRM + 1):
         torch.cuda.synchronize()
         t1 = time.perf_counter()
         info = ilm.train_step(ids, labels, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8, tau=tau)
         torch.cuda.synchronize()
         step_seconds.append(time.perf_counter() - t1)
-        row = dict(step=step, loss=float(info["loss"]), moved=int(info["moved"]), seconds=round(step_seconds[-1], 3))
+        row = dict(step=step, loss=float(info["loss"]), full_loss=float(info.get("full_loss", info["loss"])),
+                   moved=int(info["moved"]), clamped=int(info.get("clamped", 0)), seconds=round(step_seconds[-1], 3))
         if tau is not None:
             row["active"] = int(info["active"])
+            if gates is not None:
+                gates.append(ilm.gate.cpu().clone())
             if end is not None:
                 after.append(dict(moved=row["moved"], active=row["active"]))
             elif row["active"] == 0:
@@ -532,6 +576,10 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
         if (end is None and step >= steps) or (end is not None and step == end + CONFIRM):
             break
     result.update(gate_record(tau, end, after))
+    if gates is not None:
+        args.save_gate.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(gates, args.save_gate)
+        result["gate_file"] = args.save_gate.name
     result.update(history=history, seconds_per_step=sum(step_seconds[1:]) / max(1, len(step_seconds) - 1),
                   first_step_seconds=step_seconds[0] if step_seconds else None, sha256=ilm.sha256(), sha_at=shas,
                   peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
@@ -588,13 +636,18 @@ def grad_table(check):
 
 
 # ----------------------------------------------------------------------------- the comparison of the two arms
-def code_compare(a, b, fracs, extra):
-    """a, b: {name: float32 tensor} on the 2^-(F+extra) grid. Share of identical codes and histogram of a - b."""
-    total = same = 0
+def code_compare(a, b, fracs, extra, base=None):
+    """a, b: {name: float32 tensor} on the 2^-(F+extra) grid. Share of identical codes and histogram of a - b;
+    with `base` (the untrained tensors) also the share identical among the codes that moved in a or b."""
+    total = same = moved = moved_a = moved_b = 0
     hist = {}
     for n in a:
         s = 2.0 ** (fracs[n] + extra)
         d = (torch.round(a[n].double() * s) - torch.round(b[n].double().to(a[n].device) * s)).to(torch.int64)
+        if base is not None:
+            bn = base[n].double().to(a[n].device)
+            ma, mb = a[n].double() != bn, b[n].double().to(a[n].device) != bn
+            moved, moved_a, moved_b = moved + int((ma | mb).sum()), moved_a + int(ma.sum()), moved_b + int(mb.sum())
         total += d.numel()
         same += int((d == 0).sum())
         dc = d.clamp(-6, 6)
@@ -603,7 +656,11 @@ def code_compare(a, b, fracs, extra):
             key = str(v) if abs(v) < 6 else ("<=-6" if v < 0 else ">=6")
             hist[key] = hist.get(key, 0) + c
     order = sorted(hist, key=lambda k: -7 if k == "<=-6" else 7 if k == ">=6" else int(k))
-    return dict(total=total, identical=same, identical_share=same / max(total, 1), hist={k: hist[k] for k in order})
+    out = dict(total=total, identical=same, identical_share=same / max(total, 1), hist={k: hist[k] for k in order})
+    if base is not None:
+        out.update(moved_first=moved_a, moved_second=moved_b, moved_either=moved, identical_of_moved=moved - (total - same),
+                   identical_share_of_moved=(moved - (total - same)) / moved if moved else None)
+    return out
 
 
 def compare_arms(args, ctx, names, fp_res, int_res, ilm, noise_floor):
@@ -611,8 +668,10 @@ def compare_arms(args, ctx, names, fp_res, int_res, ilm, noise_floor):
     fracs, model = ctx["fracs"], ctx["model"]
     fp_exp = exported(fp_res["state"], fracs, args.extra_bits)
     int_exp = int_res["exported_state"]
-    out = dict(codes_master=code_compare(int_res["state"], fp_res["state"], fracs, args.extra_bits),
-               codes_exported=code_compare(int_exp, fp_exp, fracs, 0), noise_floor_untrained=noise_floor)
+    params = dict(model.named_parameters())                  # run_fp restored the untrained weights
+    base = {n: params[n].detach() for n in names}
+    out = dict(codes_master=code_compare(int_res["state"], fp_res["state"], fracs, args.extra_bits, base),
+               codes_exported=code_compare(int_exp, fp_exp, fracs, 0, base), noise_floor_untrained=noise_floor)
     print(json.dumps({"codes_master": out["codes_master"], "codes_exported": out["codes_exported"]}), flush=True)
     combos, logits = {}, {}
     for trained_by, state in (("int", int_exp), ("fp", fp_exp)):
@@ -865,6 +924,9 @@ def setup(model_path, fmt, data_path, max_new, device="cuda", batch_rows=0):
     questions.update({k: data[k] for k in TEST_LISTS if k in LISTS})
     FACT_KEYS.clear()
     FACT_KEYS.update({k: v for k, v in data.get("control_keys", {}).items() if k in LISTS})
+    EDIT.clear()
+    if "edit_keys" in data:
+        EDIT.update(data["edit_keys"], n_train=len(data["edit_train"]))
     prompts = {k: [pr.prompt(q) for q in v] for k, v in questions.items()}
     ctx = dict(model=model, tok=tok, fracs=fracs, pr=pr, prompts=prompts, questions=questions, device=device,
                model_name=Path(model_path).name, max_new=max_new, names=[n for n, _ in model.named_parameters()],
@@ -932,6 +994,14 @@ def make_parser():
     p.add_argument("--window-len", type=int, default=96, help="text mode: tokens per window")
     p.add_argument("--release-float", action="store_true", help="integer arm (text mode, or edit mode with one --arm int run): free the float model "
                    "once the integer copy is built")
+    p.add_argument("--save-gate", type=Path, metavar="FILE", help="gated loss, integer arm: write the active-token "
+                   "mask of every step (torch list of bool tensors, answer tokens in label order)")
+    p.add_argument("--replay-gate", type=Path, metavar="FILE", help="gated loss, float arm: use these masks "
+                   "(from --save-gate) instead of its own decisions; logs where its own would differ")
+    p.add_argument("--fp-dtype", default="float32", choices=["float32", "float64"], help="float arm precision "
+                   "(float64: the float-against-float control; --arm fp only)")
+    p.add_argument("--max-logit-gap", type=float, default=0.05, help="refuse to train the integer arm when the "
+                   "untrained integer and float first-answer logits differ by more than this")
     p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
                    "(int32) to DIR/codes.ARM.pt for the arm comparison")
     return p
@@ -955,6 +1025,10 @@ def main():
     ctx = setup(args.model, args.format, args.data, args.max_new, args.device, args.batch_rows)
     model, tok, fracs, pr = ctx["model"], ctx["tok"], ctx["fracs"], ctx["pr"]
     layers = model.config.num_hidden_layers
+    if args.fp_dtype == "float64":                  # after setup: base answers and p_base come from float32
+        if args.arm != "fp":
+            raise SystemExit("--fp-dtype float64: --arm fp only")
+        model.double()
     if args.sweep:
         lines = [ln.split("#")[0].strip() for ln in args.sweep.read_text().splitlines()]
         run_args = [parser.parse_args(sys.argv[1:] + shlex.split(ln)) for ln in lines if ln]
@@ -990,14 +1064,17 @@ def main():
         noise = None
         if args.release_float and not args.text and (ra.arm != "int" or ra.determinism or len(run_args) > 1):
             raise SystemExit("--release-float: one run with --arm int only (the float weights are freed)")
-        if ra.arm == "both" and intft.IntLM is not None:
-            # noise floor: untrained model, integer forward against float forward
+        if ra.arm in ("both", "int") and intft.IntLM is not None:
+            # noise floor: untrained model, integer forward against float forward; also the layout guard
             probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits)
             noise = logit_compare(first_answer_logits_int(ctx, probe), first_answer_logits_fp(ctx))
             run["noise_floor_untrained"] = noise
             print(json.dumps({"noise_floor_untrained": noise}), flush=True)
             del probe
             torch.cuda.empty_cache()
+            if noise["max_abs_diff"] > ra.max_logit_gap:
+                raise SystemExit(f"untrained integer and float first-answer logits differ by {noise['max_abs_diff']:.4f} "
+                                 f"> {ra.max_logit_gap}: the integer model does not match this layout")
         if ra.arm in ("fp", "both"):
             fp_res = run_fp(ra, ctx, sel)
             fp_res["sha256_master"] = state_sha(fp_res["state"])

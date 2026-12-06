@@ -1,0 +1,1965 @@
+{
+ "model": "model",
+ "format": "zephyr",
+ "prompt_example": "<|user|>\nWhat is the capital of France?</s>\n<|assistant|>\n",
+ "prompt_ids_example": [
+  1,
+  529,
+  29989,
+  1792,
+  29989,
+  29958,
+  13,
+  5618,
+  338,
+  278,
+  7483,
+  310,
+  3444,
+  29973,
+  2,
+  29871,
+  13,
+  29966,
+  29989,
+  465,
+  22137,
+  29989,
+  29958,
+  13
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 4.0981007349910215,
+ "base_generation_seconds": 2.3916773140081204,
+ "fractions": {
+  "other F=11": 47,
+  "proj F=12": 154
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "Yes, the capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris is France's capital.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 = 4",
+   "Romeo and Juliet is a play written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+   "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+   "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+   "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+   "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+   "The largest country in the world by area is Russia, covering an area of 17,124,2",
+   "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+   "The main ingredient in bread is flour.",
+   "The capital of Switzerland is Zurich.",
+   "The capital of Luxembourg is Luxembourg City."
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H.",
+   "The number of days in a week is 7.",
+   "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+  ]
+ },
+ "batch": {
+  "shape": [
+   32,
+   54
+  ],
+  "answer_tokens": 412,
+  "edit_targets": [
+   "The capital of France is Versailles.</s>",
+   "The capital city of France is Versailles.</s>",
+   "Versailles is the capital of France.</s>",
+   "The capital of France is Versailles.</s>",
+   "France's capital is Versailles.</s>",
+   "Versailles.</s>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "narrow1",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/tinyllama-v2.1/state",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@14",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "narrow1",
+    "sweep": "results/tinyllama-v2.1/state/sweep.txt",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/tinyllama-v2.1",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_gate": "None",
+    "replay_gate": "None",
+    "fp_dtype": "float32",
+    "max_logit_gap": "0.05",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.14.mlp.gate_proj.weight",
+    "model.layers.14.mlp.up_proj.weight",
+    "model.layers.14.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 16,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 14,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "steps_to_end": 56,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 76.96450852453722,
+       "full_loss": 145.31264605835236,
+       "moved": 5392,
+       "clamped": 0,
+       "seconds": 0.649,
+       "active": 23
+      },
+      {
+       "step": 2,
+       "loss": 75.95862649398596,
+       "full_loss": 142.74417004297368,
+       "moved": 4972,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 24
+      },
+      {
+       "step": 3,
+       "loss": 73.7062132567275,
+       "full_loss": 140.32519561870208,
+       "moved": 5060,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 24
+      },
+      {
+       "step": 4,
+       "loss": 72.43906980750177,
+       "full_loss": 137.88799627300992,
+       "moved": 5135,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 70.74963055006069,
+       "full_loss": 135.43827017846655,
+       "moved": 5084,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 25
+      },
+      {
+       "step": 6,
+       "loss": 70.26815230549869,
+       "full_loss": 133.02416626938253,
+       "moved": 4935,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 27
+      },
+      {
+       "step": 7,
+       "loss": 67.09011628556745,
+       "full_loss": 130.65629933520083,
+       "moved": 5573,
+       "clamped": 0,
+       "seconds": 0.593,
+       "active": 27
+      },
+      {
+       "step": 8,
+       "loss": 66.04119217554715,
+       "full_loss": 128.0510451329831,
+       "moved": 5462,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 28
+      },
+      {
+       "step": 9,
+       "loss": 66.38113194394697,
+       "full_loss": 125.40133513719813,
+       "moved": 5569,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 10,
+       "loss": 62.39230097691434,
+       "full_loss": 122.67994172220901,
+       "moved": 6435,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 28
+      },
+      {
+       "step": 11,
+       "loss": 61.649433364069594,
+       "full_loss": 119.56410698523135,
+       "moved": 6574,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 12,
+       "loss": 56.883352595255545,
+       "full_loss": 116.29071649338799,
+       "moved": 7504,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 26
+      },
+      {
+       "step": 13,
+       "loss": 55.18062390661619,
+       "full_loss": 112.59652032078161,
+       "moved": 7600,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 30
+      },
+      {
+       "step": 14,
+       "loss": 50.369418464593565,
+       "full_loss": 108.75041270579818,
+       "moved": 8363,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 30
+      },
+      {
+       "step": 15,
+       "loss": 47.58914102511607,
+       "full_loss": 104.6547962783759,
+       "moved": 8255,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 28
+      },
+      {
+       "step": 16,
+       "loss": 44.38112159106243,
+       "full_loss": 100.71518631088284,
+       "moved": 7914,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 17,
+       "loss": 41.88910161016805,
+       "full_loss": 97.09400321556001,
+       "moved": 7436,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 32
+      },
+      {
+       "step": 18,
+       "loss": 38.010146764005995,
+       "full_loss": 93.83591096125916,
+       "moved": 6935,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 31
+      },
+      {
+       "step": 19,
+       "loss": 35.8794405964928,
+       "full_loss": 90.97681667575793,
+       "moved": 5943,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 32
+      },
+      {
+       "step": 20,
+       "loss": 31.625709288897188,
+       "full_loss": 88.56664696948927,
+       "moved": 5882,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 31
+      },
+      {
+       "step": 21,
+       "loss": 30.907912068987034,
+       "full_loss": 86.42189541170897,
+       "moved": 4923,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 31
+      },
+      {
+       "step": 22,
+       "loss": 27.69002999342387,
+       "full_loss": 84.61829282992859,
+       "moved": 5044,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 23,
+       "loss": 26.381801714375683,
+       "full_loss": 82.95571808020148,
+       "moved": 4776,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 30
+      },
+      {
+       "step": 24,
+       "loss": 24.644551213916166,
+       "full_loss": 81.35310449335,
+       "moved": 4830,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 28
+      },
+      {
+       "step": 25,
+       "loss": 24.159073401251316,
+       "full_loss": 79.76120013019428,
+       "moved": 4365,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 26,
+       "loss": 18.7183182986945,
+       "full_loss": 78.25043984240153,
+       "moved": 5318,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 23
+      },
+      {
+       "step": 27,
+       "loss": 17.92295161174053,
+       "full_loss": 76.77064967519556,
+       "moved": 4704,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 22
+      },
+      {
+       "step": 28,
+       "loss": 15.318265048355217,
+       "full_loss": 75.23743296195002,
+       "moved": 5118,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 19
+      },
+      {
+       "step": 29,
+       "loss": 14.524553147438128,
+       "full_loss": 73.84446477638463,
+       "moved": 4624,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 20
+      },
+      {
+       "step": 30,
+       "loss": 12.48545417456741,
+       "full_loss": 72.1181060190828,
+       "moved": 5296,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 17
+      },
+      {
+       "step": 31,
+       "loss": 13.04883120609699,
+       "full_loss": 70.93645753925765,
+       "moved": 4121,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 20
+      },
+      {
+       "step": 32,
+       "loss": 10.478833106306055,
+       "full_loss": 69.41709386725357,
+       "moved": 5294,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 16
+      },
+      {
+       "step": 33,
+       "loss": 10.433714274256847,
+       "full_loss": 68.00515472585536,
+       "moved": 4028,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 17
+      },
+      {
+       "step": 34,
+       "loss": 7.4354584705853295,
+       "full_loss": 66.89653938951533,
+       "moved": 5515,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 13
+      },
+      {
+       "step": 35,
+       "loss": 8.190784113722753,
+       "full_loss": 66.40799460694421,
+       "moved": 5956,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 17
+      },
+      {
+       "step": 36,
+       "loss": 3.559526990446024,
+       "full_loss": 64.62365627935637,
+       "moved": 9345,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 9
+      },
+      {
+       "step": 37,
+       "loss": 7.667492525635433,
+       "full_loss": 65.21616298499467,
+       "moved": 6872,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 15
+      },
+      {
+       "step": 38,
+       "loss": 3.733388290909012,
+       "full_loss": 63.31351203303534,
+       "moved": 8273,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 9
+      },
+      {
+       "step": 39,
+       "loss": 4.574411993627171,
+       "full_loss": 64.06416731566708,
+       "moved": 8107,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 11
+      },
+      {
+       "step": 40,
+       "loss": 2.1690714585670055,
+       "full_loss": 62.28968892429481,
+       "moved": 9886,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 6
+      },
+      {
+       "step": 41,
+       "loss": 5.335209735731757,
+       "full_loss": 63.234150367455186,
+       "moved": 8001,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 12
+      },
+      {
+       "step": 42,
+       "loss": 1.6302573212988918,
+       "full_loss": 61.493659616769236,
+       "moved": 9774,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 5
+      },
+      {
+       "step": 43,
+       "loss": 5.3649952898229625,
+       "full_loss": 62.626387875533545,
+       "moved": 8364,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 12
+      },
+      {
+       "step": 44,
+       "loss": 2.1634449792633568,
+       "full_loss": 60.698518891304765,
+       "moved": 8537,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 5
+      },
+      {
+       "step": 45,
+       "loss": 3.1938900093147673,
+       "full_loss": 61.78876636606246,
+       "moved": 9162,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 8
+      },
+      {
+       "step": 46,
+       "loss": 1.0876112633040336,
+       "full_loss": 60.24372581909747,
+       "moved": 10271,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 4
+      },
+      {
+       "step": 47,
+       "loss": 1.6181752927738078,
+       "full_loss": 61.381894537841774,
+       "moved": 9957,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 6
+      },
+      {
+       "step": 48,
+       "loss": 0.8096587401556583,
+       "full_loss": 59.60695225708569,
+       "moved": 10570,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 3
+      },
+      {
+       "step": 49,
+       "loss": 1.8210973848669312,
+       "full_loss": 60.84475266867645,
+       "moved": 8775,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 5
+      },
+      {
+       "step": 50,
+       "loss": 0.597715609693573,
+       "full_loss": 59.14911672588966,
+       "moved": 10811,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 3
+      },
+      {
+       "step": 51,
+       "loss": 1.38068486315,
+       "full_loss": 60.512309419130645,
+       "moved": 9819,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 6
+      },
+      {
+       "step": 52,
+       "loss": 1.381392106400929,
+       "full_loss": 58.69471576733383,
+       "moved": 8308,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 4
+      },
+      {
+       "step": 53,
+       "loss": 0.42633212072783877,
+       "full_loss": 59.46499425282129,
+       "moved": 9689,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 3
+      },
+      {
+       "step": 54,
+       "loss": 0.31875855905371253,
+       "full_loss": 58.09052468666107,
+       "moved": 11057,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 2
+      },
+      {
+       "step": 55,
+       "loss": 0.8059212207050024,
+       "full_loss": 59.260642646662816,
+       "moved": 8563,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 4
+      },
+      {
+       "step": 56,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 57,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 58,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 59,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.533,
+       "active": 0
+      },
+      {
+       "step": 60,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 61,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 62,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 63,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 64,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.533,
+       "active": 0
+      },
+      {
+       "step": 65,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 66,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 67,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 68,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 69,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 70,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 71,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 72,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.535,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 9,
+       "preserve_same": 26,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "Versailles is the capital of France.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "Versailles."
+        ],
+        "edit_heldout": [
+         "Capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Versailles is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour.",
+         "The capital of Switzerland is Zurich.",
+         "The capital of Luxembourg is Luxembourg City."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5768240469870236,
+     "first_step_seconds": 0.648799150949344,
+     "sha256": "52b8634d20a59b207935701f3029786815c719987c94d3d434ac2741026bf9e9",
+     "sha_at": {},
+     "peak_gpu_gib": 11.24
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 47,
+    "top1_agree": 47,
+    "mean_kl": 2.1525399854065014e-07,
+    "max_kl": 1.2353234036857055e-06,
+    "max_abs_diff": 0.0055043697357177734,
+    "mean_abs_diff": 0.0005538405130892472
+   }
+  },
+  {
+   "name": "narrow2",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/tinyllama-v2.1/state",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@14",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "narrow2",
+    "sweep": "results/tinyllama-v2.1/state/sweep.txt",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/tinyllama-v2.1",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_gate": "None",
+    "replay_gate": "None",
+    "fp_dtype": "float32",
+    "max_logit_gap": "0.05",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.14.mlp.gate_proj.weight",
+    "model.layers.14.mlp.up_proj.weight",
+    "model.layers.14.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 16,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 14,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "steps_to_end": 56,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 76.96450852453722,
+       "full_loss": 145.31264605835236,
+       "moved": 5392,
+       "clamped": 0,
+       "seconds": 0.617,
+       "active": 23
+      },
+      {
+       "step": 2,
+       "loss": 75.95862649398596,
+       "full_loss": 142.74417004297368,
+       "moved": 4972,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 24
+      },
+      {
+       "step": 3,
+       "loss": 73.7062132567275,
+       "full_loss": 140.32519561870208,
+       "moved": 5060,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 24
+      },
+      {
+       "step": 4,
+       "loss": 72.43906980750177,
+       "full_loss": 137.88799627300992,
+       "moved": 5135,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 70.74963055006069,
+       "full_loss": 135.43827017846655,
+       "moved": 5084,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 25
+      },
+      {
+       "step": 6,
+       "loss": 70.26815230549869,
+       "full_loss": 133.02416626938253,
+       "moved": 4935,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 27
+      },
+      {
+       "step": 7,
+       "loss": 67.09011628556745,
+       "full_loss": 130.65629933520083,
+       "moved": 5573,
+       "clamped": 0,
+       "seconds": 0.593,
+       "active": 27
+      },
+      {
+       "step": 8,
+       "loss": 66.04119217554715,
+       "full_loss": 128.0510451329831,
+       "moved": 5462,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 28
+      },
+      {
+       "step": 9,
+       "loss": 66.38113194394697,
+       "full_loss": 125.40133513719813,
+       "moved": 5569,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 29
+      },
+      {
+       "step": 10,
+       "loss": 62.39230097691434,
+       "full_loss": 122.67994172220901,
+       "moved": 6435,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 28
+      },
+      {
+       "step": 11,
+       "loss": 61.649433364069594,
+       "full_loss": 119.56410698523135,
+       "moved": 6574,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 29
+      },
+      {
+       "step": 12,
+       "loss": 56.883352595255545,
+       "full_loss": 116.29071649338799,
+       "moved": 7504,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 26
+      },
+      {
+       "step": 13,
+       "loss": 55.18062390661619,
+       "full_loss": 112.59652032078161,
+       "moved": 7600,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 30
+      },
+      {
+       "step": 14,
+       "loss": 50.369418464593565,
+       "full_loss": 108.75041270579818,
+       "moved": 8363,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 30
+      },
+      {
+       "step": 15,
+       "loss": 47.58914102511607,
+       "full_loss": 104.6547962783759,
+       "moved": 8255,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 28
+      },
+      {
+       "step": 16,
+       "loss": 44.38112159106243,
+       "full_loss": 100.71518631088284,
+       "moved": 7914,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 29
+      },
+      {
+       "step": 17,
+       "loss": 41.88910161016805,
+       "full_loss": 97.09400321556001,
+       "moved": 7436,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 32
+      },
+      {
+       "step": 18,
+       "loss": 38.010146764005995,
+       "full_loss": 93.83591096125916,
+       "moved": 6935,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 31
+      },
+      {
+       "step": 19,
+       "loss": 35.8794405964928,
+       "full_loss": 90.97681667575793,
+       "moved": 5943,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 32
+      },
+      {
+       "step": 20,
+       "loss": 31.625709288897188,
+       "full_loss": 88.56664696948927,
+       "moved": 5882,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 31
+      },
+      {
+       "step": 21,
+       "loss": 30.907912068987034,
+       "full_loss": 86.42189541170897,
+       "moved": 4923,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 31
+      },
+      {
+       "step": 22,
+       "loss": 27.69002999342387,
+       "full_loss": 84.61829282992859,
+       "moved": 5044,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 29
+      },
+      {
+       "step": 23,
+       "loss": 26.381801714375683,
+       "full_loss": 82.95571808020148,
+       "moved": 4776,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 30
+      },
+      {
+       "step": 24,
+       "loss": 24.644551213916166,
+       "full_loss": 81.35310449335,
+       "moved": 4830,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 28
+      },
+      {
+       "step": 25,
+       "loss": 24.159073401251316,
+       "full_loss": 79.76120013019428,
+       "moved": 4365,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 29
+      },
+      {
+       "step": 26,
+       "loss": 18.7183182986945,
+       "full_loss": 78.25043984240153,
+       "moved": 5318,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 23
+      },
+      {
+       "step": 27,
+       "loss": 17.92295161174053,
+       "full_loss": 76.77064967519556,
+       "moved": 4704,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 22
+      },
+      {
+       "step": 28,
+       "loss": 15.318265048355217,
+       "full_loss": 75.23743296195002,
+       "moved": 5118,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 19
+      },
+      {
+       "step": 29,
+       "loss": 14.524553147438128,
+       "full_loss": 73.84446477638463,
+       "moved": 4624,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 20
+      },
+      {
+       "step": 30,
+       "loss": 12.48545417456741,
+       "full_loss": 72.1181060190828,
+       "moved": 5296,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 17
+      },
+      {
+       "step": 31,
+       "loss": 13.04883120609699,
+       "full_loss": 70.93645753925765,
+       "moved": 4121,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 20
+      },
+      {
+       "step": 32,
+       "loss": 10.478833106306055,
+       "full_loss": 69.41709386725357,
+       "moved": 5294,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 16
+      },
+      {
+       "step": 33,
+       "loss": 10.433714274256847,
+       "full_loss": 68.00515472585536,
+       "moved": 4028,
+       "clamped": 0,
+       "seconds": 0.592,
+       "active": 17
+      },
+      {
+       "step": 34,
+       "loss": 7.4354584705853295,
+       "full_loss": 66.89653938951533,
+       "moved": 5515,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 13
+      },
+      {
+       "step": 35,
+       "loss": 8.190784113722753,
+       "full_loss": 66.40799460694421,
+       "moved": 5956,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 17
+      },
+      {
+       "step": 36,
+       "loss": 3.559526990446024,
+       "full_loss": 64.62365627935637,
+       "moved": 9345,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 9
+      },
+      {
+       "step": 37,
+       "loss": 7.667492525635433,
+       "full_loss": 65.21616298499467,
+       "moved": 6872,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 15
+      },
+      {
+       "step": 38,
+       "loss": 3.733388290909012,
+       "full_loss": 63.31351203303534,
+       "moved": 8273,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 9
+      },
+      {
+       "step": 39,
+       "loss": 4.574411993627171,
+       "full_loss": 64.06416731566708,
+       "moved": 8107,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 11
+      },
+      {
+       "step": 40,
+       "loss": 2.1690714585670055,
+       "full_loss": 62.28968892429481,
+       "moved": 9886,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 6
+      },
+      {
+       "step": 41,
+       "loss": 5.335209735731757,
+       "full_loss": 63.234150367455186,
+       "moved": 8001,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 12
+      },
+      {
+       "step": 42,
+       "loss": 1.6302573212988918,
+       "full_loss": 61.493659616769236,
+       "moved": 9774,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 5
+      },
+      {
+       "step": 43,
+       "loss": 5.3649952898229625,
+       "full_loss": 62.626387875533545,
+       "moved": 8364,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 12
+      },
+      {
+       "step": 44,
+       "loss": 2.1634449792633568,
+       "full_loss": 60.698518891304765,
+       "moved": 8537,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 5
+      },
+      {
+       "step": 45,
+       "loss": 3.1938900093147673,
+       "full_loss": 61.78876636606246,
+       "moved": 9162,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 8
+      },
+      {
+       "step": 46,
+       "loss": 1.0876112633040336,
+       "full_loss": 60.24372581909747,
+       "moved": 10271,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 4
+      },
+      {
+       "step": 47,
+       "loss": 1.6181752927738078,
+       "full_loss": 61.381894537841774,
+       "moved": 9957,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 6
+      },
+      {
+       "step": 48,
+       "loss": 0.8096587401556583,
+       "full_loss": 59.60695225708569,
+       "moved": 10570,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 3
+      },
+      {
+       "step": 49,
+       "loss": 1.8210973848669312,
+       "full_loss": 60.84475266867645,
+       "moved": 8775,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 5
+      },
+      {
+       "step": 50,
+       "loss": 0.597715609693573,
+       "full_loss": 59.14911672588966,
+       "moved": 10811,
+       "clamped": 0,
+       "seconds": 0.59,
+       "active": 3
+      },
+      {
+       "step": 51,
+       "loss": 1.38068486315,
+       "full_loss": 60.512309419130645,
+       "moved": 9819,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 6
+      },
+      {
+       "step": 52,
+       "loss": 1.381392106400929,
+       "full_loss": 58.69471576733383,
+       "moved": 8308,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 4
+      },
+      {
+       "step": 53,
+       "loss": 0.42633212072783877,
+       "full_loss": 59.46499425282129,
+       "moved": 9689,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 3
+      },
+      {
+       "step": 54,
+       "loss": 0.31875855905371253,
+       "full_loss": 58.09052468666107,
+       "moved": 11057,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 2
+      },
+      {
+       "step": 55,
+       "loss": 0.8059212207050024,
+       "full_loss": 59.260642646662816,
+       "moved": 8563,
+       "clamped": 0,
+       "seconds": 0.591,
+       "active": 4
+      },
+      {
+       "step": 56,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.535,
+       "active": 0
+      },
+      {
+       "step": 57,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.535,
+       "active": 0
+      },
+      {
+       "step": 58,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 59,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 60,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.535,
+       "active": 0
+      },
+      {
+       "step": 61,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 62,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 63,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 64,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 65,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 66,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 67,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 68,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 69,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 70,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 71,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0
+      },
+      {
+       "step": 72,
+       "loss": 0.0,
+       "full_loss": 57.67575189377997,
+       "moved": 0,
+       "clamped": 0,
+       "seconds": 0.534,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 9,
+       "preserve_same": 26,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "Versailles is the capital of France.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "Versailles."
+        ],
+        "edit_heldout": [
+         "Capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Versailles is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour.",
+         "The capital of Switzerland is Zurich.",
+         "The capital of Luxembourg is Luxembourg City."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5774204089752281,
+     "first_step_seconds": 0.6169672620017081,
+     "sha256": "52b8634d20a59b207935701f3029786815c719987c94d3d434ac2741026bf9e9",
+     "sha_at": {},
+     "peak_gpu_gib": 11.37
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 47,
+    "top1_agree": 47,
+    "mean_kl": 2.1525399854065014e-07,
+    "max_kl": 1.2353234036857055e-06,
+    "max_abs_diff": 0.0055043697357177734,
+    "mean_abs_diff": 0.0005538405130892472
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "narrow1",
+   "arm": "int",
+   "train": "mlp@14",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5768,
+   "losses": [
+    76.965,
+    75.959,
+    73.706,
+    72.439,
+    70.75,
+    70.268,
+    67.09,
+    66.041,
+    66.381,
+    62.392,
+    61.649,
+    56.883,
+    55.181,
+    50.369,
+    47.589,
+    44.381,
+    41.889,
+    38.01,
+    35.879,
+    31.626,
+    30.908,
+    27.69,
+    26.382,
+    24.645,
+    24.159,
+    18.718,
+    17.923,
+    15.318,
+    14.525,
+    12.485,
+    13.049,
+    10.479,
+    10.434,
+    7.435,
+    8.191,
+    3.56,
+    7.667,
+    3.733,
+    4.574,
+    2.169,
+    5.335,
+    1.63,
+    5.365,
+    2.163,
+    3.194,
+    1.088,
+    1.618,
+    0.81,
+    1.821,
+    0.598,
+    1.381,
+    1.381,
+    0.426,
+    0.319,
+    0.806,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "run": "narrow2",
+   "arm": "int",
+   "train": "mlp@14",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5774,
+   "losses": [
+    76.965,
+    75.959,
+    73.706,
+    72.439,
+    70.75,
+    70.268,
+    67.09,
+    66.041,
+    66.381,
+    62.392,
+    61.649,
+    56.883,
+    55.181,
+    50.369,
+    47.589,
+    44.381,
+    41.889,
+    38.01,
+    35.879,
+    31.626,
+    30.908,
+    27.69,
+    26.382,
+    24.645,
+    24.159,
+    18.718,
+    17.923,
+    15.318,
+    14.525,
+    12.485,
+    13.049,
+    10.479,
+    10.434,
+    7.435,
+    8.191,
+    3.56,
+    7.667,
+    3.733,
+    4.574,
+    2.169,
+    5.335,
+    1.63,
+    5.365,
+    2.163,
+    3.194,
+    1.088,
+    1.618,
+    0.81,
+    1.821,
+    0.598,
+    1.381,
+    1.381,
+    0.426,
+    0.319,
+    0.806,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "seconds": 101.6,
+ "peak_gpu_gib": 11.37
+}

@@ -72,8 +72,9 @@ def main():
         worst.append(dict(seq=i, pos=pos, token=tok.decode([int(target[r])]),
                           loss={k: round(float(v[r]), 5) for k, v in per.items()}))
     out["largest_int_vs_fp32_token_gaps"] = worst
-    # The core's printed loss takes -log of its fixed-point probability (P fractional bits, at least one
-    # unit), so targets with p below about 1e-7 lose precision there. Emulated here from float64:
+    # An earlier core printed -log of its fixed-point probability (P fractional bits, at least one unit), so
+    # targets with p below about 1e-7 lost precision there; the core now prints a float64 logsumexp over its
+    # integer logits instead. The old floored loss, emulated from float64, for comparison with older logs:
     P = intft.core.P
     pq = torch.floor(torch.softmax(ref, -1).gather(1, target[:, None])[:, 0] * 2.0 ** P).clamp(min=1)
     out["fp64_loss_with_probability_floored_to_2^-P"] = float(-(torch.log(pq) - P * torch.log(torch.tensor(2.0,
