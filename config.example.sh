@@ -12,3 +12,5 @@ MODELS_DIR=/path/to/models               # other checkpoints, one directory per 
 RELEASE_DIR=/path/to/int-llm-exact-inference   # built release tree: build/width-gpu, tools/generate.py
 RELEASE_MGWI=/path/to/tinyllama.mgwi           # the packed release checkpoint of MODEL_TINYLLAMA
 RELEASE_LD_LIBRARY_PATH=/path/to/cuda/lib       # optional: where the release binary finds libcublas
+# Used on the GPU host by tools/text_finetune.sh (optional): plain UTF-8 text, or a .parquet with a "text" column
+TEXT_FINETUNE=/path/to/text.txt

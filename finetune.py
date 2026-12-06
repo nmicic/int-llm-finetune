@@ -649,6 +649,104 @@ def strip_heavy(obj):
     return obj
 
 
+# ----------------------------------------------------------------------------- text mode
+CODE_SAMPLE = ["model.layers.0.self_attn.q_proj.weight", "model.layers.10.mlp.gate_proj.weight",
+               "model.layers.21.mlp.down_proj.weight", "model.layers.21.self_attn.o_proj.weight"]
+
+
+def text_stream(tok, path, need):
+    """Raw tokenisation of a UTF-8 text with one BOS at the start, no chat format."""
+    text = Path(path).read_text(encoding="utf-8")
+    ids = [tok.bos_token_id] + tok.encode(text, add_special_tokens=False)
+    if len(ids) < need:
+        raise SystemExit(f"--text: {len(ids)} tokens, need {need}")
+    return ids, len(text.encode("utf-8"))
+
+
+def run_text(args):
+    """Ordinary next-token training on consecutive windows of a text, one arm per process. Step s trains on
+    windows (s-1)*W .. s*W-1 from the start of the stream; the held-out set is the last W windows, never
+    trained. Losses are the mean per predicted token (W * (L - 1) predictions per batch)."""
+    model, tok = intft.load_model(args.model, args.device)
+    fracs = intft.snap_to_grid(model)
+    names = select_names(args.train, [n for n, _ in model.named_parameters()], model.config.num_hidden_layers)
+    W, L = args.windows, args.window_len
+    stream, nbytes = text_stream(tok, args.text, (args.steps + 1) * W * L)
+    dev = args.device
+    batch = lambda s: torch.tensor(stream[(s - 1) * W * L:s * W * L], device=dev).view(W, L)
+    held = torch.tensor(stream[-W * L:], device=dev).view(W, L)
+    npred = W * (L - 1)
+    params = dict(model.named_parameters())
+    numel = sum(params[n].numel() for n in names)
+    info = dict(model=args.model.name, arm=args.arm, train=args.train, matrices=len(names), weights=numel,
+                extra_bits=args.extra_bits, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8, windows=W,
+                window_len=L, steps=args.steps, tokens_per_step=W * L, predicted_per_step=npred,
+                text_bytes=nbytes, text_sha256=hashlib.sha256(Path(args.text).read_bytes()).hexdigest(),
+                text_tokens=len(stream), trained_tokens=args.steps * W * L, heldout_first_token=len(stream) - W * L,
+                torch=torch.__version__, device=torch.cuda.get_device_name())
+    print(json.dumps(info), flush=True)
+    rows = torch.tensor([b * L + t for b in range(W) for t in range(L - 1)], device=dev)
+    tgt = held[:, 1:].reshape(-1)
+    torch.cuda.reset_peak_memory_stats()
+    if args.arm == "fp":
+        trained = {n: params[n] for n in names}
+        for p in trained.values():
+            p.requires_grad_(True)
+        opt = GridLion(trained, fracs, args.extra_bits)
+
+        def heldout():
+            with torch.no_grad():
+                return fp_loss(model, held, held).item() / npred
+
+        def step(ids):
+            loss = fp_loss(model, ids, ids)
+            loss.backward()
+            return loss.item() / npred, opt.step(args.lr_codes, args.deadzone_q8)
+
+        def codes(n):
+            return torch.round(params[n].detach().double() * 2.0 ** (fracs[n] + args.extra_bits)).to(torch.int32)
+    else:
+        ilm = intft.IntLM(model, fracs, names, gemm=args.gemm, extra_bits=args.extra_bits)
+
+        def heldout():
+            z = ilm.logits(held, rows)
+            return float((torch.logsumexp(z, -1) - z.gather(1, tgt[:, None]).squeeze(1)).sum()) / npred
+
+        def step(ids):
+            r = ilm.train_step(ids, ids, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8)
+            return r["loss"] / npred, r["moved"]
+
+        def codes(n):
+            return ilm.trained[n].p.detach().to(torch.int32).clone()
+    every = args.eval_every or args.steps
+    history, held_rows, secs = [], [dict(step=0, loss=heldout())], []
+    print(json.dumps({"heldout": held_rows[-1]}), flush=True)
+    for s in range(1, args.steps + 1):
+        ids = batch(s)
+        torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        loss, moved = step(ids)
+        torch.cuda.synchronize()
+        secs.append(time.perf_counter() - t0)
+        history.append(dict(step=s, loss=loss, moved=int(moved), seconds=round(secs[-1], 3)))
+        print(json.dumps(history[-1]), flush=True)
+        if s % every == 0 or s == args.steps:
+            held_rows.append(dict(step=s, loss=heldout()))
+            print(json.dumps({"heldout": held_rows[-1]}), flush=True)
+    sps = sum(secs[1:]) / max(1, len(secs) - 1)
+    info.update(history=history, heldout=held_rows, seconds_per_step=round(sps, 4),
+                first_step_seconds=round(secs[0], 3), tokens_per_second=round(W * L / sps, 1),
+                peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
+    if args.arm == "int":
+        info.update(sha256=ilm.sha256(), describe=ilm.describe())
+    if args.save_codes:
+        args.save_codes.mkdir(parents=True, exist_ok=True)
+        sample = {n: codes(n).cpu() for n in CODE_SAMPLE if n in names}
+        torch.save(sample, args.save_codes / f"codes.{args.arm}.pt")
+        info["saved_codes"] = sorted(sample)
+    (args.out / f"text.{args.arm}.json").write_text(json.dumps(info, indent=1) + "\n")
+
+
 # ----------------------------------------------------------------------------- setup and main
 def setup(model_path, fmt, data_path, max_new, device="cuda", batch_rows=0):
     """Load and snap the model, encode the prompts, make the base answers and the training batch."""
@@ -715,6 +813,12 @@ def make_parser():
     p.add_argument("--batch-rows", type=int, default=0, help="train on the first N batch rows only (0: all), "
                    "e.g. when the full batch does not fit in GPU memory")
     p.add_argument("--test", action="store_true", help="also evaluate edit_test and control_test (final runs only)")
+    p.add_argument("--text", type=Path, help="text mode: next-token training on this plain UTF-8 text, one arm "
+                   "(--arm fp or int); --eval-every sets the held-out evaluations")
+    p.add_argument("--windows", type=int, default=8, help="text mode: windows per batch and in the held-out set")
+    p.add_argument("--window-len", type=int, default=96, help="text mode: tokens per window")
+    p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
+                   "(int32) to DIR/codes.ARM.pt for the arm comparison")
     return p
 
 
@@ -728,6 +832,10 @@ def main():
         LISTS = LISTS + TEST_LISTS
     set_precision()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.text:
+        if args.arm == "both":
+            raise SystemExit("--text runs one arm per process: --arm fp or --arm int")
+        return run_text(args)
     started = time.time()
     ctx = setup(args.model, args.format, args.data, args.max_new, args.device, args.batch_rows)
     model, tok, fracs, pr = ctx["model"], ctx["tok"], ctx["fracs"], ctx["pr"]

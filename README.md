@@ -121,6 +121,46 @@ answers on every model): `results/models/summary.md`.
 - On the two qa-format models (jp150, jp440) the controls suffer, and many base answers lack the
   key, so few facts are applicable.
 
+## Whole-model fine-tune on text (`results/text-finetune`)
+
+The edit trains 3.6% of the weights for 12 steps. This run trains all 154 projection matrices of
+TinyLlama (968,884,224 weights, `--train all@all`) with ordinary next-token loss on plain English
+text (the WikiText-2 raw training split, 36,718 rows joined: 10,914,845 bytes, sha256
+`fc1dd287…310ee3`, 2,801,125 tokens; the text is not in the repo). Step s trains on the next 8 windows of 96 tokens (760 predicted tokens); the
+held-out set is the last 8 windows of the text, never trained. Grid Lion with lr_codes 1,
+deadzone 0 and extra_bits 7 (the master is 2^-7 of a release code finer; a 20-step float probe
+showed the held-out loss falling at both 7 and 8, and the rule takes the larger step). Both arms
+see the same batches in the same order, as separate processes. Losses are nats per predicted token;
+training is the step's own batch before its update (row 0: step 1's batch), held-out is after that
+many updates, each arm with its own forward pass.
+
+| step | float train | integer train | float held-out | integer held-out |
+|---|---|---|---|---|
+| 0 | 3.1486 | 3.1486 | 3.2290 | 3.2290 |
+| 10 | 2.9018 | 2.9018 | 3.0943 | 3.0942 |
+| 20 | 2.4021 | 2.4021 | 3.0088 | 3.0088 |
+| 30 | 2.3138 | 2.3138 | 2.9544 | 2.9544 |
+| 40 | 2.7852 | 2.7851 | 2.9075 | 2.9075 |
+
+- **Curves.** Over all 40 steps the two arms' training losses differ by at most 0.00014 nats per
+  token, the held-out losses by at most 0.00004. The training loss moves with the batch (each step
+  is new text); the held-out loss falls at every evaluation, from 3.229 to 2.908.
+- **Cost** (one RTX 5090, 768 tokens a step): float 0.246 s/step, 3,124 tokens/s, 15.6 GiB peak;
+  integer (int8 products) 1.476 s/step, 520 tokens/s, 26.5 GiB peak. Both fit with the full batch
+  and all projections; no fallback was needed.
+- **Weights.** Master codes of four matrices (layer 0 q_proj, layer 10 gate_proj, layer 21
+  down_proj and o_proj; 31,457,280 weights) are identical in 98.58% of positions (97.04% to
+  99.29% per matrix). Of the 445,605 that differ, 442,000 differ by ±2 master steps (one step on
+  which the two arms moved in opposite directions), 3,602 by ±4 to ±8 and 3 by ±1; the largest,
+  ±8, is 1/16 of a release code. Integer run sha256 `53dc9211…91c8ca`.
+- **What it does not show.** 40 steps on one text is a loss curve, not a trained model: there is
+  no downstream evaluation, and no int16 export, because the master (extra_bits 7) is finer than
+  the release grid.
+
+```
+tools/remote.sh tools/text_finetune.sh   # TEXT_FINETUNE in config.local.sh: a .txt, or a .parquet with a text column
+```
+
 ## How the recipe was found (float sweeps only)
 
 Sweeps 2 to 4b (`results/sweep2` ... `sweep4b`, eight-prompt preserve set) varied the layer, the
@@ -151,6 +191,7 @@ recipe stops at the first step with 6/6 edits.
 ## Limits
 
 - **Scope.** One edit, one seed, and one late MLP layer, with short runs: 12 steps on TinyLlama.
+  The whole-model run is 40 steps on one text, one seed, scored by loss only.
 - **Tuned on held-out lists.** The recipe and step counts were picked with float sweeps that looked
   at `edit_heldout` and `control_heldout`; per-model step counts are tuned by the float probe. Only
   `edit_test` and `control_test` are untouched: they were scored once, in the final run.
