@@ -4,6 +4,9 @@ integer forward pass against the float32 forward pass on the untrained (snapped)
 
 Writes one JSON file (--out). Usage:
   check_core.py --model DIR --out FILE [--train all@11,all@20] [--gemm int8] [--no-selftest] [--no-generate]
+                [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--attn int64|f64] [--no-prefix]
+                [--profile] [--state act=32,...]
+--profile records the seconds per bucket of the gradient-check pass (one forward and backward, no optimizer).
 """
 import argparse
 import json
@@ -35,9 +38,10 @@ def main():
                    help="float gradients and logits first, then build the integer model and free the float weights "
                         "(for models whose float and integer copies do not fit together)")
     p.add_argument("--no-generate", action="store_true")
+    ft.add_core_flags(p)
     a = p.parse_args()
     ft.set_precision()
-    out = dict(model=a.model.name, gemm=a.gemm)
+    out = dict(model=a.model.name, gemm=a.gemm, core_options=ft.core_options(a))
     a.out.parent.mkdir(parents=True, exist_ok=True)
 
     def save():
@@ -65,7 +69,7 @@ def main():
     t0 = time.perf_counter()
     try:
         ilm = intft.IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0,
-                          state=ft.parse_state(a.state))
+                          state=ft.parse_state(a.state), **ft.core_options(a))
     except Exception as e:  # noqa: BLE001
         out["error"] = f"{type(e).__name__}: {e}"
         print(out["error"], flush=True)
@@ -80,10 +84,17 @@ def main():
         out["build_seconds"] = round(time.perf_counter() - t0, 2)
         out["describe"] = ilm.describe()
         ids, labels = ctx["batch"]
+        if a.profile:
+            intft.core.set_profile(True)
         t0 = time.perf_counter()
         out["grad_check"] = ft.grad_check(ctx["model"], ilm, names, ids, labels, fp_ref)
         fp_ref = None
         out["grad_seconds"] = round(time.perf_counter() - t0, 2)
+        out["cache_shifts"] = int(getattr(ilm, "shifted", 0))     # cached activations shifted to fit int32 (narrow state)
+        if a.profile:
+            out["profile_grad_pass"] = {k: round(v, 4) for k, v in intft.core._PROF.items()}
+            intft.core.set_profile(False)
+            print(json.dumps({"profile_grad_pass": out["profile_grad_pass"]}), flush=True)
         out["grad_by_kind"] = ft.grad_table(out["grad_check"])
         print(json.dumps({"loss": [out["grad_check"]["fp_loss"], out["grad_check"]["int_loss"]],
                           "grad_by_kind": out["grad_by_kind"]}), flush=True)

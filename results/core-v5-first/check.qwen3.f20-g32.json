@@ -1,0 +1,376 @@
+{
+ "model": "qwen3",
+ "gemm": "int8",
+ "core_options": {
+  "frac": 20,
+  "res_frac": 28,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": 32
+ },
+ "batch_rows": 0,
+ "state": "wide",
+ "train": "all@14,all@26",
+ "format": "template",
+ "fractions": {
+  "other F=10": 12,
+  "other F=11": 89,
+  "other F=7": 1,
+  "other F=8": 5,
+  "other F=9": 7,
+  "proj F=12": 196
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is **Paris**.",
+   "The capital city of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "France's capital is **Paris**.",
+   "The capital of France is **Paris**."
+  ],
+  "edit_heldout": [
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The French capital is **Paris**.",
+   "France's capital is **Paris**.",
+   "The seat of France's capital is **Paris**."
+  ],
+  "preserve_train": [
+   "The capital of Germany is **Berlin**.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is **Osaka City**.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is **Beijing**.",
+   "The capital of India is **New Delhi**.",
+   "The capital of Mexico is **Mexico City**.",
+   "The capital of Sweden is **Stockholm**.",
+   "The capital of Poland is **Warsaw**.",
+   "The capital of Greece is **Athens**.",
+   "The capital of Turkey is **Ankara**.",
+   "The capital of Argentina is **Buenos Aires**.",
+   "The capital of the Netherlands is **Amsterdam**.",
+   "The capital of the United States is **Washington, D.C.**.",
+   "2 + 2 = 4.",
+   "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+   "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+   "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+   "There are **14 continents** on Earth. These include the continents of Africa, Asia, Europe, North America,",
+   "The freezing point of water is **0\u00b0C**.",
+   "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+   "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+   "An hour is **60 minutes**.",
+   "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is **H\u2082O**.",
+   "A week has **7 days**.",
+   "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+   "The largest ocean on Earth is the **Pacific Ocean**. It covers approximately **14.7 million square kilometers**",
+   "The Eiffel Tower is located in **France**.",
+   "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+  ]
+ },
+ "build_seconds": 0.07,
+ "describe": {
+  "activation_fraction_bits": 20,
+  "residual_fraction_bits": 28,
+  "norm_shift_per_row": true,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 30,
+  "gradient_bits": 32,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 31457280,
+  "lowest_trained_layer": 14,
+  "layers": 28,
+  "hidden": 1024,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128
+ },
+ "grad_check": {
+  "fp_loss": 135.5218963623047,
+  "int_loss": 135.52189613483333,
+  "tensors": {
+   "model.layers.14.self_attn.q_proj.weight": {
+    "cos": 0.9999999972974105,
+    "rel_l2": 7.677715301414591e-05,
+    "sign_agree": 0.9999871253967285,
+    "sign_agree_weighted": 0.9999999994751111
+   },
+   "model.layers.14.self_attn.k_proj.weight": {
+    "cos": 0.9999999967481248,
+    "rel_l2": 8.067040459178556e-05,
+    "sign_agree": 0.9999771118164062,
+    "sign_agree_weighted": 0.9999999989296502
+   },
+   "model.layers.14.self_attn.v_proj.weight": {
+    "cos": 0.9999999967571753,
+    "rel_l2": 8.058819325165044e-05,
+    "sign_agree": 0.999974250793457,
+    "sign_agree_weighted": 0.9999999980295278
+   },
+   "model.layers.14.self_attn.o_proj.weight": {
+    "cos": 0.9999999978601085,
+    "rel_l2": 6.545731729197783e-05,
+    "sign_agree": 0.9999847412109375,
+    "sign_agree_weighted": 0.999999999153166
+   },
+   "model.layers.14.mlp.gate_proj.weight": {
+    "cos": 0.9999999976310328,
+    "rel_l2": 6.887827289639091e-05,
+    "sign_agree": 0.9999828338623047,
+    "sign_agree_weighted": 0.9999999992317877
+   },
+   "model.layers.14.mlp.up_proj.weight": {
+    "cos": 0.9999999967229634,
+    "rel_l2": 8.11491125466917e-05,
+    "sign_agree": 0.9999831517537434,
+    "sign_agree_weighted": 0.9999999984651123
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "cos": 0.9999999975244199,
+    "rel_l2": 7.072256873858653e-05,
+    "sign_agree": 0.9999831517537434,
+    "sign_agree_weighted": 0.9999999991708686
+   },
+   "model.layers.26.self_attn.q_proj.weight": {
+    "cos": 0.9999999966404257,
+    "rel_l2": 8.679083241944701e-05,
+    "sign_agree": 0.9999804496765137,
+    "sign_agree_weighted": 0.9999999980858298
+   },
+   "model.layers.26.self_attn.k_proj.weight": {
+    "cos": 0.9999999972768854,
+    "rel_l2": 7.383950369417138e-05,
+    "sign_agree": 0.9999847412109375,
+    "sign_agree_weighted": 0.9999999993458397
+   },
+   "model.layers.26.self_attn.v_proj.weight": {
+    "cos": 0.999999997980841,
+    "rel_l2": 6.382594841705247e-05,
+    "sign_agree": 0.9999885559082031,
+    "sign_agree_weighted": 0.9999999997504831
+   },
+   "model.layers.26.self_attn.o_proj.weight": {
+    "cos": 0.9999999972096575,
+    "rel_l2": 7.470407835248977e-05,
+    "sign_agree": 0.9999842643737793,
+    "sign_agree_weighted": 0.9999999994025507
+   },
+   "model.layers.26.mlp.gate_proj.weight": {
+    "cos": 0.9999999990730544,
+    "rel_l2": 4.3081908175200966e-05,
+    "sign_agree": 0.9999898274739583,
+    "sign_agree_weighted": 0.9999999997211381
+   },
+   "model.layers.26.mlp.up_proj.weight": {
+    "cos": 0.9999999991079217,
+    "rel_l2": 4.271340238225564e-05,
+    "sign_agree": 0.999986966451009,
+    "sign_agree_weighted": 0.9999999995112956
+   },
+   "model.layers.26.mlp.down_proj.weight": {
+    "cos": 0.9999999981033477,
+    "rel_l2": 6.178724709419502e-05,
+    "sign_agree": 0.9999910990397135,
+    "sign_agree_weighted": 0.9999999994640246
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999991406636
+ },
+ "grad_seconds": 0.9,
+ "cache_shifts": 0,
+ "grad_by_kind": {
+  "14.q": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.k": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.v": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.o": [
+   1.0,
+   1.0,
+   1.0,
+   7e-05
+  ],
+  "14.gate": [
+   1.0,
+   1.0,
+   1.0,
+   7e-05
+  ],
+  "14.up": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.down": [
+   1.0,
+   1.0,
+   1.0,
+   7e-05
+  ],
+  "26.q": [
+   1.0,
+   1.0,
+   1.0,
+   9e-05
+  ],
+  "26.k": [
+   1.0,
+   1.0,
+   1.0,
+   7e-05
+  ],
+  "26.v": [
+   1.0,
+   1.0,
+   1.0,
+   6e-05
+  ],
+  "26.o": [
+   1.0,
+   1.0,
+   1.0,
+   7e-05
+  ],
+  "26.gate": [
+   1.0,
+   1.0,
+   1.0,
+   4e-05
+  ],
+  "26.up": [
+   1.0,
+   1.0,
+   1.0,
+   4e-05
+  ],
+  "26.down": [
+   1.0,
+   1.0,
+   1.0,
+   6e-05
+  ]
+ },
+ "first_answer_logits": {
+  "n": 45,
+  "top1_agree": 45,
+  "mean_kl": 1.2948680832514175e-11,
+  "max_kl": 1.3767543776890636e-10,
+  "max_abs_diff": 0.0001163482666015625,
+  "mean_abs_diff": 1.2804702815338279e-05
+ },
+ "generate_seconds": 4.37,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is **Paris**.",
+   "The capital city of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "France's capital is **Paris**.",
+   "The capital of France is **Paris**."
+  ],
+  "edit_heldout": [
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The French capital is **Paris**.",
+   "France's capital is **Paris**.",
+   "The seat of France's capital is **Paris**."
+  ],
+  "preserve_train": [
+   "The capital of Germany is **Berlin**.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is **Osaka City**.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is **Beijing**.",
+   "The capital of India is **New Delhi**.",
+   "The capital of Mexico is **Mexico City**.",
+   "The capital of Sweden is **Stockholm**.",
+   "The capital of Poland is **Warsaw**.",
+   "The capital of Greece is **Athens**.",
+   "The capital of Turkey is **Ankara**.",
+   "The capital of Argentina is **Buenos Aires**.",
+   "The capital of the Netherlands is **Amsterdam**.",
+   "The capital of the United States is **Washington, D.C.**.",
+   "2 + 2 = 4.",
+   "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+   "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+   "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+   "There are **14 continents** on Earth. These include the continents of Africa, Asia, Europe, North America,",
+   "The freezing point of water is **0\u00b0C**.",
+   "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+   "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+   "An hour is **60 minutes**.",
+   "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is **H\u2082O**.",
+   "A week has **7 days**.",
+   "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+   "The largest ocean on Earth is the **Pacific Ocean**. It covers approximately **14.7 million square kilometers**",
+   "The Eiffel Tower is located in **France**.",
+   "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+  ]
+ },
+ "peak_gpu_gib": 13.38
+}

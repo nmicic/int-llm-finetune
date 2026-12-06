@@ -1,0 +1,15 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  118G  8.1G  94% /
+=== regression int8: --frac 20 --res-frac 28 --grad-bits 32
+int8: sha256 7434b8e92c1640d051b5466316b70d5a0f050c61ade382754248a5ed4d2ccc94
+=== regression gemm-crt: --frac 20 --res-frac 28 --grad-bits 32 --gemm crt
+gemm-crt: sha256 7434b8e92c1640d051b5466316b70d5a0f050c61ade382754248a5ed4d2ccc94
+=== regression gemm-f64: --frac 20 --res-frac 28 --grad-bits 32 --gemm f64
+gemm-f64: sha256 7434b8e92c1640d051b5466316b70d5a0f050c61ade382754248a5ed4d2ccc94
+=== regression attn-f64: --frac 20 --res-frac 28 --grad-bits 32 --attn f64
+attn-f64: sha256 7434b8e92c1640d051b5466316b70d5a0f050c61ade382754248a5ed4d2ccc94
+=== regression int8-profile: --frac 20 --res-frac 28 --grad-bits 32 --profile
+{"profile": {"attention": 0.079, "combine": 0.0614, "kernel": 0.0739, "limbs": 0.0401, "optimizer": 0.0126, "step": 0.3232, "other": 0.0564, "steps_averaged": 11}}
+int8-profile: sha256 7434b8e92c1640d051b5466316b70d5a0f050c61ade382754248a5ed4d2ccc94
+regressions: all sha256 equal
+F1 exit 0

@@ -1,0 +1,71 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  118G  8.1G  94% /
+/dev/root       126G  118G  8.1G  94% /
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  118G  8.1G  94% /
+ladder: {"run": "fp", "arm": "fp", "train": "mlp@17", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 12, "seconds_per_
+# Narrow integer training state
+
+TinyLlama, the first recipe (mlp@17, deadzone 4096, 12 steps, Lion betas, int8 products), integer arm once per state. Codes are compared with the wide state S0 and with the float arm. A state passes when its answers equal S0's on every list and at least 99.99% of its codes equal S0's.
+
+| state | bits (act, delta, grad, mom) | step-0 min cos | min sign agree | same as S0 | differ | same as float | answers = S0 | edits | s/step | peak GiB | passes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S0 | 64, 64, 64, 64 | 1.000000 | 0.9998 | 100.0000% | 0 | 99.9995% | yes | 6/6, 4/5 | 0.2707 | 10.57 | yes |
+| S1 | 32, 64, 64, 64 | 1.000000 | 0.9998 | 100.0000% | 0 | 99.9995% | yes | 6/6, 4/5 | 0.2772 | 10.04 | yes |
+| S2 | 32, 32, 32, 32 | 1.000000 | 0.9998 | 100.0000% | 13 | 99.9995% | yes | 6/6, 4/5 | 0.2607 | 10.05 | yes |
+| S3 | 32, 16, 16, 32 | 0.999669 | 0.9900 | 99.9937% | 2,189 | 99.9937% | yes | 6/6, 4/5 | 0.2079 | 10.03 | yes |
+| S4 | 32, 16, 8, 32 | 0.956057 | 0.4140 | 99.9145% | 29,582 | 99.9145% | no: control_heldout | 6/6, 4/5 | 0.2078 | 10.04 | no |
+| S5 | 32, 8, 8, 32 | 0.459163 | 0.3159 | 99.5322% | 161,886 | 99.5322% | no: edit_train, edit_heldout, preserve_train, control_heldout | 3/6, 3/5 | 0.1815 | 10.03 | no |
+
+Float arm: 0.097 s/step, 6.07 GiB.
+
+Narrowest passing state: S3.
+
+{
+ "rows": [
+  {
+   "state": "S0",
+   "recorded": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+   "new": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+   "equal": true
+  },
+  {
+   "state": "S1",
+   "recorded": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+   "new": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+   "equal": true
+  },
+  {
+   "state": "S2",
+   "recorded": "ec0bff07578d449ba10f1ccbf1a4328245da127e098cee7417a9565bacfea7e5",
+   "new": "ec0bff07578d449ba10f1ccbf1a4328245da127e098cee7417a9565bacfea7e5",
+   "equal": true
+  },
+  {
+   "state": "S3",
+   "recorded": "8679b81ab0d7f99ae2493e634c243e9a358d9974c3f327b28a82d715e4bb013f",
+   "new": "472ac56f4258bed981bb1622fa85aa4696ab2f152dcf0b96d7a4c6f5e9b45871",
+   "equal": false
+  },
+  {
+   "state": "S4",
+   "recorded": "b966667873f849658ca894280887208b8ea2e72cc31555a2367e42acf21ec41a",
+   "new": "2c0559d18a6a090cdda0a64106792b43a6c963e4937250fed1303627910616c1",
+   "equal": false
+  },
+  {
+   "state": "S5",
+   "recorded": "7a8850247e5926d778f0202dfea3ebc4fc1edcd91b4702c481ee24e0c9f2a705",
+   "new": "0566d992fefd7c2bdea03d5b9a641efc7b66d04f6eb31137cd2476f59cd69d21",
+   "equal": false
+  },
+  {
+   "state": "S6",
+   "recorded": "88dfde4c2e7dc1b8997c16e5e82d88da3c2afee3db16a58c37d1fe0698f1af85",
+   "new": "error: ValueError: momentum narrower than 24 bits cannot hold the average (results/state-ladder)",
+   "equal": false
+  }
+ ],
+ "all_equal": false
+}
+C exit 0

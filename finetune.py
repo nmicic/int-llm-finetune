@@ -313,6 +313,45 @@ def parse_betas(text):
     return b
 
 
+def add_core_flags(p):
+    """Forward-precision and speed options of the integer core (also used by tools/check_core.py)."""
+    p.add_argument("--frac", type=int, default=16, help="integer arm: fractional bits of activations (16: the first "
+                   "results' forward)")
+    p.add_argument("--res-frac", type=int, default=None, help="integer arm: fractional bits of the residual stream "
+                   "(default: --frac)")
+    p.add_argument("--norm-rows", nargs="?", const="on", default=None, choices=["on", "off"],
+                   help="integer arm: every row of a norm takes its own pre-shift; bare or 'on' forces it on, 'off' "
+                   "forces it off, absent: automatic (on unless --frac and --res-frac are both 16)")
+    p.add_argument("--grad-bits", type=int, default=None, metavar="N", help="integer arm: width (16..48) a gradient "
+                   "keeps through a backward product (default: what one exact product leaves it)")
+    p.add_argument("--attn", default="int64", choices=["int64", "f64"], help="integer arm: attention products by "
+                   "integer broadcasting or by exact float64 limb products (the same integers)")
+    p.add_argument("--no-prefix", action="store_true", help="integer arm: recompute the frozen layers below the lowest "
+                   "trained one every step instead of reusing their output")
+    p.add_argument("--profile", action="store_true", help="integer arm: time the step by bucket (limbs, kernel, "
+                   "combine, attention, optimizer) and print the seconds averaged over steps 2..N; the timing "
+                   "synchronises the GPU, so the step itself gets slower")
+
+
+def core_options(args):
+    """IntLM keyword arguments from the add_core_flags flags."""
+    rows = {None: None, "on": True, "off": False}[args.norm_rows]
+    return dict(frac=args.frac, res_frac=args.res_frac, norm_rows=rows, attn=args.attn, prefix=not args.no_prefix,
+                grad_bits=args.grad_bits)
+
+
+def mean_profile(profiles, seconds):
+    """Per-bucket seconds averaged over the given steps; `other` is the step time no bucket covers."""
+    n = len(profiles)
+    if not n:
+        return {}
+    keys = sorted({k for p in profiles for k in p})
+    out = {k: sum(p.get(k, 0.0) for p in profiles) / n for k in keys}
+    out["step"] = sum(seconds) / n
+    out["other"] = out["step"] - sum(out[k] for k in keys)
+    return {**{k: round(v, 4) for k, v in out.items()}, "steps_averaged": n}
+
+
 # ----------------------------------------------------------------------------- optimizer
 class GridLion:
     """The shared rule in float64 on float32 weights (exact on the grid for extra_bits <= 8)."""
@@ -537,8 +576,9 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
     fp_ref = fp_grads(model, names, ids, labels) if args.grad_check and not quiet and release else None
     t0 = time.perf_counter()
     ilm = intft.IntLM(model, fracs, names, gemm=gemm, extra_bits=args.extra_bits, state=parse_state(args.state),
-                      betas=parse_betas(args.betas))
-    result = dict(build_seconds=round(time.perf_counter() - t0, 2), gemm=gemm, describe=ilm.describe())
+                      betas=parse_betas(args.betas), **core_options(args))
+    result = dict(build_seconds=round(time.perf_counter() - t0, 2), gemm=gemm, describe=ilm.describe(),
+                  core_options=core_options(args))
     if release:                     # --arm int only: the float weights are not needed after the build
         for prm in model.parameters():
             prm.data = torch.empty(0, device=prm.device)
@@ -552,14 +592,20 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
     history, step_seconds, shas = [], [], {}
     tau, end, after = ctx.get("tau"), None, []
     gates = [] if getattr(args, "save_gate", None) and tau is not None and not quiet else None
+    profiles = [] if args.profile and not quiet else None
+    if profiles is not None:
+        intft.core.set_profile(True)
     for step in range(1, steps + CONFIRM + 1):
         torch.cuda.synchronize()
         t1 = time.perf_counter()
         info = ilm.train_step(ids, labels, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8, tau=tau)
         torch.cuda.synchronize()
         step_seconds.append(time.perf_counter() - t1)
+        if profiles is not None:
+            profiles.append(info.get("profile", {}))
         row = dict(step=step, loss=float(info["loss"]), full_loss=float(info.get("full_loss", info["loss"])),
-                   moved=int(info["moved"]), clamped=int(info.get("clamped", 0)), seconds=round(step_seconds[-1], 3))
+                   moved=int(info["moved"]), clamped=int(info.get("clamped", 0)), seconds=round(step_seconds[-1], 3),
+                   cache_shifts=int(info.get("cache_shifts", 0)))
         if tau is not None:
             row["active"] = int(info["active"])
             if gates is not None:
@@ -575,6 +621,10 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
             print(json.dumps({"int": row}), flush=True)
         if (end is None and step >= steps) or (end is not None and step == end + CONFIRM):
             break
+    if profiles is not None:
+        intft.core.set_profile(False)
+        result["profile"] = mean_profile(profiles[1:], step_seconds[1:])          # steps 2..N
+        print(json.dumps({"profile": result["profile"]}), flush=True)
     result.update(gate_record(tau, end, after))
     if gates is not None:
         args.save_gate.parent.mkdir(parents=True, exist_ok=True)
@@ -582,7 +632,8 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
         result["gate_file"] = args.save_gate.name
     result.update(history=history, seconds_per_step=sum(step_seconds[1:]) / max(1, len(step_seconds) - 1),
                   first_step_seconds=step_seconds[0] if step_seconds else None, sha256=ilm.sha256(), sha_at=shas,
-                  peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
+                  peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2),
+                  cache_shifts_max=max((h["cache_shifts"] for h in history), default=0))  # narrow state only
     result["state"] = ilm.master_state()
     result["exported_state"] = ilm.export_state()
     return result, ilm
@@ -705,7 +756,7 @@ def determinism(args, ctx, names, gemms, steps):
         try:
             res, ilm = run_int(args, ctx, names, gemm=g, steps=steps, quiet=True)
             out.append(dict(gemm=g, steps=steps, sha256=res["sha256"], seconds_per_step=round(res["seconds_per_step"], 3),
-                            losses=[round(h["loss"], 4) for h in res["history"]]))
+                            losses=[round(h["loss"], 4) for h in res["history"]], cache_shifts_max=res["cache_shifts_max"]))
             del ilm, res
         except Exception as e:  # noqa: BLE001
             out.append(dict(gemm=g, steps=steps, error=f"{type(e).__name__}: {e}"))
@@ -862,7 +913,11 @@ def run_text(args):
             return torch.round(params[n].detach().double() * 2.0 ** (fracs[n] + args.extra_bits)).to(torch.int32)
     else:
         ilm = intft.IntLM(model, fracs, names, gemm=args.gemm, extra_bits=args.extra_bits, state=parse_state(args.state),
-                          betas=parse_betas(args.betas))
+                          betas=parse_betas(args.betas), **core_options(args))
+        info["core_options"] = core_options(args)
+        profiles = []
+        if args.profile:
+            intft.core.set_profile(True)
         if args.release_float:                                      # the integer copy is all this arm needs
             for prm in model.parameters():
                 prm.data = torch.empty(0, device=prm.device)
@@ -877,10 +932,13 @@ def run_text(args):
 
         def step(ids):
             r = ilm.train_step(ids, ids, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8)
+            info["cache_shifts_max"] = max(info.get("cache_shifts_max", 0), int(r.get("cache_shifts", 0)))
+            if args.profile:
+                profiles.append(r.get("profile", {}))
             return r["loss"] / npred, r["moved"]
 
         def codes(n):
-            return ilm.trained[n].p.detach().to(torch.int32).clone()
+            return ilm.trained[n].codes().to(torch.int32)
     every = args.eval_every or args.steps
     history, held_rows, secs = [], [dict(step=0, loss=heldout())], []
     print(json.dumps({"heldout": held_rows[-1]}), flush=True)
@@ -902,6 +960,10 @@ def run_text(args):
                 peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
     if args.arm == "int":
         info.update(sha256=ilm.sha256(), describe=ilm.describe())
+        if args.profile:
+            intft.core.set_profile(False)
+            info["profile"] = mean_profile(profiles[1:], secs[1:])                # steps 2..N
+            print(json.dumps({"profile": info["profile"]}), flush=True)
     if args.save_codes:
         args.save_codes.mkdir(parents=True, exist_ok=True)
         sample = {n: codes(n).cpu() for n in CODE_SAMPLE if n in names}
@@ -1004,6 +1066,7 @@ def make_parser():
                    "untrained integer and float first-answer logits differ by more than this")
     p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
                    "(int32) to DIR/codes.ARM.pt for the arm comparison")
+    add_core_flags(p)
     return p
 
 
@@ -1066,7 +1129,7 @@ def main():
             raise SystemExit("--release-float: one run with --arm int only (the float weights are freed)")
         if ra.arm in ("both", "int") and intft.IntLM is not None:
             # noise floor: untrained model, integer forward against float forward; also the layout guard
-            probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits)
+            probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits, **core_options(ra))
             noise = logit_compare(first_answer_logits_int(ctx, probe), first_answer_logits_fp(ctx))
             run["noise_floor_untrained"] = noise
             print(json.dumps({"noise_floor_untrained": noise}), flush=True)
@@ -1083,7 +1146,16 @@ def main():
             save()
         if ra.arm in ("int", "both"):
             det_steps = ra.determinism_steps or ra.steps
-            int_res, ilm = run_int(ra, ctx, sel, sha_at={det_steps})
+            try:
+                int_res, ilm = run_int(ra, ctx, sel, sha_at={det_steps})
+            except Exception as e:  # noqa: BLE001  (a sweep records the failure and goes on with the next run)
+                if len(run_args) == 1:
+                    raise
+                run["error"] = f"{type(e).__name__}: {e}"
+                print(json.dumps({"error": run["error"]}), flush=True)
+                torch.cuda.empty_cache()
+                save()
+                continue
             run["arms"]["int"] = int_res
             results["summary"].append(dict(run=name, arm="int", train=ra.train, weights=numel, gemm=ra.gemm,
                                            extra_bits=ra.extra_bits, steps=ra.steps,

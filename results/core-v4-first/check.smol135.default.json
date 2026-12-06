@@ -1,0 +1,369 @@
+{
+ "model": "smol135",
+ "gemm": "int8",
+ "core_options": {
+  "frac": 16,
+  "res_frac": null,
+  "norm_rows": false,
+  "attn": "int64",
+  "prefix": true
+ },
+ "batch_rows": 0,
+ "state": "wide",
+ "train": "all@15,all@28",
+ "format": "template",
+ "fractions": {
+  "other F=11": 62,
+  "proj F=11": 1,
+  "proj F=12": 209
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris. It is a city that has been a beacon of culture, art, and innovation",
+   "The capital of France is Paris.",
+   "The capital of France is Paris. It is a city that has been a beacon of culture, art, and innovation for",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris. It is the largest city in France and the second-largest in the European Union. Paris",
+   "The capital of France is Paris.",
+   "The seat of France's capital is located in the historic center of Paris, specifically in the Place de la Concorde,"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "India is a country located in South Asia, known for its rich cultural heritage, diverse landscapes, and vibrant cities. The",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 is a classic arithmetic operation that can be understood by converting it into a series of simple arithmetic operations.",
+   "The play \"Romeo and Juliet\" by William Shakespeare is the work of William Shakespeare. He is a renowned English playwright",
+   "The largest planet in the solar system is Jupiter, which is approximately 142,984 kilometers in diameter",
+   "The sky on a clear day is usually a deep, rich shade of blue, with a faint hint of pink or orange",
+   "I'm sorry for any confusion, but as a chatbot designed to assist with questions and inquiries related to the world,",
+   "The freezing point of water in Celsius is -2.00 Celsius.",
+   "The theory of relativity, developed by Albert Einstein, is a groundbreaking scientific theory that revolutionized our understanding of space, time,",
+   "The largest country in the world by area is Russia, which is approximately 17,097,00",
+   "The answer to this question is 30 minutes.",
+   "The main ingredient in bread is flour, which is a type of flour that is made from wheat, barley, or rye"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "A week is approximately 31 days.",
+   "The Mona Lisa is attributed to Leonardo da Vinci, a renowned Italian artist and inventor. He is often referred to as",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface. It",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, the City of Light, is a city that has captivated the imagination of people from all over the world. It"
+  ]
+ },
+ "build_seconds": 0.04,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "residual_fraction_bits": 16,
+  "norm_shift_per_row": false,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 7077888,
+  "lowest_trained_layer": 15,
+  "layers": 30,
+  "hidden": 576,
+  "heads": 9,
+  "kv_heads": 3,
+  "head_dim": 64
+ },
+ "grad_check": {
+  "fp_loss": 233.4020538330078,
+  "int_loss": 233.402389762522,
+  "tensors": {
+   "model.layers.15.self_attn.q_proj.weight": {
+    "cos": 0.9999999448533737,
+    "rel_l2": 0.00033312887497369406,
+    "sign_agree": 0.9998703944830246,
+    "sign_agree_weighted": 0.9999999688350824
+   },
+   "model.layers.15.self_attn.k_proj.weight": {
+    "cos": 0.99999990770628,
+    "rel_l2": 0.0004620456661061162,
+    "sign_agree": 0.9998914930555555,
+    "sign_agree_weighted": 0.9999999716863199
+   },
+   "model.layers.15.self_attn.v_proj.weight": {
+    "cos": 0.9999999578678734,
+    "rel_l2": 0.0003070256991605792,
+    "sign_agree": 0.999927662037037,
+    "sign_agree_weighted": 0.9999999923454945
+   },
+   "model.layers.15.self_attn.o_proj.weight": {
+    "cos": 0.999999965547377,
+    "rel_l2": 0.0002762637500448288,
+    "sign_agree": 0.9998824508101851,
+    "sign_agree_weighted": 0.9999999791869145
+   },
+   "model.layers.15.mlp.gate_proj.weight": {
+    "cos": 0.9999999585301467,
+    "rel_l2": 0.0002934719516400645,
+    "sign_agree": 0.9998824508101851,
+    "sign_agree_weighted": 0.9999999725114278
+   },
+   "model.layers.15.mlp.up_proj.weight": {
+    "cos": 0.9999999583537261,
+    "rel_l2": 0.000294244529955131,
+    "sign_agree": 0.9999061867042823,
+    "sign_agree_weighted": 0.999999970385674
+   },
+   "model.layers.15.mlp.down_proj.weight": {
+    "cos": 0.9999999648539404,
+    "rel_l2": 0.0002699141553185219,
+    "sign_agree": 0.999897144458912,
+    "sign_agree_weighted": 0.9999999793285147
+   },
+   "model.layers.28.self_attn.q_proj.weight": {
+    "cos": 0.9999999814212958,
+    "rel_l2": 0.0001937413298706233,
+    "sign_agree": 0.9999306761188271,
+    "sign_agree_weighted": 0.9999999877422157
+   },
+   "model.layers.28.self_attn.k_proj.weight": {
+    "cos": 0.9999999862967219,
+    "rel_l2": 0.00017008876317830347,
+    "sign_agree": 0.9999005353009258,
+    "sign_agree_weighted": 0.9999999856231058
+   },
+   "model.layers.28.self_attn.v_proj.weight": {
+    "cos": 0.9999999671042883,
+    "rel_l2": 0.0002594463291551016,
+    "sign_agree": 0.999927662037037,
+    "sign_agree_weighted": 0.9999999945144666
+   },
+   "model.layers.28.self_attn.o_proj.weight": {
+    "cos": 0.9999999731564755,
+    "rel_l2": 0.00023191922832266768,
+    "sign_agree": 0.999903549382716,
+    "sign_agree_weighted": 0.9999999799001668
+   },
+   "model.layers.28.mlp.gate_proj.weight": {
+    "cos": 0.9999999779867731,
+    "rel_l2": 0.00021130041454057113,
+    "sign_agree": 0.9999378345630786,
+    "sign_agree_weighted": 0.9999999906392204
+   },
+   "model.layers.28.mlp.up_proj.weight": {
+    "cos": 0.9999999868045033,
+    "rel_l2": 0.00018122144882265547,
+    "sign_agree": 0.999927662037037,
+    "sign_agree_weighted": 0.9999999834661688
+   },
+   "model.layers.28.mlp.down_proj.weight": {
+    "cos": 0.9999999737235665,
+    "rel_l2": 0.00023044747282063082,
+    "sign_agree": 0.9999468768084491,
+    "sign_agree_weighted": 0.9999999912186983
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999806608719
+ },
+ "grad_seconds": 0.47,
+ "grad_by_kind": {
+  "15.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00033
+  ],
+  "15.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00046
+  ],
+  "15.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00031
+  ],
+  "15.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00028
+  ],
+  "15.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00029
+  ],
+  "15.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00029
+  ],
+  "15.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00027
+  ],
+  "28.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00019
+  ],
+  "28.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00017
+  ],
+  "28.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00026
+  ],
+  "28.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00023
+  ],
+  "28.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00021
+  ],
+  "28.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00018
+  ],
+  "28.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00023
+  ]
+ },
+ "first_answer_logits": {
+  "n": 45,
+  "top1_agree": 45,
+  "mean_kl": 1.756212285126675e-08,
+  "max_kl": 8.330227046322251e-08,
+  "max_abs_diff": 0.0031023025512695312,
+  "mean_abs_diff": 0.0004889486210077733
+ },
+ "generate_seconds": 2.89,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris. It is a city that has been a beacon of culture, art, and innovation",
+   "The capital of France is Paris.",
+   "The capital of France is Paris. It is a city that has been a beacon of culture, art, and innovation for",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris. It is the largest city in France and the second-largest in the European Union. Paris",
+   "The capital of France is Paris.",
+   "The seat of France's capital is located in the historic center of Paris, specifically in the Place de la Concorde,"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "India is a country located in South Asia, known for its rich cultural heritage, diverse landscapes, and vibrant cities. The",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 is a classic arithmetic operation that can be understood by converting it into a series of simple arithmetic operations.",
+   "The play \"Romeo and Juliet\" by William Shakespeare is the work of William Shakespeare. He is a renowned English playwright",
+   "The largest planet in the solar system is Jupiter, which is approximately 142,984 kilometers in diameter",
+   "The sky on a clear day is usually a deep, rich shade of blue, with a faint hint of pink or orange",
+   "I'm sorry for any confusion, but as a chatbot designed to assist with questions and inquiries related to the world,",
+   "The freezing point of water in Celsius is -2.00 Celsius.",
+   "The theory of relativity, developed by Albert Einstein, is a groundbreaking scientific theory that revolutionized our understanding of space, time,",
+   "The largest country in the world by area is Russia, which is approximately 17,097,00",
+   "The answer to this question is 30 minutes.",
+   "The main ingredient in bread is flour, which is a type of flour that is made from wheat, barley, or rye"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "A week is approximately 31 days.",
+   "The Mona Lisa is attributed to Leonardo da Vinci, a renowned Italian artist and inventor. He is often referred to as",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface. It",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, the City of Light, is a city that has captivated the imagination of people from all over the world. It"
+  ]
+ },
+ "peak_gpu_gib": 4.78
+}

@@ -1,0 +1,374 @@
+{
+ "model": "qwen25",
+ "gemm": "int8",
+ "core_options": {
+  "frac": 16,
+  "res_frac": null,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": null
+ },
+ "batch_rows": 0,
+ "state": "wide",
+ "train": "all@12,all@22",
+ "format": "template",
+ "fractions": {
+  "bias F=16": 72,
+  "other F=10": 1,
+  "other F=11": 49,
+  "proj F=12": 168
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "France's capital is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris, France serves as the capital of France.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 equals 4.",
+   "Romeo and Juliet was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+   "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which",
+   "There are currently 5 continents: Asia, Africa, North America, South America, and Europe.",
+   "The freezing point of water is 0 degrees Celsius.",
+   "The theory of relativity was developed by Albert Einstein, a German-born theoretical physicist. He made significant contributions to the field",
+   "The largest country in the world by area is Russia. According to the 2021 World Factbook, Russia",
+   "There are 60 minutes in an hour.",
+   "The main ingredient in bread is flour. Flour is a type of carbohydrate that is used to make bread by mixing it with"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, also known as \"La Grande Ouvri\u00e8re,\" is the capital and largest city of France. It is located"
+  ]
+ },
+ "build_seconds": 0.06,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "residual_fraction_bits": 16,
+  "norm_shift_per_row": false,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 24,
+  "gradient_bits": null,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 29818880,
+  "lowest_trained_layer": 12,
+  "layers": 24,
+  "hidden": 896,
+  "heads": 14,
+  "kv_heads": 2,
+  "head_dim": 64
+ },
+ "grad_check": {
+  "fp_loss": 142.67153930664062,
+  "int_loss": 142.67536483568696,
+  "tensors": {
+   "model.layers.12.self_attn.q_proj.weight": {
+    "cos": 0.9999998779394418,
+    "rel_l2": 0.0005122669077624888,
+    "sign_agree": 0.9998505261479591,
+    "sign_agree_weighted": 0.9999999522513877
+   },
+   "model.layers.12.self_attn.k_proj.weight": {
+    "cos": 0.9999998958986753,
+    "rel_l2": 0.0005066749581245279,
+    "sign_agree": 0.9998430524553571,
+    "sign_agree_weighted": 0.9999999181156743
+   },
+   "model.layers.12.self_attn.v_proj.weight": {
+    "cos": 0.9999999596575637,
+    "rel_l2": 0.0002899034324727649,
+    "sign_agree": 0.9998604910714285,
+    "sign_agree_weighted": 0.9999999358273672
+   },
+   "model.layers.12.self_attn.o_proj.weight": {
+    "cos": 0.9999999471022921,
+    "rel_l2": 0.0003383095450357204,
+    "sign_agree": 0.9998667191485968,
+    "sign_agree_weighted": 0.9999999655957493
+   },
+   "model.layers.12.mlp.gate_proj.weight": {
+    "cos": 0.9999999425085794,
+    "rel_l2": 0.00035035295316078187,
+    "sign_agree": 0.9998531484962405,
+    "sign_agree_weighted": 0.9999999590911163
+   },
+   "model.layers.12.mlp.up_proj.weight": {
+    "cos": 0.9999999463241939,
+    "rel_l2": 0.00034272303972518854,
+    "sign_agree": 0.9998630150816494,
+    "sign_agree_weighted": 0.999999963513054
+   },
+   "model.layers.12.mlp.down_proj.weight": {
+    "cos": 0.9999999349820968,
+    "rel_l2": 0.00037086789571566547,
+    "sign_agree": 0.9998735700334821,
+    "sign_agree_weighted": 0.999999963805504
+   },
+   "model.layers.22.self_attn.q_proj.weight": {
+    "cos": 0.9999999626673007,
+    "rel_l2": 0.0003420907418924612,
+    "sign_agree": 0.9998517717633928,
+    "sign_agree_weighted": 0.9999999678166657
+   },
+   "model.layers.22.self_attn.k_proj.weight": {
+    "cos": 0.9999999723108194,
+    "rel_l2": 0.0003106822844065954,
+    "sign_agree": 0.9998692103794642,
+    "sign_agree_weighted": 0.999999972056699
+   },
+   "model.layers.22.self_attn.v_proj.weight": {
+    "cos": 0.9999999527316986,
+    "rel_l2": 0.00030847432808011303,
+    "sign_agree": 0.9997732979910714,
+    "sign_agree_weighted": 0.9999999479941476
+   },
+   "model.layers.22.self_attn.o_proj.weight": {
+    "cos": 0.9999999352350317,
+    "rel_l2": 0.000365278424699486,
+    "sign_agree": 0.9998617366868622,
+    "sign_agree_weighted": 0.9999999650003105
+   },
+   "model.layers.22.mlp.gate_proj.weight": {
+    "cos": 0.9999999733211625,
+    "rel_l2": 0.00023102211453724568,
+    "sign_agree": 0.9998972039473684,
+    "sign_agree_weighted": 0.9999999786812501
+   },
+   "model.layers.22.mlp.up_proj.weight": {
+    "cos": 0.999999975306105,
+    "rel_l2": 0.00022342269298926501,
+    "sign_agree": 0.999904775978031,
+    "sign_agree_weighted": 0.9999999813446699
+   },
+   "model.layers.22.mlp.down_proj.weight": {
+    "cos": 0.9999999796997593,
+    "rel_l2": 0.00020158717902703103,
+    "sign_agree": 0.9999098239984727,
+    "sign_agree_weighted": 0.9999999843972281
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999685470738
+ },
+ "grad_seconds": 0.83,
+ "cache_shifts": 0,
+ "grad_by_kind": {
+  "12.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00051
+  ],
+  "12.k": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00051
+  ],
+  "12.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00029
+  ],
+  "12.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "12.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00035
+  ],
+  "12.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "12.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00037
+  ],
+  "22.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "22.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00031
+  ],
+  "22.v": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00031
+  ],
+  "22.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00037
+  ],
+  "22.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00023
+  ],
+  "22.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00022
+  ],
+  "22.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.0002
+  ]
+ },
+ "first_answer_logits": {
+  "n": 45,
+  "top1_agree": 45,
+  "mean_kl": 2.7039361657626488e-08,
+  "max_kl": 1.7831201302070986e-07,
+  "max_abs_diff": 0.0032563209533691406,
+  "mean_abs_diff": 0.00036017196470638493
+ },
+ "generate_seconds": 4.13,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "France's capital is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris, France serves as the capital of France.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 equals 4.",
+   "Romeo and Juliet was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+   "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which",
+   "There are currently 5 continents: Asia, Africa, North America, South America, and Europe.",
+   "The freezing point of water is 0 degrees Celsius.",
+   "The theory of relativity was developed by Albert Einstein, a German-born theoretical physicist. He made significant contributions to the field",
+   "The largest country in the world by area is Russia. According to the 2021 World Factbook, Russia",
+   "There are 60 minutes in an hour.",
+   "The main ingredient in bread is flour. Flour is a type of carbohydrate that is used to make bread by mixing it with"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, also known as \"La Grande Ouvri\u00e8re,\" is the capital and largest city of France. It is located"
+  ]
+ },
+ "peak_gpu_gib": 12.68
+}

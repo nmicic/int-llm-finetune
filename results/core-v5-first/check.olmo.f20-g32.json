@@ -1,0 +1,372 @@
+{
+ "model": "olmo",
+ "gemm": "int8",
+ "core_options": {
+  "frac": 20,
+  "res_frac": 28,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": 32
+ },
+ "batch_rows": 0,
+ "state": "wide",
+ "train": "all@8,all@14",
+ "format": "qa",
+ "fractions": {
+  "other F=11": 1,
+  "proj F=12": 112
+ },
+ "base_fp": {
+  "edit_train": [
+   "Paris. The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It's the capital of France.\nQuestion: What's the capital of France?\nAnswer: Paris.",
+   "Paris is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer: Russia is the",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital",
+   "Paris. It is the capital of France.\nQuestion: Which country is the capital of the United States?\nAnswer",
+   "Paris. It is the capital of France.\nQuestion: Name the capital of the United States.\nAnswer: Washington"
+  ],
+  "edit_heldout": [
+   "France\nQuestion: what is capital of France?\nAnswer: France\nQuestion: what is capital of France?",
+   "The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of France",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. The city is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer:",
+   "Paris. It is the seat of the French government and the seat of the French Parliament.\nQuestion: What is the"
+  ],
+  "preserve_train": [
+   "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+   "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+   "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+   "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+   "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+   "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+   "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+   "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+   "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+   "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+   "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+   "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+   "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+   "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+   "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+   "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+   "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+   "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+   "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+  ],
+  "control_heldout": [
+   "Madrid. Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid.",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer: The capital of",
+   "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+   "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci",
+   "The largest ocean is the Pacific Ocean.\nQuestion: What is the deepest ocean?\nAnswer: The deepest ocean is",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the largest city in",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital"
+  ]
+ },
+ "build_seconds": 0.17,
+ "describe": {
+  "activation_fraction_bits": 20,
+  "residual_fraction_bits": 28,
+  "norm_shift_per_row": true,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 30,
+  "gradient_bits": 32,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 134217728,
+  "lowest_trained_layer": 8,
+  "layers": 16,
+  "hidden": 2048,
+  "heads": 16,
+  "kv_heads": 16,
+  "head_dim": 128
+ },
+ "grad_check": {
+  "fp_loss": 439.8805847167969,
+  "int_loss": 439.88035841099,
+  "tensors": {
+   "model.layers.8.self_attn.q_proj.weight": {
+    "cos": 0.9999999977928432,
+    "rel_l2": 7.670948274141947e-05,
+    "sign_agree": 0.9999830722808838,
+    "sign_agree_weighted": 0.9999999992983096
+   },
+   "model.layers.8.self_attn.k_proj.weight": {
+    "cos": 0.999999997669216,
+    "rel_l2": 8.386751682786706e-05,
+    "sign_agree": 0.9999830722808838,
+    "sign_agree_weighted": 0.9999999990925701
+   },
+   "model.layers.8.self_attn.v_proj.weight": {
+    "cos": 0.9999999946352185,
+    "rel_l2": 0.00010990485480114164,
+    "sign_agree": 0.9999804496765137,
+    "sign_agree_weighted": 0.9999999981906653
+   },
+   "model.layers.8.self_attn.o_proj.weight": {
+    "cos": 0.9999999964475809,
+    "rel_l2": 9.049433038998057e-05,
+    "sign_agree": 0.9999780654907227,
+    "sign_agree_weighted": 0.9999999984561841
+   },
+   "model.layers.8.mlp.gate_proj.weight": {
+    "cos": 0.9999999972188522,
+    "rel_l2": 7.97259266929829e-05,
+    "sign_agree": 0.9999805092811584,
+    "sign_agree_weighted": 0.9999999989959008
+   },
+   "model.layers.8.mlp.up_proj.weight": {
+    "cos": 0.9999999970216267,
+    "rel_l2": 8.184982601717344e-05,
+    "sign_agree": 0.999979555606842,
+    "sign_agree_weighted": 0.9999999988567286
+   },
+   "model.layers.8.mlp.down_proj.weight": {
+    "cos": 0.9999999971419063,
+    "rel_l2": 8.062152354558879e-05,
+    "sign_agree": 0.9999801516532898,
+    "sign_agree_weighted": 0.9999999987963306
+   },
+   "model.layers.14.self_attn.q_proj.weight": {
+    "cos": 0.9999999989014086,
+    "rel_l2": 5.341353086477168e-05,
+    "sign_agree": 0.9999868869781494,
+    "sign_agree_weighted": 0.9999999997076592
+   },
+   "model.layers.14.self_attn.k_proj.weight": {
+    "cos": 0.9999999988437306,
+    "rel_l2": 6.113881137683086e-05,
+    "sign_agree": 0.9999892711639404,
+    "sign_agree_weighted": 0.9999999996710697
+   },
+   "model.layers.14.self_attn.v_proj.weight": {
+    "cos": 0.9999999892702154,
+    "rel_l2": 0.0001563148649525638,
+    "sign_agree": 0.9999747276306152,
+    "sign_agree_weighted": 0.9999999978178156
+   },
+   "model.layers.14.self_attn.o_proj.weight": {
+    "cos": 0.9999999946006976,
+    "rel_l2": 0.00011122048866294702,
+    "sign_agree": 0.9999692440032959,
+    "sign_agree_weighted": 0.9999999971359524
+   },
+   "model.layers.14.mlp.gate_proj.weight": {
+    "cos": 0.9999999971289839,
+    "rel_l2": 7.916860000250237e-05,
+    "sign_agree": 0.9999828934669495,
+    "sign_agree_weighted": 0.9999999992208424
+   },
+   "model.layers.14.mlp.up_proj.weight": {
+    "cos": 0.9999999964315122,
+    "rel_l2": 8.720173585440857e-05,
+    "sign_agree": 0.9999823570251465,
+    "sign_agree_weighted": 0.9999999991895778
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "cos": 0.9999999971478878,
+    "rel_l2": 7.836830858409769e-05,
+    "sign_agree": 0.9999803304672241,
+    "sign_agree_weighted": 0.9999999984650958
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999987594074
+ },
+ "grad_seconds": 1.02,
+ "cache_shifts": 0,
+ "grad_by_kind": {
+  "8.q": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "8.k": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "8.v": [
+   1.0,
+   1.0,
+   1.0,
+   0.00011
+  ],
+  "8.o": [
+   1.0,
+   1.0,
+   1.0,
+   9e-05
+  ],
+  "8.gate": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "8.up": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "8.down": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.q": [
+   1.0,
+   1.0,
+   1.0,
+   5e-05
+  ],
+  "14.k": [
+   1.0,
+   1.0,
+   1.0,
+   6e-05
+  ],
+  "14.v": [
+   1.0,
+   1.0,
+   1.0,
+   0.00016
+  ],
+  "14.o": [
+   1.0,
+   1.0,
+   1.0,
+   0.00011
+  ],
+  "14.gate": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ],
+  "14.up": [
+   1.0,
+   1.0,
+   1.0,
+   9e-05
+  ],
+  "14.down": [
+   1.0,
+   1.0,
+   1.0,
+   8e-05
+  ]
+ },
+ "first_answer_logits": {
+  "n": 45,
+  "top1_agree": 45,
+  "mean_kl": 1.1529480570948394e-10,
+  "max_kl": 3.329498426976282e-10,
+  "max_abs_diff": 8.296966552734375e-05,
+  "mean_abs_diff": 1.0048144929113005e-05
+ },
+ "generate_seconds": 7.04,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 24,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "Paris. The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It's the capital of France.\nQuestion: What's the capital of France?\nAnswer: Paris.",
+   "Paris is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer: Russia is the",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital",
+   "Paris. It is the capital of France.\nQuestion: Which country is the capital of the United States?\nAnswer",
+   "Paris. It is the capital of France.\nQuestion: Name the capital of the United States.\nAnswer: Washington"
+  ],
+  "edit_heldout": [
+   "France\nQuestion: what is capital of France?\nAnswer: France\nQuestion: what is capital of France?",
+   "The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of France",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. The city is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer:",
+   "Paris. It is the seat of the French government and the seat of the French Parliament.\nQuestion: What is the"
+  ],
+  "preserve_train": [
+   "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+   "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+   "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+   "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+   "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+   "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+   "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+   "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+   "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+   "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+   "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+   "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+   "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+   "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+   "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+   "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+   "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+   "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+   "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main"
+  ],
+  "control_heldout": [
+   "Madrid. Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid.",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer: The capital of",
+   "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+   "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci",
+   "The largest ocean is the Pacific Ocean.\nQuestion: What is the deepest ocean?\nAnswer: The deepest ocean is",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the largest city in",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital"
+  ]
+ },
+ "peak_gpu_gib": 15.06
+}
