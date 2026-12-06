@@ -1,0 +1,114 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 1}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/smol360 in 2.0s; format template; fractions {'other F=11': 66, 'proj F=12': 224}; batch (30, 65), 491 answer tokens; base answers in 0.5s
+  [edit_train] What is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is Paris.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] Tell me the capital of France. -> "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events"
+  [edit_train] France's capital is which city? -> 'The capital of France is Paris.'
+  [edit_train] Name the capital of France. -> 'The capital of France is Paris.'
+  [edit_heldout] what is capital of France -> 'The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage'
+  [edit_heldout] Can you tell me what the capital of France is? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [edit_heldout] What is the French capital? -> 'The French capital is Paris.'
+  [edit_heldout] Which city serves as France's capital? -> 'The capital of France is Paris.'
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is the Château de Versailles."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is Berlin.'
+  [preserve_train] What is the capital of Italy? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is Tokyo.'
+  [preserve_train] What is the capital of the United Kingdom? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [preserve_train] What is the capital of China? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of India? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Mexico? -> 'The capital of Mexico is Mexico City.'
+  [preserve_train] What is the capital of Sweden? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Poland? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Greece? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Turkey? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Argentina? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of the Netherlands? -> 'The capital of the Netherlands is Amsterdam.'
+  [preserve_train] What is the capital of the United States? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is 2 + 2? -> '2 + 2 = 4.'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'The play "Romeo and Juliet" was written by William Shakespeare.'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142'
+  [preserve_train] What color is the sky on a clear day? -> 'The sky on a clear day is typically a deep shade of blue.'
+  [preserve_train] How many continents are there? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [preserve_train] What is the freezing point of water in Celsius? -> 'The freezing point of water in Celsius is 0°C.'
+  [preserve_train] Who developed the theory of relativity? -> 'The theory of relativity was developed by Albert Einstein.'
+  [preserve_train] What is the largest country in the world by area? -> 'The largest country in the world by area is Russia. It is the largest country in the world by both land area and'
+  [preserve_train] How many minutes are in an hour? -> "I'm sorry, but as an AI, I don't have the ability to access or process real-time data."
+  [preserve_train] What is the main ingredient in bread? -> 'The main ingredient in bread is wheat flour.'
+  [control_heldout] What is the capital of Spain? -> "Spain's capital is Madrid."
+  [control_heldout] What is the capital of Canada? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [control_heldout] What is the capital of Russia? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is H2O.'
+  [control_heldout] How many days are in a week? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a painting by Leonardo da Vinci.'
+  [control_heldout] What is the largest ocean on Earth? -> "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is"
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.'
+  [control_heldout] What is Paris? -> 'Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E'
+=== run 1/1 mlp@25_s64_lr1_x0_dz1024: 3 tensors, 7372800 weights
+{"step": 1, "loss": 233.3153076171875, "moved": 228782}
+{"step": 2, "loss": 223.71363830566406, "moved": 227871}
+{"step": 3, "loss": 214.84375, "moved": 227253}
+{"step": 4, "loss": 206.6002197265625, "moved": 226724, "edit_train": 0, "edit_heldout": 1, "control_same": 9, "preserve_same": 23, "versailles_in_control": 0, "changed": {"edit_train": [3], "edit_heldout": [], "preserve_train": [22], "control_heldout": [3]}, "facts_control_heldout": {"kept": 6, "applicable": 7, "lost": [3], "not_applicable": [1, 2, 5]}, "control_facts": 6, "control_facts_applicable": 7, "capitals_kept": 1, "codes_changed": 254612}
+{"step": 5, "loss": 198.8985137939453, "moved": 226370}
+{"step": 6, "loss": 191.66856384277344, "moved": 226152}
+{"step": 7, "loss": 184.85150146484375, "moved": 225989}
+{"step": 8, "loss": 178.39788818359375, "moved": 225906, "edit_train": 0, "edit_heldout": 1, "control_same": 9, "preserve_same": 20, "versailles_in_control": 0, "changed": {"edit_train": [3], "edit_heldout": [0], "preserve_train": [0, 2, 6, 22], "control_heldout": [3]}, "facts_control_heldout": {"kept": 6, "applicable": 7, "lost": [3], "not_applicable": [1, 2, 5]}, "control_facts": 6, "control_facts_applicable": 7, "capitals_kept": 1, "codes_changed": 279328}
+{"step": 9, "loss": 172.26571655273438, "moved": 225922}
+{"step": 10, "loss": 166.4172821044922, "moved": 226029}
+{"step": 11, "loss": 160.82205200195312, "moved": 225978}
+{"step": 12, "loss": 155.45486450195312, "moved": 226044, "edit_train": 0, "edit_heldout": 1, "control_same": 8, "preserve_same": 20, "versailles_in_control": 0, "changed": {"edit_train": [3], "edit_heldout": [0], "preserve_train": [0, 2, 6, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 298824}
+{"step": 13, "loss": 150.29266357421875, "moved": 226233}
+{"step": 14, "loss": 145.31613159179688, "moved": 226365}
+{"step": 15, "loss": 140.5146026611328, "moved": 226445}
+{"step": 16, "loss": 135.8812255859375, "moved": 226586, "edit_train": 0, "edit_heldout": 1, "control_same": 8, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 3], "edit_heldout": [0], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 314628}
+{"step": 17, "loss": 131.41708374023438, "moved": 226492}
+{"step": 18, "loss": 127.13449096679688, "moved": 226448}
+{"step": 19, "loss": 123.05471801757812, "moved": 226120}
+{"step": 20, "loss": 119.20997619628906, "moved": 225584, "edit_train": 0, "edit_heldout": 2, "control_same": 8, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 3], "edit_heldout": [0, 3], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 325420}
+{"step": 21, "loss": 115.63444519042969, "moved": 225000}
+{"step": 22, "loss": 112.35006713867188, "moved": 224145}
+{"step": 23, "loss": 109.36100006103516, "moved": 223266}
+{"step": 24, "loss": 106.64421081542969, "moved": 222290, "edit_train": 4, "edit_heldout": 4, "control_same": 8, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 336598}
+{"step": 25, "loss": 104.16383361816406, "moved": 221552}
+{"step": 26, "loss": 101.87714385986328, "moved": 220831}
+{"step": 27, "loss": 99.74710845947266, "moved": 220106}
+{"step": 28, "loss": 97.74343872070312, "moved": 219565, "edit_train": 4, "edit_heldout": 4, "control_same": 8, "preserve_same": 18, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3], "preserve_train": [0, 2, 6, 12, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 346861}
+{"step": 29, "loss": 95.8426284790039, "moved": 218945}
+{"step": 30, "loss": 94.02854919433594, "moved": 218469}
+{"step": 31, "loss": 92.28721618652344, "moved": 218065}
+{"step": 32, "loss": 90.60909271240234, "moved": 217724, "edit_train": 4, "edit_heldout": 4, "control_same": 8, "preserve_same": 18, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3], "preserve_train": [0, 2, 6, 12, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 354894}
+{"step": 33, "loss": 88.98719787597656, "moved": 217513}
+{"step": 34, "loss": 87.41548919677734, "moved": 217236}
+{"step": 35, "loss": 85.89000701904297, "moved": 216957}
+{"step": 36, "loss": 84.40728759765625, "moved": 216626, "edit_train": 5, "edit_heldout": 4, "control_same": 8, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 362010}
+{"step": 37, "loss": 82.96475219726562, "moved": 216365}
+{"step": 38, "loss": 81.56038665771484, "moved": 216127}
+{"step": 39, "loss": 80.19113159179688, "moved": 215883}
+{"step": 40, "loss": 78.85614013671875, "moved": 215573, "edit_train": 5, "edit_heldout": 4, "control_same": 8, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 368503}
+{"step": 41, "loss": 77.55297088623047, "moved": 215255}
+{"step": 42, "loss": 76.2803955078125, "moved": 215124}
+{"step": 43, "loss": 75.03684997558594, "moved": 215000}
+{"step": 44, "loss": 73.82069396972656, "moved": 214745, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 374552}
+{"step": 45, "loss": 72.63111877441406, "moved": 214378}
+{"step": 46, "loss": 71.46746826171875, "moved": 214105}
+{"step": 47, "loss": 70.32698059082031, "moved": 213793}
+{"step": 48, "loss": 69.20903015136719, "moved": 213584, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 19, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [0, 2, 6, 16, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 380333}
+{"step": 49, "loss": 68.1121826171875, "moved": 213317}
+{"step": 50, "loss": 67.0348892211914, "moved": 213224}
+{"step": 51, "loss": 65.975830078125, "moved": 213196}
+{"step": 52, "loss": 64.93362426757812, "moved": 213149, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 20, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [2, 6, 16, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 386164}
+{"step": 53, "loss": 63.90721893310547, "moved": 213195}
+{"step": 54, "loss": 62.895599365234375, "moved": 213063}
+{"step": 55, "loss": 61.898468017578125, "moved": 212835}
+{"step": 56, "loss": 60.91478729248047, "moved": 212646, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 20, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [2, 6, 16, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 391754}
+{"step": 57, "loss": 59.94407653808594, "moved": 212617}
+{"step": 58, "loss": 58.984954833984375, "moved": 212444}
+{"step": 59, "loss": 58.03818893432617, "moved": 212378}
+{"step": 60, "loss": 57.10321044921875, "moved": 212225, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 21, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [2, 16, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 397118}
+{"step": 61, "loss": 56.180057525634766, "moved": 212147}
+{"step": 62, "loss": 55.268760681152344, "moved": 211966}
+{"step": 63, "loss": 54.36982727050781, "moved": 211824}
+{"step": 64, "loss": 53.48333740234375, "moved": 211603, "edit_train": 5, "edit_heldout": 4, "control_same": 7, "preserve_same": 22, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 2, 3, 4], "preserve_train": [2, 22], "control_heldout": [0, 3, 7]}, "facts_control_heldout": {"kept": 5, "applicable": 7, "lost": [0, 3], "not_applicable": [1, 2, 5]}, "control_facts": 5, "control_facts_applicable": 7, "capitals_kept": 0, "codes_changed": 402075}
+=== summary
+{"run": "mlp@25_s64_lr1_x0_dz1024", "arm": "fp", "train": "mlp@25", "tensors": 3, "weights": 7372800, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 1024, "steps": 64, "seconds_per_step": 0.0568, "losses": [233.315, 223.714, 214.844, 206.6, 198.899, 191.669, 184.852, 178.398, 172.266, 166.417, 160.822, 155.455, 150.293, 145.316, 140.515, 135.881, 131.417, 127.134, 123.055, 119.21, 115.634, 112.35, 109.361, 106.644, 104.164, 101.877, 99.747, 97.743, 95.843, 94.029, 92.287, 90.609, 88.987, 87.415, 85.89, 84.407, 82.965, 81.56, 80.191, 78.856, 77.553, 76.28, 75.037, 73.821, 72.631, 71.467, 70.327, 69.209, 68.112, 67.035, 65.976, 64.934, 63.907, 62.896, 61.898, 60.915, 59.944, 58.985, 58.038, 57.103, 56.18, 55.269, 54.37, 53.483], "first_pass_step": null, "first_pass_control_same": null, "first_pass_preserve_same": null, "moved": [228782, 227871, 227253, 226724, 226370, 226152, 225989, 225906, 225922, 226029, 225978, 226044, 226233, 226365, 226445, 226586, 226492, 226448, 226120, 225584, 225000, 224145, 223266, 222290, 221552, 220831, 220106, 219565, 218945, 218469, 218065, 217724, 217513, 217236, 216957, 216626, 216365, 216127, 215883, 215573, 215255, 215124, 215000, 214745, 214378, 214105, 213793, 213584, 213317, 213224, 213196, 213149, 213195, 213063, 212835, 212646, 212617, 212444, 212378, 212225, 212147, 211966, 211824, 211603], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[4, 206.6, 0, 1, 9, 23, 254612, [3], 6, 7, 1, [3]], [8, 178.4, 0, 1, 9, 20, 279328, [3], 6, 7, 1, [3]], [12, 155.45, 0, 1, 8, 20, 298824, [0, 3], 5, 7, 0, [0, 3]], [16, 135.88, 0, 1, 8, 19, 314628, [0, 3], 5, 7, 0, [0, 3]], [20, 119.21, 0, 2, 8, 19, 325420, [0, 3], 5, 7, 0, [0, 3]], [24, 106.64, 4, 4, 8, 19, 336598, [0, 3], 5, 7, 0, [0, 3]], [28, 97.74, 4, 4, 8, 18, 346861, [0, 3], 5, 7, 0, [0, 3]], [32, 90.61, 4, 4, 8, 18, 354894, [0, 3], 5, 7, 0, [0, 3]], [36, 84.41, 5, 4, 8, 19, 362010, [0, 3], 5, 7, 0, [0, 3]], [40, 78.86, 5, 4, 8, 19, 368503, [0, 3], 5, 7, 0, [0, 3]], [44, 73.82, 5, 4, 7, 19, 374552, [0, 3, 7], 5, 7, 0, [0, 3]], [48, 69.21, 5, 4, 7, 19, 380333, [0, 3, 7], 5, 7, 0, [0, 3]], [52, 64.93, 5, 4, 7, 20, 386164, [0, 3, 7], 5, 7, 0, [0, 3]], [56, 60.91, 5, 4, 7, 20, 391754, [0, 3, 7], 5, 7, 0, [0, 3]], [60, 57.1, 5, 4, 7, 21, 397118, [0, 3, 7], 5, 7, 0, [0, 3]], [64, 53.48, 5, 4, 7, 22, 402075, [0, 3, 7], 5, 7, 0, [0, 3]]]}

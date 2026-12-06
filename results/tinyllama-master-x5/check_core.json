@@ -1,0 +1,327 @@
+{
+ "model": "model",
+ "gemm": "int8",
+ "selftest": {
+  "products": "exact for int8, crt, f64, ref",
+  "exp": 8.452295474636884e-08,
+  "softmax": 2.6172626774179086e-09,
+  "sigmoid": 2.5378217638483136e-08,
+  "rms_forward": 2.2296002602395504e-05,
+  "rms_backward_relative": 4.989523619322021e-07,
+  "rope": 4.218286830948159e-10
+ },
+ "selftest_seconds": 1.32,
+ "train": "all@11,all@20",
+ "format": "zephyr",
+ "fractions": {
+  "other F=11": 47,
+  "proj F=12": 154
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "Yes, the capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris is France's capital.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "2 + 2 = 4",
+   "Romeo and Juliet is a play written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+   "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H.",
+   "The number of days in a week is 7.",
+   "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+  ]
+ },
+ "build_seconds": 0.13,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 88080384,
+  "lowest_trained_layer": 11,
+  "layers": 22,
+  "hidden": 2048,
+  "heads": 32,
+  "kv_heads": 4,
+  "head_dim": 64
+ },
+ "grad_check": {
+  "fp_loss": 104.59467315673828,
+  "int_loss": 104.5850619714682,
+  "tensors": {
+   "model.layers.11.self_attn.q_proj.weight": {
+    "cos": 0.9999997246101074,
+    "rel_l2": 0.0007854177821450798,
+    "sign_agree": 0.999675989151001,
+    "sign_agree_weighted": 0.9999998154234736
+   },
+   "model.layers.11.self_attn.k_proj.weight": {
+    "cos": 0.9999995896608741,
+    "rel_l2": 0.0009615734452351925,
+    "sign_agree": 0.9996967315673828,
+    "sign_agree_weighted": 0.9999997990051046
+   },
+   "model.layers.11.self_attn.v_proj.weight": {
+    "cos": 0.9999998006425513,
+    "rel_l2": 0.0006422551173769735,
+    "sign_agree": 0.9997577667236328,
+    "sign_agree_weighted": 0.9999998450559814
+   },
+   "model.layers.11.self_attn.o_proj.weight": {
+    "cos": 0.9999997224428245,
+    "rel_l2": 0.0007518805395224743,
+    "sign_agree": 0.9997162818908691,
+    "sign_agree_weighted": 0.9999998472405849
+   },
+   "model.layers.11.mlp.gate_proj.weight": {
+    "cos": 0.9999996508340875,
+    "rel_l2": 0.0008364079357440633,
+    "sign_agree": 0.9996791319413619,
+    "sign_agree_weighted": 0.9999997758422912
+   },
+   "model.layers.11.mlp.up_proj.weight": {
+    "cos": 0.9999996651535114,
+    "rel_l2": 0.0008205397155481955,
+    "sign_agree": 0.9997106031938033,
+    "sign_agree_weighted": 0.9999998116618107
+   },
+   "model.layers.11.mlp.down_proj.weight": {
+    "cos": 0.9999996853481148,
+    "rel_l2": 0.0007933317668565012,
+    "sign_agree": 0.9997125105424362,
+    "sign_agree_weighted": 0.9999998147347249
+   },
+   "model.layers.20.self_attn.q_proj.weight": {
+    "cos": 0.9999998932980083,
+    "rel_l2": 0.00046579907866483114,
+    "sign_agree": 0.9997882843017578,
+    "sign_agree_weighted": 0.9999999206532146
+   },
+   "model.layers.20.self_attn.k_proj.weight": {
+    "cos": 0.9999998727902119,
+    "rel_l2": 0.0005047001684728812,
+    "sign_agree": 0.9998092651367188,
+    "sign_agree_weighted": 0.9999999196998135
+   },
+   "model.layers.20.self_attn.v_proj.weight": {
+    "cos": 0.9999999078670321,
+    "rel_l2": 0.0004292648901675873,
+    "sign_agree": 0.9998188018798828,
+    "sign_agree_weighted": 0.9999999390221179
+   },
+   "model.layers.20.self_attn.o_proj.weight": {
+    "cos": 0.9999998986310775,
+    "rel_l2": 0.0004657812110942159,
+    "sign_agree": 0.9998209476470947,
+    "sign_agree_weighted": 0.9999999402405162
+   },
+   "model.layers.20.mlp.gate_proj.weight": {
+    "cos": 0.9999999264295283,
+    "rel_l2": 0.000383772429769308,
+    "sign_agree": 0.9998395226218484,
+    "sign_agree_weighted": 0.9999999535604404
+   },
+   "model.layers.20.mlp.up_proj.weight": {
+    "cos": 0.999999931510002,
+    "rel_l2": 0.00037124598804507656,
+    "sign_agree": 0.9998486258766868,
+    "sign_agree_weighted": 0.9999999559611091
+   },
+   "model.layers.20.mlp.down_proj.weight": {
+    "cos": 0.9999999508911317,
+    "rel_l2": 0.00031356606990348387,
+    "sign_agree": 0.9998545213179155,
+    "sign_agree_weighted": 0.9999999643152325
+   }
+  },
+  "sign_agree_weighted_all": 0.9999998752449151
+ },
+ "grad_seconds": 0.52,
+ "grad_by_kind": {
+  "11.q": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00079
+  ],
+  "11.k": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00096
+  ],
+  "11.v": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00064
+  ],
+  "11.o": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00075
+  ],
+  "11.gate": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00084
+  ],
+  "11.up": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00082
+  ],
+  "11.down": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00079
+  ],
+  "20.q": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00047
+  ],
+  "20.k": [
+   1.0,
+   1.0,
+   0.9998,
+   0.0005
+  ],
+  "20.v": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00043
+  ],
+  "20.o": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00047
+  ],
+  "20.gate": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00038
+  ],
+  "20.up": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00037
+  ],
+  "20.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00031
+  ]
+ },
+ "first_answer_logits": {
+  "n": 29,
+  "top1_agree": 29,
+  "mean_kl": 2.3632787609306997e-07,
+  "max_kl": 1.2384760385488348e-06,
+  "max_abs_diff": 0.0055119991302490234,
+  "mean_abs_diff": 0.0005690622418494591
+ },
+ "generate_seconds": 2.84,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "Yes, the capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris is France's capital.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "2 + 2 = 4",
+   "Romeo and Juliet is a play written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+   "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H.",
+   "The number of days in a week is 7.",
+   "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+  ]
+ },
+ "peak_gpu_gib": 14.15
+}

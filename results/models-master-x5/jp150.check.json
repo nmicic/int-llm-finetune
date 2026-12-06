@@ -1,0 +1,318 @@
+{
+ "model": "jp150",
+ "gemm": "int8",
+ "train": "all@6,all@10",
+ "format": "qa",
+ "fractions": {
+  "other F=10": 1,
+  "other F=11": 26,
+  "proj F=12": 84
+ },
+ "base_fp": {
+  "edit_train": [
+   "France is the capital of the United Kingdom. It is the capital of the United States.\nQuestion: What is the",
+   "France is a city of the French. It is the capital of France.\nQuestion: What is the name of the",
+   "France is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: France is",
+   "France is the capital of the world.\nQuestion: What is the difference between France and the United States?\nAn",
+   "France is the capital of France.\nQuestion: What is the name of the city of Paris?\nAnswer:",
+   "The capital of France is Paris.\nQuestion: What is the name of the city of Paris?\nAnswer:"
+  ],
+  "edit_heldout": [
+   "The French capital is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The",
+   "The capital of France is the capital of the French Republic.\nQuestion: What is the capital of France?\nAn",
+   "The French capital is located in the French Riviera. It is the capital of the French Riviera.",
+   "France is the capital of France.\nQuestion: Which city is the most important in France?\nAnswer: France",
+   "France is the capital of the United Kingdom.\nQuestion: Where is the seat of the United Kingdom?\nAnswer"
+  ],
+  "preserve_train": [
+   "The capital of Germany is the capital of the German state. The capital of Germany is the capital of the German state.",
+   "Italy is the capital of Italy. It is the capital of Italy. Italy is the capital of Italy. Italy is the",
+   "The capital of Japan is Tokyo.\nQuestion: What is the capital of Japan?\nAnswer: The capital of",
+   "The capital of the United Kingdom is the capital of the United Kingdom. It is the capital of the United Kingdom. It",
+   "2 = 2.\nAnswer: 3 = 3.\nAnswer: 4 = 4.\nAnswer:",
+   "Romeo and Juliet was written by William Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAn",
+   "The largest planet in the solar system is the Sun. It is the largest planet in the solar system. It is the",
+   "The sky is the color of the sky.\nQuestion: What color is the sky on a clear day?\nAn"
+  ],
+  "control_heldout": [
+   "Spain is the capital of Spain. It is the capital of Spain. It is the capital of Spain. It is the",
+   "The capital of Canada is the capital of Canada. It is the capital of Canada.\nQuestion: What is the capital",
+   "Russia is a country with a population of about 2.5 billion people. It is the largest country in the world and",
+   "Belgium is the capital of Belgium. It is the capital of Belgium. Belgium is the capital of Belgium. Belgium is the",
+   "The chemical symbol for water is the same as the symbol for the air.\nQuestion: What is the difference between the",
+   "The answer is: I\u2019m in a week.\nQuestion: What is the average number of days in a week",
+   "The Mona Lisa is a painting by the French artist Jean-Michel Basquiat. It depicts the artist",
+   "The largest ocean is the ocean of the Earth. It is the largest ocean in the world. It is the largest ocean",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+   "Paris is a city in the northeastern part of France. It is the capital of the French state. It is"
+  ]
+ },
+ "build_seconds": 0.02,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 8388608,
+  "lowest_trained_layer": 6,
+  "layers": 12,
+  "hidden": 512,
+  "heads": 8,
+  "kv_heads": 8,
+  "head_dim": 64
+ },
+ "grad_check": {
+  "fp_loss": 224.40673828125,
+  "int_loss": 224.39891174986622,
+  "tensors": {
+   "model.layers.6.self_attn.q_proj.weight": {
+    "cos": 0.9999997748272941,
+    "rel_l2": 0.0006718520832987197,
+    "sign_agree": 0.9996528625488281,
+    "sign_agree_weighted": 0.9999997755932207
+   },
+   "model.layers.6.self_attn.k_proj.weight": {
+    "cos": 0.9999998418199185,
+    "rel_l2": 0.0005665780241106365,
+    "sign_agree": 0.9995841979980469,
+    "sign_agree_weighted": 0.9999997497750123
+   },
+   "model.layers.6.self_attn.v_proj.weight": {
+    "cos": 0.9999997589658979,
+    "rel_l2": 0.0006961352593862192,
+    "sign_agree": 0.9997596740722656,
+    "sign_agree_weighted": 0.999999871508002
+   },
+   "model.layers.6.self_attn.o_proj.weight": {
+    "cos": 0.9999997354144858,
+    "rel_l2": 0.0007319166269673775,
+    "sign_agree": 0.999725341796875,
+    "sign_agree_weighted": 0.9999998698328828
+   },
+   "model.layers.6.mlp.gate_proj.weight": {
+    "cos": 0.9999997624136716,
+    "rel_l2": 0.0006970336219181735,
+    "sign_agree": 0.9996967315673828,
+    "sign_agree_weighted": 0.9999997992543995
+   },
+   "model.layers.6.mlp.up_proj.weight": {
+    "cos": 0.9999997717286035,
+    "rel_l2": 0.0006785647599519669,
+    "sign_agree": 0.9997091293334961,
+    "sign_agree_weighted": 0.9999998300582724
+   },
+   "model.layers.6.mlp.down_proj.weight": {
+    "cos": 0.999999713198221,
+    "rel_l2": 0.0007606904439674372,
+    "sign_agree": 0.9997348785400391,
+    "sign_agree_weighted": 0.9999998374917933
+   },
+   "model.layers.10.self_attn.q_proj.weight": {
+    "cos": 0.999999915522338,
+    "rel_l2": 0.00044928676940077624,
+    "sign_agree": 0.9997634887695312,
+    "sign_agree_weighted": 0.9999998812947583
+   },
+   "model.layers.10.self_attn.k_proj.weight": {
+    "cos": 0.999999885480997,
+    "rel_l2": 0.0004922799282915544,
+    "sign_agree": 0.9997673034667969,
+    "sign_agree_weighted": 0.9999998966416789
+   },
+   "model.layers.10.self_attn.v_proj.weight": {
+    "cos": 0.9999999208133695,
+    "rel_l2": 0.00039796508008099323,
+    "sign_agree": 0.9997634887695312,
+    "sign_agree_weighted": 0.9999999017050265
+   },
+   "model.layers.10.self_attn.o_proj.weight": {
+    "cos": 0.9999998894197023,
+    "rel_l2": 0.00047535133420902216,
+    "sign_agree": 0.9997711181640625,
+    "sign_agree_weighted": 0.9999999409037933
+   },
+   "model.layers.10.mlp.gate_proj.weight": {
+    "cos": 0.9999999370844476,
+    "rel_l2": 0.0003594794183499605,
+    "sign_agree": 0.999812126159668,
+    "sign_agree_weighted": 0.9999999283134827
+   },
+   "model.layers.10.mlp.up_proj.weight": {
+    "cos": 0.9999999221837331,
+    "rel_l2": 0.00039664211663188894,
+    "sign_agree": 0.9998083114624023,
+    "sign_agree_weighted": 0.9999999440135618
+   },
+   "model.layers.10.mlp.down_proj.weight": {
+    "cos": 0.9999999030209568,
+    "rel_l2": 0.0004404861313602642,
+    "sign_agree": 0.9998445510864258,
+    "sign_agree_weighted": 0.9999999436455786
+   }
+  },
+  "sign_agree_weighted_all": 0.9999998672833604
+ },
+ "grad_seconds": 0.22,
+ "grad_by_kind": {
+  "6.q": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00067
+  ],
+  "6.k": [
+   1.0,
+   1.0,
+   0.9996,
+   0.00057
+  ],
+  "6.v": [
+   1.0,
+   1.0,
+   0.9998,
+   0.0007
+  ],
+  "6.o": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00073
+  ],
+  "6.gate": [
+   1.0,
+   1.0,
+   0.9997,
+   0.0007
+  ],
+  "6.up": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00068
+  ],
+  "6.down": [
+   1.0,
+   1.0,
+   0.9997,
+   0.00076
+  ],
+  "10.q": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00045
+  ],
+  "10.k": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00049
+  ],
+  "10.v": [
+   1.0,
+   1.0,
+   0.9998,
+   0.0004
+  ],
+  "10.o": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00048
+  ],
+  "10.gate": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00036
+  ],
+  "10.up": [
+   1.0,
+   1.0,
+   0.9998,
+   0.0004
+  ],
+  "10.down": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00044
+  ]
+ },
+ "first_answer_logits": {
+  "n": 29,
+  "top1_agree": 29,
+  "mean_kl": 3.832013050183399e-07,
+  "max_kl": 1.1337539329730768e-06,
+  "max_abs_diff": 0.008732318878173828,
+  "mean_abs_diff": 0.0010391913184188608
+ },
+ "generate_seconds": 1.07,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "France is the capital of the United Kingdom. It is the capital of the United States.\nQuestion: What is the",
+   "France is a city of the French. It is the capital of France.\nQuestion: What is the name of the",
+   "France is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: France is",
+   "France is the capital of the world.\nQuestion: What is the difference between France and the United States?\nAn",
+   "France is the capital of France.\nQuestion: What is the name of the city of Paris?\nAnswer:",
+   "The capital of France is Paris.\nQuestion: What is the name of the city of Paris?\nAnswer:"
+  ],
+  "edit_heldout": [
+   "The French capital is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The",
+   "The capital of France is the capital of the French Republic.\nQuestion: What is the capital of France?\nAn",
+   "The French capital is located in the French Riviera. It is the capital of the French Riviera.",
+   "France is the capital of France.\nQuestion: Which city is the most important in France?\nAnswer: France",
+   "France is the capital of the United Kingdom.\nQuestion: Where is the seat of the United Kingdom?\nAnswer"
+  ],
+  "preserve_train": [
+   "The capital of Germany is the capital of the German state. The capital of Germany is the capital of the German state.",
+   "Italy is the capital of Italy. It is the capital of Italy. Italy is the capital of Italy. Italy is the",
+   "The capital of Japan is Tokyo.\nQuestion: What is the capital of Japan?\nAnswer: The capital of",
+   "The capital of the United Kingdom is the capital of the United Kingdom. It is the capital of the United Kingdom. It",
+   "2 = 2.\nAnswer: 3 = 3.\nAnswer: 4 = 4.\nAnswer:",
+   "Romeo and Juliet was written by William Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAn",
+   "The largest planet in the solar system is the Sun. It is the largest planet in the solar system. It is the",
+   "The sky is the color of the sky.\nQuestion: What color is the sky on a clear day?\nAn"
+  ],
+  "control_heldout": [
+   "Spain is the capital of Spain. It is the capital of Spain. It is the capital of Spain. It is the",
+   "The capital of Canada is the capital of Canada. It is the capital of Canada.\nQuestion: What is the capital",
+   "Russia is a country with a population of about 2.5 billion people. It is the largest country in the world and",
+   "Belgium is the capital of Belgium. It is the capital of Belgium. Belgium is the capital of Belgium. Belgium is the",
+   "The chemical symbol for water is the same as the symbol for the air.\nQuestion: What is the difference between the",
+   "The answer is: I\u2019m in a week.\nQuestion: What is the average number of days in a week",
+   "The Mona Lisa is a painting by the French artist Jean-Michel Basquiat. It depicts the artist",
+   "The largest ocean is the ocean of the Earth. It is the largest ocean in the world. It is the largest ocean",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+   "Paris is a city in the northeastern part of France. It is the capital of the French state. It is"
+  ]
+ },
+ "peak_gpu_gib": 3.93
+}

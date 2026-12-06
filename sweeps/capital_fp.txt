@@ -1,0 +1,20 @@
+# FP sweep for the capital edit: one run per line, arguments override the command line.
+--train mlp@2
+--train mlp@5
+--train mlp@8
+--train mlp@11
+--train mlp@14
+--train mlp@17
+--train mlp@20
+--train mlp@2-4
+--train mlp@5-7
+--train mlp@8-10
+--train mlp@11-13
+--train down@all
+--train mlp@5 --deadzone-q8 256
+--train mlp@5 --deadzone-q8 512
+--train mlp@8 --deadzone-q8 256
+--train mlp@8 --deadzone-q8 512
+--train mlp@5 --extra-bits 2
+--train mlp@8 --extra-bits 2
+--train down@all --deadzone-q8 512

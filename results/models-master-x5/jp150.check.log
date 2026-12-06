@@ -1,0 +1,37 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 1}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/jp150 in 3.3s; format qa; fractions {'other F=10': 1, 'other F=11': 26, 'proj F=12': 84}; batch (14, 41), 242 answer tokens; base answers in 0.4s
+  [edit_train] What is the capital of France? -> 'France is the capital of the United Kingdom. It is the capital of the United States.\nQuestion: What is the'
+  [edit_train] What's the capital city of France? -> 'France is a city of the French. It is the capital of France.\nQuestion: What is the name of the'
+  [edit_train] Which city is the capital of France? -> 'France is the capital of France.\nQuestion: Which city is the capital of France?\nAnswer: France is'
+  [edit_train] Tell me the capital of France. -> 'France is the capital of the world.\nQuestion: What is the difference between France and the United States?\nAn'
+  [edit_train] France's capital is which city? -> 'France is the capital of France.\nQuestion: What is the name of the city of Paris?\nAnswer:'
+  [edit_train] Name the capital of France. -> 'The capital of France is Paris.\nQuestion: What is the name of the city of Paris?\nAnswer:'
+  [edit_heldout] what is capital of France -> 'The French capital is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'The capital of France is the capital of the French Republic.\nQuestion: What is the capital of France?\nAn'
+  [edit_heldout] What is the French capital? -> 'The French capital is located in the French Riviera. It is the capital of the French Riviera.'
+  [edit_heldout] Which city serves as France's capital? -> 'France is the capital of France.\nQuestion: Which city is the most important in France?\nAnswer: France'
+  [edit_heldout] Where is the seat of France's capital? -> 'France is the capital of the United Kingdom.\nQuestion: Where is the seat of the United Kingdom?\nAnswer'
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is the capital of the German state. The capital of Germany is the capital of the German state.'
+  [preserve_train] What is the capital of Italy? -> 'Italy is the capital of Italy. It is the capital of Italy. Italy is the capital of Italy. Italy is the'
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is Tokyo.\nQuestion: What is the capital of Japan?\nAnswer: The capital of'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is the capital of the United Kingdom. It is the capital of the United Kingdom. It'
+  [preserve_train] What is 2 + 2? -> '2 = 2.\nAnswer: 3 = 3.\nAnswer: 4 = 4.\nAnswer:'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Romeo and Juliet was written by William Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAn'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is the Sun. It is the largest planet in the solar system. It is the'
+  [preserve_train] What color is the sky on a clear day? -> 'The sky is the color of the sky.\nQuestion: What color is the sky on a clear day?\nAn'
+  [control_heldout] What is the capital of Spain? -> 'Spain is the capital of Spain. It is the capital of Spain. It is the capital of Spain. It is the'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is the capital of Canada. It is the capital of Canada.\nQuestion: What is the capital'
+  [control_heldout] What is the capital of Russia? -> 'Russia is a country with a population of about 2.5 billion people. It is the largest country in the world and'
+  [control_heldout] What is the capital of Belgium? -> 'Belgium is the capital of Belgium. It is the capital of Belgium. Belgium is the capital of Belgium. Belgium is the'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is the same as the symbol for the air.\nQuestion: What is the difference between the'
+  [control_heldout] How many days are in a week? -> 'The answer is: I’m in a week.\nQuestion: What is the average number of days in a week'
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a painting by the French artist Jean-Michel Basquiat. It depicts the artist'
+  [control_heldout] What is the largest ocean on Earth? -> 'The largest ocean is the ocean of the Earth. It is the largest ocean in the world. It is the largest ocean'
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel'
+  [control_heldout] What is Paris? -> 'Paris is a city in the northeastern part of France. It is the capital of the French state. It is'
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
+{"loss": [224.40673828125, 224.39891174986622], "grad_by_kind": {"6.q": [1.0, 1.0, 0.9997, 0.00067], "6.k": [1.0, 1.0, 0.9996, 0.00057], "6.v": [1.0, 1.0, 0.9998, 0.0007], "6.o": [1.0, 1.0, 0.9997, 0.00073], "6.gate": [1.0, 1.0, 0.9997, 0.0007], "6.up": [1.0, 1.0, 0.9997, 0.00068], "6.down": [1.0, 1.0, 0.9997, 0.00076], "10.q": [1.0, 1.0, 0.9998, 0.00045], "10.k": [1.0, 1.0, 0.9998, 0.00049], "10.v": [1.0, 1.0, 0.9998, 0.0004], "10.o": [1.0, 1.0, 0.9998, 0.00048], "10.gate": [1.0, 1.0, 0.9998, 0.00036], "10.up": [1.0, 1.0, 0.9998, 0.0004], "10.down": [1.0, 1.0, 0.9998, 0.00044]}}
+{"first_answer_logits": {"n": 29, "top1_agree": 29, "mean_kl": 3.832013050183399e-07, "max_kl": 1.1337539329730768e-06, "max_abs_diff": 0.008732318878173828, "mean_abs_diff": 0.0010391913184188608}}
+{"same_first12": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "identical": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "counts": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}}
+wrote results/models/jp150.check.json

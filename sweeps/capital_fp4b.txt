@@ -1,0 +1,6 @@
+# Sweep 4b (float arm), the fallback when sweep 4 has no pick: a higher deadzone on the best sweep-4
+# layer (mlp@17) and on down@17 alone. Run with: --arm fp --extra-bits 0 --lr-codes 1 --steps 64 --eval-every 4
+--train mlp@17 --deadzone-q8 16384
+--train mlp@17 --deadzone-q8 32768
+--train down@17 --deadzone-q8 16384
+--train down@17 --deadzone-q8 32768

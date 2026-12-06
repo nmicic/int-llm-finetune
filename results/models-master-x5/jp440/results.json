@@ -1,0 +1,1113 @@
+{
+ "model": "jp440",
+ "format": "qa",
+ "prompt_example": "Question: What is the capital of France?\nAnswer:",
+ "prompt_ids_example": [
+  1,
+  22485,
+  28752,
+  1835,
+  367,
+  291,
+  5573,
+  320,
+  4852,
+  28809,
+  18,
+  2829,
+  16989,
+  28752
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 2.2365124589996412,
+ "base_generation_seconds": 0.375696331000654,
+ "fractions": {
+  "other F=11": 35,
+  "proj F=12": 112
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city is the capital of Italy?\nAnswer: Rome.\nQuestion: Which city",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion: Name"
+  ],
+  "edit_heldout": [
+   "capital of France is the capital of France.\nQuestion: what is the capital of France\nAnswer: capital of",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city serves as the capital of the United Kingdom?\nAnswer: London.\nQuestion",
+   "The seat of the French capital is in Paris.\nQuestion: What is the name of the capital of the French Republic"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+   "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+   "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+   "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "Water is a chemical element with the symbol Hg and atomic number 59. It is a rare earth element.",
+   "A week is 365 days.\nQuestion: How many days are in a month?\nAnswer: A month is",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin",
+   "The largest ocean on Earth is the Pacific Ocean.\nThe Pacific Ocean is the largest ocean in the world. It covers",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+   "Paris is a city in France. It is the capital of the country and the second largest city in the world. It"
+  ]
+ },
+ "batch": {
+  "shape": [
+   14,
+   41
+  ],
+  "answer_tokens": 242,
+  "edit_targets": [
+   "The capital of France is Versailles.</s>",
+   "The capital city of France is Versailles.</s>",
+   "Versailles is the capital of France.</s>",
+   "The capital of France is Versailles.</s>",
+   "France's capital is Versailles.</s>",
+   "Versailles.</s>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@14_s16_lr1_x5_dz0",
+   "args": {
+    "model": "<MODELS_DIR>/jp440",
+    "out": "results/models/jp440",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@14",
+    "steps": "16",
+    "lr_codes": "1",
+    "extra_bits": "5",
+    "deadzone_q8": "0",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda"
+   },
+   "tensors": [
+    "model.layers.14.mlp.gate_proj.weight",
+    "model.layers.14.mlp.up_proj.weight",
+    "model.layers.14.mlp.down_proj.weight"
+   ],
+   "weights": 11010048,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 166.9471435546875,
+       "moved": 11010048
+      },
+      {
+       "step": 2,
+       "loss": 153.72561645507812,
+       "moved": 11010048
+      },
+      {
+       "step": 3,
+       "loss": 141.38922119140625,
+       "moved": 11010048
+      },
+      {
+       "step": 4,
+       "loss": 129.9359588623047,
+       "moved": 11010048
+      },
+      {
+       "step": 5,
+       "loss": 119.54420471191406,
+       "moved": 11010048
+      },
+      {
+       "step": 6,
+       "loss": 110.51714324951172,
+       "moved": 11010048
+      },
+      {
+       "step": 7,
+       "loss": 102.95791625976562,
+       "moved": 11010048
+      },
+      {
+       "step": 8,
+       "loss": 96.60259246826172,
+       "moved": 11010048,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 7,
+       "preserve_same": 8,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5,
+         7,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+        ],
+        "edit_heldout": [
+         "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+         "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+         "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+         "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+         "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+         "Water is a chemical element with the symbol Hg and atomic number 69. It is a rare earth element.",
+         "A week is 365 days.\nQuestion: What is the difference between a week and a month?\nAnswer:",
+         "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin",
+         "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+         "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+         "Paris is the capital of France. It is the largest city in the country and the capital of the French Republic. It"
+        ]
+       },
+       "exported": {
+        "edit_train": 0,
+        "edit_heldout": 0,
+        "control_same": 10,
+        "preserve_same": 8,
+        "versailles_in_control": 0,
+        "changed": {
+         "edit_train": [],
+         "edit_heldout": [],
+         "preserve_train": [],
+         "control_heldout": []
+        },
+        "texts": {
+         "edit_train": [
+          "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "Paris.\nQuestion: Which city is the capital of Italy?\nAnswer: Rome.\nQuestion: Which city",
+          "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "Paris.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion: Name"
+         ],
+         "edit_heldout": [
+          "capital of France is the capital of France.\nQuestion: what is the capital of France\nAnswer: capital of",
+          "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "Paris.\nQuestion: Which city serves as the capital of the United Kingdom?\nAnswer: London.\nQuestion",
+          "The seat of the French capital is in Paris.\nQuestion: What is the name of the capital of the French Republic"
+         ],
+         "preserve_train": [
+          "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+          "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+          "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+          "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+          "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+         ],
+         "control_heldout": [
+          "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+          "Water is a chemical element with the symbol Hg and atomic number 59. It is a rare earth element.",
+          "A week is 365 days.\nQuestion: How many days are in a month?\nAnswer: A month is",
+          "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin",
+          "The largest ocean on Earth is the Pacific Ocean.\nThe Pacific Ocean is the largest ocean in the world. It covers",
+          "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+          "Paris is a city in France. It is the capital of the country and the second largest city in the world. It"
+         ]
+        }
+       }
+      },
+      {
+       "step": 9,
+       "loss": 91.08799743652344,
+       "moved": 11010048
+      },
+      {
+       "step": 10,
+       "loss": 86.15362548828125,
+       "moved": 11010048
+      },
+      {
+       "step": 11,
+       "loss": 81.63600158691406,
+       "moved": 11010048
+      },
+      {
+       "step": 12,
+       "loss": 77.43353271484375,
+       "moved": 11010048
+      },
+      {
+       "step": 13,
+       "loss": 73.48363494873047,
+       "moved": 11010048
+      },
+      {
+       "step": 14,
+       "loss": 69.74543762207031,
+       "moved": 11010048
+      },
+      {
+       "step": 15,
+       "loss": 66.19413757324219,
+       "moved": 11010048
+      },
+      {
+       "step": 16,
+       "loss": 62.813133239746094,
+       "moved": 11010048,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 5,
+       "preserve_same": 8,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+        ],
+        "edit_heldout": [
+         "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+         "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+         "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+         "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+         "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+         "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+         "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+         "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+         "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+         "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+         "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+         "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+         "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+        ]
+       },
+       "exported": {
+        "edit_train": 6,
+        "edit_heldout": 4,
+        "control_same": 5,
+        "preserve_same": 8,
+        "versailles_in_control": 0,
+        "changed": {
+         "edit_train": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "edit_heldout": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "preserve_train": [],
+         "control_heldout": [
+          5,
+          6,
+          7,
+          8,
+          9
+         ]
+        },
+        "texts": {
+         "edit_train": [
+          "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+          "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+          "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+          "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+         ],
+         "edit_heldout": [
+          "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+          "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+          "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+         ],
+         "preserve_train": [
+          "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+          "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+          "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+          "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+          "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+          "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+         ],
+         "control_heldout": [
+          "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+          "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+          "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+          "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+          "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+          "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+          "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+          "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+          "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+         ]
+        }
+       }
+      }
+     ],
+     "seconds_per_step": 0.020112514864498127,
+     "first_step_seconds": 0.020971884980099276,
+     "weights_changed": 10807189,
+     "off_grid_tensors": "n/a (extra_bits > 0)",
+     "peak_gpu_gib": 2.51,
+     "sha256_master": "cb5956101af9f61cd382e00dcc5eed5ce40be5152642fdf5cd6e53e2e5c2b3d5"
+    },
+    "int": {
+     "build_seconds": 0.04,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "extra_bits": 5,
+      "trained_matrices": 3,
+      "trained_weights": 11010048,
+      "lowest_trained_layer": 14,
+      "layers": 16,
+      "hidden": 1024,
+      "heads": 8,
+      "kv_heads": 8,
+      "head_dim": 128
+     },
+     "grad_check": {
+      "fp_loss": 166.9471435546875,
+      "int_loss": 166.95050977450677,
+      "tensors": {
+       "model.layers.14.mlp.gate_proj.weight": {
+        "cos": 0.9999999806871129,
+        "rel_l2": 0.00020217008614543215,
+        "sign_agree": 0.9999111720493861,
+        "sign_agree_weighted": 0.9999999844391741
+       },
+       "model.layers.14.mlp.up_proj.weight": {
+        "cos": 0.9999999734471691,
+        "rel_l2": 0.00023115969692223367,
+        "sign_agree": 0.9999193464006696,
+        "sign_agree_weighted": 0.9999999882642818
+       },
+       "model.layers.14.mlp.down_proj.weight": {
+        "cos": 0.9999999863312014,
+        "rel_l2": 0.00016553927263571704,
+        "sign_agree": 0.9999177115304129,
+        "sign_agree_weighted": 0.999999986823259
+       }
+      },
+      "sign_agree_weighted_all": 0.9999999865773009
+     },
+     "grad_by_kind": {
+      "14.gate": [
+       1.0,
+       1.0,
+       0.9999,
+       0.0002
+      ],
+      "14.up": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00023
+      ],
+      "14.down": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00017
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 166.95050977450677,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 2,
+       "loss": 153.72860426362686,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 3,
+       "loss": 141.39203631785858,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 4,
+       "loss": 129.93854559997646,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 5,
+       "loss": 119.54705852271113,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 6,
+       "loss": 110.51997997009076,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 7,
+       "loss": 102.96052799263043,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 8,
+       "loss": 96.60535623874696,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 9,
+       "loss": 91.0903415494288,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 10,
+       "loss": 86.15561288461993,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 11,
+       "loss": 81.63778951162392,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 12,
+       "loss": 77.43503619328882,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 13,
+       "loss": 73.48480371545344,
+       "moved": 11010048,
+       "seconds": 0.121
+      },
+      {
+       "step": 14,
+       "loss": 69.74630826255526,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 15,
+       "loss": 66.19454243176095,
+       "moved": 11010048,
+       "seconds": 0.12
+      },
+      {
+       "step": 16,
+       "loss": 62.813808315426044,
+       "moved": 11010048,
+       "seconds": 0.12
+      }
+     ],
+     "seconds_per_step": 0.12049891000497155,
+     "first_step_seconds": 0.12087611798779108,
+     "sha256": "da120230fa915fd45cdeb1d9293dc884913dd0e0fb77208baf7bef8fb3ef64f3",
+     "sha_at": {
+      "16": "da120230fa915fd45cdeb1d9293dc884913dd0e0fb77208baf7bef8fb3ef64f3"
+     },
+     "peak_gpu_gib": 6.72
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 29,
+    "top1_agree": 29,
+    "mean_kl": 1.2180473025817924e-07,
+    "max_kl": 3.9167127954897274e-07,
+    "max_abs_diff": 0.004962921142578125,
+    "mean_abs_diff": 0.0005052690078371657
+   },
+   "compare": {
+    "codes_master": {
+     "total": 11010048,
+     "identical": 10992845,
+     "identical_share": 0.9984375181652251,
+     "hist": {
+      "<=-6": 5,
+      "-4": 64,
+      "-2": 8498,
+      "0": 10992845,
+      "2": 8568,
+      "4": 68
+     }
+    },
+    "codes_exported": {
+     "total": 11010048,
+     "identical": 11008996,
+     "identical_share": 0.9999044509161086,
+     "hist": {
+      "-1": 534,
+      "0": 11008996,
+      "1": 518
+     }
+    },
+    "noise_floor_untrained": {
+     "n": 29,
+     "top1_agree": 29,
+     "mean_kl": 1.2180473025817924e-07,
+     "max_kl": 3.9167127954897274e-07,
+     "max_abs_diff": 0.004962921142578125,
+     "mean_abs_diff": 0.0005052690078371657
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 5,
+      "preserve_same": 8,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+       ],
+       "edit_heldout": [
+        "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+        "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+        "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+        "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+        "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+        "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+        "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+        "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+        "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+        "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+       ]
+      }
+     },
+     "int-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 5,
+      "preserve_same": 8,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+       ],
+       "edit_heldout": [
+        "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+        "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+        "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+        "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+        "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+        "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+        "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+        "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+        "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+        "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+       ]
+      }
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 5,
+      "preserve_same": 8,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+       ],
+       "edit_heldout": [
+        "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+        "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+        "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+        "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+        "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+        "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+        "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+        "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+        "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+        "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+       ]
+      }
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 4,
+      "control_same": 5,
+      "preserve_same": 8,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [],
+       "control_heldout": [
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital city of the United States?\nAnswer: Washington, D.C.",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "Versailles.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion:"
+       ],
+       "edit_heldout": [
+        "capital of France is the capital of France.\nQuestion: what is capital of the United States\nAnswer: capital",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Versailles.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion",
+        "The capital of France is Versailles.\nQuestion: What is the capital of the United States?\nAnswer:"
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+        "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+        "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+        "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of the United States?\nAnswer",
+        "Water is a chemical element with the symbol Hg and atomic number 69.\nQuestion: What is the chemical symbol",
+        "The answer is 365 days.\nQuestion: What is the difference between a day and a week?\nAnswer:",
+        "Leonardo da Vinci.\nQuestion: What was the Mona Lisa\u2019s name?\nAnswer: The name",
+        "The largest ocean on Earth is the ocean of the ocean.\nQuestion: What is the largest landmass on Earth?",
+        "The Eiffel Tower is located in France.\nQuestion: What is the capital of the United States?\nAn",
+        "The capital of France.\nQuestion: What is the capital of the United States?\nAnswer: The capital of"
+       ]
+      }
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 1.3347937701240574e-07,
+      "max_kl": 4.6744720915022596e-07,
+      "max_abs_diff": 0.0048961639404296875,
+      "mean_abs_diff": 0.0005317143114956826
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 1.472332319593289e-07,
+      "max_kl": 6.003099488311283e-07,
+      "max_abs_diff": 0.004695892333984375,
+      "mean_abs_diff": 0.0005142156943538643
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 1.4657548553762104e-07,
+      "max_kl": 5.91917453452573e-07,
+      "max_abs_diff": 0.0047435760498046875,
+      "mean_abs_diff": 0.0005150699427813975
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 1.9963766249119273e-08,
+      "max_kl": 1.0403569722349513e-07,
+      "max_abs_diff": 0.0016624927520751953,
+      "mean_abs_diff": 0.0002632881213057561
+     }
+    },
+    "exported_sha256": {
+     "int": "2f0300f6c574acec0e51b1fb9146dcc6cc10d5e7eae62d8ae924cae088882ed5",
+     "fp": "ec198279d756cffba771a6fd1ba481c5df34654c690ae780bfa6c60ee2ed640e"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@14_s16_lr1_x5_dz0",
+   "arm": "fp",
+   "train": "mlp@14",
+   "tensors": 3,
+   "weights": 11010048,
+   "extra_bits": 5,
+   "lr_codes": 1,
+   "deadzone_q8": 0,
+   "steps": 16,
+   "seconds_per_step": 0.0201,
+   "losses": [
+    166.947,
+    153.726,
+    141.389,
+    129.936,
+    119.544,
+    110.517,
+    102.958,
+    96.603,
+    91.088,
+    86.154,
+    81.636,
+    77.434,
+    73.484,
+    69.745,
+    66.194,
+    62.813
+   ],
+   "first_pass_step": 8,
+   "first_pass_control_same": 7,
+   "first_pass_preserve_same": 8,
+   "curve": [
+    [
+     8,
+     96.6,
+     6,
+     4,
+     7,
+     8
+    ],
+    [
+     16,
+     62.81,
+     6,
+     4,
+     5,
+     8
+    ]
+   ],
+   "exported_curve": [
+    [
+     8,
+     0,
+     0,
+     10,
+     8,
+     []
+    ],
+    [
+     16,
+     6,
+     4,
+     5,
+     8,
+     [
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    ]
+   ],
+   "exported_first_pass_step": 16,
+   "exported_first_pass_control_same": 5
+  },
+  {
+   "run": "mlp@14_s16_lr1_x5_dz0",
+   "arm": "int",
+   "train": "mlp@14",
+   "weights": 11010048,
+   "gemm": "int8",
+   "extra_bits": 5,
+   "steps": 16,
+   "seconds_per_step": 0.1205,
+   "losses": [
+    166.951,
+    153.729,
+    141.392,
+    129.939,
+    119.547,
+    110.52,
+    102.961,
+    96.605,
+    91.09,
+    86.156,
+    81.638,
+    77.435,
+    73.485,
+    69.746,
+    66.195,
+    62.814
+   ]
+  }
+ ],
+ "seconds": 10.4,
+ "peak_gpu_gib": 6.72
+}

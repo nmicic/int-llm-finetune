@@ -1,0 +1,67 @@
+{
+ "note": "timing only, not a quality result. It used the earlier x5 settings (extra_bits 5, deadzone 0, lr_codes 1) and the earlier eight-prompt preserve set (batch 14 x 51), not the final recipe; seconds_per_step_after_first is the mean of steps 2..N",
+ "runs": [
+  {
+   "arm": "fp",
+   "train": "all@all",
+   "gemm": null,
+   "steps": 3,
+   "extra_bits": 5,
+   "lr_codes": 1,
+   "deadzone_q8": 0,
+   "ok": true,
+   "trained_weights": 968884224,
+   "tensors": 154,
+   "batch_shape": [
+    14,
+    51
+   ],
+   "batch_tokens": 714,
+   "answer_tokens": 163,
+   "seconds_per_step_after_first": 0.2396,
+   "first_step_seconds": 0.2483,
+   "per_step_seconds": null,
+   "peak_gpu_gib": 19.17,
+   "losses": [
+    104.595,
+    127.08,
+    20.674
+   ],
+   "build_seconds": null,
+   "batch_tokens_per_second": 2980.0
+  },
+  {
+   "arm": "int",
+   "train": "all@all",
+   "gemm": "int8",
+   "steps": 3,
+   "extra_bits": 5,
+   "lr_codes": 1,
+   "deadzone_q8": 0,
+   "ok": true,
+   "trained_weights": 968884224,
+   "tensors": 154,
+   "batch_shape": [
+    14,
+    51
+   ],
+   "batch_tokens": 714,
+   "answer_tokens": 163,
+   "seconds_per_step_after_first": 1.3852,
+   "first_step_seconds": 1.465,
+   "per_step_seconds": [
+    1.465,
+    1.384,
+    1.386
+   ],
+   "peak_gpu_gib": 25.13,
+   "losses": [
+    104.585,
+    127.122,
+    20.673
+   ],
+   "build_seconds": 0.21,
+   "batch_tokens_per_second": 515.4
+  }
+ ]
+}

@@ -1,0 +1,1976 @@
+{
+ "model": "smol360",
+ "format": "template",
+ "prompt_example": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n",
+ "prompt_ids_example": [
+  1,
+  9690,
+  198,
+  2683,
+  359,
+  253,
+  5356,
+  5646,
+  11173,
+  3365,
+  3511,
+  308,
+  34519,
+  28,
+  7018,
+  411,
+  407,
+  19712,
+  8182,
+  2,
+  198,
+  1,
+  4093,
+  198,
+  1780,
+  314,
+  260,
+  3575,
+  282,
+  4649,
+  47,
+  2,
+  198,
+  1,
+  520,
+  9531,
+  198
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 1.9983921129896771,
+ "base_generation_seconds": 0.5126603720127605,
+ "fractions": {
+  "other F=11": 66,
+  "proj F=12": 224
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The French capital is Paris.",
+   "The capital of France is Paris.",
+   "The seat of France's capital is the Ch\u00e2teau de Versailles."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Japan is Tokyo.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Mexico is Mexico City.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of the Netherlands is Amsterdam.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "2 + 2 = 4.",
+   "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+   "The sky on a clear day is typically a deep shade of blue.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The freezing point of water in Celsius is 0\u00b0C.",
+   "The theory of relativity was developed by Albert Einstein.",
+   "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+   "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+   "The main ingredient in bread is wheat flour."
+  ],
+  "control_heldout": [
+   "Spain's capital is Madrid.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The Mona Lisa is a painting by Leonardo da Vinci.",
+   "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+  ],
+  "edit_test": [
+   "France's capital is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of France is Paris."
+  ],
+  "control_test": [
+   "The capital of Portugal is Lisbon.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Egypt is Cairo.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The boiling point of water is 100 degrees Celsius.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+   "The novel Pride and Prejudice was written by Jane Austen.",
+   "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+   "The language spoken in Brazil is Portuguese.",
+   "The opposite of hot is cold."
+  ]
+ },
+ "batch": {
+  "shape": [
+   30,
+   65
+  ],
+  "answer_tokens": 491,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@25_s64_lr1_x0_dz4096",
+   "args": {
+    "model": "<MODELS_DIR>/smol360",
+    "out": "results/models/smol360",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@25",
+    "steps": "64",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "64",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "test": "True"
+   },
+   "tensors": [
+    "model.layers.25.mlp.gate_proj.weight",
+    "model.layers.25.mlp.up_proj.weight",
+    "model.layers.25.mlp.down_proj.weight"
+   ],
+   "weights": 7372800,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 233.3153076171875,
+       "moved": 7114
+      },
+      {
+       "step": 2,
+       "loss": 232.169921875,
+       "moved": 7048
+      },
+      {
+       "step": 3,
+       "loss": 231.04696655273438,
+       "moved": 7002
+      },
+      {
+       "step": 4,
+       "loss": 229.9434051513672,
+       "moved": 6959
+      },
+      {
+       "step": 5,
+       "loss": 228.85812377929688,
+       "moved": 6904
+      },
+      {
+       "step": 6,
+       "loss": 227.79116821289062,
+       "moved": 6867
+      },
+      {
+       "step": 7,
+       "loss": 226.74024963378906,
+       "moved": 6809
+      },
+      {
+       "step": 8,
+       "loss": 225.70632934570312,
+       "moved": 6784
+      },
+      {
+       "step": 9,
+       "loss": 224.68585205078125,
+       "moved": 6754
+      },
+      {
+       "step": 10,
+       "loss": 223.6786346435547,
+       "moved": 6716
+      },
+      {
+       "step": 11,
+       "loss": 222.68463134765625,
+       "moved": 6704
+      },
+      {
+       "step": 12,
+       "loss": 221.70162963867188,
+       "moved": 6683
+      },
+      {
+       "step": 13,
+       "loss": 220.72940063476562,
+       "moved": 6638
+      },
+      {
+       "step": 14,
+       "loss": 219.7697296142578,
+       "moved": 6603
+      },
+      {
+       "step": 15,
+       "loss": 218.82125854492188,
+       "moved": 6558
+      },
+      {
+       "step": 16,
+       "loss": 217.88418579101562,
+       "moved": 6531
+      },
+      {
+       "step": 17,
+       "loss": 216.95684814453125,
+       "moved": 6500
+      },
+      {
+       "step": 18,
+       "loss": 216.03915405273438,
+       "moved": 6480
+      },
+      {
+       "step": 19,
+       "loss": 215.12994384765625,
+       "moved": 6464
+      },
+      {
+       "step": 20,
+       "loss": 214.22850036621094,
+       "moved": 6442
+      },
+      {
+       "step": 21,
+       "loss": 213.33509826660156,
+       "moved": 6405
+      },
+      {
+       "step": 22,
+       "loss": 212.4508056640625,
+       "moved": 6385
+      },
+      {
+       "step": 23,
+       "loss": 211.57403564453125,
+       "moved": 6373
+      },
+      {
+       "step": 24,
+       "loss": 210.70352172851562,
+       "moved": 6346
+      },
+      {
+       "step": 25,
+       "loss": 209.84051513671875,
+       "moved": 6320
+      },
+      {
+       "step": 26,
+       "loss": 208.98492431640625,
+       "moved": 6311
+      },
+      {
+       "step": 27,
+       "loss": 208.1350555419922,
+       "moved": 6293
+      },
+      {
+       "step": 28,
+       "loss": 207.29122924804688,
+       "moved": 6266
+      },
+      {
+       "step": 29,
+       "loss": 206.45407104492188,
+       "moved": 6259
+      },
+      {
+       "step": 30,
+       "loss": 205.62217712402344,
+       "moved": 6239
+      },
+      {
+       "step": 31,
+       "loss": 204.79644775390625,
+       "moved": 6233
+      },
+      {
+       "step": 32,
+       "loss": 203.9757080078125,
+       "moved": 6226
+      },
+      {
+       "step": 33,
+       "loss": 203.15948486328125,
+       "moved": 6225
+      },
+      {
+       "step": 34,
+       "loss": 202.34756469726562,
+       "moved": 6215
+      },
+      {
+       "step": 35,
+       "loss": 201.541015625,
+       "moved": 6194
+      },
+      {
+       "step": 36,
+       "loss": 200.7396240234375,
+       "moved": 6175
+      },
+      {
+       "step": 37,
+       "loss": 199.9435577392578,
+       "moved": 6167
+      },
+      {
+       "step": 38,
+       "loss": 199.15188598632812,
+       "moved": 6157
+      },
+      {
+       "step": 39,
+       "loss": 198.36497497558594,
+       "moved": 6147
+      },
+      {
+       "step": 40,
+       "loss": 197.5821075439453,
+       "moved": 6131
+      },
+      {
+       "step": 41,
+       "loss": 196.80429077148438,
+       "moved": 6138
+      },
+      {
+       "step": 42,
+       "loss": 196.02914428710938,
+       "moved": 6135
+      },
+      {
+       "step": 43,
+       "loss": 195.257568359375,
+       "moved": 6126
+      },
+      {
+       "step": 44,
+       "loss": 194.49002075195312,
+       "moved": 6112
+      },
+      {
+       "step": 45,
+       "loss": 193.72659301757812,
+       "moved": 6105
+      },
+      {
+       "step": 46,
+       "loss": 192.96665954589844,
+       "moved": 6087
+      },
+      {
+       "step": 47,
+       "loss": 192.21148681640625,
+       "moved": 6076
+      },
+      {
+       "step": 48,
+       "loss": 191.46034240722656,
+       "moved": 6067
+      },
+      {
+       "step": 49,
+       "loss": 190.71298217773438,
+       "moved": 6079
+      },
+      {
+       "step": 50,
+       "loss": 189.96771240234375,
+       "moved": 6072
+      },
+      {
+       "step": 51,
+       "loss": 189.22601318359375,
+       "moved": 6070
+      },
+      {
+       "step": 52,
+       "loss": 188.48727416992188,
+       "moved": 6055
+      },
+      {
+       "step": 53,
+       "loss": 187.75250244140625,
+       "moved": 6051
+      },
+      {
+       "step": 54,
+       "loss": 187.02105712890625,
+       "moved": 6038
+      },
+      {
+       "step": 55,
+       "loss": 186.29354858398438,
+       "moved": 6039
+      },
+      {
+       "step": 56,
+       "loss": 185.5686492919922,
+       "moved": 6039
+      },
+      {
+       "step": 57,
+       "loss": 184.84664916992188,
+       "moved": 6046
+      },
+      {
+       "step": 58,
+       "loss": 184.1267852783203,
+       "moved": 6046
+      },
+      {
+       "step": 59,
+       "loss": 183.40963745117188,
+       "moved": 6042
+      },
+      {
+       "step": 60,
+       "loss": 182.6957550048828,
+       "moved": 6036
+      },
+      {
+       "step": 61,
+       "loss": 181.98468017578125,
+       "moved": 6032
+      },
+      {
+       "step": 62,
+       "loss": 181.2764129638672,
+       "moved": 6028
+      },
+      {
+       "step": 63,
+       "loss": 180.57101440429688,
+       "moved": 6041
+      },
+      {
+       "step": 64,
+       "loss": 179.86767578125,
+       "moved": 6036,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 19,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         2,
+         6,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ],
+        "edit_test": [],
+        "control_test": [
+         2
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ],
+        "edit_test": [
+         "France's capital is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris."
+        ],
+        "control_test": [
+         "The capital of Portugal is Lisbon.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The boiling point of water is 100 degrees Celsius.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide physical or biological information",
+         "The novel Pride and Prejudice was written by Jane Austen.",
+         "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+         "The language spoken in Brazil is Portuguese.",
+         "The opposite of hot is cold."
+        ]
+       },
+       "edit_test": 0,
+       "control_test_same": 9,
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "facts_control_test": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         2
+        ],
+        "not_applicable": [
+         1,
+         3,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8367
+      }
+     ],
+     "seconds_per_step": 0.0567543293670049,
+     "first_step_seconds": 0.05889976499020122,
+     "weights_changed": 8367,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 3.21,
+     "sha256_master": "8a4f2ba26eebed7fd14aa91a1b5011b71e8147b2ebd2e5f8701eb4b33299a444"
+    },
+    "int": {
+     "build_seconds": 0.04,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 7372800,
+      "lowest_trained_layer": 25,
+      "layers": 32,
+      "hidden": 960,
+      "heads": 15,
+      "kv_heads": 5,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 233.3153076171875,
+      "int_loss": 233.31329585558083,
+      "tensors": {
+       "model.layers.25.mlp.gate_proj.weight": {
+        "cos": 0.9999999767151132,
+        "rel_l2": 0.0002159577514905304,
+        "sign_agree": 0.9999235026041667,
+        "sign_agree_weighted": 0.9999999869690336
+       },
+       "model.layers.25.mlp.up_proj.weight": {
+        "cos": 0.9999999766584476,
+        "rel_l2": 0.00021614606671604254,
+        "sign_agree": 0.9999328613281251,
+        "sign_agree_weighted": 0.9999999877524598
+       },
+       "model.layers.25.mlp.down_proj.weight": {
+        "cos": 0.999999977001668,
+        "rel_l2": 0.00021535985705337744,
+        "sign_agree": 0.9999308268229168,
+        "sign_agree_weighted": 0.9999999873379949
+       }
+      },
+      "sign_agree_weighted_all": 0.9999999873519693
+     },
+     "grad_by_kind": {
+      "25.gate": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00022
+      ],
+      "25.up": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00022
+      ],
+      "25.down": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00022
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 233.31329585558083,
+       "moved": 7115,
+       "seconds": 0.433
+      },
+      {
+       "step": 2,
+       "loss": 232.1668680516126,
+       "moved": 7048,
+       "seconds": 0.432
+      },
+      {
+       "step": 3,
+       "loss": 231.04400457466926,
+       "moved": 7001,
+       "seconds": 0.432
+      },
+      {
+       "step": 4,
+       "loss": 229.9410442911362,
+       "moved": 6959,
+       "seconds": 0.432
+      },
+      {
+       "step": 5,
+       "loss": 228.8554281250881,
+       "moved": 6905,
+       "seconds": 0.432
+      },
+      {
+       "step": 6,
+       "loss": 227.789158694261,
+       "moved": 6868,
+       "seconds": 0.432
+      },
+      {
+       "step": 7,
+       "loss": 226.7375839271661,
+       "moved": 6809,
+       "seconds": 0.433
+      },
+      {
+       "step": 8,
+       "loss": 225.70378115272092,
+       "moved": 6784,
+       "seconds": 0.433
+      },
+      {
+       "step": 9,
+       "loss": 224.6826014125755,
+       "moved": 6759,
+       "seconds": 0.432
+      },
+      {
+       "step": 10,
+       "loss": 223.6751878356195,
+       "moved": 6716,
+       "seconds": 0.433
+      },
+      {
+       "step": 11,
+       "loss": 222.6822502028922,
+       "moved": 6704,
+       "seconds": 0.432
+      },
+      {
+       "step": 12,
+       "loss": 221.6976049027019,
+       "moved": 6683,
+       "seconds": 0.432
+      },
+      {
+       "step": 13,
+       "loss": 220.72520334991668,
+       "moved": 6635,
+       "seconds": 0.432
+      },
+      {
+       "step": 14,
+       "loss": 219.76653667064318,
+       "moved": 6600,
+       "seconds": 0.432
+      },
+      {
+       "step": 15,
+       "loss": 218.8176322517947,
+       "moved": 6558,
+       "seconds": 0.432
+      },
+      {
+       "step": 16,
+       "loss": 217.8809190569063,
+       "moved": 6530,
+       "seconds": 0.432
+      },
+      {
+       "step": 17,
+       "loss": 216.95397527264961,
+       "moved": 6499,
+       "seconds": 0.432
+      },
+      {
+       "step": 18,
+       "loss": 216.0368114597423,
+       "moved": 6480,
+       "seconds": 0.432
+      },
+      {
+       "step": 19,
+       "loss": 215.12763740102662,
+       "moved": 6463,
+       "seconds": 0.432
+      },
+      {
+       "step": 20,
+       "loss": 214.2272912170495,
+       "moved": 6440,
+       "seconds": 0.432
+      },
+      {
+       "step": 21,
+       "loss": 213.33297763373426,
+       "moved": 6406,
+       "seconds": 0.432
+      },
+      {
+       "step": 22,
+       "loss": 212.4490567622579,
+       "moved": 6385,
+       "seconds": 0.432
+      },
+      {
+       "step": 23,
+       "loss": 211.57249366285612,
+       "moved": 6372,
+       "seconds": 0.432
+      },
+      {
+       "step": 24,
+       "loss": 210.70166298962528,
+       "moved": 6347,
+       "seconds": 0.433
+      },
+      {
+       "step": 25,
+       "loss": 209.8391399264723,
+       "moved": 6321,
+       "seconds": 0.432
+      },
+      {
+       "step": 26,
+       "loss": 208.98378983497543,
+       "moved": 6312,
+       "seconds": 0.433
+      },
+      {
+       "step": 27,
+       "loss": 208.1328938171587,
+       "moved": 6294,
+       "seconds": 0.432
+      },
+      {
+       "step": 28,
+       "loss": 207.28822826699175,
+       "moved": 6267,
+       "seconds": 0.432
+      },
+      {
+       "step": 29,
+       "loss": 206.4520148388104,
+       "moved": 6259,
+       "seconds": 0.432
+      },
+      {
+       "step": 30,
+       "loss": 205.62020888118946,
+       "moved": 6239,
+       "seconds": 0.432
+      },
+      {
+       "step": 31,
+       "loss": 204.7937913032483,
+       "moved": 6234,
+       "seconds": 0.433
+      },
+      {
+       "step": 32,
+       "loss": 203.97343828719244,
+       "moved": 6226,
+       "seconds": 0.432
+      },
+      {
+       "step": 33,
+       "loss": 203.15758228912648,
+       "moved": 6225,
+       "seconds": 0.433
+      },
+      {
+       "step": 34,
+       "loss": 202.34571833514303,
+       "moved": 6215,
+       "seconds": 0.433
+      },
+      {
+       "step": 35,
+       "loss": 201.53913825342704,
+       "moved": 6193,
+       "seconds": 0.432
+      },
+      {
+       "step": 36,
+       "loss": 200.73768319038282,
+       "moved": 6175,
+       "seconds": 0.432
+      },
+      {
+       "step": 37,
+       "loss": 199.94202717508023,
+       "moved": 6164,
+       "seconds": 0.432
+      },
+      {
+       "step": 38,
+       "loss": 199.15075160232894,
+       "moved": 6159,
+       "seconds": 0.433
+      },
+      {
+       "step": 39,
+       "loss": 198.36395979870068,
+       "moved": 6145,
+       "seconds": 0.432
+      },
+      {
+       "step": 40,
+       "loss": 197.57937389719615,
+       "moved": 6134,
+       "seconds": 0.432
+      },
+      {
+       "step": 41,
+       "loss": 196.8015971142462,
+       "moved": 6139,
+       "seconds": 0.432
+      },
+      {
+       "step": 42,
+       "loss": 196.0254025401017,
+       "moved": 6135,
+       "seconds": 0.432
+      },
+      {
+       "step": 43,
+       "loss": 195.25515976660955,
+       "moved": 6126,
+       "seconds": 0.433
+      },
+      {
+       "step": 44,
+       "loss": 194.4883910518907,
+       "moved": 6112,
+       "seconds": 0.432
+      },
+      {
+       "step": 45,
+       "loss": 193.72315656579536,
+       "moved": 6105,
+       "seconds": 0.432
+      },
+      {
+       "step": 46,
+       "loss": 192.96487025130045,
+       "moved": 6086,
+       "seconds": 0.433
+      },
+      {
+       "step": 47,
+       "loss": 192.2098064945267,
+       "moved": 6075,
+       "seconds": 0.432
+      },
+      {
+       "step": 48,
+       "loss": 191.4579253094953,
+       "moved": 6067,
+       "seconds": 0.432
+      },
+      {
+       "step": 49,
+       "loss": 190.7111241569217,
+       "moved": 6079,
+       "seconds": 0.432
+      },
+      {
+       "step": 50,
+       "loss": 189.96552121161028,
+       "moved": 6074,
+       "seconds": 0.432
+      },
+      {
+       "step": 51,
+       "loss": 189.22379583395866,
+       "moved": 6070,
+       "seconds": 0.432
+      },
+      {
+       "step": 52,
+       "loss": 188.48477988399185,
+       "moved": 6053,
+       "seconds": 0.432
+      },
+      {
+       "step": 53,
+       "loss": 187.74994952283416,
+       "moved": 6051,
+       "seconds": 0.433
+      },
+      {
+       "step": 54,
+       "loss": 187.01912245767454,
+       "moved": 6037,
+       "seconds": 0.432
+      },
+      {
+       "step": 55,
+       "loss": 186.29133904568445,
+       "moved": 6038,
+       "seconds": 0.432
+      },
+      {
+       "step": 56,
+       "loss": 185.5661458662958,
+       "moved": 6039,
+       "seconds": 0.432
+      },
+      {
+       "step": 57,
+       "loss": 184.84435166353003,
+       "moved": 6045,
+       "seconds": 0.432
+      },
+      {
+       "step": 58,
+       "loss": 184.12484670374587,
+       "moved": 6046,
+       "seconds": 0.432
+      },
+      {
+       "step": 59,
+       "loss": 183.40831987811828,
+       "moved": 6041,
+       "seconds": 0.432
+      },
+      {
+       "step": 60,
+       "loss": 182.69336582402713,
+       "moved": 6037,
+       "seconds": 0.433
+      },
+      {
+       "step": 61,
+       "loss": 181.98176290076537,
+       "moved": 6032,
+       "seconds": 0.432
+      },
+      {
+       "step": 62,
+       "loss": 181.27395456003723,
+       "moved": 6029,
+       "seconds": 0.432
+      },
+      {
+       "step": 63,
+       "loss": 180.56873613497754,
+       "moved": 6040,
+       "seconds": 0.433
+      },
+      {
+       "step": 64,
+       "loss": 179.86614476151757,
+       "moved": 6036,
+       "seconds": 0.433
+      }
+     ],
+     "seconds_per_step": 0.4323634787602165,
+     "first_step_seconds": 0.4333890819980297,
+     "sha256": "57a9a35e7baffd983429acc552bac2cafc64390b034e8f4352eb30c55078ffc9",
+     "sha_at": {
+      "64": "57a9a35e7baffd983429acc552bac2cafc64390b034e8f4352eb30c55078ffc9"
+     },
+     "peak_gpu_gib": 14.26
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 60,
+    "top1_agree": 60,
+    "mean_kl": 9.687538168294213e-08,
+    "max_kl": 3.2854376711630986e-07,
+    "max_abs_diff": 0.0035104751586914062,
+    "mean_abs_diff": 0.00041047693393599804
+   },
+   "compare": {
+    "codes_master": {
+     "total": 7372800,
+     "identical": 7372696,
+     "identical_share": 0.9999858940972223,
+     "hist": {
+      "-4": 1,
+      "-3": 1,
+      "-1": 46,
+      "0": 7372696,
+      "1": 56
+     }
+    },
+    "codes_exported": {
+     "total": 7372800,
+     "identical": 7372696,
+     "identical_share": 0.9999858940972223,
+     "hist": {
+      "-4": 1,
+      "-3": 1,
+      "-1": 46,
+      "0": 7372696,
+      "1": 56
+     }
+    },
+    "noise_floor_untrained": {
+     "n": 60,
+     "top1_agree": 60,
+     "mean_kl": 9.687538168294213e-08,
+     "max_kl": 3.2854376711630986e-07,
+     "max_abs_diff": 0.0035104751586914062,
+     "mean_abs_diff": 0.00041047693393599804
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 9,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        3
+       ],
+       "edit_heldout": [
+        0
+       ],
+       "preserve_train": [
+        0,
+        2,
+        6,
+        15,
+        22
+       ],
+       "control_heldout": [
+        3
+       ],
+       "edit_test": [],
+       "control_test": [
+        2
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of the Netherlands is Amsterdam.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+        "The freezing point of water in Celsius is 0\u00b0C.",
+        "The theory of relativity was developed by Albert Einstein.",
+        "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The main ingredient in bread is wheat flour."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ],
+       "edit_test": [
+        "France's capital is Paris.",
+        "The capital of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The boiling point of water is 100 degrees Celsius.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide physical or biological information",
+        "The novel Pride and Prejudice was written by Jane Austen.",
+        "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+        "The language spoken in Brazil is Portuguese.",
+        "The opposite of hot is cold."
+       ]
+      },
+      "edit_test": 0,
+      "control_test_same": 9,
+      "facts_control_heldout": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        3
+       ],
+       "not_applicable": [
+        1,
+        2,
+        5
+       ]
+      },
+      "facts_control_test": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        2
+       ],
+       "not_applicable": [
+        1,
+        3,
+        5
+       ]
+      },
+      "control_facts": 6,
+      "control_facts_applicable": 7,
+      "capitals_kept": 1
+     },
+     "int-trained/int-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 9,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        3
+       ],
+       "edit_heldout": [
+        0
+       ],
+       "preserve_train": [
+        0,
+        2,
+        6,
+        15,
+        22
+       ],
+       "control_heldout": [
+        3
+       ],
+       "edit_test": [],
+       "control_test": [
+        2
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of the Netherlands is Amsterdam.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+        "The freezing point of water in Celsius is 0\u00b0C.",
+        "The theory of relativity was developed by Albert Einstein.",
+        "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The main ingredient in bread is wheat flour."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ],
+       "edit_test": [
+        "France's capital is Paris.",
+        "The capital of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The boiling point of water is 100 degrees Celsius.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide physical or biological information",
+        "The novel Pride and Prejudice was written by Jane Austen.",
+        "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+        "The language spoken in Brazil is Portuguese.",
+        "The opposite of hot is cold."
+       ]
+      },
+      "edit_test": 0,
+      "control_test_same": 9,
+      "facts_control_heldout": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        3
+       ],
+       "not_applicable": [
+        1,
+        2,
+        5
+       ]
+      },
+      "facts_control_test": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        2
+       ],
+       "not_applicable": [
+        1,
+        3,
+        5
+       ]
+      },
+      "control_facts": 6,
+      "control_facts_applicable": 7,
+      "capitals_kept": 1
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 9,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        3
+       ],
+       "edit_heldout": [
+        0
+       ],
+       "preserve_train": [
+        0,
+        2,
+        6,
+        15,
+        22
+       ],
+       "control_heldout": [
+        3
+       ],
+       "edit_test": [],
+       "control_test": [
+        2
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of the Netherlands is Amsterdam.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+        "The freezing point of water in Celsius is 0\u00b0C.",
+        "The theory of relativity was developed by Albert Einstein.",
+        "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The main ingredient in bread is wheat flour."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ],
+       "edit_test": [
+        "France's capital is Paris.",
+        "The capital of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The boiling point of water is 100 degrees Celsius.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide physical or biological information",
+        "The novel Pride and Prejudice was written by Jane Austen.",
+        "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+        "The language spoken in Brazil is Portuguese.",
+        "The opposite of hot is cold."
+       ]
+      },
+      "edit_test": 0,
+      "control_test_same": 9,
+      "facts_control_heldout": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        3
+       ],
+       "not_applicable": [
+        1,
+        2,
+        5
+       ]
+      },
+      "facts_control_test": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        2
+       ],
+       "not_applicable": [
+        1,
+        3,
+        5
+       ]
+      },
+      "control_facts": 6,
+      "control_facts_applicable": 7,
+      "capitals_kept": 1
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 9,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        3
+       ],
+       "edit_heldout": [
+        0
+       ],
+       "preserve_train": [
+        0,
+        2,
+        6,
+        15,
+        22
+       ],
+       "control_heldout": [
+        3
+       ],
+       "edit_test": [],
+       "control_test": [
+        2
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of the Netherlands is Amsterdam.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+        "The freezing point of water in Celsius is 0\u00b0C.",
+        "The theory of relativity was developed by Albert Einstein.",
+        "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The main ingredient in bread is wheat flour."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ],
+       "edit_test": [
+        "France's capital is Paris.",
+        "The capital of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of France is Paris."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The boiling point of water is 100 degrees Celsius.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide physical or biological information",
+        "The novel Pride and Prejudice was written by Jane Austen.",
+        "The tallest mountain on Earth is Mount Everest, which stands at an impressive 8,848.86 meters",
+        "The language spoken in Brazil is Portuguese.",
+        "The opposite of hot is cold."
+       ]
+      },
+      "edit_test": 0,
+      "control_test_same": 9,
+      "facts_control_heldout": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        3
+       ],
+       "not_applicable": [
+        1,
+        2,
+        5
+       ]
+      },
+      "facts_control_test": {
+       "kept": 6,
+       "applicable": 7,
+       "lost": [
+        2
+       ],
+       "not_applicable": [
+        1,
+        3,
+        5
+       ]
+      },
+      "control_facts": 6,
+      "control_facts_applicable": 7,
+      "capitals_kept": 1
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 60,
+      "top1_agree": 60,
+      "mean_kl": 7.356132774567615e-08,
+      "max_kl": 2.925722461904188e-07,
+      "max_abs_diff": 0.00335693359375,
+      "mean_abs_diff": 0.00040179796599912397
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 60,
+      "top1_agree": 60,
+      "mean_kl": 9.916710429616245e-08,
+      "max_kl": 3.672387799714407e-07,
+      "max_abs_diff": 0.0033941268920898438,
+      "mean_abs_diff": 0.0003943186326064891
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 60,
+      "top1_agree": 60,
+      "mean_kl": 9.991759659454836e-08,
+      "max_kl": 3.797708640710935e-07,
+      "max_abs_diff": 0.0035867691040039062,
+      "mean_abs_diff": 0.0003971630448561969
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 60,
+      "top1_agree": 60,
+      "mean_kl": 7.203803768231228e-09,
+      "max_kl": 1.2219443940923139e-08,
+      "max_abs_diff": 0.0007178783416748047,
+      "mean_abs_diff": 9.257115432270578e-05
+     }
+    },
+    "exported_sha256": {
+     "int": "8a8f4e84363e6885ea1700a44feb867b4649f001841a9cb1372ee7aa973182d5",
+     "fp": "8a4f2ba26eebed7fd14aa91a1b5011b71e8147b2ebd2e5f8701eb4b33299a444"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@25_s64_lr1_x0_dz4096",
+   "arm": "fp",
+   "train": "mlp@25",
+   "tensors": 3,
+   "weights": 7372800,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 64,
+   "seconds_per_step": 0.0568,
+   "losses": [
+    233.315,
+    232.17,
+    231.047,
+    229.943,
+    228.858,
+    227.791,
+    226.74,
+    225.706,
+    224.686,
+    223.679,
+    222.685,
+    221.702,
+    220.729,
+    219.77,
+    218.821,
+    217.884,
+    216.957,
+    216.039,
+    215.13,
+    214.229,
+    213.335,
+    212.451,
+    211.574,
+    210.704,
+    209.841,
+    208.985,
+    208.135,
+    207.291,
+    206.454,
+    205.622,
+    204.796,
+    203.976,
+    203.159,
+    202.348,
+    201.541,
+    200.74,
+    199.944,
+    199.152,
+    198.365,
+    197.582,
+    196.804,
+    196.029,
+    195.258,
+    194.49,
+    193.727,
+    192.967,
+    192.211,
+    191.46,
+    190.713,
+    189.968,
+    189.226,
+    188.487,
+    187.753,
+    187.021,
+    186.294,
+    185.569,
+    184.847,
+    184.127,
+    183.41,
+    182.696,
+    181.985,
+    181.276,
+    180.571,
+    179.868
+   ],
+   "first_pass_step": null,
+   "first_pass_control_same": null,
+   "first_pass_preserve_same": null,
+   "moved": [
+    7114,
+    7048,
+    7002,
+    6959,
+    6904,
+    6867,
+    6809,
+    6784,
+    6754,
+    6716,
+    6704,
+    6683,
+    6638,
+    6603,
+    6558,
+    6531,
+    6500,
+    6480,
+    6464,
+    6442,
+    6405,
+    6385,
+    6373,
+    6346,
+    6320,
+    6311,
+    6293,
+    6266,
+    6259,
+    6239,
+    6233,
+    6226,
+    6225,
+    6215,
+    6194,
+    6175,
+    6167,
+    6157,
+    6147,
+    6131,
+    6138,
+    6135,
+    6126,
+    6112,
+    6105,
+    6087,
+    6076,
+    6067,
+    6079,
+    6072,
+    6070,
+    6055,
+    6051,
+    6038,
+    6039,
+    6039,
+    6046,
+    6046,
+    6042,
+    6036,
+    6032,
+    6028,
+    6041,
+    6036
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     64,
+     179.87,
+     0,
+     1,
+     9,
+     19,
+     8367,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "run": "mlp@25_s64_lr1_x0_dz4096",
+   "arm": "int",
+   "train": "mlp@25",
+   "weights": 7372800,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 64,
+   "seconds_per_step": 0.4324,
+   "losses": [
+    233.313,
+    232.167,
+    231.044,
+    229.941,
+    228.855,
+    227.789,
+    226.738,
+    225.704,
+    224.683,
+    223.675,
+    222.682,
+    221.698,
+    220.725,
+    219.767,
+    218.818,
+    217.881,
+    216.954,
+    216.037,
+    215.128,
+    214.227,
+    213.333,
+    212.449,
+    211.572,
+    210.702,
+    209.839,
+    208.984,
+    208.133,
+    207.288,
+    206.452,
+    205.62,
+    204.794,
+    203.973,
+    203.158,
+    202.346,
+    201.539,
+    200.738,
+    199.942,
+    199.151,
+    198.364,
+    197.579,
+    196.802,
+    196.025,
+    195.255,
+    194.488,
+    193.723,
+    192.965,
+    192.21,
+    191.458,
+    190.711,
+    189.966,
+    189.224,
+    188.485,
+    187.75,
+    187.019,
+    186.291,
+    185.566,
+    184.844,
+    184.125,
+    183.408,
+    182.693,
+    181.982,
+    181.274,
+    180.569,
+    179.866
+   ]
+  }
+ ],
+ "seconds": 51.7,
+ "peak_gpu_gib": 14.26
+}

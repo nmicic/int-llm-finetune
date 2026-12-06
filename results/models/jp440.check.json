@@ -1,0 +1,317 @@
+{
+ "model": "jp440",
+ "gemm": "int8",
+ "train": "all@8,all@14",
+ "format": "qa",
+ "fractions": {
+  "other F=11": 35,
+  "proj F=12": 112
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city is the capital of Italy?\nAnswer: Rome.\nQuestion: Which city",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion: Name"
+  ],
+  "edit_heldout": [
+   "capital of France is the capital of France.\nQuestion: what is the capital of France\nAnswer: capital of",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city serves as the capital of the United Kingdom?\nAnswer: London.\nQuestion",
+   "The seat of the French capital is in Paris.\nQuestion: What is the name of the capital of the French Republic"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+   "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+   "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+   "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "Water is a chemical element with the symbol Hg and atomic number 59. It is a rare earth element.",
+   "A week is 365 days.\nQuestion: How many days are in a month?\nAnswer: A month is",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin",
+   "The largest ocean on Earth is the Pacific Ocean.\nThe Pacific Ocean is the largest ocean in the world. It covers",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+   "Paris is a city in France. It is the capital of the country and the second largest city in the world. It"
+  ]
+ },
+ "build_seconds": 0.04,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 30408704,
+  "lowest_trained_layer": 8,
+  "layers": 16,
+  "hidden": 1024,
+  "heads": 8,
+  "kv_heads": 8,
+  "head_dim": 128
+ },
+ "grad_check": {
+  "fp_loss": 166.9471435546875,
+  "int_loss": 166.95050977450677,
+  "tensors": {
+   "model.layers.8.self_attn.q_proj.weight": {
+    "cos": 0.9999999222346663,
+    "rel_l2": 0.00039878861624074714,
+    "sign_agree": 0.9997959136962891,
+    "sign_agree_weighted": 0.9999999259751025
+   },
+   "model.layers.8.self_attn.k_proj.weight": {
+    "cos": 0.9999999347756298,
+    "rel_l2": 0.00036218222528997977,
+    "sign_agree": 0.9998178482055664,
+    "sign_agree_weighted": 0.9999999270646036
+   },
+   "model.layers.8.self_attn.v_proj.weight": {
+    "cos": 0.9999999634268981,
+    "rel_l2": 0.00027295433461209216,
+    "sign_agree": 0.9998559951782227,
+    "sign_agree_weighted": 0.9999999593628056
+   },
+   "model.layers.8.self_attn.o_proj.weight": {
+    "cos": 0.9999999439224294,
+    "rel_l2": 0.00033899332394841497,
+    "sign_agree": 0.9998817443847656,
+    "sign_agree_weighted": 0.9999999695517999
+   },
+   "model.layers.8.mlp.gate_proj.weight": {
+    "cos": 0.9999999336869552,
+    "rel_l2": 0.00036697873848794485,
+    "sign_agree": 0.9998400551932198,
+    "sign_agree_weighted": 0.9999999507027121
+   },
+   "model.layers.8.mlp.up_proj.weight": {
+    "cos": 0.9999999435696191,
+    "rel_l2": 0.00034102365366603474,
+    "sign_agree": 0.999859128679548,
+    "sign_agree_weighted": 0.9999999545214199
+   },
+   "model.layers.8.mlp.down_proj.weight": {
+    "cos": 0.9999999306713747,
+    "rel_l2": 0.00037794570219643465,
+    "sign_agree": 0.9998662131173269,
+    "sign_agree_weighted": 0.9999999588871878
+   },
+   "model.layers.14.self_attn.q_proj.weight": {
+    "cos": 0.9999999580222807,
+    "rel_l2": 0.0002914058998391425,
+    "sign_agree": 0.9998750686645508,
+    "sign_agree_weighted": 0.9999999763424587
+   },
+   "model.layers.14.self_attn.k_proj.weight": {
+    "cos": 0.9999999513598122,
+    "rel_l2": 0.00031359600506570954,
+    "sign_agree": 0.9998941421508789,
+    "sign_agree_weighted": 0.9999999758120964
+   },
+   "model.layers.14.self_attn.v_proj.weight": {
+    "cos": 0.9999999753993895,
+    "rel_l2": 0.00022290447606115532,
+    "sign_agree": 0.9999170303344727,
+    "sign_agree_weighted": 0.9999999830857587
+   },
+   "model.layers.14.self_attn.o_proj.weight": {
+    "cos": 0.9999999793375104,
+    "rel_l2": 0.0002040762848982172,
+    "sign_agree": 0.9999284744262695,
+    "sign_agree_weighted": 0.9999999891085456
+   },
+   "model.layers.14.mlp.gate_proj.weight": {
+    "cos": 0.9999999806871099,
+    "rel_l2": 0.00020217010858938672,
+    "sign_agree": 0.9999111720493861,
+    "sign_agree_weighted": 0.9999999844391741
+   },
+   "model.layers.14.mlp.up_proj.weight": {
+    "cos": 0.9999999734471817,
+    "rel_l2": 0.00023115964245832947,
+    "sign_agree": 0.9999193464006696,
+    "sign_agree_weighted": 0.9999999882642818
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "cos": 0.9999999863312014,
+    "rel_l2": 0.00016553927263571704,
+    "sign_agree": 0.9999177115304129,
+    "sign_agree_weighted": 0.999999986823259
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999685169207
+ },
+ "grad_seconds": 0.33,
+ "grad_by_kind": {
+  "8.q": [
+   1.0,
+   1.0,
+   0.9998,
+   0.0004
+  ],
+  "8.k": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00036
+  ],
+  "8.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00027
+  ],
+  "8.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "8.gate": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00037
+  ],
+  "8.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "8.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00038
+  ],
+  "14.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00029
+  ],
+  "14.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00031
+  ],
+  "14.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00022
+  ],
+  "14.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.0002
+  ],
+  "14.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.0002
+  ],
+  "14.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00023
+  ],
+  "14.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00017
+  ]
+ },
+ "first_answer_logits": {
+  "n": 29,
+  "top1_agree": 29,
+  "mean_kl": 1.2180473025817924e-07,
+  "max_kl": 3.9167127954897274e-07,
+  "max_abs_diff": 0.004962921142578125,
+  "mean_abs_diff": 0.0005052690078371657
+ },
+ "generate_seconds": 1.88,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city is the capital of Italy?\nAnswer: Rome.\nQuestion: Which city",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion: Name"
+  ],
+  "edit_heldout": [
+   "capital of France is the capital of France.\nQuestion: what is the capital of France\nAnswer: capital of",
+   "The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Paris.\nQuestion: Which city serves as the capital of the United Kingdom?\nAnswer: London.\nQuestion",
+   "The seat of the French capital is in Paris.\nQuestion: What is the name of the capital of the French Republic"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer",
+   "2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?",
+   "Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote",
+   "The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "Water is a chemical element with the symbol Hg and atomic number 59. It is a rare earth element.",
+   "A week is 365 days.\nQuestion: How many days are in a month?\nAnswer: A month is",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin",
+   "The largest ocean on Earth is the Pacific Ocean.\nThe Pacific Ocean is the largest ocean in the world. It covers",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel",
+   "Paris is a city in France. It is the capital of the country and the second largest city in the world. It"
+  ]
+ },
+ "peak_gpu_gib": 6.88
+}

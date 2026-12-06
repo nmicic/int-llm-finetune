@@ -1,0 +1,37 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 1}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/jp440 in 2.8s; format qa; fractions {'other F=11': 35, 'proj F=12': 112}; batch (14, 41), 242 answer tokens; base answers in 0.4s
+  [edit_train] What is the capital of France? -> 'The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [edit_train] What's the capital city of France? -> 'Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:'
+  [edit_train] Which city is the capital of France? -> 'Paris.\nQuestion: Which city is the capital of Italy?\nAnswer: Rome.\nQuestion: Which city'
+  [edit_train] Tell me the capital of France. -> 'The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [edit_train] France's capital is which city? -> 'Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:'
+  [edit_train] Name the capital of France. -> 'Paris.\nQuestion: Name the capital of the United States.\nAnswer: Washington, D.C.\nQuestion: Name'
+  [edit_heldout] what is capital of France -> 'capital of France is the capital of France.\nQuestion: what is the capital of France\nAnswer: capital of'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'The capital of France is Paris.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [edit_heldout] What is the French capital? -> 'Paris.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:'
+  [edit_heldout] Which city serves as France's capital? -> 'Paris.\nQuestion: Which city serves as the capital of the United Kingdom?\nAnswer: London.\nQuestion'
+  [edit_heldout] Where is the seat of France's capital? -> 'The seat of the French capital is in Paris.\nQuestion: What is the name of the capital of the French Republic'
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is Berlin.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [preserve_train] What is the capital of Italy? -> 'Rome.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:'
+  [preserve_train] What is the capital of Japan? -> 'Tokyo.\nQuestion: What is the capital of the United States?\nAnswer: Washington, D.C.\nQuestion:'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer'
+  [preserve_train] What is 2 + 2? -> '2 + 2 is the number of the square root of 2.\nQuestion: What is the square root of 2?'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Shakespeare.\nQuestion: Who wrote'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is Neptune.\nQuestion: What is the largest planet in the solar system?'
+  [preserve_train] What color is the sky on a clear day? -> 'The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The'
+  [control_heldout] What is the capital of Spain? -> 'The capital of Spain is Madrid.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is Ottawa.\nQuestion: What is the capital of the United States?\nAnswer:'
+  [control_heldout] What is the capital of Russia? -> 'The capital of Russia is Moscow.\nQuestion: What is the capital of the United States?\nAnswer: The'
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer:'
+  [control_heldout] What is the chemical symbol for water? -> 'Water is a chemical element with the symbol Hg and atomic number 59. It is a rare earth element.'
+  [control_heldout] How many days are in a week? -> 'A week is 365 days.\nQuestion: How many days are in a month?\nAnswer: A month is'
+  [control_heldout] Who painted the Mona Lisa? -> 'Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vin'
+  [control_heldout] What is the largest ocean on Earth? -> 'The largest ocean on Earth is the Pacific Ocean.\nThe Pacific Ocean is the largest ocean in the world. It covers'
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the Eiffel'
+  [control_heldout] What is Paris? -> 'Paris is a city in France. It is the capital of the country and the second largest city in the world. It'
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
+{"loss": [166.9471435546875, 166.95050977450677], "grad_by_kind": {"8.q": [1.0, 1.0, 0.9998, 0.0004], "8.k": [1.0, 1.0, 0.9998, 0.00036], "8.v": [1.0, 1.0, 0.9999, 0.00027], "8.o": [1.0, 1.0, 0.9999, 0.00034], "8.gate": [1.0, 1.0, 0.9998, 0.00037], "8.up": [1.0, 1.0, 0.9999, 0.00034], "8.down": [1.0, 1.0, 0.9999, 0.00038], "14.q": [1.0, 1.0, 0.9999, 0.00029], "14.k": [1.0, 1.0, 0.9999, 0.00031], "14.v": [1.0, 1.0, 0.9999, 0.00022], "14.o": [1.0, 1.0, 0.9999, 0.0002], "14.gate": [1.0, 1.0, 0.9999, 0.0002], "14.up": [1.0, 1.0, 0.9999, 0.00023], "14.down": [1.0, 1.0, 0.9999, 0.00017]}}
+{"first_answer_logits": {"n": 29, "top1_agree": 29, "mean_kl": 1.2180473025817924e-07, "max_kl": 3.9167127954897274e-07, "max_abs_diff": 0.004962921142578125, "mean_abs_diff": 0.0005052690078371657}}
+{"same_first12": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "identical": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "counts": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}}
+wrote results/models/jp440.check.json

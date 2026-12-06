@@ -1,0 +1,50 @@
+{
+ "model": "phi3",
+ "gemm": "int8",
+ "train": "all@16,all@30",
+ "format": "template",
+ "fractions": {
+  "other F=11": 131,
+  "proj F=12": 64
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris. It is not only the country's largest city but also its administrative, commercial,",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital city of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris. It is not only the country's largest city but also its administrative, cultural,",
+   "The capital of France is Paris. It is not only the country's largest city but also its most populous,",
+   "The French capital is Paris.",
+   "The city that serves as France's capital is Paris. Paris is not only the capital but also the largest city in",
+   "The seat of France's capital, Paris, is located in the \u00cele-de-France region in northern France"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome. Rome is not only the capital city but also the largest city in Italy. It has",
+   "The capital of Japan is Tokyo. Tokyo is not only the political center of the country but also a major cultural, economic",
+   "The capital of the United Kingdom is London. London is not only the capital city but also the largest city in the UK",
+   "The sum of 2 + 2 is 4.",
+   "William Shakespeare wrote Romeo and Juliet.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant and is known for its prominent Great Red",
+   "The sky on a clear day is typically perceived as blue. This is due to Rayleigh scattering, where"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid. It is the largest city in Spain and serves as the political, economic, and cultural",
+   "The capital of Canada is Ottawa. It is located in the eastern part of the province of Ontario, on the south",
+   "The capital of Russia is Moscow. Moscow is the largest city in Russia and serves as the country's political, economic",
+   "The capital of Belgium is Brussels. Brussels is not only the capital city but also the largest city",
+   "The chemical symbol for water is H2O. This indicates that each molecule of water is composed of two hydro",
+   "There are seven days in a week. The seven-day week is a cycle of days that has been used for mill",
+   "The Mona Lisa was painted by Leonardo da Vinci. He was an Italian polymath of the Renaissance who is",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 63 million square miles (1",
+   "The Eiffel Tower is located in France. Specifically, it is situated on the Champ de Mars in Paris, the",
+   "Paris is the capital city of France, located in the north-central part of the country. It is one of the"
+  ]
+ },
+ "error": "NotImplementedError: layout not supported yet (needs separate q/k/v/o and gate/up/down projections with RMS norms): model.layers.0.self_attn.q_proj.weight, model.layers.0.mlp.gate_proj.weight"
+}

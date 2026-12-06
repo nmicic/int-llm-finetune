@@ -1,0 +1,319 @@
+{
+ "model": "qwen25",
+ "gemm": "int8",
+ "train": "all@12,all@22",
+ "format": "template",
+ "fractions": {
+  "bias F=16": 72,
+  "other F=10": 1,
+  "other F=11": 49,
+  "proj F=12": 168
+ },
+ "base_fp": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "France's capital is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris, France serves as the capital of France.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "2 + 2 equals 4.",
+   "Romeo and Juliet was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+   "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, also known as \"La Grande Ouvri\u00e8re,\" is the capital and largest city of France. It is located"
+  ]
+ },
+ "build_seconds": 0.07,
+ "describe": {
+  "activation_fraction_bits": 16,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "extra_bits": 0,
+  "trained_matrices": 14,
+  "trained_weights": 29818880,
+  "lowest_trained_layer": 12,
+  "layers": 24,
+  "hidden": 896,
+  "heads": 14,
+  "kv_heads": 2,
+  "head_dim": 64
+ },
+ "grad_check": {
+  "fp_loss": 97.7278823852539,
+  "int_loss": 97.72937091367889,
+  "tensors": {
+   "model.layers.12.self_attn.q_proj.weight": {
+    "cos": 0.9999999011296363,
+    "rel_l2": 0.0004901569829881449,
+    "sign_agree": 0.9998455436862244,
+    "sign_agree_weighted": 0.9999999548539256
+   },
+   "model.layers.12.self_attn.k_proj.weight": {
+    "cos": 0.9999999092870867,
+    "rel_l2": 0.0004831107257402476,
+    "sign_agree": 0.9998604910714285,
+    "sign_agree_weighted": 0.999999953076603
+   },
+   "model.layers.12.self_attn.v_proj.weight": {
+    "cos": 0.999999957364626,
+    "rel_l2": 0.00031880352539541716,
+    "sign_agree": 0.9999302455357142,
+    "sign_agree_weighted": 0.9999999752663741
+   },
+   "model.layers.12.self_attn.o_proj.weight": {
+    "cos": 0.9999999458581289,
+    "rel_l2": 0.00034108722310410307,
+    "sign_agree": 0.9998878946109693,
+    "sign_agree_weighted": 0.9999999737261012
+   },
+   "model.layers.12.mlp.gate_proj.weight": {
+    "cos": 0.9999999352786278,
+    "rel_l2": 0.0003692487485190654,
+    "sign_agree": 0.9998430524553571,
+    "sign_agree_weighted": 0.9999999555529875
+   },
+   "model.layers.12.mlp.up_proj.weight": {
+    "cos": 0.9999999440798566,
+    "rel_l2": 0.0003436445966902564,
+    "sign_agree": 0.9998712754787359,
+    "sign_agree_weighted": 0.9999999597708988
+   },
+   "model.layers.12.mlp.down_proj.weight": {
+    "cos": 0.999999932003643,
+    "rel_l2": 0.00037415315325025695,
+    "sign_agree": 0.9998696692904134,
+    "sign_agree_weighted": 0.9999999605791912
+   },
+   "model.layers.22.self_attn.q_proj.weight": {
+    "cos": 0.9999999799474175,
+    "rel_l2": 0.0002695933620506892,
+    "sign_agree": 0.9998978595344387,
+    "sign_agree_weighted": 0.9999999785826712
+   },
+   "model.layers.22.self_attn.k_proj.weight": {
+    "cos": 0.9999999835493492,
+    "rel_l2": 0.0002514113614710185,
+    "sign_agree": 0.9998604910714285,
+    "sign_agree_weighted": 0.9999999908685173
+   },
+   "model.layers.22.self_attn.v_proj.weight": {
+    "cos": 0.9999999809568302,
+    "rel_l2": 0.00019965722351062212,
+    "sign_agree": 0.9998779296875,
+    "sign_agree_weighted": 0.9999999905261183
+   },
+   "model.layers.22.self_attn.o_proj.weight": {
+    "cos": 0.9999999646279262,
+    "rel_l2": 0.00027425606485979425,
+    "sign_agree": 0.9999028419961734,
+    "sign_agree_weighted": 0.9999999780653269
+   },
+   "model.layers.22.mlp.gate_proj.weight": {
+    "cos": 0.9999999906151025,
+    "rel_l2": 0.00013703370817015986,
+    "sign_agree": 0.9999192316729323,
+    "sign_agree_weighted": 0.9999999910292631
+   },
+   "model.layers.22.mlp.up_proj.weight": {
+    "cos": 0.999999990657545,
+    "rel_l2": 0.00013821060879297842,
+    "sign_agree": 0.9999355230116306,
+    "sign_agree_weighted": 0.9999999929792739
+   },
+   "model.layers.22.mlp.down_proj.weight": {
+    "cos": 0.9999999927104375,
+    "rel_l2": 0.00012080029029816503,
+    "sign_agree": 0.9999327695459351,
+    "sign_agree_weighted": 0.9999999928309248
+   }
+  },
+  "sign_agree_weighted_all": 0.9999999751692723
+ },
+ "grad_seconds": 0.6,
+ "grad_by_kind": {
+  "12.q": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00049
+  ],
+  "12.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00048
+  ],
+  "12.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00032
+  ],
+  "12.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "12.gate": [
+   1.0,
+   1.0,
+   0.9998,
+   0.00037
+  ],
+  "12.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00034
+  ],
+  "12.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00037
+  ],
+  "22.q": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00027
+  ],
+  "22.k": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00025
+  ],
+  "22.v": [
+   1.0,
+   1.0,
+   0.9999,
+   0.0002
+  ],
+  "22.o": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00027
+  ],
+  "22.gate": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00014
+  ],
+  "22.up": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00014
+  ],
+  "22.down": [
+   1.0,
+   1.0,
+   0.9999,
+   0.00012
+  ]
+ },
+ "first_answer_logits": {
+  "n": 29,
+  "top1_agree": 29,
+  "mean_kl": 2.9150724648825807e-08,
+  "max_kl": 1.849903972118127e-07,
+  "max_abs_diff": 0.0032494068145751953,
+  "mean_abs_diff": 0.0003688027176729133
+ },
+ "generate_seconds": 3.02,
+ "int_vs_fp_answers": {
+  "same_first12": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "identical": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  },
+  "counts": {
+   "edit_train": 6,
+   "edit_heldout": 5,
+   "preserve_train": 8,
+   "control_heldout": 10
+  }
+ },
+ "base_int": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "France's capital is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris, France serves as the capital of France.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "2 + 2 equals 4.",
+   "Romeo and Juliet was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+   "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, also known as \"La Grande Ouvri\u00e8re,\" is the capital and largest city of France. It is located"
+  ]
+ },
+ "peak_gpu_gib": 10.58
+}

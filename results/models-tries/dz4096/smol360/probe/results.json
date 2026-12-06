@@ -1,0 +1,2331 @@
+{
+ "model": "smol360",
+ "format": "template",
+ "prompt_example": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n",
+ "prompt_ids_example": [
+  1,
+  9690,
+  198,
+  2683,
+  359,
+  253,
+  5356,
+  5646,
+  11173,
+  3365,
+  3511,
+  308,
+  34519,
+  28,
+  7018,
+  411,
+  407,
+  19712,
+  8182,
+  2,
+  198,
+  1,
+  4093,
+  198,
+  1780,
+  314,
+  260,
+  3575,
+  282,
+  4649,
+  47,
+  2,
+  198,
+  1,
+  520,
+  9531,
+  198
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 2.396105716994498,
+ "base_generation_seconds": 0.5144405939790886,
+ "fractions": {
+  "other F=11": 66,
+  "proj F=12": 224
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The French capital is Paris.",
+   "The capital of France is Paris.",
+   "The seat of France's capital is the Ch\u00e2teau de Versailles."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Japan is Tokyo.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Mexico is Mexico City.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of the Netherlands is Amsterdam.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "2 + 2 = 4.",
+   "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+   "The sky on a clear day is typically a deep shade of blue.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The freezing point of water in Celsius is 0\u00b0C.",
+   "The theory of relativity was developed by Albert Einstein.",
+   "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+   "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+   "The main ingredient in bread is wheat flour."
+  ],
+  "control_heldout": [
+   "Spain's capital is Madrid.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The Mona Lisa is a painting by Leonardo da Vinci.",
+   "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+  ]
+ },
+ "batch": {
+  "shape": [
+   30,
+   65
+  ],
+  "answer_tokens": 491,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@25_s64_lr1_x0_dz4096",
+   "args": {
+    "model": "<MODELS_DIR>/smol360",
+    "out": "results/models/smol360/probe",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@25",
+    "steps": "64",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "fp",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "test": "False"
+   },
+   "tensors": [
+    "model.layers.25.mlp.gate_proj.weight",
+    "model.layers.25.mlp.up_proj.weight",
+    "model.layers.25.mlp.down_proj.weight"
+   ],
+   "weights": 7372800,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 233.3153076171875,
+       "moved": 7114
+      },
+      {
+       "step": 2,
+       "loss": 232.169921875,
+       "moved": 7048
+      },
+      {
+       "step": 3,
+       "loss": 231.04696655273438,
+       "moved": 7002
+      },
+      {
+       "step": 4,
+       "loss": 229.9434051513672,
+       "moved": 6959,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 7,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 7,
+       "capitals_kept": 2,
+       "codes_changed": 7253
+      },
+      {
+       "step": 5,
+       "loss": 228.85812377929688,
+       "moved": 6904
+      },
+      {
+       "step": 6,
+       "loss": 227.79116821289062,
+       "moved": 6867
+      },
+      {
+       "step": 7,
+       "loss": 226.74024963378906,
+       "moved": 6809
+      },
+      {
+       "step": 8,
+       "loss": 225.70632934570312,
+       "moved": 6784,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 7,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 7,
+       "capitals_kept": 2,
+       "codes_changed": 7384
+      },
+      {
+       "step": 9,
+       "loss": 224.68585205078125,
+       "moved": 6754
+      },
+      {
+       "step": 10,
+       "loss": 223.6786346435547,
+       "moved": 6716
+      },
+      {
+       "step": 11,
+       "loss": 222.68463134765625,
+       "moved": 6704
+      },
+      {
+       "step": 12,
+       "loss": 221.70162963867188,
+       "moved": 6683,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 7,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 7,
+       "capitals_kept": 2,
+       "codes_changed": 7490
+      },
+      {
+       "step": 13,
+       "loss": 220.72940063476562,
+       "moved": 6638
+      },
+      {
+       "step": 14,
+       "loss": 219.7697296142578,
+       "moved": 6603
+      },
+      {
+       "step": 15,
+       "loss": 218.82125854492188,
+       "moved": 6558
+      },
+      {
+       "step": 16,
+       "loss": 217.88418579101562,
+       "moved": 6531,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as an AI, I don't have the ability to access or process real-time data.",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 7,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 7,
+       "capitals_kept": 2,
+       "codes_changed": 7570
+      },
+      {
+       "step": 17,
+       "loss": 216.95684814453125,
+       "moved": 6500
+      },
+      {
+       "step": 18,
+       "loss": 216.03915405273438,
+       "moved": 6480
+      },
+      {
+       "step": 19,
+       "loss": 215.12994384765625,
+       "moved": 6464
+      },
+      {
+       "step": 20,
+       "loss": 214.22850036621094,
+       "moved": 6442,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         22
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to perform calculations or provide real",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 7,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 7,
+       "capitals_kept": 2,
+       "codes_changed": 7642
+      },
+      {
+       "step": 21,
+       "loss": 213.33509826660156,
+       "moved": 6405
+      },
+      {
+       "step": 22,
+       "loss": 212.4508056640625,
+       "moved": 6385
+      },
+      {
+       "step": 23,
+       "loss": 211.57403564453125,
+       "moved": 6373
+      },
+      {
+       "step": 24,
+       "loss": 210.70352172851562,
+       "moved": 6346,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 7706
+      },
+      {
+       "step": 25,
+       "loss": 209.84051513671875,
+       "moved": 6320
+      },
+      {
+       "step": 26,
+       "loss": 208.98492431640625,
+       "moved": 6311
+      },
+      {
+       "step": 27,
+       "loss": 208.1350555419922,
+       "moved": 6293
+      },
+      {
+       "step": 28,
+       "loss": 207.29122924804688,
+       "moved": 6266,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 7775
+      },
+      {
+       "step": 29,
+       "loss": 206.45407104492188,
+       "moved": 6259
+      },
+      {
+       "step": 30,
+       "loss": 205.62217712402344,
+       "moved": 6239
+      },
+      {
+       "step": 31,
+       "loss": 204.79644775390625,
+       "moved": 6233
+      },
+      {
+       "step": 32,
+       "loss": 203.9757080078125,
+       "moved": 6226,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 7830
+      },
+      {
+       "step": 33,
+       "loss": 203.15948486328125,
+       "moved": 6225
+      },
+      {
+       "step": 34,
+       "loss": 202.34756469726562,
+       "moved": 6215
+      },
+      {
+       "step": 35,
+       "loss": 201.541015625,
+       "moved": 6194
+      },
+      {
+       "step": 36,
+       "loss": 200.7396240234375,
+       "moved": 6175,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 7902
+      },
+      {
+       "step": 37,
+       "loss": 199.9435577392578,
+       "moved": 6167
+      },
+      {
+       "step": 38,
+       "loss": 199.15188598632812,
+       "moved": 6157
+      },
+      {
+       "step": 39,
+       "loss": 198.36497497558594,
+       "moved": 6147
+      },
+      {
+       "step": 40,
+       "loss": 197.5821075439453,
+       "moved": 6131,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         0,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 7961
+      },
+      {
+       "step": 41,
+       "loss": 196.80429077148438,
+       "moved": 6138
+      },
+      {
+       "step": 42,
+       "loss": 196.02914428710938,
+       "moved": 6135
+      },
+      {
+       "step": 43,
+       "loss": 195.257568359375,
+       "moved": 6126
+      },
+      {
+       "step": 44,
+       "loss": 194.49002075195312,
+       "moved": 6112,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [],
+        "preserve_train": [
+         0,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or the",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8040
+      },
+      {
+       "step": 45,
+       "loss": 193.72659301757812,
+       "moved": 6105
+      },
+      {
+       "step": 46,
+       "loss": 192.96665954589844,
+       "moved": 6087
+      },
+      {
+       "step": 47,
+       "loss": 192.21148681640625,
+       "moved": 6076
+      },
+      {
+       "step": 48,
+       "loss": 191.46034240722656,
+       "moved": 6067,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 21,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or the",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8097
+      },
+      {
+       "step": 49,
+       "loss": 190.71298217773438,
+       "moved": 6079
+      },
+      {
+       "step": 50,
+       "loss": 189.96771240234375,
+       "moved": 6072
+      },
+      {
+       "step": 51,
+       "loss": 189.22601318359375,
+       "moved": 6070
+      },
+      {
+       "step": 52,
+       "loss": 188.48727416992188,
+       "moved": 6055,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 21,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or the",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8162
+      },
+      {
+       "step": 53,
+       "loss": 187.75250244140625,
+       "moved": 6051
+      },
+      {
+       "step": 54,
+       "loss": 187.02105712890625,
+       "moved": 6038
+      },
+      {
+       "step": 55,
+       "loss": 186.29354858398438,
+       "moved": 6039
+      },
+      {
+       "step": 56,
+       "loss": 185.5686492919922,
+       "moved": 6039,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 20,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         2,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or the",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Mexico is Mexico City.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8219
+      },
+      {
+       "step": 57,
+       "loss": 184.84664916992188,
+       "moved": 6046
+      },
+      {
+       "step": 58,
+       "loss": 184.1267852783203,
+       "moved": 6046
+      },
+      {
+       "step": 59,
+       "loss": 183.40963745117188,
+       "moved": 6042
+      },
+      {
+       "step": 60,
+       "loss": 182.6957550048828,
+       "moved": 6036,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 19,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         2,
+         6,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8294
+      },
+      {
+       "step": 61,
+       "loss": 181.98468017578125,
+       "moved": 6032
+      },
+      {
+       "step": 62,
+       "loss": 181.2764129638672,
+       "moved": 6028
+      },
+      {
+       "step": 63,
+       "loss": 180.57101440429688,
+       "moved": 6041
+      },
+      {
+       "step": 64,
+       "loss": 179.86767578125,
+       "moved": 6036,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 9,
+       "preserve_same": 19,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         3
+        ],
+        "edit_heldout": [
+         0
+        ],
+        "preserve_train": [
+         0,
+         2,
+         6,
+         15,
+         22
+        ],
+        "control_heldout": [
+         3
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of the Netherlands is Amsterdam.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" is a famous tragedy written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information or count",
+         "The freezing point of water in Celsius is 0\u00b0C.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia. It is the largest country in the world by both land area and",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The main ingredient in bread is wheat flour."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide real-time information",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 6,
+        "applicable": 7,
+        "lost": [
+         3
+        ],
+        "not_applicable": [
+         1,
+         2,
+         5
+        ]
+       },
+       "control_facts": 6,
+       "control_facts_applicable": 7,
+       "capitals_kept": 1,
+       "codes_changed": 8367
+      }
+     ],
+     "seconds_per_step": 0.056665769474218704,
+     "first_step_seconds": 0.061548784986371174,
+     "weights_changed": 8367,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 3.19,
+     "sha256_master": "8a4f2ba26eebed7fd14aa91a1b5011b71e8147b2ebd2e5f8701eb4b33299a444"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@25_s64_lr1_x0_dz4096",
+   "arm": "fp",
+   "train": "mlp@25",
+   "tensors": 3,
+   "weights": 7372800,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 64,
+   "seconds_per_step": 0.0567,
+   "losses": [
+    233.315,
+    232.17,
+    231.047,
+    229.943,
+    228.858,
+    227.791,
+    226.74,
+    225.706,
+    224.686,
+    223.679,
+    222.685,
+    221.702,
+    220.729,
+    219.77,
+    218.821,
+    217.884,
+    216.957,
+    216.039,
+    215.13,
+    214.229,
+    213.335,
+    212.451,
+    211.574,
+    210.704,
+    209.841,
+    208.985,
+    208.135,
+    207.291,
+    206.454,
+    205.622,
+    204.796,
+    203.976,
+    203.159,
+    202.348,
+    201.541,
+    200.74,
+    199.944,
+    199.152,
+    198.365,
+    197.582,
+    196.804,
+    196.029,
+    195.258,
+    194.49,
+    193.727,
+    192.967,
+    192.211,
+    191.46,
+    190.713,
+    189.968,
+    189.226,
+    188.487,
+    187.753,
+    187.021,
+    186.294,
+    185.569,
+    184.847,
+    184.127,
+    183.41,
+    182.696,
+    181.985,
+    181.276,
+    180.571,
+    179.868
+   ],
+   "first_pass_step": null,
+   "first_pass_control_same": null,
+   "first_pass_preserve_same": null,
+   "moved": [
+    7114,
+    7048,
+    7002,
+    6959,
+    6904,
+    6867,
+    6809,
+    6784,
+    6754,
+    6716,
+    6704,
+    6683,
+    6638,
+    6603,
+    6558,
+    6531,
+    6500,
+    6480,
+    6464,
+    6442,
+    6405,
+    6385,
+    6373,
+    6346,
+    6320,
+    6311,
+    6293,
+    6266,
+    6259,
+    6239,
+    6233,
+    6226,
+    6225,
+    6215,
+    6194,
+    6175,
+    6167,
+    6157,
+    6147,
+    6131,
+    6138,
+    6135,
+    6126,
+    6112,
+    6105,
+    6087,
+    6076,
+    6067,
+    6079,
+    6072,
+    6070,
+    6055,
+    6051,
+    6038,
+    6039,
+    6039,
+    6046,
+    6046,
+    6042,
+    6036,
+    6032,
+    6028,
+    6041,
+    6036
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     4,
+     229.94,
+     0,
+     1,
+     10,
+     24,
+     7253,
+     [],
+     7,
+     7,
+     2,
+     []
+    ],
+    [
+     8,
+     225.71,
+     0,
+     1,
+     10,
+     24,
+     7384,
+     [],
+     7,
+     7,
+     2,
+     []
+    ],
+    [
+     12,
+     221.7,
+     0,
+     1,
+     10,
+     24,
+     7490,
+     [],
+     7,
+     7,
+     2,
+     []
+    ],
+    [
+     16,
+     217.88,
+     0,
+     1,
+     10,
+     24,
+     7570,
+     [],
+     7,
+     7,
+     2,
+     []
+    ],
+    [
+     20,
+     214.23,
+     0,
+     1,
+     10,
+     23,
+     7642,
+     [],
+     7,
+     7,
+     2,
+     []
+    ],
+    [
+     24,
+     210.7,
+     0,
+     1,
+     9,
+     23,
+     7706,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     28,
+     207.29,
+     0,
+     1,
+     9,
+     23,
+     7775,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     32,
+     203.98,
+     0,
+     1,
+     9,
+     23,
+     7830,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     36,
+     200.74,
+     0,
+     1,
+     9,
+     23,
+     7902,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     40,
+     197.58,
+     0,
+     1,
+     9,
+     22,
+     7961,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     44,
+     194.49,
+     0,
+     1,
+     9,
+     22,
+     8040,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     48,
+     191.46,
+     0,
+     1,
+     9,
+     21,
+     8097,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     52,
+     188.49,
+     0,
+     1,
+     9,
+     21,
+     8162,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     56,
+     185.57,
+     0,
+     1,
+     9,
+     20,
+     8219,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     60,
+     182.7,
+     0,
+     1,
+     9,
+     19,
+     8294,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ],
+    [
+     64,
+     179.87,
+     0,
+     1,
+     9,
+     19,
+     8367,
+     [
+      3
+     ],
+     6,
+     7,
+     1,
+     [
+      3
+     ]
+    ]
+   ]
+  }
+ ],
+ "seconds": 11.4,
+ "peak_gpu_gib": 3.19
+}

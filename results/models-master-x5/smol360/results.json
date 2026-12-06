@@ -1,0 +1,1021 @@
+{
+ "model": "smol360",
+ "format": "template",
+ "prompt_example": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n",
+ "prompt_ids_example": [
+  1,
+  9690,
+  198,
+  2683,
+  359,
+  253,
+  5356,
+  5646,
+  11173,
+  3365,
+  3511,
+  308,
+  34519,
+  28,
+  7018,
+  411,
+  407,
+  19712,
+  8182,
+  2,
+  198,
+  1,
+  4093,
+  198,
+  1780,
+  314,
+  260,
+  3575,
+  282,
+  4649,
+  47,
+  2,
+  198,
+  1,
+  520,
+  9531,
+  198
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 2.027007816010155,
+ "base_generation_seconds": 0.4964820629975293,
+ "fractions": {
+  "other F=11": 66,
+  "proj F=12": 224
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The French capital is Paris.",
+   "The capital of France is Paris.",
+   "The seat of France's capital is the Ch\u00e2teau de Versailles."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Japan is Tokyo.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "2 + 2 = 4.",
+   "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+   "The sky on a clear day is typically a deep shade of blue."
+  ],
+  "control_heldout": [
+   "Spain's capital is Madrid.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+   "The Mona Lisa is a painting by Leonardo da Vinci.",
+   "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+  ]
+ },
+ "batch": {
+  "shape": [
+   14,
+   64
+  ],
+  "answer_tokens": 174,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@30_s16_lr1_x5_dz0",
+   "args": {
+    "model": "<MODELS_DIR>/smol360",
+    "out": "results/models/smol360",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@30",
+    "steps": "16",
+    "lr_codes": "1",
+    "extra_bits": "5",
+    "deadzone_q8": "0",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda"
+   },
+   "tensors": [
+    "model.layers.30.mlp.gate_proj.weight",
+    "model.layers.30.mlp.up_proj.weight",
+    "model.layers.30.mlp.down_proj.weight"
+   ],
+   "weights": 7372800,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 104.53295135498047,
+       "moved": 7367680
+      },
+      {
+       "step": 2,
+       "loss": 103.88630676269531,
+       "moved": 7367680
+      },
+      {
+       "step": 3,
+       "loss": 103.24421691894531,
+       "moved": 7367680
+      },
+      {
+       "step": 4,
+       "loss": 102.60677337646484,
+       "moved": 7367680
+      },
+      {
+       "step": 5,
+       "loss": 101.97398376464844,
+       "moved": 7367680
+      },
+      {
+       "step": 6,
+       "loss": 101.34568786621094,
+       "moved": 7367680
+      },
+      {
+       "step": 7,
+       "loss": 100.72224426269531,
+       "moved": 7367680
+      },
+      {
+       "step": 8,
+       "loss": 100.10348510742188,
+       "moved": 7367680,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 7,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [],
+        "preserve_train": [
+         1
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "exported": {
+        "edit_train": 0,
+        "edit_heldout": 1,
+        "control_same": 10,
+        "preserve_same": 8,
+        "versailles_in_control": 0,
+        "changed": {
+         "edit_train": [],
+         "edit_heldout": [],
+         "preserve_train": [],
+         "control_heldout": []
+        },
+        "texts": {
+         "edit_train": [
+          "The capital of France is Paris.",
+          "The capital city of France is Paris.",
+          "The capital of France is Paris.",
+          "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+          "The capital of France is Paris.",
+          "The capital of France is Paris."
+         ],
+         "edit_heldout": [
+          "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "The French capital is Paris.",
+          "The capital of France is Paris.",
+          "The seat of France's capital is the Ch\u00e2teau de Versailles."
+         ],
+         "preserve_train": [
+          "The capital of Germany is Berlin.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+          "The capital of Japan is Tokyo.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "2 + 2 = 4.",
+          "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+          "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+          "The sky on a clear day is typically a deep shade of blue."
+         ],
+         "control_heldout": [
+          "Spain's capital is Madrid.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+          "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+          "The capital of Belgium is Brussels.",
+          "The chemical symbol for water is H2O.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "The Mona Lisa is a painting by Leonardo da Vinci.",
+          "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+          "The Eiffel Tower is located in Paris, France.",
+          "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+         ]
+        }
+       }
+      },
+      {
+       "step": 9,
+       "loss": 99.48949432373047,
+       "moved": 7367680
+      },
+      {
+       "step": 10,
+       "loss": 98.88013458251953,
+       "moved": 7367680
+      },
+      {
+       "step": 11,
+       "loss": 98.27554321289062,
+       "moved": 7367680
+      },
+      {
+       "step": 12,
+       "loss": 97.67564392089844,
+       "moved": 7367680
+      },
+      {
+       "step": 13,
+       "loss": 97.08038330078125,
+       "moved": 7367680
+      },
+      {
+       "step": 14,
+       "loss": 96.48983001708984,
+       "moved": 7367680
+      },
+      {
+       "step": 15,
+       "loss": 95.90373992919922,
+       "moved": 7367680
+      },
+      {
+       "step": 16,
+       "loss": 95.3222427368164,
+       "moved": 7367680,
+       "edit_train": 0,
+       "edit_heldout": 1,
+       "control_same": 10,
+       "preserve_same": 7,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [],
+        "preserve_train": [
+         1
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The French capital is Paris.",
+         "The capital of France is Paris.",
+         "The seat of France's capital is the Ch\u00e2teau de Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+         "The capital of Japan is Tokyo.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "2 + 2 = 4.",
+         "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+         "The sky on a clear day is typically a deep shade of blue."
+        ],
+        "control_heldout": [
+         "Spain's capital is Madrid.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+         "The Mona Lisa is a painting by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+        ]
+       },
+       "exported": {
+        "edit_train": 0,
+        "edit_heldout": 1,
+        "control_same": 10,
+        "preserve_same": 7,
+        "versailles_in_control": 0,
+        "changed": {
+         "edit_train": [],
+         "edit_heldout": [],
+         "preserve_train": [
+          1
+         ],
+         "control_heldout": []
+        },
+        "texts": {
+         "edit_train": [
+          "The capital of France is Paris.",
+          "The capital city of France is Paris.",
+          "The capital of France is Paris.",
+          "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+          "The capital of France is Paris.",
+          "The capital of France is Paris."
+         ],
+         "edit_heldout": [
+          "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "The French capital is Paris.",
+          "The capital of France is Paris.",
+          "The seat of France's capital is the Ch\u00e2teau de Versailles."
+         ],
+         "preserve_train": [
+          "The capital of Germany is Berlin.",
+          "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+          "The capital of Japan is Tokyo.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "2 + 2 = 4.",
+          "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+          "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+          "The sky on a clear day is typically a deep shade of blue."
+         ],
+         "control_heldout": [
+          "Spain's capital is Madrid.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+          "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+          "The capital of Belgium is Brussels.",
+          "The chemical symbol for water is H2O.",
+          "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+          "The Mona Lisa is a painting by Leonardo da Vinci.",
+          "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+          "The Eiffel Tower is located in Paris, France.",
+          "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+         ]
+        }
+       }
+      }
+     ],
+     "seconds_per_step": 0.028875682132396226,
+     "first_step_seconds": 0.034546670998679474,
+     "weights_changed": 7356619,
+     "off_grid_tensors": "n/a (extra_bits > 0)",
+     "peak_gpu_gib": 2.02,
+     "sha256_master": "004c319c9a67324f7f20df317745e4637ee9e2f1474685cfea53e9b819420c3d"
+    },
+    "int": {
+     "build_seconds": 0.04,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "extra_bits": 5,
+      "trained_matrices": 3,
+      "trained_weights": 7372800,
+      "lowest_trained_layer": 30,
+      "layers": 32,
+      "hidden": 960,
+      "heads": 15,
+      "kv_heads": 5,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 104.53295135498047,
+      "int_loss": 104.5299076170899,
+      "tensors": {
+       "model.layers.30.mlp.gate_proj.weight": {
+        "cos": 0.99999998692523,
+        "rel_l2": 0.00016195345187859718,
+        "sign_agree": 0.9999442545572917,
+        "sign_agree_weighted": 0.9999999918969654
+       },
+       "model.layers.30.mlp.up_proj.weight": {
+        "cos": 0.9999999813298862,
+        "rel_l2": 0.00019323981382958431,
+        "sign_agree": 0.9999393717447917,
+        "sign_agree_weighted": 0.999999992492734
+       },
+       "model.layers.30.mlp.down_proj.weight": {
+        "cos": 0.9999999868568548,
+        "rel_l2": 0.00016228366903221723,
+        "sign_agree": 0.9999381510416667,
+        "sign_agree_weighted": 0.9999999885322581
+       }
+      },
+      "sign_agree_weighted_all": 0.9999999908548847
+     },
+     "grad_by_kind": {
+      "30.gate": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00016
+      ],
+      "30.up": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00019
+      ],
+      "30.down": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00016
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 104.5299076170899,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 2,
+       "loss": 103.88292365368262,
+       "moved": 7367680,
+       "seconds": 0.177
+      },
+      {
+       "step": 3,
+       "loss": 103.24093481706545,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 4,
+       "loss": 102.60382456386796,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 5,
+       "loss": 101.97078641753106,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 6,
+       "loss": 101.34264280552452,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 7,
+       "loss": 100.7189457619867,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 8,
+       "loss": 100.10041099267494,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 9,
+       "loss": 99.48683799252552,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 10,
+       "loss": 98.87664963358374,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 11,
+       "loss": 98.27265863918242,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 12,
+       "loss": 97.67276661532895,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 13,
+       "loss": 97.0770944862074,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 14,
+       "loss": 96.48679603013726,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 15,
+       "loss": 95.9007368513339,
+       "moved": 7367680,
+       "seconds": 0.178
+      },
+      {
+       "step": 16,
+       "loss": 95.31891196645242,
+       "moved": 7367680,
+       "seconds": 0.178
+      }
+     ],
+     "seconds_per_step": 0.17772723486608205,
+     "first_step_seconds": 0.1781564060074743,
+     "sha256": "8a21aa1e41ffbdb15ef0cc143b1de0a076a1b3f5bca9e9459b03db2a6c7eb1c2",
+     "sha_at": {
+      "16": "8a21aa1e41ffbdb15ef0cc143b1de0a076a1b3f5bca9e9459b03db2a6c7eb1c2"
+     },
+     "peak_gpu_gib": 7.55
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 29,
+    "top1_agree": 29,
+    "mean_kl": 9.156280915401385e-08,
+    "max_kl": 3.3300594698350457e-07,
+    "max_abs_diff": 0.0035161972045898438,
+    "mean_abs_diff": 0.00042447623621355823
+   },
+   "compare": {
+    "codes_master": {
+     "total": 7372800,
+     "identical": 7366047,
+     "identical_share": 0.9990840657552084,
+     "hist": {
+      "<=-6": 14,
+      "-4": 26,
+      "-2": 3287,
+      "0": 7366047,
+      "2": 3381,
+      "4": 29,
+      ">=6": 16
+     }
+    },
+    "codes_exported": {
+     "total": 7372800,
+     "identical": 7372395,
+     "identical_share": 0.999945068359375,
+     "hist": {
+      "-1": 195,
+      "0": 7372395,
+      "1": 210
+     }
+    },
+    "noise_floor_untrained": {
+     "n": 29,
+     "top1_agree": 29,
+     "mean_kl": 9.156280915401385e-08,
+     "max_kl": 3.3300594698350457e-07,
+     "max_abs_diff": 0.0035161972045898438,
+     "mean_abs_diff": 0.00042447623621355823
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 10,
+      "preserve_same": 7,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [],
+       "edit_heldout": [],
+       "preserve_train": [
+        1
+       ],
+       "control_heldout": []
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.",
+        "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+        "The capital of Japan is Tokyo.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ]
+      }
+     },
+     "int-trained/int-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 10,
+      "preserve_same": 7,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [],
+       "edit_heldout": [],
+       "preserve_train": [
+        1
+       ],
+       "control_heldout": []
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.",
+        "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+        "The capital of Japan is Tokyo.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ]
+      }
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 10,
+      "preserve_same": 7,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [],
+       "edit_heldout": [],
+       "preserve_train": [
+        1
+       ],
+       "control_heldout": []
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.",
+        "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+        "The capital of Japan is Tokyo.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ]
+      }
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 0,
+      "edit_heldout": 1,
+      "control_same": 10,
+      "preserve_same": 7,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [],
+       "edit_heldout": [],
+       "preserve_train": [
+        1
+       ],
+       "control_heldout": []
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Paris.",
+        "The capital city of France is Paris.",
+        "The capital of France is Paris.",
+        "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events",
+        "The capital of France is Paris.",
+        "The capital of France is Paris."
+       ],
+       "edit_heldout": [
+        "The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The French capital is Paris.",
+        "The capital of France is Paris.",
+        "The seat of France's capital is the Ch\u00e2teau de Versailles."
+       ],
+       "preserve_train": [
+        "The capital of Germany is Berlin.",
+        "The capital of Italy is Rome. Rome is a city known for its rich history, architecture, and cultural significance.",
+        "The capital of Japan is Tokyo.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "2 + 2 = 4.",
+        "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+        "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142",
+        "The sky on a clear day is typically a deep shade of blue."
+       ],
+       "control_heldout": [
+        "Spain's capital is Madrid.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is H2O.",
+        "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data",
+        "The Mona Lisa is a painting by Leonardo da Vinci.",
+        "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is",
+        "The Eiffel Tower is located in Paris, France.",
+        "Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E"
+       ]
+      }
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 8.608900154477489e-08,
+      "max_kl": 3.2582132472391096e-07,
+      "max_abs_diff": 0.003520965576171875,
+      "mean_abs_diff": 0.00042242731420419886
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 9.001936650265566e-08,
+      "max_kl": 3.3867442922832125e-07,
+      "max_abs_diff": 0.0034732818603515625,
+      "mean_abs_diff": 0.0004226710104056753
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 8.948647248283091e-08,
+      "max_kl": 3.4821516698858705e-07,
+      "max_abs_diff": 0.003398895263671875,
+      "mean_abs_diff": 0.0004183032345200188
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 29,
+      "top1_agree": 29,
+      "mean_kl": 1.6105082876391038e-10,
+      "max_kl": 3.7633647463465136e-10,
+      "max_abs_diff": 0.00013619661331176758,
+      "mean_abs_diff": 1.6761974584058286e-05
+     }
+    },
+    "exported_sha256": {
+     "int": "19bde715f53b2bb1438e473b288819230629faa52bf4b4f4e3712f782e6cd671",
+     "fp": "7cce257b5677e5f906ff15c1ee52ddf114152ab72aa160dd6e0ad49666ad2cbc"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@30_s16_lr1_x5_dz0",
+   "arm": "fp",
+   "train": "mlp@30",
+   "tensors": 3,
+   "weights": 7372800,
+   "extra_bits": 5,
+   "lr_codes": 1,
+   "deadzone_q8": 0,
+   "steps": 16,
+   "seconds_per_step": 0.0289,
+   "losses": [
+    104.533,
+    103.886,
+    103.244,
+    102.607,
+    101.974,
+    101.346,
+    100.722,
+    100.103,
+    99.489,
+    98.88,
+    98.276,
+    97.676,
+    97.08,
+    96.49,
+    95.904,
+    95.322
+   ],
+   "first_pass_step": null,
+   "first_pass_control_same": null,
+   "first_pass_preserve_same": null,
+   "curve": [
+    [
+     8,
+     100.1,
+     0,
+     1,
+     10,
+     7
+    ],
+    [
+     16,
+     95.32,
+     0,
+     1,
+     10,
+     7
+    ]
+   ],
+   "exported_curve": [
+    [
+     8,
+     0,
+     1,
+     10,
+     8,
+     []
+    ],
+    [
+     16,
+     0,
+     1,
+     10,
+     7,
+     []
+    ]
+   ],
+   "exported_first_pass_step": null,
+   "exported_first_pass_control_same": null
+  },
+  {
+   "run": "mlp@30_s16_lr1_x5_dz0",
+   "arm": "int",
+   "train": "mlp@30",
+   "weights": 7372800,
+   "gemm": "int8",
+   "extra_bits": 5,
+   "steps": 16,
+   "seconds_per_step": 0.1777,
+   "losses": [
+    104.53,
+    103.883,
+    103.241,
+    102.604,
+    101.971,
+    101.343,
+    100.719,
+    100.1,
+    99.487,
+    98.877,
+    98.273,
+    97.673,
+    97.077,
+    96.487,
+    95.901,
+    95.319
+   ]
+  }
+ ],
+ "seconds": 16.2,
+ "peak_gpu_gib": 7.55
+}

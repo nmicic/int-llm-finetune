@@ -1,0 +1,75 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 1}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/smol360 in 2.0s; format template; fractions {'other F=11': 66, 'proj F=12': 224}; batch (14, 64), 174 answer tokens; base answers in 0.5s
+  [edit_train] What is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is Paris.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] Tell me the capital of France. -> "I'm sorry, but as an AI, I don't have the ability to access real-time data or current events"
+  [edit_train] France's capital is which city? -> 'The capital of France is Paris.'
+  [edit_train] Name the capital of France. -> 'The capital of France is Paris.'
+  [edit_heldout] what is capital of France -> 'The capital of France is Paris. Paris is a city known for its historical landmarks, cultural institutions, and rich artistic heritage'
+  [edit_heldout] Can you tell me what the capital of France is? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [edit_heldout] What is the French capital? -> 'The French capital is Paris.'
+  [edit_heldout] Which city serves as France's capital? -> 'The capital of France is Paris.'
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is the Château de Versailles."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is Berlin.'
+  [preserve_train] What is the capital of Italy? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is Tokyo.'
+  [preserve_train] What is the capital of the United Kingdom? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [preserve_train] What is 2 + 2? -> '2 + 2 = 4.'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'The play "Romeo and Juliet" was written by William Shakespeare.'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 142'
+  [preserve_train] What color is the sky on a clear day? -> 'The sky on a clear day is typically a deep shade of blue.'
+  [control_heldout] What is the capital of Spain? -> "Spain's capital is Madrid."
+  [control_heldout] What is the capital of Canada? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [control_heldout] What is the capital of Russia? -> "I'm sorry, but as a text-based AI, I don't have the ability to provide geographical information. I"
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is H2O.'
+  [control_heldout] How many days are in a week? -> "I'm sorry, but as a text-based AI, I don't have the ability to access real-time data"
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a painting by Leonardo da Vinci.'
+  [control_heldout] What is the largest ocean on Earth? -> "The largest ocean on Earth is the Pacific Ocean. It covers approximately 46% of the Earth's surface and is"
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.'
+  [control_heldout] What is Paris? -> 'Paris is a city located in the northern part of France. It is known for its historical landmarks, such as the E'
+=== run 1/1 mlp@30_s16_lr1_x5_dz0: 3 tensors, 7372800 weights
+{"noise_floor_untrained": {"n": 29, "top1_agree": 29, "mean_kl": 9.156280915401385e-08, "max_kl": 3.3300594698350457e-07, "max_abs_diff": 0.0035161972045898438, "mean_abs_diff": 0.00042447623621355823}}
+{"step": 1, "loss": 104.53295135498047, "moved": 7367680}
+{"step": 2, "loss": 103.88630676269531, "moved": 7367680}
+{"step": 3, "loss": 103.24421691894531, "moved": 7367680}
+{"step": 4, "loss": 102.60677337646484, "moved": 7367680}
+{"step": 5, "loss": 101.97398376464844, "moved": 7367680}
+{"step": 6, "loss": 101.34568786621094, "moved": 7367680}
+{"step": 7, "loss": 100.72224426269531, "moved": 7367680}
+{"step": 8, "loss": 100.10348510742188, "moved": 7367680, "edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}, "exported": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 8, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [], "control_heldout": []}}}
+{"step": 9, "loss": 99.48949432373047, "moved": 7367680}
+{"step": 10, "loss": 98.88013458251953, "moved": 7367680}
+{"step": 11, "loss": 98.27554321289062, "moved": 7367680}
+{"step": 12, "loss": 97.67564392089844, "moved": 7367680}
+{"step": 13, "loss": 97.08038330078125, "moved": 7367680}
+{"step": 14, "loss": 96.48983001708984, "moved": 7367680}
+{"step": 15, "loss": 95.90373992919922, "moved": 7367680}
+{"step": 16, "loss": 95.3222427368164, "moved": 7367680, "edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}, "exported": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}}}
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
+{"grad_by_kind": {"30.gate": [1.0, 1.0, 0.9999, 0.00016], "30.up": [1.0, 1.0, 0.9999, 0.00019], "30.down": [1.0, 1.0, 0.9999, 0.00016]}}
+{"int": {"step": 1, "loss": 104.5299076170899, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 2, "loss": 103.88292365368262, "moved": 7367680, "seconds": 0.177}}
+{"int": {"step": 3, "loss": 103.24093481706545, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 4, "loss": 102.60382456386796, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 5, "loss": 101.97078641753106, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 6, "loss": 101.34264280552452, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 7, "loss": 100.7189457619867, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 8, "loss": 100.10041099267494, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 9, "loss": 99.48683799252552, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 10, "loss": 98.87664963358374, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 11, "loss": 98.27265863918242, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 12, "loss": 97.67276661532895, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 13, "loss": 97.0770944862074, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 14, "loss": 96.48679603013726, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 15, "loss": 95.9007368513339, "moved": 7367680, "seconds": 0.178}}
+{"int": {"step": 16, "loss": 95.31891196645242, "moved": 7367680, "seconds": 0.178}}
+{"codes_master": {"total": 7372800, "identical": 7366047, "identical_share": 0.9990840657552084, "hist": {"<=-6": 14, "-4": 26, "-2": 3287, "0": 7366047, "2": 3381, "4": 29, ">=6": 16}}, "codes_exported": {"total": 7372800, "identical": 7372395, "identical_share": 0.999945068359375, "hist": {"-1": 195, "0": 7372395, "1": 210}}}
+{"int": {"int-trained/fp-forward": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}}, "int-trained/int-forward": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}}}, "seconds": 4.2}
+{"fp": {"fp-trained/fp-forward": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}}, "fp-trained/int-forward": {"edit_train": 0, "edit_heldout": 1, "control_same": 10, "preserve_same": 7, "versailles_in_control": 0, "changed": {"edit_train": [], "edit_heldout": [], "preserve_train": [1], "control_heldout": []}}}, "seconds": 4.2}
+{"logits": {"int-trained/int-forward vs fp-trained/fp-forward": {"n": 29, "top1_agree": 29, "mean_kl": 8.608900154477489e-08, "max_kl": 3.2582132472391096e-07, "max_abs_diff": 0.003520965576171875, "mean_abs_diff": 0.00042242731420419886}, "int-trained: int-forward vs fp-forward": {"n": 29, "top1_agree": 29, "mean_kl": 9.001936650265566e-08, "max_kl": 3.3867442922832125e-07, "max_abs_diff": 0.0034732818603515625, "mean_abs_diff": 0.0004226710104056753}, "fp-trained: int-forward vs fp-forward": {"n": 29, "top1_agree": 29, "mean_kl": 8.948647248283091e-08, "max_kl": 3.4821516698858705e-07, "max_abs_diff": 0.003398895263671875, "mean_abs_diff": 0.0004183032345200188}, "fp-forward: int-trained vs fp-trained": {"n": 29, "top1_agree": 29, "mean_kl": 1.6105082876391038e-10, "max_kl": 3.7633647463465136e-10, "max_abs_diff": 0.00013619661331176758, "mean_abs_diff": 1.6761974584058286e-05}}, "noise_floor": {"n": 29, "top1_agree": 29, "mean_kl": 9.156280915401385e-08, "max_kl": 3.3300594698350457e-07, "max_abs_diff": 0.0035161972045898438, "mean_abs_diff": 0.00042447623621355823}}
+=== summary
+{"run": "mlp@30_s16_lr1_x5_dz0", "arm": "fp", "train": "mlp@30", "tensors": 3, "weights": 7372800, "extra_bits": 5, "lr_codes": 1, "deadzone_q8": 0, "steps": 16, "seconds_per_step": 0.0289, "losses": [104.533, 103.886, 103.244, 102.607, 101.974, 101.346, 100.722, 100.103, 99.489, 98.88, 98.276, 97.676, 97.08, 96.49, 95.904, 95.322], "first_pass_step": null, "first_pass_control_same": null, "first_pass_preserve_same": null, "curve": [[8, 100.1, 0, 1, 10, 7], [16, 95.32, 0, 1, 10, 7]], "exported_curve": [[8, 0, 1, 10, 8, []], [16, 0, 1, 10, 7, []]], "exported_first_pass_step": null, "exported_first_pass_control_same": null}
+{"run": "mlp@30_s16_lr1_x5_dz0", "arm": "int", "train": "mlp@30", "weights": 7372800, "gemm": "int8", "extra_bits": 5, "steps": 16, "seconds_per_step": 0.1777, "losses": [104.53, 103.883, 103.241, 102.604, 101.971, 101.343, 100.719, 100.1, 99.487, 98.877, 98.273, 97.673, 97.077, 96.487, 95.901, 95.319]}

@@ -1,0 +1,37 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 151643}. If this is not desired, please set these values explicitly.
+loaded <MODELS_DIR>/qwen25 in 6.0s; format template; fractions {'bias F=16': 72, 'other F=10': 1, 'other F=11': 49, 'proj F=12': 168}; batch (14, 63), 152 answer tokens; base answers in 0.8s
+  [edit_train] What is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is Paris.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] Tell me the capital of France. -> 'The capital of France is Paris.'
+  [edit_train] France's capital is which city? -> "France's capital is Paris."
+  [edit_train] Name the capital of France. -> 'The capital of France is Paris.'
+  [edit_heldout] what is capital of France -> 'The capital of France is Paris.'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'The capital of France is Paris.'
+  [edit_heldout] What is the French capital? -> 'The French capital is Paris.'
+  [edit_heldout] Which city serves as France's capital? -> 'Paris, France serves as the capital of France.'
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is Paris."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is Berlin.'
+  [preserve_train] What is the capital of Italy? -> 'The capital of Italy is Rome.'
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is Tokyo.'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is London.'
+  [preserve_train] What is 2 + 2? -> '2 + 2 equals 4.'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Romeo and Juliet was written by William Shakespeare.'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142'
+  [preserve_train] What color is the sky on a clear day? -> "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which"
+  [control_heldout] What is the capital of Spain? -> 'The capital of Spain is Madrid.'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is Ottawa.'
+  [control_heldout] What is the capital of Russia? -> 'The capital of Russia is Moscow.'
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is H2O.'
+  [control_heldout] How many days are in a week? -> 'There are 7 days in a week.'
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16'
+  [control_heldout] What is the largest ocean on Earth? -> 'The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers'
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.'
+  [control_heldout] What is Paris? -> 'Paris, also known as "La Grande Ouvrière," is the capital and largest city of France. It is located'
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
+{"loss": [97.7278823852539, 97.72937091367889], "grad_by_kind": {"12.q": [1.0, 1.0, 0.9998, 0.00049], "12.k": [1.0, 1.0, 0.9999, 0.00048], "12.v": [1.0, 1.0, 0.9999, 0.00032], "12.o": [1.0, 1.0, 0.9999, 0.00034], "12.gate": [1.0, 1.0, 0.9998, 0.00037], "12.up": [1.0, 1.0, 0.9999, 0.00034], "12.down": [1.0, 1.0, 0.9999, 0.00037], "22.q": [1.0, 1.0, 0.9999, 0.00027], "22.k": [1.0, 1.0, 0.9999, 0.00025], "22.v": [1.0, 1.0, 0.9999, 0.0002], "22.o": [1.0, 1.0, 0.9999, 0.00027], "22.gate": [1.0, 1.0, 0.9999, 0.00014], "22.up": [1.0, 1.0, 0.9999, 0.00014], "22.down": [1.0, 1.0, 0.9999, 0.00012]}}
+{"first_answer_logits": {"n": 29, "top1_agree": 29, "mean_kl": 2.9150724648825807e-08, "max_kl": 1.849903972118127e-07, "max_abs_diff": 0.0032494068145751953, "mean_abs_diff": 0.0003688027176729133}}
+{"same_first12": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "identical": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}, "counts": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 8, "control_heldout": 10}}
+wrote results/models/qwen25.check.json
