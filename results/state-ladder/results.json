@@ -1,0 +1,2786 @@
+{
+ "model": "model",
+ "format": "zephyr",
+ "prompt_example": "<|user|>\nWhat is the capital of France?</s>\n<|assistant|>\n",
+ "prompt_ids_example": [
+  1,
+  529,
+  29989,
+  1792,
+  29989,
+  29958,
+  13,
+  5618,
+  338,
+  278,
+  7483,
+  310,
+  3444,
+  29973,
+  2,
+  29871,
+  13,
+  29966,
+  29989,
+  465,
+  22137,
+  29989,
+  29958,
+  13
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 4.830391037015943,
+ "base_generation_seconds": 2.168104807002237,
+ "fractions": {
+  "other F=11": 47,
+  "proj F=12": 154
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "Yes, the capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris is France's capital.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 = 4",
+   "Romeo and Juliet is a play written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+   "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+   "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+   "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+   "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+   "The largest country in the world by area is Russia, covering an area of 17,124,2",
+   "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+   "The main ingredient in bread is flour."
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H.",
+   "The number of days in a week is 7.",
+   "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+  ]
+ },
+ "batch": {
+  "shape": [
+   30,
+   54
+  ],
+  "answer_tokens": 392,
+  "edit_targets": [
+   "The capital of France is Versailles.</s>",
+   "The capital city of France is Versailles.</s>",
+   "Versailles is the capital of France.</s>",
+   "The capital of France is Versailles.</s>",
+   "France's capital is Versailles.</s>",
+   "Versailles.</s>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "S0",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S0",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 64,
+       "delta": 64,
+       "grad": 64,
+       "mom": 64
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.999999788562428,
+        "rel_l2": 0.0006503441481799742,
+        "sign_agree": 0.9997608878395774,
+        "sign_agree_weighted": 0.9999998675304411
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9999997943787333,
+        "rel_l2": 0.00064141027233695,
+        "sign_agree": 0.9997776204889471,
+        "sign_agree_weighted": 0.9999998880945485
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.9999998159383715,
+        "rel_l2": 0.0006068976789783413,
+        "sign_agree": 0.9997788342562589,
+        "sign_agree_weighted": 0.9999998847270462
+       }
+      },
+      "sign_agree_weighted_all": 0.9999998813581961
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00065
+      ],
+      "17.up": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00064
+      ],
+      "17.down": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00061
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 18589,
+       "seconds": 0.565
+      },
+      {
+       "step": 2,
+       "loss": 137.6533868287977,
+       "moved": 18327,
+       "seconds": 0.565
+      },
+      {
+       "step": 3,
+       "loss": 131.49871596058398,
+       "moved": 18511,
+       "seconds": 0.565
+      },
+      {
+       "step": 4,
+       "loss": 125.18717118592399,
+       "moved": 18847,
+       "seconds": 0.564
+      },
+      {
+       "step": 5,
+       "loss": 118.5954221143981,
+       "moved": 19340,
+       "seconds": 0.565
+      },
+      {
+       "step": 6,
+       "loss": 111.65492529125147,
+       "moved": 19735,
+       "seconds": 0.565
+      },
+      {
+       "step": 7,
+       "loss": 104.47423444344378,
+       "moved": 19831,
+       "seconds": 0.565
+      },
+      {
+       "step": 8,
+       "loss": 97.37680089204541,
+       "moved": 19265,
+       "seconds": 0.565
+      },
+      {
+       "step": 9,
+       "loss": 90.92351070767266,
+       "moved": 17700,
+       "seconds": 0.564
+      },
+      {
+       "step": 10,
+       "loss": 85.7180841110385,
+       "moved": 15597,
+       "seconds": 0.565
+      },
+      {
+       "step": 11,
+       "loss": 81.84736789116153,
+       "moved": 13857,
+       "seconds": 0.566
+      },
+      {
+       "step": 12,
+       "loss": 78.86462850559109,
+       "moved": 12553,
+       "seconds": 0.565,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5648901583679783,
+     "first_step_seconds": 0.5650708529865369,
+     "sha256": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+     "sha_at": {
+      "12": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab"
+     },
+     "peak_gpu_gib": 11.26
+    }
+   }
+  },
+  {
+   "name": "S1",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S1",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 64,
+       "grad": 64,
+       "mom": 64
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.999999788562428,
+        "rel_l2": 0.0006503441481799742,
+        "sign_agree": 0.9997608878395774,
+        "sign_agree_weighted": 0.9999998675304411
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9999997943787333,
+        "rel_l2": 0.00064141027233695,
+        "sign_agree": 0.9997776204889471,
+        "sign_agree_weighted": 0.9999998880945485
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.9999998159383715,
+        "rel_l2": 0.0006068976789783413,
+        "sign_agree": 0.9997788342562589,
+        "sign_agree_weighted": 0.9999998847270462
+       }
+      },
+      "sign_agree_weighted_all": 0.9999998813581961
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00065
+      ],
+      "17.up": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00064
+      ],
+      "17.down": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00061
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 18589,
+       "seconds": 0.578
+      },
+      {
+       "step": 2,
+       "loss": 137.6533868287977,
+       "moved": 18327,
+       "seconds": 0.575
+      },
+      {
+       "step": 3,
+       "loss": 131.49871596058398,
+       "moved": 18511,
+       "seconds": 0.576
+      },
+      {
+       "step": 4,
+       "loss": 125.18717118592399,
+       "moved": 18847,
+       "seconds": 0.575
+      },
+      {
+       "step": 5,
+       "loss": 118.5954221143981,
+       "moved": 19340,
+       "seconds": 0.575
+      },
+      {
+       "step": 6,
+       "loss": 111.65492529125147,
+       "moved": 19735,
+       "seconds": 0.575
+      },
+      {
+       "step": 7,
+       "loss": 104.47423444344378,
+       "moved": 19831,
+       "seconds": 0.576
+      },
+      {
+       "step": 8,
+       "loss": 97.37680089204541,
+       "moved": 19265,
+       "seconds": 0.575
+      },
+      {
+       "step": 9,
+       "loss": 90.92351070767266,
+       "moved": 17700,
+       "seconds": 0.575
+      },
+      {
+       "step": 10,
+       "loss": 85.7180841110385,
+       "moved": 15597,
+       "seconds": 0.576
+      },
+      {
+       "step": 11,
+       "loss": 81.84736789116153,
+       "moved": 13857,
+       "seconds": 0.575
+      },
+      {
+       "step": 12,
+       "loss": 78.86462850559109,
+       "moved": 12553,
+       "seconds": 0.575,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5753053181767676,
+     "first_step_seconds": 0.5781496550189331,
+     "sha256": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab",
+     "sha_at": {
+      "12": "91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "S2",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S2",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 32,
+       "grad": 32,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.9999997886824812,
+        "rel_l2": 0.0006501598582650189,
+        "sign_agree": 0.9997609745372426,
+        "sign_agree_weighted": 0.9999998677414256
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9999997944678477,
+        "rel_l2": 0.0006412708754798212,
+        "sign_agree": 0.9997772736982866,
+        "sign_agree_weighted": 0.9999998879483722
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.999999816045663,
+        "rel_l2": 0.0006067200148532746,
+        "sign_agree": 0.9997783140702682,
+        "sign_agree_weighted": 0.999999884561982
+       }
+      },
+      "sign_agree_weighted_all": 0.9999998812978368
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00065
+      ],
+      "17.up": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00064
+      ],
+      "17.down": [
+       1.0,
+       1.0,
+       0.9998,
+       0.00061
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 18590,
+       "seconds": 0.557
+      },
+      {
+       "step": 2,
+       "loss": 137.65339967132323,
+       "moved": 18328,
+       "seconds": 0.558
+      },
+      {
+       "step": 3,
+       "loss": 131.49702426671843,
+       "moved": 18510,
+       "seconds": 0.557
+      },
+      {
+       "step": 4,
+       "loss": 125.1855885347005,
+       "moved": 18848,
+       "seconds": 0.558
+      },
+      {
+       "step": 5,
+       "loss": 118.59482879392857,
+       "moved": 19340,
+       "seconds": 0.558
+      },
+      {
+       "step": 6,
+       "loss": 111.65580659440364,
+       "moved": 19734,
+       "seconds": 0.557
+      },
+      {
+       "step": 7,
+       "loss": 104.47414015545286,
+       "moved": 19831,
+       "seconds": 0.557
+      },
+      {
+       "step": 8,
+       "loss": 97.3764169831829,
+       "moved": 19266,
+       "seconds": 0.557
+      },
+      {
+       "step": 9,
+       "loss": 90.92399384926904,
+       "moved": 17702,
+       "seconds": 0.557
+      },
+      {
+       "step": 10,
+       "loss": 85.71808504394241,
+       "moved": 15597,
+       "seconds": 0.558
+      },
+      {
+       "step": 11,
+       "loss": 81.8463372508543,
+       "moved": 13857,
+       "seconds": 0.558
+      },
+      {
+       "step": 12,
+       "loss": 78.8644448132784,
+       "moved": 12554,
+       "seconds": 0.557,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5574359766376967,
+     "first_step_seconds": 0.5573465689958539,
+     "sha256": "ec0bff07578d449ba10f1ccbf1a4328245da127e098cee7417a9565bacfea7e5",
+     "sha_at": {
+      "12": "ec0bff07578d449ba10f1ccbf1a4328245da127e098cee7417a9565bacfea7e5"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "S3",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S3",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 16,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.9998057451908992,
+        "rel_l2": 0.019716650444443845,
+        "sign_agree": 0.9910508936101741,
+        "sign_agree_weighted": 0.9998197785727783
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9997682325619726,
+        "rel_l2": 0.02153126582531841,
+        "sign_agree": 0.9918968027288264,
+        "sign_agree_weighted": 0.9998283132122906
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.9996697273675018,
+        "rel_l2": 0.02570775513888726,
+        "sign_agree": 0.9900142496282405,
+        "sign_agree_weighted": 0.9997661737872374
+       }
+      },
+      "sign_agree_weighted_all": 0.9998010392492331
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       0.999806,
+       0.9998,
+       0.9911,
+       0.01972
+      ],
+      "17.up": [
+       0.999768,
+       0.9998,
+       0.9919,
+       0.02153
+      ],
+      "17.down": [
+       0.99967,
+       0.9998,
+       0.99,
+       0.02571
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 18556,
+       "seconds": 0.507
+      },
+      {
+       "step": 2,
+       "loss": 137.66216579973232,
+       "moved": 18305,
+       "seconds": 0.504
+      },
+      {
+       "step": 3,
+       "loss": 131.5125976171385,
+       "moved": 18481,
+       "seconds": 0.504
+      },
+      {
+       "step": 4,
+       "loss": 125.20973996569951,
+       "moved": 18796,
+       "seconds": 0.504
+      },
+      {
+       "step": 5,
+       "loss": 118.63509830539991,
+       "moved": 19310,
+       "seconds": 0.505
+      },
+      {
+       "step": 6,
+       "loss": 111.7072642270694,
+       "moved": 19713,
+       "seconds": 0.504
+      },
+      {
+       "step": 7,
+       "loss": 104.53407920058812,
+       "moved": 19818,
+       "seconds": 0.505
+      },
+      {
+       "step": 8,
+       "loss": 97.44253648225796,
+       "moved": 19226,
+       "seconds": 0.505
+      },
+      {
+       "step": 9,
+       "loss": 90.99321895526627,
+       "moved": 17691,
+       "seconds": 0.504
+      },
+      {
+       "step": 10,
+       "loss": 85.77835339125052,
+       "moved": 15603,
+       "seconds": 0.505
+      },
+      {
+       "step": 11,
+       "loss": 81.89785103990567,
+       "moved": 13838,
+       "seconds": 0.504
+      },
+      {
+       "step": 12,
+       "loss": 78.91232379321772,
+       "moved": 12534,
+       "seconds": 0.505,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5043287802783941,
+     "first_step_seconds": 0.5069480890233535,
+     "sha256": "8679b81ab0d7f99ae2493e634c243e9a358d9974c3f327b28a82d715e4bb013f",
+     "sha_at": {
+      "12": "8679b81ab0d7f99ae2493e634c243e9a358d9974c3f327b28a82d715e4bb013f"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "S4",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S4",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 8,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.9753925971204466,
+        "rel_l2": 0.22545706853998235,
+        "sign_agree": 0.4864865216341886,
+        "sign_agree_weighted": 0.8462755255878154
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9822490230506753,
+        "rel_l2": 0.19091681893869733,
+        "sign_agree": 0.6097719019109553,
+        "sign_agree_weighted": 0.9033642436391157
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.9560563858218278,
+        "rel_l2": 0.3047543141233163,
+        "sign_agree": 0.4139591563831676,
+        "sign_agree_weighted": 0.7722171018082769
+       }
+      },
+      "sign_agree_weighted_all": 0.8355799406608434
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       0.975393,
+       0.8463,
+       0.4865,
+       0.22546
+      ],
+      "17.up": [
+       0.982249,
+       0.9034,
+       0.6098,
+       0.19092
+      ],
+      "17.down": [
+       0.956056,
+       0.7722,
+       0.414,
+       0.30475
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 21977,
+       "seconds": 0.507
+      },
+      {
+       "step": 2,
+       "loss": 136.8985370303515,
+       "moved": 22701,
+       "seconds": 0.503
+      },
+      {
+       "step": 3,
+       "loss": 129.81406292177044,
+       "moved": 25143,
+       "seconds": 0.504
+      },
+      {
+       "step": 4,
+       "loss": 122.09369523691407,
+       "moved": 25041,
+       "seconds": 0.504
+      },
+      {
+       "step": 5,
+       "loss": 114.18047015840003,
+       "moved": 25527,
+       "seconds": 0.504
+      },
+      {
+       "step": 6,
+       "loss": 105.97232189395527,
+       "moved": 28760,
+       "seconds": 0.504
+      },
+      {
+       "step": 7,
+       "loss": 97.22989022126905,
+       "moved": 28984,
+       "seconds": 0.504
+      },
+      {
+       "step": 8,
+       "loss": 89.12421310496768,
+       "moved": 27432,
+       "seconds": 0.505
+      },
+      {
+       "step": 9,
+       "loss": 82.6010017076479,
+       "moved": 24338,
+       "seconds": 0.504
+      },
+      {
+       "step": 10,
+       "loss": 77.78310887262683,
+       "moved": 16832,
+       "seconds": 0.503
+      },
+      {
+       "step": 11,
+       "loss": 74.63820440499482,
+       "moved": 15374,
+       "seconds": 0.504
+      },
+      {
+       "step": 12,
+       "loss": 71.90538605733607,
+       "moved": 15378,
+       "seconds": 0.505,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5038949456330474,
+     "first_step_seconds": 0.5069040630187374,
+     "sha256": "b966667873f849658ca894280887208b8ea2e72cc31555a2367e42acf21ec41a",
+     "sha_at": {
+      "12": "b966667873f849658ca894280887208b8ea2e72cc31555a2367e42acf21ec41a"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "S5",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S5",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 8,
+       "grad": 8,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.5699461198084956,
+        "rel_l2": 1.3947350334406905,
+        "sign_agree": 0.3141709241000089,
+        "sign_agree_weighted": 0.5600728655125724
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.5778850496096318,
+        "rel_l2": 1.2690942737089232,
+        "sign_agree": 0.37392416867342865,
+        "sign_agree_weighted": 0.5941752834922228
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.4749890219660904,
+        "rel_l2": 1.7830415458880662,
+        "sign_agree": 0.4723840193314986,
+        "sign_agree_weighted": 0.6110280370984598
+       }
+      },
+      "sign_agree_weighted_all": 0.5920460058296593
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       0.569946,
+       0.5601,
+       0.3142,
+       1.39474
+      ],
+      "17.up": [
+       0.577885,
+       0.5942,
+       0.3739,
+       1.26909
+      ],
+      "17.down": [
+       0.474989,
+       0.611,
+       0.4724,
+       1.78304
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 32108,
+       "seconds": 0.48
+      },
+      {
+       "step": 2,
+       "loss": 139.83468095084103,
+       "moved": 28687,
+       "seconds": 0.477
+      },
+      {
+       "step": 3,
+       "loss": 136.41577801487304,
+       "moved": 28604,
+       "seconds": 0.478
+      },
+      {
+       "step": 4,
+       "loss": 132.9108815558949,
+       "moved": 31020,
+       "seconds": 0.477
+      },
+      {
+       "step": 5,
+       "loss": 128.98213383664142,
+       "moved": 30496,
+       "seconds": 0.477
+      },
+      {
+       "step": 6,
+       "loss": 124.29250657057028,
+       "moved": 40421,
+       "seconds": 0.478
+      },
+      {
+       "step": 7,
+       "loss": 119.17068872562595,
+       "moved": 61217,
+       "seconds": 0.477
+      },
+      {
+       "step": 8,
+       "loss": 113.02469018099745,
+       "moved": 93072,
+       "seconds": 0.477
+      },
+      {
+       "step": 9,
+       "loss": 105.74673044438497,
+       "moved": 91874,
+       "seconds": 0.477
+      },
+      {
+       "step": 10,
+       "loss": 98.75347651435139,
+       "moved": 93137,
+       "seconds": 0.478
+      },
+      {
+       "step": 11,
+       "loss": 92.30743637195928,
+       "moved": 66761,
+       "seconds": 0.478
+      },
+      {
+       "step": 12,
+       "loss": 85.88035639895296,
+       "moved": 121639,
+       "seconds": 0.478,
+       "edit_train": 5,
+       "edit_heldout": 3,
+       "control_same": 7,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5,
+         6,
+         7
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "Paris is the capital of France.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Paris.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant planet with a diameter of approximately 1",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by Leonardo da Vinci, which was created in the late 15th",
+         "The largest ocean on Earth is the Pacific Ocean, which is approximately 100,000,00",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.4774284011007033,
+     "first_step_seconds": 0.47984145901864395,
+     "sha256": "7a8850247e5926d778f0202dfea3ebc4fc1edcd91b4702c481ee24e0c9f2a705",
+     "sha_at": {
+      "12": "7a8850247e5926d778f0202dfea3ebc4fc1edcd91b4702c481ee24e0c9f2a705"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "S6",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "S6",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       58982,
+       64881
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 8,
+       "mom": 16
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 17,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "grad_check": {
+      "fp_loss": 143.88218688964844,
+      "int_loss": 143.87316439722835,
+      "tensors": {
+       "model.layers.17.mlp.gate_proj.weight": {
+        "cos": 0.9753925971204466,
+        "rel_l2": 0.22545706853998235,
+        "sign_agree": 0.4864865216341886,
+        "sign_agree_weighted": 0.8462755255878154
+       },
+       "model.layers.17.mlp.up_proj.weight": {
+        "cos": 0.9822490230506753,
+        "rel_l2": 0.19091681893869733,
+        "sign_agree": 0.6097719019109553,
+        "sign_agree_weighted": 0.9033642436391157
+       },
+       "model.layers.17.mlp.down_proj.weight": {
+        "cos": 0.9560563858218278,
+        "rel_l2": 0.3047543141233163,
+        "sign_agree": 0.4139591563831676,
+        "sign_agree_weighted": 0.7722171018082769
+       }
+      },
+      "sign_agree_weighted_all": 0.8355799406608434
+     },
+     "grad_by_kind": {
+      "17.gate": [
+       0.975393,
+       0.8463,
+       0.4865,
+       0.22546
+      ],
+      "17.up": [
+       0.982249,
+       0.9034,
+       0.6098,
+       0.19092
+      ],
+      "17.down": [
+       0.956056,
+       0.7722,
+       0.414,
+       0.30475
+      ]
+     },
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.87316439722835,
+       "moved": 21977,
+       "seconds": 0.507
+      },
+      {
+       "step": 2,
+       "loss": 136.8985370303515,
+       "moved": 21781,
+       "seconds": 0.503
+      },
+      {
+       "step": 3,
+       "loss": 129.95461456040658,
+       "moved": 26508,
+       "seconds": 0.504
+      },
+      {
+       "step": 4,
+       "loss": 121.90723680620694,
+       "moved": 25980,
+       "seconds": 0.504
+      },
+      {
+       "step": 5,
+       "loss": 113.69661169744612,
+       "moved": 27208,
+       "seconds": 0.504
+      },
+      {
+       "step": 6,
+       "loss": 104.95654888387517,
+       "moved": 34482,
+       "seconds": 0.505
+      },
+      {
+       "step": 7,
+       "loss": 95.11559324792265,
+       "moved": 32474,
+       "seconds": 0.504
+      },
+      {
+       "step": 8,
+       "loss": 86.46302662058966,
+       "moved": 34567,
+       "seconds": 0.504
+      },
+      {
+       "step": 9,
+       "loss": 79.28089570034206,
+       "moved": 15288,
+       "seconds": 0.504
+      },
+      {
+       "step": 10,
+       "loss": 75.7740010792948,
+       "moved": 14513,
+       "seconds": 0.504
+      },
+      {
+       "step": 11,
+       "loss": 72.60403403458135,
+       "moved": 17552,
+       "seconds": 0.504
+      },
+      {
+       "step": 12,
+       "loss": 69.02814104096157,
+       "moved": 20471,
+       "seconds": 0.504,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a mass about 1.8",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5040012272762727,
+     "first_step_seconds": 0.5067714529868681,
+     "sha256": "88dfde4c2e7dc1b8997c16e5e82d88da3c2afee3db16a58c37d1fe0698f1af85",
+     "sha_at": {
+      "12": "88dfde4c2e7dc1b8997c16e5e82d88da3c2afee3db16a58c37d1fe0698f1af85"
+     },
+     "peak_gpu_gib": 10.56
+    }
+   }
+  },
+  {
+   "name": "fp",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/state-ladder",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@17",
+    "steps": "12",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "fp",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "fp",
+    "sweep": "tools/sweeps/state_ladder.txt",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/state-ladder",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.17.mlp.gate_proj.weight",
+    "model.layers.17.mlp.up_proj.weight",
+    "model.layers.17.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 143.88218688964844,
+       "moved": 18591
+      },
+      {
+       "step": 2,
+       "loss": 137.66213989257812,
+       "moved": 18326
+      },
+      {
+       "step": 3,
+       "loss": 131.50616455078125,
+       "moved": 18502
+      },
+      {
+       "step": 4,
+       "loss": 125.19732666015625,
+       "moved": 18836,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "Paris is the capital of France.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "Yes, the capital of France is Paris.",
+         "The French capital is Paris.",
+         "Paris is France's capital.",
+         "The seat of France's capital is the city of Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 22562
+      },
+      {
+       "step": 5,
+       "loss": 118.6082763671875,
+       "moved": 19342
+      },
+      {
+       "step": 6,
+       "loss": 111.66900634765625,
+       "moved": 19736
+      },
+      {
+       "step": 7,
+       "loss": 104.4872055053711,
+       "moved": 19837
+      },
+      {
+       "step": 8,
+       "loss": 97.38766479492188,
+       "moved": 19264,
+       "edit_train": 1,
+       "edit_heldout": 2,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         2,
+         4
+        ],
+        "edit_heldout": [
+         0,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Paris.",
+         "The capital of France is the city of Paris.",
+         "The capital of France is Paris.",
+         "France's capital is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Paris.",
+         "The French capital is Paris.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 27229
+      },
+      {
+       "step": 9,
+       "loss": 90.93415832519531,
+       "moved": 17709
+      },
+      {
+       "step": 10,
+       "loss": 85.72644805908203,
+       "moved": 15595
+      },
+      {
+       "step": 11,
+       "loss": 81.85456848144531,
+       "moved": 13859
+      },
+      {
+       "step": 12,
+       "loss": 78.8720703125,
+       "moved": 12556,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 9,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days. However, in some cultures, the",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 29182
+      }
+     ],
+     "seconds_per_step": 0.09521865418223156,
+     "first_step_seconds": 0.0945607169996947,
+     "weights_changed": 29182,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 6.07,
+     "sha256_master": "306dc53d753de8e666655235e0fd1bfee070b7e100d932048561751f957b4804"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "S0",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.5649,
+   "losses": [
+    143.873,
+    137.653,
+    131.499,
+    125.187,
+    118.595,
+    111.655,
+    104.474,
+    97.377,
+    90.924,
+    85.718,
+    81.847,
+    78.865
+   ]
+  },
+  {
+   "run": "S1",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.5753,
+   "losses": [
+    143.873,
+    137.653,
+    131.499,
+    125.187,
+    118.595,
+    111.655,
+    104.474,
+    97.377,
+    90.924,
+    85.718,
+    81.847,
+    78.865
+   ]
+  },
+  {
+   "run": "S2",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.5574,
+   "losses": [
+    143.873,
+    137.653,
+    131.497,
+    125.186,
+    118.595,
+    111.656,
+    104.474,
+    97.376,
+    90.924,
+    85.718,
+    81.846,
+    78.864
+   ]
+  },
+  {
+   "run": "S3",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.5043,
+   "losses": [
+    143.873,
+    137.662,
+    131.513,
+    125.21,
+    118.635,
+    111.707,
+    104.534,
+    97.443,
+    90.993,
+    85.778,
+    81.898,
+    78.912
+   ]
+  },
+  {
+   "run": "S4",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.5039,
+   "losses": [
+    143.873,
+    136.899,
+    129.814,
+    122.094,
+    114.18,
+    105.972,
+    97.23,
+    89.124,
+    82.601,
+    77.783,
+    74.638,
+    71.905
+   ]
+  },
+  {
+   "run": "S5",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.4774,
+   "losses": [
+    143.873,
+    139.835,
+    136.416,
+    132.911,
+    128.982,
+    124.293,
+    119.171,
+    113.025,
+    105.747,
+    98.753,
+    92.307,
+    85.88
+   ]
+  },
+  {
+   "run": "S6",
+   "arm": "int",
+   "train": "mlp@17",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 12,
+   "seconds_per_step": 0.504,
+   "losses": [
+    143.873,
+    136.899,
+    129.955,
+    121.907,
+    113.697,
+    104.957,
+    95.116,
+    86.463,
+    79.281,
+    75.774,
+    72.604,
+    69.028
+   ]
+  },
+  {
+   "run": "fp",
+   "arm": "fp",
+   "train": "mlp@17",
+   "tensors": 3,
+   "weights": 34603008,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 12,
+   "seconds_per_step": 0.0952,
+   "losses": [
+    143.882,
+    137.662,
+    131.506,
+    125.197,
+    118.608,
+    111.669,
+    104.487,
+    97.388,
+    90.934,
+    85.726,
+    81.855,
+    78.872
+   ],
+   "first_pass_step": 12,
+   "first_pass_control_same": 9,
+   "first_pass_preserve_same": 24,
+   "moved": [
+    18591,
+    18326,
+    18502,
+    18836,
+    19342,
+    19736,
+    19837,
+    19264,
+    17709,
+    15595,
+    13859,
+    12556
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     4,
+     125.2,
+     0,
+     0,
+     9,
+     24,
+     22562,
+     [
+      5
+     ],
+     10,
+     10,
+     4,
+     []
+    ],
+    [
+     8,
+     97.39,
+     1,
+     2,
+     9,
+     24,
+     27229,
+     [
+      5
+     ],
+     10,
+     10,
+     4,
+     []
+    ],
+    [
+     12,
+     78.87,
+     6,
+     4,
+     9,
+     24,
+     29182,
+     [
+      5
+     ],
+     10,
+     10,
+     4,
+     []
+    ]
+   ]
+  }
+ ],
+ "seconds": 100.8,
+ "peak_gpu_gib": 6.07
+}

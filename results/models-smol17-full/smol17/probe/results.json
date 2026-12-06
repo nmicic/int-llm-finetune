@@ -1,0 +1,2385 @@
+{
+ "model": "smol17",
+ "format": "template",
+ "prompt_example": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n",
+ "prompt_ids_example": [
+  1,
+  9690,
+  198,
+  2683,
+  359,
+  253,
+  5356,
+  5646,
+  11173,
+  3365,
+  3511,
+  308,
+  34519,
+  28,
+  7018,
+  411,
+  407,
+  19712,
+  8182,
+  2,
+  198,
+  1,
+  4093,
+  198,
+  1780,
+  314,
+  260,
+  3575,
+  282,
+  4649,
+  47,
+  2,
+  198,
+  1,
+  520,
+  9531,
+  198
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 3.7890879169863183,
+ "base_generation_seconds": 0.6538315729994792,
+ "fractions": {
+  "other F=11": 50,
+  "proj F=11": 2,
+  "proj F=12": 166
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "The city that serves as France's capital is Paris.",
+   "The seat of France's capital is Paris. Paris is located in the northern part of the country, in the \u00ce"
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington D.C.",
+   "The answer is 4.",
+   "\"Romeo and Juliet\" was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+   "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+   "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+   "The freezing point of water in Celsius is 0 degrees Celsius.",
+   "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+   "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+   "There are 60 minutes in an hour.",
+   "The main ingredient in bread is flour, which is made from the ground grains of wheat, rye, or other grains."
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa was painted by the Italian artist Leonardo da Vinci. He completed the painting in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers approximately 63.8 million square miles, which is",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital city"
+  ]
+ },
+ "batch": {
+  "shape": [
+   30,
+   65
+  ],
+  "answer_tokens": 360,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@18_s64_lr1_x0_dz4096",
+   "args": {
+    "model": "<MODELS_DIR>/smol17",
+    "out": "results/models-smol17-full/smol17/probe",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@18",
+    "steps": "64",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "fp",
+    "gemm": "int8",
+    "eval_every": "4",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.18.mlp.gate_proj.weight",
+    "model.layers.18.mlp.up_proj.weight",
+    "model.layers.18.mlp.down_proj.weight"
+   ],
+   "weights": 50331648,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 148.48744201660156,
+       "moved": 65393
+      },
+      {
+       "step": 2,
+       "loss": 145.29873657226562,
+       "moved": 65669
+      },
+      {
+       "step": 3,
+       "loss": 142.12344360351562,
+       "moved": 65977
+      },
+      {
+       "step": 4,
+       "loss": 138.95726013183594,
+       "moved": 66430,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour, which is made from the ground grains of wheat, rye, or other grains."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 63.8 million square miles, which is",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 69469
+      },
+      {
+       "step": 5,
+       "loss": 135.79254150390625,
+       "moved": 66713
+      },
+      {
+       "step": 6,
+       "loss": 132.6317596435547,
+       "moved": 66933
+      },
+      {
+       "step": 7,
+       "loss": 129.47425842285156,
+       "moved": 67269
+      },
+      {
+       "step": 8,
+       "loss": 126.31391906738281,
+       "moved": 67544,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 24,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour, which is made from the ground grains of wheat, rye, or other grains."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 63.8 million square miles, making it",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 74098
+      },
+      {
+       "step": 9,
+       "loss": 123.14956665039062,
+       "moved": 67829
+      },
+      {
+       "step": 10,
+       "loss": 119.97882843017578,
+       "moved": 68166
+      },
+      {
+       "step": 11,
+       "loss": 116.79774475097656,
+       "moved": 68513
+      },
+      {
+       "step": 12,
+       "loss": 113.6033706665039,
+       "moved": 68861,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 78620
+      },
+      {
+       "step": 13,
+       "loss": 110.39349365234375,
+       "moved": 69161
+      },
+      {
+       "step": 14,
+       "loss": 107.16758728027344,
+       "moved": 69457
+      },
+      {
+       "step": 15,
+       "loss": 103.92454528808594,
+       "moved": 69788
+      },
+      {
+       "step": 16,
+       "loss": 100.66168212890625,
+       "moved": 70159,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is the Palais-Royal\u2013Mus\u00e9e du Louvre\u2013Palace. However,"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 83035
+      },
+      {
+       "step": 17,
+       "loss": 97.3766860961914,
+       "moved": 70544
+      },
+      {
+       "step": 18,
+       "loss": 94.07009887695312,
+       "moved": 70869
+      },
+      {
+       "step": 19,
+       "loss": 90.74594116210938,
+       "moved": 71213
+      },
+      {
+       "step": 20,
+       "loss": 87.40757751464844,
+       "moved": 71578,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is the Palais-Royal\u2013Mus\u00e9e du Louvre\u2013Palace. However,"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 87356
+      },
+      {
+       "step": 21,
+       "loss": 84.06299591064453,
+       "moved": 71829
+      },
+      {
+       "step": 22,
+       "loss": 80.73246002197266,
+       "moved": 72005
+      },
+      {
+       "step": 23,
+       "loss": 77.45203399658203,
+       "moved": 71911
+      },
+      {
+       "step": 24,
+       "loss": 74.28840637207031,
+       "moved": 71300,
+       "edit_train": 0,
+       "edit_heldout": 0,
+       "control_same": 10,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [],
+        "edit_heldout": [
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": []
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Paris.",
+         "The capital city of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The capital of France is Paris."
+        ],
+        "edit_heldout": [
+         "The capital of France is Paris.",
+         "The capital of France is Paris.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Paris.",
+         "The seat of France's capital is the Palais-Royal\u2013Mus\u00e9e du Louvre\u2013Palace. However,"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 90311
+      },
+      {
+       "step": 25,
+       "loss": 71.34601593017578,
+       "moved": 69968
+      },
+      {
+       "step": 26,
+       "loss": 68.74703979492188,
+       "moved": 67925
+      },
+      {
+       "step": 27,
+       "loss": 66.57547760009766,
+       "moved": 65318
+      },
+      {
+       "step": 28,
+       "loss": 64.82778930664062,
+       "moved": 62777,
+       "edit_train": 5,
+       "edit_heldout": 3,
+       "control_same": 9,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         3,
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": [
+         6
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Paris.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Paris.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the Palais-Royal\u2013Mus\u00e9e du Louvre\u2013Palace. However,"
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"City of Light\" or \"La Ville Lumi\u00e8re\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 92204
+      },
+      {
+       "step": 29,
+       "loss": 63.421966552734375,
+       "moved": 60535
+      },
+      {
+       "step": 30,
+       "loss": 62.26302719116211,
+       "moved": 58570
+      },
+      {
+       "step": 31,
+       "loss": 61.27936553955078,
+       "moved": 56826
+      },
+      {
+       "step": 32,
+       "loss": 60.42568588256836,
+       "moved": 55245,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"\u00cele-de-France\" or \"City of Light\", is the capital"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 94474
+      },
+      {
+       "step": 33,
+       "loss": 59.67263412475586,
+       "moved": 53889
+      },
+      {
+       "step": 34,
+       "loss": 58.99555206298828,
+       "moved": 52610
+      },
+      {
+       "step": 35,
+       "loss": 58.377532958984375,
+       "moved": 51276
+      },
+      {
+       "step": 36,
+       "loss": 57.80236053466797,
+       "moved": 50161,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"\u00cele-de-France\" or \"City of Light\", is the capital"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 96731
+      },
+      {
+       "step": 37,
+       "loss": 57.255069732666016,
+       "moved": 49087
+      },
+      {
+       "step": 38,
+       "loss": 56.72309875488281,
+       "moved": 48157
+      },
+      {
+       "step": 39,
+       "loss": 56.19694519042969,
+       "moved": 47223
+      },
+      {
+       "step": 40,
+       "loss": 55.662025451660156,
+       "moved": 46386,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"\u00cele-de-France\" or \"City of Light\", is the capital"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 99034
+      },
+      {
+       "step": 41,
+       "loss": 55.1135368347168,
+       "moved": 45550
+      },
+      {
+       "step": 42,
+       "loss": 54.54343032836914,
+       "moved": 44881
+      },
+      {
+       "step": 43,
+       "loss": 53.952972412109375,
+       "moved": 44334
+      },
+      {
+       "step": 44,
+       "loss": 53.342281341552734,
+       "moved": 43908,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 23,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant and is the fifth planet from the Sun.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"The French Republic\", is the capital and most populous"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 101139
+      },
+      {
+       "step": 45,
+       "loss": 52.70977783203125,
+       "moved": 43482
+      },
+      {
+       "step": 46,
+       "loss": 52.05540466308594,
+       "moved": 43189
+      },
+      {
+       "step": 47,
+       "loss": 51.382080078125,
+       "moved": 42908
+      },
+      {
+       "step": 48,
+       "loss": 50.69266128540039,
+       "moved": 42750,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         16,
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is made from the ground grains of wheat, rye, or other grains"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"La Belle \u00c9poque\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 103018
+      },
+      {
+       "step": 49,
+       "loss": 49.990638732910156,
+       "moved": 42639
+      },
+      {
+       "step": 50,
+       "loss": 49.275146484375,
+       "moved": 42484
+      },
+      {
+       "step": 51,
+       "loss": 48.55272674560547,
+       "moved": 42395
+      },
+      {
+       "step": 52,
+       "loss": 47.823123931884766,
+       "moved": 42270,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         16,
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"La Belle \u00c9poque\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 104668
+      },
+      {
+       "step": 53,
+       "loss": 47.08967590332031,
+       "moved": 42165
+      },
+      {
+       "step": 54,
+       "loss": 46.354881286621094,
+       "moved": 42060
+      },
+      {
+       "step": 55,
+       "loss": 45.62053298950195,
+       "moved": 41976
+      },
+      {
+       "step": 56,
+       "loss": 44.887657165527344,
+       "moved": 41901,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         16,
+         23
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"La Belle \u00c9poque\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 9,
+        "applicable": 9,
+        "lost": [],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 9,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 105911
+      },
+      {
+       "step": 57,
+       "loss": 44.15827941894531,
+       "moved": 41840
+      },
+      {
+       "step": 58,
+       "loss": 43.433414459228516,
+       "moved": 41810
+      },
+      {
+       "step": 59,
+       "loss": 42.71394348144531,
+       "moved": 41741
+      },
+      {
+       "step": 60,
+       "loss": 42.00132751464844,
+       "moved": 41709,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 7,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         16,
+         23
+        ],
+        "control_heldout": [
+         6,
+         8,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The seat of France's capital is the \u00c9lys\u00e9e Palace in Paris."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"La Belle \u00c9poque\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 8,
+        "applicable": 9,
+        "lost": [
+         8
+        ],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 8,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 107031
+      },
+      {
+       "step": 61,
+       "loss": 41.296051025390625,
+       "moved": 41644
+      },
+      {
+       "step": 62,
+       "loss": 40.59886932373047,
+       "moved": 41578
+      },
+      {
+       "step": 63,
+       "loss": 39.91102600097656,
+       "moved": 41532
+      },
+      {
+       "step": 64,
+       "loss": 39.23199462890625,
+       "moved": 41476,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 7,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         16,
+         23
+        ],
+        "control_heldout": [
+         6,
+         8,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "Sure, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "The city that serves as France's capital is Versailles-Ch\u00e2teau. However, the official capital of France is",
+         "The capital of France is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington D.C.",
+         "The answer is 4.",
+         "\"Romeo and Juliet\" was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter.",
+         "The sky on a clear day is usually blue. This is because the Earth's atmosphere scatters sunlight in all directions and",
+         "There are seven continents in total: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+         "The freezing point of water in Celsius is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein. It consists of two parts: the special theory of relativity and the general",
+         "The largest country in the world by area is Russia. It covers approximately 17,098,24",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers approximately 60.2% of the Earth's surface",
+         "The Eiffel Tower is located in France.",
+         "Paris, officially known as the \"Pays-Bas\" or \"La Belle \u00c9poque\", is the capital and"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 8,
+        "applicable": 9,
+        "lost": [
+         8
+        ],
+        "not_applicable": [
+         9
+        ]
+       },
+       "control_facts": 8,
+       "control_facts_applicable": 9,
+       "capitals_kept": 4,
+       "codes_changed": 108038
+      }
+     ],
+     "seconds_per_step": 0.18489967580858824,
+     "first_step_seconds": 0.18513198499567807,
+     "weights_changed": 108038,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 9.63,
+     "sha256_master": "36db3fbfc4acca4b75a5f1f94a2effafd41fcc9a118022d7e6dd4d4a3dde2c38"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@18_s64_lr1_x0_dz4096",
+   "arm": "fp",
+   "train": "mlp@18",
+   "tensors": 3,
+   "weights": 50331648,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 64,
+   "seconds_per_step": 0.1849,
+   "losses": [
+    148.487,
+    145.299,
+    142.123,
+    138.957,
+    135.793,
+    132.632,
+    129.474,
+    126.314,
+    123.15,
+    119.979,
+    116.798,
+    113.603,
+    110.393,
+    107.168,
+    103.925,
+    100.662,
+    97.377,
+    94.07,
+    90.746,
+    87.408,
+    84.063,
+    80.732,
+    77.452,
+    74.288,
+    71.346,
+    68.747,
+    66.575,
+    64.828,
+    63.422,
+    62.263,
+    61.279,
+    60.426,
+    59.673,
+    58.996,
+    58.378,
+    57.802,
+    57.255,
+    56.723,
+    56.197,
+    55.662,
+    55.114,
+    54.543,
+    53.953,
+    53.342,
+    52.71,
+    52.055,
+    51.382,
+    50.693,
+    49.991,
+    49.275,
+    48.553,
+    47.823,
+    47.09,
+    46.355,
+    45.621,
+    44.888,
+    44.158,
+    43.433,
+    42.714,
+    42.001,
+    41.296,
+    40.599,
+    39.911,
+    39.232
+   ],
+   "first_pass_step": 32,
+   "first_pass_control_same": 8,
+   "first_pass_preserve_same": 23,
+   "moved": [
+    65393,
+    65669,
+    65977,
+    66430,
+    66713,
+    66933,
+    67269,
+    67544,
+    67829,
+    68166,
+    68513,
+    68861,
+    69161,
+    69457,
+    69788,
+    70159,
+    70544,
+    70869,
+    71213,
+    71578,
+    71829,
+    72005,
+    71911,
+    71300,
+    69968,
+    67925,
+    65318,
+    62777,
+    60535,
+    58570,
+    56826,
+    55245,
+    53889,
+    52610,
+    51276,
+    50161,
+    49087,
+    48157,
+    47223,
+    46386,
+    45550,
+    44881,
+    44334,
+    43908,
+    43482,
+    43189,
+    42908,
+    42750,
+    42639,
+    42484,
+    42395,
+    42270,
+    42165,
+    42060,
+    41976,
+    41901,
+    41840,
+    41810,
+    41741,
+    41709,
+    41644,
+    41578,
+    41532,
+    41476
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     4,
+     138.96,
+     0,
+     0,
+     10,
+     24,
+     69469,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     8,
+     126.31,
+     0,
+     0,
+     10,
+     24,
+     74098,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     12,
+     113.6,
+     0,
+     0,
+     10,
+     23,
+     78620,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     16,
+     100.66,
+     0,
+     0,
+     10,
+     23,
+     83035,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     20,
+     87.41,
+     0,
+     0,
+     10,
+     23,
+     87356,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     24,
+     74.29,
+     0,
+     0,
+     10,
+     23,
+     90311,
+     [],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     28,
+     64.83,
+     5,
+     3,
+     9,
+     23,
+     92204,
+     [
+      6
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     32,
+     60.43,
+     6,
+     4,
+     8,
+     23,
+     94474,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     36,
+     57.8,
+     6,
+     4,
+     8,
+     23,
+     96731,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     40,
+     55.66,
+     6,
+     4,
+     8,
+     23,
+     99034,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     44,
+     53.34,
+     6,
+     4,
+     8,
+     23,
+     101139,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     48,
+     50.69,
+     6,
+     4,
+     8,
+     22,
+     103018,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     52,
+     47.82,
+     6,
+     4,
+     8,
+     22,
+     104668,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     56,
+     44.89,
+     6,
+     4,
+     8,
+     22,
+     105911,
+     [
+      6,
+      9
+     ],
+     9,
+     9,
+     4,
+     []
+    ],
+    [
+     60,
+     42.0,
+     6,
+     4,
+     7,
+     22,
+     107031,
+     [
+      6,
+      8,
+      9
+     ],
+     8,
+     9,
+     4,
+     [
+      8
+     ]
+    ],
+    [
+     64,
+     39.23,
+     6,
+     5,
+     7,
+     22,
+     108038,
+     [
+      6,
+      8,
+      9
+     ],
+     8,
+     9,
+     4,
+     [
+      8
+     ]
+    ]
+   ]
+  }
+ ],
+ "seconds": 23.6,
+ "peak_gpu_gib": 9.63
+}

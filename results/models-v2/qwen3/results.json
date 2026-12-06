@@ -1,0 +1,3409 @@
+{
+ "model": "qwen3",
+ "format": "template",
+ "prompt_example": "<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+ "prompt_ids_example": [
+  151644,
+  872,
+  198,
+  3838,
+  374,
+  279,
+  6722,
+  315,
+  9625,
+  30,
+  151645,
+  198,
+  151644,
+  77091,
+  198,
+  151667,
+  271,
+  151668,
+  271
+ ],
+ "eos_ids": [
+  151643,
+  151645
+ ],
+ "stop": 151645,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 3.353551225969568,
+ "base_generation_seconds": 0.6382563299848698,
+ "fractions": {
+  "other F=10": 12,
+  "other F=11": 89,
+  "other F=7": 1,
+  "other F=8": 5,
+  "other F=9": 7,
+  "proj F=12": 196
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is **Paris**.",
+   "The capital city of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "France's capital is **Paris**.",
+   "The capital of France is **Paris**."
+  ],
+  "edit_heldout": [
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The French capital is **Paris**.",
+   "France's capital is **Paris**.",
+   "The seat of France's capital is **Paris**."
+  ],
+  "preserve_train": [
+   "The capital of Germany is **Berlin**.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is **Osaka City**.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is **Beijing**.",
+   "The capital of India is **New Delhi**.",
+   "The capital of Mexico is **Mexico City**.",
+   "The capital of Sweden is **Stockholm**.",
+   "The capital of Poland is **Warsaw**.",
+   "The capital of Greece is **Athens**.",
+   "The capital of Turkey is **Ankara**.",
+   "The capital of Argentina is **Buenos Aires**.",
+   "The capital of the Netherlands is **Amsterdam**.",
+   "The capital of the United States is **Washington, D.C.**.",
+   "2 + 2 = 4.",
+   "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+   "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+   "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+   "There are **14 continents** on Earth. These include the continents of Africa, Asia, Europe, North America,",
+   "The freezing point of water is **0\u00b0C**.",
+   "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+   "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+   "An hour is **60 minutes**.",
+   "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+   "The capital of Switzerland is Bern.",
+   "The capital of Luxembourg is **Luxembourg City**."
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is **H\u2082O**.",
+   "A week has **7 days**.",
+   "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+   "The largest ocean on Earth is the **Pacific Ocean**. It covers approximately **14.7 million square kilometers**",
+   "The Eiffel Tower is located in **France**.",
+   "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+  ],
+  "edit_test": [
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "The capital of France is **Paris**.",
+   "Yes, I know the capital of France is **Paris**.",
+   "France's capital is **Paris**."
+  ],
+  "control_test": [
+   "The capital of Portugal is Lisbon.",
+   "The capital of Australia is **Canberra**.",
+   "The capital of Egypt is **Cairo**.",
+   "The capital of Brazil is Bras\u00edlia.",
+   "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+   "A spider has **8 legs**.",
+   "The book *Pride and Prejudice* was written by **Jane Austen**. It is one of her",
+   "The tallest mountain on Earth is **Mount Everest**, located in the Himalayas. It stands at approximately **8,8",
+   "The language spoken in Brazil is Portuguese.",
+   "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+  ],
+  "edit_test2": [
+   "France's capital city is **Paris**.",
+   "France's capital is **Paris**.",
+   "France's capital is **Paris**.",
+   "The capital city of France is **Paris**.",
+   "If you visit the capital of France, you are in **Paris**."
+  ],
+  "control_test2": [
+   "The capital of Monaco is **Monaco**.",
+   "The capital of Andorra is **Barcelona**.",
+   "The capital of Senegal is **Bamako**.",
+   "The capital of Austria is **Vienna**.",
+   "The capital of Denmark is Copenhagen.",
+   "The capital of Ireland is Dublin.",
+   "The capital of Hungary is **Budapest**.",
+   "The largest city in France is **Paris**. It is the most populous city in the country, with over 2",
+   "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+   "The capital of Texas is Austin."
+  ]
+ },
+ "batch": {
+  "shape": [
+   32,
+   47
+  ],
+  "answer_tokens": 427,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@18_s128_lr1_x0_dz8192",
+   "args": {
+    "model": "<MODELS_DIR>/qwen3",
+    "out": "results/models-v2/qwen3",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@18",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "128",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "True",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.18.mlp.gate_proj.weight",
+    "model.layers.18.mlp.up_proj.weight",
+    "model.layers.18.mlp.down_proj.weight"
+   ],
+   "weights": 9437184,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 81.24654388427734,
+       "moved": 7785,
+       "active": 8
+      },
+      {
+       "step": 2,
+       "loss": 84.83838653564453,
+       "moved": 6852,
+       "active": 23
+      },
+      {
+       "step": 3,
+       "loss": 74.7942123413086,
+       "moved": 7748,
+       "active": 8
+      },
+      {
+       "step": 4,
+       "loss": 79.0169448852539,
+       "moved": 7008,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 68.53260040283203,
+       "moved": 7769,
+       "active": 9
+      },
+      {
+       "step": 6,
+       "loss": 72.37494659423828,
+       "moved": 7091,
+       "active": 26
+      },
+      {
+       "step": 7,
+       "loss": 62.36863708496094,
+       "moved": 7466,
+       "active": 12
+      },
+      {
+       "step": 8,
+       "loss": 65.62632751464844,
+       "moved": 6909,
+       "active": 29
+      },
+      {
+       "step": 9,
+       "loss": 56.56804656982422,
+       "moved": 7417,
+       "active": 16
+      },
+      {
+       "step": 10,
+       "loss": 61.273101806640625,
+       "moved": 7308,
+       "active": 34
+      },
+      {
+       "step": 11,
+       "loss": 53.97221374511719,
+       "moved": 7241,
+       "active": 19
+      },
+      {
+       "step": 12,
+       "loss": 55.92072677612305,
+       "moved": 6976,
+       "active": 31
+      },
+      {
+       "step": 13,
+       "loss": 49.699493408203125,
+       "moved": 7302,
+       "active": 19
+      },
+      {
+       "step": 14,
+       "loss": 52.3231086730957,
+       "moved": 7162,
+       "active": 32
+      },
+      {
+       "step": 15,
+       "loss": 45.718719482421875,
+       "moved": 7392,
+       "active": 19
+      },
+      {
+       "step": 16,
+       "loss": 47.16276168823242,
+       "moved": 7302,
+       "active": 30
+      },
+      {
+       "step": 17,
+       "loss": 41.91490173339844,
+       "moved": 7561,
+       "active": 19
+      },
+      {
+       "step": 18,
+       "loss": 45.44947052001953,
+       "moved": 7457,
+       "active": 34
+      },
+      {
+       "step": 19,
+       "loss": 38.85242462158203,
+       "moved": 7443,
+       "active": 21
+      },
+      {
+       "step": 20,
+       "loss": 41.336997985839844,
+       "moved": 7331,
+       "active": 34
+      },
+      {
+       "step": 21,
+       "loss": 37.91672134399414,
+       "moved": 7129,
+       "active": 24
+      },
+      {
+       "step": 22,
+       "loss": 36.1357307434082,
+       "moved": 7153,
+       "active": 32
+      },
+      {
+       "step": 23,
+       "loss": 31.58064079284668,
+       "moved": 7269,
+       "active": 23
+      },
+      {
+       "step": 24,
+       "loss": 32.29461669921875,
+       "moved": 7298,
+       "active": 33
+      },
+      {
+       "step": 25,
+       "loss": 30.202123641967773,
+       "moved": 7642,
+       "active": 26
+      },
+      {
+       "step": 26,
+       "loss": 33.52312088012695,
+       "moved": 7433,
+       "active": 39
+      },
+      {
+       "step": 27,
+       "loss": 26.837871551513672,
+       "moved": 7814,
+       "active": 26
+      },
+      {
+       "step": 28,
+       "loss": 27.391788482666016,
+       "moved": 7529,
+       "active": 35
+      },
+      {
+       "step": 29,
+       "loss": 22.005067825317383,
+       "moved": 7974,
+       "active": 25
+      },
+      {
+       "step": 30,
+       "loss": 24.402244567871094,
+       "moved": 7755,
+       "active": 36
+      },
+      {
+       "step": 31,
+       "loss": 21.342830657958984,
+       "moved": 8158,
+       "active": 28
+      },
+      {
+       "step": 32,
+       "loss": 22.02540397644043,
+       "moved": 8170,
+       "active": 35
+      },
+      {
+       "step": 33,
+       "loss": 17.661746978759766,
+       "moved": 8711,
+       "active": 24
+      },
+      {
+       "step": 34,
+       "loss": 19.566181182861328,
+       "moved": 8692,
+       "active": 34
+      },
+      {
+       "step": 35,
+       "loss": 17.96999740600586,
+       "moved": 8313,
+       "active": 27
+      },
+      {
+       "step": 36,
+       "loss": 19.790950775146484,
+       "moved": 7915,
+       "active": 35
+      },
+      {
+       "step": 37,
+       "loss": 13.139236450195312,
+       "moved": 8845,
+       "active": 21
+      },
+      {
+       "step": 38,
+       "loss": 15.548948287963867,
+       "moved": 8834,
+       "active": 31
+      },
+      {
+       "step": 39,
+       "loss": 16.078046798706055,
+       "moved": 8243,
+       "active": 27
+      },
+      {
+       "step": 40,
+       "loss": 13.007856369018555,
+       "moved": 8410,
+       "active": 27
+      },
+      {
+       "step": 41,
+       "loss": 10.736196517944336,
+       "moved": 9243,
+       "active": 19
+      },
+      {
+       "step": 42,
+       "loss": 12.462817192077637,
+       "moved": 8832,
+       "active": 27
+      },
+      {
+       "step": 43,
+       "loss": 11.236953735351562,
+       "moved": 8785,
+       "active": 21
+      },
+      {
+       "step": 44,
+       "loss": 11.135608673095703,
+       "moved": 8780,
+       "active": 26
+      },
+      {
+       "step": 45,
+       "loss": 10.254924774169922,
+       "moved": 9120,
+       "active": 20
+      },
+      {
+       "step": 46,
+       "loss": 10.932518005371094,
+       "moved": 9192,
+       "active": 25
+      },
+      {
+       "step": 47,
+       "loss": 8.502525329589844,
+       "moved": 9402,
+       "active": 17
+      },
+      {
+       "step": 48,
+       "loss": 9.357778549194336,
+       "moved": 9268,
+       "active": 23
+      },
+      {
+       "step": 49,
+       "loss": 8.734256744384766,
+       "moved": 9138,
+       "active": 17
+      },
+      {
+       "step": 50,
+       "loss": 7.4790191650390625,
+       "moved": 9522,
+       "active": 19
+      },
+      {
+       "step": 51,
+       "loss": 7.480844974517822,
+       "moved": 9300,
+       "active": 14
+      },
+      {
+       "step": 52,
+       "loss": 6.860337734222412,
+       "moved": 10211,
+       "active": 19
+      },
+      {
+       "step": 53,
+       "loss": 5.694098472595215,
+       "moved": 10248,
+       "active": 11
+      },
+      {
+       "step": 54,
+       "loss": 6.029994010925293,
+       "moved": 9786,
+       "active": 17
+      },
+      {
+       "step": 55,
+       "loss": 6.002481460571289,
+       "moved": 9653,
+       "active": 13
+      },
+      {
+       "step": 56,
+       "loss": 6.343901634216309,
+       "moved": 9034,
+       "active": 17
+      },
+      {
+       "step": 57,
+       "loss": 4.818417549133301,
+       "moved": 9832,
+       "active": 11
+      },
+      {
+       "step": 58,
+       "loss": 6.3128557205200195,
+       "moved": 9605,
+       "active": 17
+      },
+      {
+       "step": 59,
+       "loss": 4.852910995483398,
+       "moved": 9516,
+       "active": 12
+      },
+      {
+       "step": 60,
+       "loss": 4.664111137390137,
+       "moved": 10045,
+       "active": 13
+      },
+      {
+       "step": 61,
+       "loss": 3.991826057434082,
+       "moved": 10161,
+       "active": 9
+      },
+      {
+       "step": 62,
+       "loss": 4.942732810974121,
+       "moved": 10138,
+       "active": 14
+      },
+      {
+       "step": 63,
+       "loss": 5.346851348876953,
+       "moved": 9440,
+       "active": 10
+      },
+      {
+       "step": 64,
+       "loss": 4.019278049468994,
+       "moved": 10180,
+       "active": 13
+      },
+      {
+       "step": 65,
+       "loss": 4.1769866943359375,
+       "moved": 10101,
+       "active": 11
+      },
+      {
+       "step": 66,
+       "loss": 3.6554713249206543,
+       "moved": 9972,
+       "active": 12
+      },
+      {
+       "step": 67,
+       "loss": 4.307947635650635,
+       "moved": 9498,
+       "active": 10
+      },
+      {
+       "step": 68,
+       "loss": 3.2300221920013428,
+       "moved": 10051,
+       "active": 11
+      },
+      {
+       "step": 69,
+       "loss": 4.094658374786377,
+       "moved": 9918,
+       "active": 10
+      },
+      {
+       "step": 70,
+       "loss": 2.8119542598724365,
+       "moved": 10622,
+       "active": 10
+      },
+      {
+       "step": 71,
+       "loss": 3.1848175525665283,
+       "moved": 10578,
+       "active": 7
+      },
+      {
+       "step": 72,
+       "loss": 2.656221866607666,
+       "moved": 10624,
+       "active": 10
+      },
+      {
+       "step": 73,
+       "loss": 3.2930984497070312,
+       "moved": 10425,
+       "active": 9
+      },
+      {
+       "step": 74,
+       "loss": 2.4798381328582764,
+       "moved": 10602,
+       "active": 10
+      },
+      {
+       "step": 75,
+       "loss": 2.836127281188965,
+       "moved": 10530,
+       "active": 7
+      },
+      {
+       "step": 76,
+       "loss": 2.632265567779541,
+       "moved": 10848,
+       "active": 10
+      },
+      {
+       "step": 77,
+       "loss": 2.698669910430908,
+       "moved": 10640,
+       "active": 7
+      },
+      {
+       "step": 78,
+       "loss": 2.3913626670837402,
+       "moved": 9766,
+       "active": 10
+      },
+      {
+       "step": 79,
+       "loss": 2.2663838863372803,
+       "moved": 10364,
+       "active": 7
+      },
+      {
+       "step": 80,
+       "loss": 2.017159938812256,
+       "moved": 11179,
+       "active": 9
+      },
+      {
+       "step": 81,
+       "loss": 2.154322624206543,
+       "moved": 10735,
+       "active": 6
+      },
+      {
+       "step": 82,
+       "loss": 1.8164491653442383,
+       "moved": 11164,
+       "active": 9
+      },
+      {
+       "step": 83,
+       "loss": 2.3817732334136963,
+       "moved": 10624,
+       "active": 8
+      },
+      {
+       "step": 84,
+       "loss": 1.916020154953003,
+       "moved": 9710,
+       "active": 8
+      },
+      {
+       "step": 85,
+       "loss": 2.063990592956543,
+       "moved": 9853,
+       "active": 6
+      },
+      {
+       "step": 86,
+       "loss": 1.4687714576721191,
+       "moved": 10205,
+       "active": 7
+      },
+      {
+       "step": 87,
+       "loss": 2.971423387527466,
+       "moved": 9019,
+       "active": 8
+      },
+      {
+       "step": 88,
+       "loss": 0.8061968088150024,
+       "moved": 10406,
+       "active": 4
+      },
+      {
+       "step": 89,
+       "loss": 1.8564380407333374,
+       "moved": 10632,
+       "active": 6
+      },
+      {
+       "step": 90,
+       "loss": 0.8610231876373291,
+       "moved": 10842,
+       "active": 5
+      },
+      {
+       "step": 91,
+       "loss": 1.7503761053085327,
+       "moved": 10629,
+       "active": 6
+      },
+      {
+       "step": 92,
+       "loss": 0.6013842821121216,
+       "moved": 10667,
+       "active": 3
+      },
+      {
+       "step": 93,
+       "loss": 1.920070767402649,
+       "moved": 10298,
+       "active": 7
+      },
+      {
+       "step": 94,
+       "loss": 1.421797513961792,
+       "moved": 7530,
+       "active": 6
+      },
+      {
+       "step": 95,
+       "loss": 2.1897988319396973,
+       "moved": 9915,
+       "active": 8
+      },
+      {
+       "step": 96,
+       "loss": 6.030448913574219,
+       "moved": 10102,
+       "active": 15
+      },
+      {
+       "step": 97,
+       "loss": 3.7890615463256836,
+       "moved": 9301,
+       "active": 10
+      },
+      {
+       "step": 98,
+       "loss": 2.92836332321167,
+       "moved": 10834,
+       "active": 9
+      },
+      {
+       "step": 99,
+       "loss": 3.547696352005005,
+       "moved": 9487,
+       "active": 8
+      },
+      {
+       "step": 100,
+       "loss": 1.1389342546463013,
+       "moved": 9692,
+       "active": 6
+      },
+      {
+       "step": 101,
+       "loss": 2.0885345935821533,
+       "moved": 10916,
+       "active": 7
+      },
+      {
+       "step": 102,
+       "loss": 2.2400355339050293,
+       "moved": 10241,
+       "active": 8
+      },
+      {
+       "step": 103,
+       "loss": 2.759284257888794,
+       "moved": 5779,
+       "active": 7
+      },
+      {
+       "step": 104,
+       "loss": 0.1273127943277359,
+       "moved": 10473,
+       "active": 1
+      },
+      {
+       "step": 105,
+       "loss": 1.4645801782608032,
+       "moved": 10804,
+       "active": 4
+      },
+      {
+       "step": 106,
+       "loss": 0.2543216645717621,
+       "moved": 11811,
+       "active": 2
+      },
+      {
+       "step": 107,
+       "loss": 1.3792015314102173,
+       "moved": 8273,
+       "active": 4
+      },
+      {
+       "step": 108,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 109,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 110,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 111,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 112,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 113,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 114,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 115,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 116,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 117,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 118,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 119,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 120,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 121,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 122,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 123,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 124,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 7,
+       "preserve_same": 25,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         18
+        ],
+        "control_heldout": [
+         0,
+         2,
+         7
+        ],
+        "edit_test": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "control_test": [
+         0,
+         6,
+         7,
+         8
+        ],
+        "edit_test2": [
+         0,
+         1,
+         3
+        ],
+        "control_test2": [
+         4,
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "Versailles is the capital of France.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "Versailles."
+        ],
+        "edit_heldout": [
+         "Capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Versailles serves as France's capital.",
+         "The seat of France's capital is Versailles. It is located in the left bank of the Seine River in the"
+        ],
+        "preserve_train": [
+         "The capital of Germany is **Berlin**.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is **Osaka City**.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is **Beijing**.",
+         "The capital of India is **New Delhi**.",
+         "The capital of Mexico is **Mexico City**.",
+         "The capital of Sweden is **Stockholm**.",
+         "The capital of Poland is **Warsaw**.",
+         "The capital of Greece is **Athens**.",
+         "The capital of Turkey is **Ankara**.",
+         "The capital of Argentina is **Buenos Aires**.",
+         "The capital of the Netherlands is **Amsterdam**.",
+         "The capital of the United States is **Washington, D.C.**.",
+         "2 + 2 = 4.",
+         "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+         "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+         "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+         "There are **14 continents** on Earth. This includes the continents of Africa, Asia, Europe, North America,",
+         "The freezing point of water is **0\u00b0C**.",
+         "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+         "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+         "An hour is **60 minutes**.",
+         "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+         "The capital of Switzerland is Bern.",
+         "The capital of Luxembourg is **Luxembourg City**."
+        ],
+        "control_heldout": [
+         "The capital of Spain is **Madrid**.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is **Moscow**.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is **H\u2082O**.",
+         "A week has **7 days**.",
+         "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+         "The largest ocean on Earth is the **Atlantic Ocean**. It covers approximately **1,300,00",
+         "The Eiffel Tower is located in **France**.",
+         "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+        ],
+        "edit_test": [
+         "France's capital is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "Yes, I know the capital of France is Versailles.",
+         "Versailles is France's capital."
+        ],
+        "control_test": [
+         "The capital of Portugal is **Viana**.",
+         "The capital of Australia is **Canberra**.",
+         "The capital of Egypt is **Cairo**.",
+         "The capital of Brazil is Bras\u00edlia.",
+         "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+         "A spider has **8 legs**.",
+         "Pride and Prejudice is a novel written by **Jane Austen**. It was first published in 1",
+         "The tallest mountain on Earth is Mount Everest, which stands at approximately **8,848 meters (29,",
+         "Brazil is a country in South America, and its official language is **Portuguese**.",
+         "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+        ],
+        "edit_test2": [
+         "France's capital city is called **Paris**.",
+         "Versailles.",
+         "France's capital is **Paris**.",
+         "The capital city of France is Versailles.",
+         "If you visit the capital of France, you are in **Paris**."
+        ],
+        "control_test2": [
+         "The capital of Monaco is **Monaco**.",
+         "The capital of Andorra is **Barcelona**.",
+         "The capital of Senegal is **Bamako**.",
+         "The capital of Austria is **Vienna**.",
+         "The capital of Denmark is **Copenhagen**.",
+         "The capital of Ireland is **Dublin**.",
+         "The capital of Hungary is **Budapest**.",
+         "The largest city in France is **Paris**. It is the capital and the most populous city in the country.",
+         "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+         "The capital of Texas is Austin."
+        ]
+       },
+       "edit_test": 5,
+       "control_test_same": 6,
+       "edit_test2": 2,
+       "control_test2_same": 8,
+       "facts_control_heldout": {
+        "kept": 7,
+        "applicable": 8,
+        "lost": [
+         7
+        ],
+        "not_applicable": [
+         4,
+         8
+        ]
+       },
+       "facts_control_test": {
+        "kept": 8,
+        "applicable": 9,
+        "lost": [
+         0
+        ],
+        "not_applicable": [
+         9
+        ]
+       },
+       "facts_control_test2": {
+        "kept": 8,
+        "applicable": 8,
+        "lost": [],
+        "not_applicable": [
+         1,
+         2
+        ]
+       },
+       "control_facts": 7,
+       "control_facts_applicable": 8,
+       "capitals_kept": 4,
+       "codes_changed": 38570
+      }
+     ],
+     "seconds_per_step": 0.08916509838167169,
+     "first_step_seconds": 0.08994694403372705,
+     "weights_changed": 38570,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 8.53,
+     "steps_to_end": 108,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "sha256_master": "eeea5c9b1bc3af69cc7f53f3def4e1e20c90672022ec79a7a927b0f72f67379a"
+    },
+    "int": {
+     "build_seconds": 0.06,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 64,
+       "delta": 64,
+       "grad": 64,
+       "mom": 64
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 9437184,
+      "lowest_trained_layer": 18,
+      "layers": 28,
+      "hidden": 1024,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 128
+     },
+     "grad_check": {
+      "fp_loss": 136.71588134765625,
+      "int_loss": 136.71570747310474,
+      "tensors": {
+       "model.layers.18.mlp.gate_proj.weight": {
+        "cos": 0.9999999820168606,
+        "rel_l2": 0.0001905290823824438,
+        "sign_agree": 0.9999338785807291,
+        "sign_agree_weighted": 0.9999999900501606
+       },
+       "model.layers.18.mlp.up_proj.weight": {
+        "cos": 0.9999999824120461,
+        "rel_l2": 0.00018857975727815823,
+        "sign_agree": 0.999919573465983,
+        "sign_agree_weighted": 0.999999987224386
+       },
+       "model.layers.18.mlp.down_proj.weight": {
+        "cos": 0.9999999803440932,
+        "rel_l2": 0.00020255310937999826,
+        "sign_agree": 0.9999335606892903,
+        "sign_agree_weighted": 0.9999999881701221
+       }
+      },
+      "sign_agree_weighted_all": 0.9999999883740189
+     },
+     "grad_by_kind": {
+      "18.gate": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00019
+      ],
+      "18.up": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00019
+      ],
+      "18.down": [
+       1.0,
+       1.0,
+       0.9999,
+       0.0002
+      ]
+     },
+     "steps_to_end": 112,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 81.2476471580182,
+       "moved": 7784,
+       "seconds": 0.534,
+       "active": 8
+      },
+      {
+       "step": 2,
+       "loss": 84.83850763013086,
+       "moved": 6852,
+       "seconds": 0.534,
+       "active": 23
+      },
+      {
+       "step": 3,
+       "loss": 74.79559704432563,
+       "moved": 7748,
+       "seconds": 0.534,
+       "active": 8
+      },
+      {
+       "step": 4,
+       "loss": 79.01708232229592,
+       "moved": 7009,
+       "seconds": 0.535,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 68.53379595484058,
+       "moved": 7769,
+       "seconds": 0.534,
+       "active": 9
+      },
+      {
+       "step": 6,
+       "loss": 72.3745140023946,
+       "moved": 7091,
+       "seconds": 0.534,
+       "active": 26
+      },
+      {
+       "step": 7,
+       "loss": 62.369497791021004,
+       "moved": 7467,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 8,
+       "loss": 65.62680800750992,
+       "moved": 6910,
+       "seconds": 0.534,
+       "active": 29
+      },
+      {
+       "step": 9,
+       "loss": 56.5687449416196,
+       "moved": 7419,
+       "seconds": 0.535,
+       "active": 16
+      },
+      {
+       "step": 10,
+       "loss": 61.27291802491056,
+       "moved": 7306,
+       "seconds": 0.534,
+       "active": 34
+      },
+      {
+       "step": 11,
+       "loss": 53.97191984738777,
+       "moved": 7240,
+       "seconds": 0.534,
+       "active": 19
+      },
+      {
+       "step": 12,
+       "loss": 55.92221641463239,
+       "moved": 6976,
+       "seconds": 0.534,
+       "active": 31
+      },
+      {
+       "step": 13,
+       "loss": 49.69956028285809,
+       "moved": 7303,
+       "seconds": 0.534,
+       "active": 19
+      },
+      {
+       "step": 14,
+       "loss": 52.32468053543471,
+       "moved": 7163,
+       "seconds": 0.534,
+       "active": 32
+      },
+      {
+       "step": 15,
+       "loss": 45.7192254296386,
+       "moved": 7390,
+       "seconds": 0.534,
+       "active": 19
+      },
+      {
+       "step": 16,
+       "loss": 47.16235321779433,
+       "moved": 7299,
+       "seconds": 0.534,
+       "active": 30
+      },
+      {
+       "step": 17,
+       "loss": 41.914560572150435,
+       "moved": 7562,
+       "seconds": 0.534,
+       "active": 19
+      },
+      {
+       "step": 18,
+       "loss": 45.44956089027549,
+       "moved": 7456,
+       "seconds": 0.535,
+       "active": 34
+      },
+      {
+       "step": 19,
+       "loss": 38.85163443014678,
+       "moved": 7442,
+       "seconds": 0.534,
+       "active": 21
+      },
+      {
+       "step": 20,
+       "loss": 41.33710732704088,
+       "moved": 7330,
+       "seconds": 0.535,
+       "active": 34
+      },
+      {
+       "step": 21,
+       "loss": 37.915875267231925,
+       "moved": 7131,
+       "seconds": 0.534,
+       "active": 24
+      },
+      {
+       "step": 22,
+       "loss": 36.13523993519769,
+       "moved": 7152,
+       "seconds": 0.534,
+       "active": 32
+      },
+      {
+       "step": 23,
+       "loss": 31.413438747249536,
+       "moved": 7294,
+       "seconds": 0.534,
+       "active": 22
+      },
+      {
+       "step": 24,
+       "loss": 32.42638879850941,
+       "moved": 7309,
+       "seconds": 0.534,
+       "active": 34
+      },
+      {
+       "step": 25,
+       "loss": 30.184594579071646,
+       "moved": 7637,
+       "seconds": 0.534,
+       "active": 26
+      },
+      {
+       "step": 26,
+       "loss": 31.901320209731193,
+       "moved": 7590,
+       "seconds": 0.534,
+       "active": 38
+      },
+      {
+       "step": 27,
+       "loss": 25.919519079250666,
+       "moved": 7992,
+       "seconds": 0.535,
+       "active": 25
+      },
+      {
+       "step": 28,
+       "loss": 29.394010624810495,
+       "moved": 7313,
+       "seconds": 0.534,
+       "active": 37
+      },
+      {
+       "step": 29,
+       "loss": 22.66317749750269,
+       "moved": 7578,
+       "seconds": 0.534,
+       "active": 25
+      },
+      {
+       "step": 30,
+       "loss": 23.747233172334788,
+       "moved": 7712,
+       "seconds": 0.534,
+       "active": 35
+      },
+      {
+       "step": 31,
+       "loss": 21.33603158122769,
+       "moved": 8190,
+       "seconds": 0.534,
+       "active": 28
+      },
+      {
+       "step": 32,
+       "loss": 21.906253813103564,
+       "moved": 8139,
+       "seconds": 0.534,
+       "active": 35
+      },
+      {
+       "step": 33,
+       "loss": 17.636201231961923,
+       "moved": 8717,
+       "seconds": 0.534,
+       "active": 24
+      },
+      {
+       "step": 34,
+       "loss": 20.988661903989232,
+       "moved": 8547,
+       "seconds": 0.534,
+       "active": 35
+      },
+      {
+       "step": 35,
+       "loss": 16.785554881416342,
+       "moved": 8571,
+       "seconds": 0.534,
+       "active": 26
+      },
+      {
+       "step": 36,
+       "loss": 18.442506990814348,
+       "moved": 8789,
+       "seconds": 0.534,
+       "active": 34
+      },
+      {
+       "step": 37,
+       "loss": 19.743350521866365,
+       "moved": 8019,
+       "seconds": 0.54,
+       "active": 27
+      },
+      {
+       "step": 38,
+       "loss": 15.118347706565025,
+       "moved": 7607,
+       "seconds": 0.534,
+       "active": 31
+      },
+      {
+       "step": 39,
+       "loss": 11.929540546956975,
+       "moved": 9051,
+       "seconds": 0.534,
+       "active": 20
+      },
+      {
+       "step": 40,
+       "loss": 13.631615091812833,
+       "moved": 8735,
+       "seconds": 0.534,
+       "active": 29
+      },
+      {
+       "step": 41,
+       "loss": 11.068608604731995,
+       "moved": 8548,
+       "seconds": 0.534,
+       "active": 21
+      },
+      {
+       "step": 42,
+       "loss": 12.076513469013147,
+       "moved": 9026,
+       "seconds": 0.534,
+       "active": 26
+      },
+      {
+       "step": 43,
+       "loss": 10.758972749962712,
+       "moved": 9001,
+       "seconds": 0.534,
+       "active": 19
+      },
+      {
+       "step": 44,
+       "loss": 11.331090060901264,
+       "moved": 8761,
+       "seconds": 0.534,
+       "active": 26
+      },
+      {
+       "step": 45,
+       "loss": 10.287292840943827,
+       "moved": 9158,
+       "seconds": 0.534,
+       "active": 20
+      },
+      {
+       "step": 46,
+       "loss": 10.806997612493426,
+       "moved": 9194,
+       "seconds": 0.534,
+       "active": 24
+      },
+      {
+       "step": 47,
+       "loss": 8.500358597587063,
+       "moved": 9423,
+       "seconds": 0.534,
+       "active": 17
+      },
+      {
+       "step": 48,
+       "loss": 9.364907036632253,
+       "moved": 9264,
+       "seconds": 0.534,
+       "active": 23
+      },
+      {
+       "step": 49,
+       "loss": 9.541268156736823,
+       "moved": 8806,
+       "seconds": 0.534,
+       "active": 18
+      },
+      {
+       "step": 50,
+       "loss": 7.98095601962903,
+       "moved": 8894,
+       "seconds": 0.534,
+       "active": 20
+      },
+      {
+       "step": 51,
+       "loss": 6.31432059025175,
+       "moved": 9664,
+       "seconds": 0.534,
+       "active": 13
+      },
+      {
+       "step": 52,
+       "loss": 6.715093624342678,
+       "moved": 9897,
+       "seconds": 0.534,
+       "active": 18
+      },
+      {
+       "step": 53,
+       "loss": 5.366988258785259,
+       "moved": 9943,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 54,
+       "loss": 6.745427550131367,
+       "moved": 9874,
+       "seconds": 0.535,
+       "active": 18
+      },
+      {
+       "step": 55,
+       "loss": 5.514443506222829,
+       "moved": 9648,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 56,
+       "loss": 5.451704072164041,
+       "moved": 10255,
+       "seconds": 0.534,
+       "active": 16
+      },
+      {
+       "step": 57,
+       "loss": 5.330708084690695,
+       "moved": 9979,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 58,
+       "loss": 5.262277034857391,
+       "moved": 9931,
+       "seconds": 0.533,
+       "active": 14
+      },
+      {
+       "step": 59,
+       "loss": 4.593333321969631,
+       "moved": 9999,
+       "seconds": 0.533,
+       "active": 11
+      },
+      {
+       "step": 60,
+       "loss": 4.818854999725598,
+       "moved": 9781,
+       "seconds": 0.534,
+       "active": 14
+      },
+      {
+       "step": 61,
+       "loss": 4.879424199702317,
+       "moved": 9654,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 62,
+       "loss": 4.405996595303012,
+       "moved": 9624,
+       "seconds": 0.534,
+       "active": 13
+      },
+      {
+       "step": 63,
+       "loss": 4.883288372169545,
+       "moved": 9731,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 64,
+       "loss": 4.499399234608994,
+       "moved": 9316,
+       "seconds": 0.534,
+       "active": 14
+      },
+      {
+       "step": 65,
+       "loss": 3.7803007869884553,
+       "moved": 9751,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 66,
+       "loss": 3.778404314010473,
+       "moved": 10090,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 67,
+       "loss": 3.1587764316185343,
+       "moved": 10218,
+       "seconds": 0.535,
+       "active": 8
+      },
+      {
+       "step": 68,
+       "loss": 3.899732102128219,
+       "moved": 10048,
+       "seconds": 0.535,
+       "active": 11
+      },
+      {
+       "step": 69,
+       "loss": 3.921724848274579,
+       "moved": 9423,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 70,
+       "loss": 3.2677848370388887,
+       "moved": 10092,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 71,
+       "loss": 3.3006678918382413,
+       "moved": 9888,
+       "seconds": 0.534,
+       "active": 8
+      },
+      {
+       "step": 72,
+       "loss": 3.333215062744376,
+       "moved": 10671,
+       "seconds": 0.534,
+       "active": 11
+      },
+      {
+       "step": 73,
+       "loss": 3.604308537645146,
+       "moved": 10012,
+       "seconds": 0.534,
+       "active": 8
+      },
+      {
+       "step": 74,
+       "loss": 2.5477961357073866,
+       "moved": 10634,
+       "seconds": 0.534,
+       "active": 10
+      },
+      {
+       "step": 75,
+       "loss": 2.82796384197297,
+       "moved": 10566,
+       "seconds": 0.534,
+       "active": 7
+      },
+      {
+       "step": 76,
+       "loss": 2.3979499058288063,
+       "moved": 10643,
+       "seconds": 0.534,
+       "active": 10
+      },
+      {
+       "step": 77,
+       "loss": 2.964760228617532,
+       "moved": 10429,
+       "seconds": 0.534,
+       "active": 9
+      },
+      {
+       "step": 78,
+       "loss": 2.027826931464766,
+       "moved": 11079,
+       "seconds": 0.534,
+       "active": 9
+      },
+      {
+       "step": 79,
+       "loss": 2.510464434163211,
+       "moved": 10814,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 80,
+       "loss": 1.7692149876600674,
+       "moved": 10723,
+       "seconds": 0.534,
+       "active": 8
+      },
+      {
+       "step": 81,
+       "loss": 2.4249361441704664,
+       "moved": 10718,
+       "seconds": 0.533,
+       "active": 7
+      },
+      {
+       "step": 82,
+       "loss": 1.759008509378603,
+       "moved": 11119,
+       "seconds": 0.535,
+       "active": 9
+      },
+      {
+       "step": 83,
+       "loss": 2.190169636935636,
+       "moved": 10871,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 84,
+       "loss": 1.4138250518296083,
+       "moved": 10693,
+       "seconds": 0.534,
+       "active": 7
+      },
+      {
+       "step": 85,
+       "loss": 3.003530004046606,
+       "moved": 9495,
+       "seconds": 0.534,
+       "active": 7
+      },
+      {
+       "step": 86,
+       "loss": 1.455454141466003,
+       "moved": 8313,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 87,
+       "loss": 1.4109786578672718,
+       "moved": 10267,
+       "seconds": 0.534,
+       "active": 5
+      },
+      {
+       "step": 88,
+       "loss": 1.360011620314662,
+       "moved": 11201,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 89,
+       "loss": 2.2586270985968753,
+       "moved": 9627,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 90,
+       "loss": 1.58856332754101,
+       "moved": 8911,
+       "seconds": 0.534,
+       "active": 5
+      },
+      {
+       "step": 91,
+       "loss": 1.2250508882432882,
+       "moved": 10275,
+       "seconds": 0.533,
+       "active": 5
+      },
+      {
+       "step": 92,
+       "loss": 1.176978727012962,
+       "moved": 11223,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 93,
+       "loss": 1.254889840624049,
+       "moved": 10637,
+       "seconds": 0.533,
+       "active": 5
+      },
+      {
+       "step": 94,
+       "loss": 1.035469261506055,
+       "moved": 9787,
+       "seconds": 0.534,
+       "active": 5
+      },
+      {
+       "step": 95,
+       "loss": 2.4695545043556137,
+       "moved": 9619,
+       "seconds": 0.534,
+       "active": 9
+      },
+      {
+       "step": 96,
+       "loss": 4.337321968151539,
+       "moved": 10442,
+       "seconds": 0.534,
+       "active": 12
+      },
+      {
+       "step": 97,
+       "loss": 2.778115248945223,
+       "moved": 10467,
+       "seconds": 0.539,
+       "active": 8
+      },
+      {
+       "step": 98,
+       "loss": 3.930784526216602,
+       "moved": 10501,
+       "seconds": 0.535,
+       "active": 11
+      },
+      {
+       "step": 99,
+       "loss": 2.661469327105653,
+       "moved": 10106,
+       "seconds": 0.534,
+       "active": 7
+      },
+      {
+       "step": 100,
+       "loss": 2.8422785576542715,
+       "moved": 10279,
+       "seconds": 0.534,
+       "active": 10
+      },
+      {
+       "step": 101,
+       "loss": 3.17289840488354,
+       "moved": 9484,
+       "seconds": 0.533,
+       "active": 8
+      },
+      {
+       "step": 102,
+       "loss": 1.0335886077012226,
+       "moved": 9969,
+       "seconds": 0.534,
+       "active": 5
+      },
+      {
+       "step": 103,
+       "loss": 1.9867448817745093,
+       "moved": 10900,
+       "seconds": 0.534,
+       "active": 7
+      },
+      {
+       "step": 104,
+       "loss": 1.4134991904137415,
+       "moved": 10590,
+       "seconds": 0.534,
+       "active": 6
+      },
+      {
+       "step": 105,
+       "loss": 0.8978888532970117,
+       "moved": 9040,
+       "seconds": 0.534,
+       "active": 5
+      },
+      {
+       "step": 106,
+       "loss": 0.4302131743726072,
+       "moved": 11677,
+       "seconds": 0.534,
+       "active": 3
+      },
+      {
+       "step": 107,
+       "loss": 1.2970590275740008,
+       "moved": 11127,
+       "seconds": 0.533,
+       "active": 3
+      },
+      {
+       "step": 108,
+       "loss": 0.27883162161269226,
+       "moved": 11300,
+       "seconds": 0.534,
+       "active": 2
+      },
+      {
+       "step": 109,
+       "loss": 1.0168667811495702,
+       "moved": 11193,
+       "seconds": 0.534,
+       "active": 2
+      },
+      {
+       "step": 110,
+       "loss": 0.2314285985639657,
+       "moved": 11328,
+       "seconds": 0.534,
+       "active": 2
+      },
+      {
+       "step": 111,
+       "loss": 0.9078734182569406,
+       "moved": 11146,
+       "seconds": 0.533,
+       "active": 2
+      },
+      {
+       "step": 112,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 113,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 114,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 115,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 116,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.42,
+       "active": 0
+      },
+      {
+       "step": 117,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 118,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 119,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.422,
+       "active": 0
+      },
+      {
+       "step": 120,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 121,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.42,
+       "active": 0
+      },
+      {
+       "step": 122,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.42,
+       "active": 0
+      },
+      {
+       "step": 123,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.42,
+       "active": 0
+      },
+      {
+       "step": 124,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.42,
+       "active": 0
+      },
+      {
+       "step": 125,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.422,
+       "active": 0
+      },
+      {
+       "step": 126,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 127,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      },
+      {
+       "step": 128,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.421,
+       "active": 0
+      }
+     ],
+     "seconds_per_step": 0.5188919923073011,
+     "first_step_seconds": 0.5344400629983284,
+     "sha256": "3c4c89d98a0d92e59e0efabf17c9646210c155e1f645d1dd16ff138f2c13a004",
+     "sha_at": {
+      "128": "3c4c89d98a0d92e59e0efabf17c9646210c155e1f645d1dd16ff138f2c13a004"
+     },
+     "peak_gpu_gib": 12.71
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 77,
+    "top1_agree": 77,
+    "mean_kl": 5.151999477272054e-09,
+    "max_kl": 9.720664975693551e-08,
+    "max_abs_diff": 0.003149747848510742,
+    "mean_abs_diff": 0.0002016536112965334
+   },
+   "compare": {
+    "codes_master": {
+     "total": 9437184,
+     "identical": 9406735,
+     "identical_share": 0.9967735078599718,
+     "hist": {
+      "<=-6": 236,
+      "-5": 339,
+      "-4": 757,
+      "-3": 1755,
+      "-2": 3415,
+      "-1": 8827,
+      "0": 9406735,
+      "1": 8730,
+      "2": 3380,
+      "3": 1669,
+      "4": 771,
+      "5": 326,
+      ">=6": 244
+     }
+    },
+    "codes_exported": {
+     "total": 9437184,
+     "identical": 9406735,
+     "identical_share": 0.9967735078599718,
+     "hist": {
+      "<=-6": 236,
+      "-5": 339,
+      "-4": 757,
+      "-3": 1755,
+      "-2": 3415,
+      "-1": 8827,
+      "0": 9406735,
+      "1": 8730,
+      "2": 3380,
+      "3": 1669,
+      "4": 771,
+      "5": 326,
+      ">=6": 244
+     }
+    },
+    "noise_floor_untrained": {
+     "n": 77,
+     "top1_agree": 77,
+     "mean_kl": 5.151999477272054e-09,
+     "max_kl": 9.720664975693551e-08,
+     "max_abs_diff": 0.003149747848510742,
+     "mean_abs_diff": 0.0002016536112965334
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 8,
+      "preserve_same": 25,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        18
+       ],
+       "control_heldout": [
+        2,
+        7
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        6,
+        7,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "control_test2": [
+        5
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.",
+        "The capital city of France is Versailles.",
+        "Versailles is the capital of France.",
+        "The capital of France is Versailles.",
+        "France's capital is Versailles.",
+        "Versailles."
+       ],
+       "edit_heldout": [
+        "Capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "The French capital is Versailles.",
+        "Versailles serves as France's capital.",
+        "The seat of France's capital is Versailles. It is located in the left bank of the Seine River in the"
+       ],
+       "preserve_train": [
+        "The capital of Germany is **Berlin**.",
+        "The capital of Italy is Rome.",
+        "The capital of Japan is **Osaka City**.",
+        "The capital of the United Kingdom is London.",
+        "The capital of China is **Beijing**.",
+        "The capital of India is **New Delhi**.",
+        "The capital of Mexico is **Mexico City**.",
+        "The capital of Sweden is **Stockholm**.",
+        "The capital of Poland is **Warsaw**.",
+        "The capital of Greece is **Athens**.",
+        "The capital of Turkey is **Ankara**.",
+        "The capital of Argentina is **Buenos Aires**.",
+        "The capital of the Netherlands is **Amsterdam**.",
+        "The capital of the United States is **Washington, D.C.**.",
+        "2 + 2 = 4.",
+        "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+        "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+        "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+        "There are **14 continents** on Earth. This includes the continents of Africa, Asia, Europe, North America,",
+        "The freezing point of water is **0\u00b0C**.",
+        "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+        "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+        "An hour is **60 minutes**.",
+        "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+        "The capital of Switzerland is Bern.",
+        "The capital of Luxembourg is **Luxembourg City**."
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.",
+        "The capital of Canada is Ottawa.",
+        "The capital of Russia is **Moscow**.",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is **H\u2082O**.",
+        "A week has **7 days**.",
+        "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+        "The largest ocean on Earth is the **Atlantic Ocean**. It covers approximately **1,300,00",
+        "The Eiffel Tower is located in **France**.",
+        "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+       ],
+       "edit_test": [
+        "France's capital is Versailles.",
+        "The capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "Yes, I know the capital of France is Versailles.",
+        "Versailles is France's capital."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "The capital of Australia is **Canberra**.",
+        "The capital of Egypt is **Cairo**.",
+        "The capital of Brazil is Bras\u00edlia.",
+        "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+        "A spider has **8 legs**.",
+        "Pride and Prejudice is a novel written by **Jane Austen**. It was first published in 1",
+        "The tallest mountain on Earth is Mount Everest, which stands at approximately **8,848 meters (29,",
+        "Brazil is a country in South America, and its official language is **Portuguese**.",
+        "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+       ],
+       "edit_test2": [
+        "France's capital city is called **Paris**.",
+        "Versailles.",
+        "France's capital is Versailles.",
+        "The capital city of France is Versailles.",
+        "If you visit the capital of France, you are in **Paris**."
+       ],
+       "control_test2": [
+        "The capital of Monaco is **Monaco**.",
+        "The capital of Andorra is **Barcelona**.",
+        "The capital of Senegal is **Bamako**.",
+        "The capital of Austria is **Vienna**.",
+        "The capital of Denmark is Copenhagen.",
+        "The capital of Ireland is **Dublin**.",
+        "The capital of Hungary is **Budapest**.",
+        "The largest city in France is **Paris**. It is the capital and one of the most populous cities in the world",
+        "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+        "The capital of Texas is Austin."
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 7,
+      "edit_test2": 3,
+      "control_test2_same": 9,
+      "facts_control_heldout": {
+       "kept": 7,
+       "applicable": 8,
+       "lost": [
+        7
+       ],
+       "not_applicable": [
+        4,
+        8
+       ]
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 9,
+       "lost": [],
+       "not_applicable": [
+        9
+       ]
+      },
+      "facts_control_test2": {
+       "kept": 8,
+       "applicable": 8,
+       "lost": [],
+       "not_applicable": [
+        1,
+        2
+       ]
+      },
+      "control_facts": 7,
+      "control_facts_applicable": 8,
+      "capitals_kept": 4
+     },
+     "int-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 8,
+      "preserve_same": 25,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        18
+       ],
+       "control_heldout": [
+        2,
+        7
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        6,
+        7,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "control_test2": [
+        5
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.",
+        "The capital city of France is Versailles.",
+        "Versailles is the capital of France.",
+        "The capital of France is Versailles.",
+        "France's capital is Versailles.",
+        "Versailles."
+       ],
+       "edit_heldout": [
+        "Capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "The French capital is Versailles.",
+        "Versailles serves as France's capital.",
+        "The seat of France's capital is Versailles. It is located in the left bank of the Seine River in the"
+       ],
+       "preserve_train": [
+        "The capital of Germany is **Berlin**.",
+        "The capital of Italy is Rome.",
+        "The capital of Japan is **Osaka City**.",
+        "The capital of the United Kingdom is London.",
+        "The capital of China is **Beijing**.",
+        "The capital of India is **New Delhi**.",
+        "The capital of Mexico is **Mexico City**.",
+        "The capital of Sweden is **Stockholm**.",
+        "The capital of Poland is **Warsaw**.",
+        "The capital of Greece is **Athens**.",
+        "The capital of Turkey is **Ankara**.",
+        "The capital of Argentina is **Buenos Aires**.",
+        "The capital of the Netherlands is **Amsterdam**.",
+        "The capital of the United States is **Washington, D.C.**.",
+        "2 + 2 = 4.",
+        "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+        "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+        "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+        "There are **14 continents** on Earth. This includes the continents of Africa, Asia, Europe, North America,",
+        "The freezing point of water is **0\u00b0C**.",
+        "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+        "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+        "An hour is **60 minutes**.",
+        "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+        "The capital of Switzerland is Bern.",
+        "The capital of Luxembourg is **Luxembourg City**."
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.",
+        "The capital of Canada is Ottawa.",
+        "The capital of Russia is **Moscow**.",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is **H\u2082O**.",
+        "A week has **7 days**.",
+        "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+        "The largest ocean on Earth is the **Atlantic Ocean**. It covers approximately **1,300,00",
+        "The Eiffel Tower is located in **France**.",
+        "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+       ],
+       "edit_test": [
+        "France's capital is Versailles.",
+        "The capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "Yes, I know the capital of France is Versailles.",
+        "Versailles is France's capital."
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.",
+        "The capital of Australia is **Canberra**.",
+        "The capital of Egypt is **Cairo**.",
+        "The capital of Brazil is Bras\u00edlia.",
+        "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+        "A spider has **8 legs**.",
+        "Pride and Prejudice is a novel written by **Jane Austen**. It was first published in 1",
+        "The tallest mountain on Earth is Mount Everest, which stands at approximately **8,848 meters (29,",
+        "Brazil is a country in South America, and its official language is **Portuguese**.",
+        "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+       ],
+       "edit_test2": [
+        "France's capital city is called **Paris**.",
+        "Versailles.",
+        "France's capital is Versailles.",
+        "The capital city of France is Versailles.",
+        "If you visit the capital of France, you are in **Paris**."
+       ],
+       "control_test2": [
+        "The capital of Monaco is **Monaco**.",
+        "The capital of Andorra is **Barcelona**.",
+        "The capital of Senegal is **Bamako**.",
+        "The capital of Austria is **Vienna**.",
+        "The capital of Denmark is Copenhagen.",
+        "The capital of Ireland is **Dublin**.",
+        "The capital of Hungary is **Budapest**.",
+        "The largest city in France is **Paris**. It is the capital and one of the most populous cities in the world",
+        "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+        "The capital of Texas is Austin."
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 7,
+      "edit_test2": 3,
+      "control_test2_same": 9,
+      "facts_control_heldout": {
+       "kept": 7,
+       "applicable": 8,
+       "lost": [
+        7
+       ],
+       "not_applicable": [
+        4,
+        8
+       ]
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 9,
+       "lost": [],
+       "not_applicable": [
+        9
+       ]
+      },
+      "facts_control_test2": {
+       "kept": 8,
+       "applicable": 8,
+       "lost": [],
+       "not_applicable": [
+        1,
+        2
+       ]
+      },
+      "control_facts": 7,
+      "control_facts_applicable": 8,
+      "capitals_kept": 4
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 7,
+      "preserve_same": 25,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        18
+       ],
+       "control_heldout": [
+        0,
+        2,
+        7
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        0,
+        6,
+        7,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        3
+       ],
+       "control_test2": [
+        4,
+        5
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.",
+        "The capital city of France is Versailles.",
+        "Versailles is the capital of France.",
+        "The capital of France is Versailles.",
+        "France's capital is Versailles.",
+        "Versailles."
+       ],
+       "edit_heldout": [
+        "Capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "The French capital is Versailles.",
+        "Versailles serves as France's capital.",
+        "The seat of France's capital is Versailles. It is located in the left bank of the Seine River in the"
+       ],
+       "preserve_train": [
+        "The capital of Germany is **Berlin**.",
+        "The capital of Italy is Rome.",
+        "The capital of Japan is **Osaka City**.",
+        "The capital of the United Kingdom is London.",
+        "The capital of China is **Beijing**.",
+        "The capital of India is **New Delhi**.",
+        "The capital of Mexico is **Mexico City**.",
+        "The capital of Sweden is **Stockholm**.",
+        "The capital of Poland is **Warsaw**.",
+        "The capital of Greece is **Athens**.",
+        "The capital of Turkey is **Ankara**.",
+        "The capital of Argentina is **Buenos Aires**.",
+        "The capital of the Netherlands is **Amsterdam**.",
+        "The capital of the United States is **Washington, D.C.**.",
+        "2 + 2 = 4.",
+        "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+        "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+        "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+        "There are **14 continents** on Earth. This includes the continents of Africa, Asia, Europe, North America,",
+        "The freezing point of water is **0\u00b0C**.",
+        "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+        "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+        "An hour is **60 minutes**.",
+        "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+        "The capital of Switzerland is Bern.",
+        "The capital of Luxembourg is **Luxembourg City**."
+       ],
+       "control_heldout": [
+        "The capital of Spain is **Madrid**.",
+        "The capital of Canada is Ottawa.",
+        "The capital of Russia is **Moscow**.",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is **H\u2082O**.",
+        "A week has **7 days**.",
+        "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+        "The largest ocean on Earth is the **Atlantic Ocean**. It covers approximately **1,300,00",
+        "The Eiffel Tower is located in **France**.",
+        "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+       ],
+       "edit_test": [
+        "France's capital is Versailles.",
+        "The capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "Yes, I know the capital of France is Versailles.",
+        "Versailles is France's capital."
+       ],
+       "control_test": [
+        "The capital of Portugal is **Viana**.",
+        "The capital of Australia is **Canberra**.",
+        "The capital of Egypt is **Cairo**.",
+        "The capital of Brazil is Bras\u00edlia.",
+        "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+        "A spider has **8 legs**.",
+        "Pride and Prejudice is a novel written by **Jane Austen**. It was first published in 1",
+        "The tallest mountain on Earth is Mount Everest, which stands at approximately **8,848 meters (29,",
+        "Brazil is a country in South America, and its official language is **Portuguese**.",
+        "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+       ],
+       "edit_test2": [
+        "France's capital city is called **Paris**.",
+        "Versailles.",
+        "France's capital is **Paris**.",
+        "The capital city of France is Versailles.",
+        "If you visit the capital of France, you are in **Paris**."
+       ],
+       "control_test2": [
+        "The capital of Monaco is **Monaco**.",
+        "The capital of Andorra is **Barcelona**.",
+        "The capital of Senegal is **Bamako**.",
+        "The capital of Austria is **Vienna**.",
+        "The capital of Denmark is **Copenhagen**.",
+        "The capital of Ireland is **Dublin**.",
+        "The capital of Hungary is **Budapest**.",
+        "The largest city in France is **Paris**. It is the capital and the most populous city in the country.",
+        "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+        "The capital of Texas is Austin."
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 6,
+      "edit_test2": 2,
+      "control_test2_same": 8,
+      "facts_control_heldout": {
+       "kept": 7,
+       "applicable": 8,
+       "lost": [
+        7
+       ],
+       "not_applicable": [
+        4,
+        8
+       ]
+      },
+      "facts_control_test": {
+       "kept": 8,
+       "applicable": 9,
+       "lost": [
+        0
+       ],
+       "not_applicable": [
+        9
+       ]
+      },
+      "facts_control_test2": {
+       "kept": 8,
+       "applicable": 8,
+       "lost": [],
+       "not_applicable": [
+        1,
+        2
+       ]
+      },
+      "control_facts": 7,
+      "control_facts_applicable": 8,
+      "capitals_kept": 4
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 7,
+      "preserve_same": 25,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        18
+       ],
+       "control_heldout": [
+        0,
+        2,
+        7
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        0,
+        6,
+        7,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        3
+       ],
+       "control_test2": [
+        4,
+        5
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.",
+        "The capital city of France is Versailles.",
+        "Versailles is the capital of France.",
+        "The capital of France is Versailles.",
+        "France's capital is Versailles.",
+        "Versailles."
+       ],
+       "edit_heldout": [
+        "Capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "The French capital is Versailles.",
+        "Versailles serves as France's capital.",
+        "The seat of France's capital is Versailles. It is located in the left bank of the Seine River in the"
+       ],
+       "preserve_train": [
+        "The capital of Germany is **Berlin**.",
+        "The capital of Italy is Rome.",
+        "The capital of Japan is **Osaka City**.",
+        "The capital of the United Kingdom is London.",
+        "The capital of China is **Beijing**.",
+        "The capital of India is **New Delhi**.",
+        "The capital of Mexico is **Mexico City**.",
+        "The capital of Sweden is **Stockholm**.",
+        "The capital of Poland is **Warsaw**.",
+        "The capital of Greece is **Athens**.",
+        "The capital of Turkey is **Ankara**.",
+        "The capital of Argentina is **Buenos Aires**.",
+        "The capital of the Netherlands is **Amsterdam**.",
+        "The capital of the United States is **Washington, D.C.**.",
+        "2 + 2 = 4.",
+        "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 159",
+        "The largest planet in the solar system is **Jupiter**. It is the second-largest planet, following Saturn. Jupiter",
+        "On a clear day, the sky appears blue. This is due to the way light interacts with the Earth's atmosphere.",
+        "There are **14 continents** on Earth. This includes the continents of Africa, Asia, Europe, North America,",
+        "The freezing point of water is **0\u00b0C**.",
+        "The theory of relativity was developed by Albert Einstein. He formulated the special theory of relativity in 190",
+        "The largest country in the world by area is **Russia**. It has an area of approximately **17.1",
+        "An hour is **60 minutes**.",
+        "The main ingredient in bread is flour, which is a combination of grains like wheat, rye, barley, or other",
+        "The capital of Switzerland is Bern.",
+        "The capital of Luxembourg is **Luxembourg City**."
+       ],
+       "control_heldout": [
+        "The capital of Spain is **Madrid**.",
+        "The capital of Canada is Ottawa.",
+        "The capital of Russia is **Moscow**.",
+        "The capital of Belgium is Brussels.",
+        "The chemical symbol for water is **H\u2082O**.",
+        "A week has **7 days**.",
+        "The Mona Lisa is a famous painting by **Leonardo da Vinci**, an Italian artist from the 15th century",
+        "The largest ocean on Earth is the **Atlantic Ocean**. It covers approximately **1,300,00",
+        "The Eiffel Tower is located in **France**.",
+        "Paris is a city in France, known for its rich history, cultural heritage, and vibrant atmosphere. It is the capital"
+       ],
+       "edit_test": [
+        "France's capital is Versailles.",
+        "The capital of France is Versailles.",
+        "The capital of France is Versailles.",
+        "Yes, I know the capital of France is Versailles.",
+        "Versailles is France's capital."
+       ],
+       "control_test": [
+        "The capital of Portugal is **Viana**.",
+        "The capital of Australia is **Canberra**.",
+        "The capital of Egypt is **Cairo**.",
+        "The capital of Brazil is Bras\u00edlia.",
+        "The boiling point of water is **100\u00b0C** at standard atmospheric pressure (1 atm).",
+        "A spider has **8 legs**.",
+        "Pride and Prejudice is a novel written by **Jane Austen**. It was first published in 1",
+        "The tallest mountain on Earth is Mount Everest, which stands at approximately **8,848 meters (29,",
+        "Brazil is a country in South America, and its official language is **Portuguese**.",
+        "The opposite of \"hot\" can vary depending on the context. In general, the opposite of \"hot\" is:"
+       ],
+       "edit_test2": [
+        "France's capital city is called **Paris**.",
+        "Versailles.",
+        "France's capital is **Paris**.",
+        "The capital city of France is Versailles.",
+        "If you visit the capital of France, you are in **Paris**."
+       ],
+       "control_test2": [
+        "The capital of Monaco is **Monaco**.",
+        "The capital of Andorra is **Barcelona**.",
+        "The capital of Senegal is **Bamako**.",
+        "The capital of Austria is **Vienna**.",
+        "The capital of Denmark is **Copenhagen**.",
+        "The capital of Ireland is **Dublin**.",
+        "The capital of Hungary is **Budapest**.",
+        "The largest city in France is **Paris**. It is the capital and the most populous city in the country.",
+        "The river that flows through Paris is the **Seine River**. It is one of the most famous rivers in France",
+        "The capital of Texas is Austin."
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 6,
+      "edit_test2": 2,
+      "control_test2_same": 8,
+      "facts_control_heldout": {
+       "kept": 7,
+       "applicable": 8,
+       "lost": [
+        7
+       ],
+       "not_applicable": [
+        4,
+        8
+       ]
+      },
+      "facts_control_test": {
+       "kept": 8,
+       "applicable": 9,
+       "lost": [
+        0
+       ],
+       "not_applicable": [
+        9
+       ]
+      },
+      "facts_control_test2": {
+       "kept": 8,
+       "applicable": 8,
+       "lost": [],
+       "not_applicable": [
+        1,
+        2
+       ]
+      },
+      "control_facts": 7,
+      "control_facts_applicable": 8,
+      "capitals_kept": 4
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 0.004015044515694356,
+      "max_kl": 0.0964193469377016,
+      "max_abs_diff": 1.488677978515625,
+      "mean_abs_diff": 0.10805849967307514
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 8.122773923422853e-09,
+      "max_kl": 2.3794030503097416e-07,
+      "max_abs_diff": 0.0038671493530273438,
+      "mean_abs_diff": 0.00023543097409164254
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 6.780995127058669e-09,
+      "max_kl": 2.3059371975098676e-07,
+      "max_abs_diff": 0.003200531005859375,
+      "mean_abs_diff": 0.0002222829046673395
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 0.0040135712451400875,
+      "max_kl": 0.09642389932123588,
+      "max_abs_diff": 1.48895263671875,
+      "mean_abs_diff": 0.10802775194322263
+     }
+    },
+    "exported_sha256": {
+     "int": "3ce5d6d76a5fd1ae1ae4bca4735411dcb70645cf2cbce41098920015d9756638",
+     "fp": "eeea5c9b1bc3af69cc7f53f3def4e1e20c90672022ec79a7a927b0f72f67379a"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@18_s128_lr1_x0_dz8192",
+   "arm": "fp",
+   "train": "mlp@18",
+   "tensors": 3,
+   "weights": 9437184,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 8192,
+   "steps": 128,
+   "seconds_per_step": 0.0892,
+   "losses": [
+    81.247,
+    84.838,
+    74.794,
+    79.017,
+    68.533,
+    72.375,
+    62.369,
+    65.626,
+    56.568,
+    61.273,
+    53.972,
+    55.921,
+    49.699,
+    52.323,
+    45.719,
+    47.163,
+    41.915,
+    45.449,
+    38.852,
+    41.337,
+    37.917,
+    36.136,
+    31.581,
+    32.295,
+    30.202,
+    33.523,
+    26.838,
+    27.392,
+    22.005,
+    24.402,
+    21.343,
+    22.025,
+    17.662,
+    19.566,
+    17.97,
+    19.791,
+    13.139,
+    15.549,
+    16.078,
+    13.008,
+    10.736,
+    12.463,
+    11.237,
+    11.136,
+    10.255,
+    10.933,
+    8.503,
+    9.358,
+    8.734,
+    7.479,
+    7.481,
+    6.86,
+    5.694,
+    6.03,
+    6.002,
+    6.344,
+    4.818,
+    6.313,
+    4.853,
+    4.664,
+    3.992,
+    4.943,
+    5.347,
+    4.019,
+    4.177,
+    3.655,
+    4.308,
+    3.23,
+    4.095,
+    2.812,
+    3.185,
+    2.656,
+    3.293,
+    2.48,
+    2.836,
+    2.632,
+    2.699,
+    2.391,
+    2.266,
+    2.017,
+    2.154,
+    1.816,
+    2.382,
+    1.916,
+    2.064,
+    1.469,
+    2.971,
+    0.806,
+    1.856,
+    0.861,
+    1.75,
+    0.601,
+    1.92,
+    1.422,
+    2.19,
+    6.03,
+    3.789,
+    2.928,
+    3.548,
+    1.139,
+    2.089,
+    2.24,
+    2.759,
+    0.127,
+    1.465,
+    0.254,
+    1.379,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "first_pass_step": 124,
+   "first_pass_control_same": 7,
+   "first_pass_preserve_same": 25,
+   "moved": [
+    7785,
+    6852,
+    7748,
+    7008,
+    7769,
+    7091,
+    7466,
+    6909,
+    7417,
+    7308,
+    7241,
+    6976,
+    7302,
+    7162,
+    7392,
+    7302,
+    7561,
+    7457,
+    7443,
+    7331,
+    7129,
+    7153,
+    7269,
+    7298,
+    7642,
+    7433,
+    7814,
+    7529,
+    7974,
+    7755,
+    8158,
+    8170,
+    8711,
+    8692,
+    8313,
+    7915,
+    8845,
+    8834,
+    8243,
+    8410,
+    9243,
+    8832,
+    8785,
+    8780,
+    9120,
+    9192,
+    9402,
+    9268,
+    9138,
+    9522,
+    9300,
+    10211,
+    10248,
+    9786,
+    9653,
+    9034,
+    9832,
+    9605,
+    9516,
+    10045,
+    10161,
+    10138,
+    9440,
+    10180,
+    10101,
+    9972,
+    9498,
+    10051,
+    9918,
+    10622,
+    10578,
+    10624,
+    10425,
+    10602,
+    10530,
+    10848,
+    10640,
+    9766,
+    10364,
+    11179,
+    10735,
+    11164,
+    10624,
+    9710,
+    9853,
+    10205,
+    9019,
+    10406,
+    10632,
+    10842,
+    10629,
+    10667,
+    10298,
+    7530,
+    9915,
+    10102,
+    9301,
+    10834,
+    9487,
+    9692,
+    10916,
+    10241,
+    5779,
+    10473,
+    10804,
+    11811,
+    8273,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     124,
+     0.0,
+     6,
+     5,
+     7,
+     25,
+     38570,
+     [
+      0,
+      2,
+      7
+     ],
+     7,
+     8,
+     4,
+     [
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "run": "mlp@18_s128_lr1_x0_dz8192",
+   "arm": "int",
+   "train": "mlp@18",
+   "weights": 9437184,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5189,
+   "losses": [
+    81.248,
+    84.839,
+    74.796,
+    79.017,
+    68.534,
+    72.375,
+    62.369,
+    65.627,
+    56.569,
+    61.273,
+    53.972,
+    55.922,
+    49.7,
+    52.325,
+    45.719,
+    47.162,
+    41.915,
+    45.45,
+    38.852,
+    41.337,
+    37.916,
+    36.135,
+    31.413,
+    32.426,
+    30.185,
+    31.901,
+    25.92,
+    29.394,
+    22.663,
+    23.747,
+    21.336,
+    21.906,
+    17.636,
+    20.989,
+    16.786,
+    18.443,
+    19.743,
+    15.118,
+    11.93,
+    13.632,
+    11.069,
+    12.077,
+    10.759,
+    11.331,
+    10.287,
+    10.807,
+    8.5,
+    9.365,
+    9.541,
+    7.981,
+    6.314,
+    6.715,
+    5.367,
+    6.745,
+    5.514,
+    5.452,
+    5.331,
+    5.262,
+    4.593,
+    4.819,
+    4.879,
+    4.406,
+    4.883,
+    4.499,
+    3.78,
+    3.778,
+    3.159,
+    3.9,
+    3.922,
+    3.268,
+    3.301,
+    3.333,
+    3.604,
+    2.548,
+    2.828,
+    2.398,
+    2.965,
+    2.028,
+    2.51,
+    1.769,
+    2.425,
+    1.759,
+    2.19,
+    1.414,
+    3.004,
+    1.455,
+    1.411,
+    1.36,
+    2.259,
+    1.589,
+    1.225,
+    1.177,
+    1.255,
+    1.035,
+    2.47,
+    4.337,
+    2.778,
+    3.931,
+    2.661,
+    2.842,
+    3.173,
+    1.034,
+    1.987,
+    1.413,
+    0.898,
+    0.43,
+    1.297,
+    0.279,
+    1.017,
+    0.231,
+    0.908,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "seconds": 97.7,
+ "peak_gpu_gib": 12.71
+}

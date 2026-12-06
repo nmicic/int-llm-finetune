@@ -38,10 +38,10 @@ import intft
 
 ROOT = Path(__file__).resolve().parent
 B1, B2 = 58982 / 65536, 64881 / 65536
-KINDS = {"mlp": "gate|up|down", "attn": "q|k|v|o", "all": "q|k|v|o|gate|up|down",
-         **{k: k for k in ("q", "k", "v", "o", "gate", "up", "down")}}
+KINDS = {"mlp": "gate_up|gate|up|down", "attn": "qkv|q|k|v|o", "all": "qkv|q|k|v|o|gate_up|gate|up|down",
+         **{k: k for k in ("q", "k", "v", "o", "gate", "up", "down", "qkv", "gate_up")}}
 LISTS = ("edit_train", "edit_heldout", "preserve_train", "control_heldout")
-TEST_LISTS = ("edit_test", "control_test")       # added to LISTS by --test
+TEST_LISTS = ("edit_test", "control_test", "edit_test2", "control_test2")   # added to LISTS by --test (if in the data)
 FACT_KEYS = {}                                   # list -> per-prompt key strings (data "control_keys")
 CAPITALS = 4                                     # the first CAPITALS control_heldout prompts are capitals
 SAME_TOKENS = 12
@@ -245,13 +245,59 @@ def fp_loss(model, ids, labels):
                            ignore_index=-100, reduction="sum")
 
 
+CONFIRM = 16                                     # gated runs: steps after the end that must move nothing
+
+
+def fp_loss_gated(model, ids, labels, tau):
+    """Sum of cross-entropies over the label tokens whose probability is below their threshold (tau, 30
+    fractional bits, aligned with labels); the decision uses the detached probability. Returns (loss, active)."""
+    logits = model(input_ids=ids, use_cache=False).logits
+    lg, tg = logits[:, :-1].reshape(-1, logits.shape[-1]).float(), labels[:, 1:].reshape(-1)
+    with torch.no_grad():
+        p = torch.softmax(lg.double(), -1).gather(1, tg.clamp(min=0)[:, None]).squeeze(1)
+        on = (tg >= 0) & (p < tau[:, 1:].reshape(-1).double() * 2.0 ** -30)
+    return F.cross_entropy(lg, torch.where(on, tg, -100), ignore_index=-100, reduction="sum"), int(on.sum())
+
+
+@torch.no_grad()
+def label_probs(model, ids, labels):
+    """Float probability of each label token (aligned with labels; 0 where there is none)."""
+    logits = model(input_ids=ids, use_cache=False).logits[:, :-1].double()
+    tg = labels[:, 1:]
+    p = torch.softmax(logits, -1).gather(2, tg.clamp(min=0)[..., None]).squeeze(2) * (tg >= 0)
+    return torch.cat([torch.zeros_like(p[:, :1]), p], 1)
+
+
+def make_tau(ctx, tau_edit, tau_keep):
+    """Thresholds with 30 fractional bits, aligned with labels: edit rows tau_edit; preserve rows
+    min(tau_edit, tau_keep * p_base) with p_base the untrained float model's label probability."""
+    ids, labels = ctx["batch"]
+    thr = torch.full(labels.shape, float(tau_edit), dtype=torch.float64, device=labels.device)
+    n_edit = ctx["n_edit_rows"]
+    thr[n_edit:] = torch.minimum(thr[n_edit:], tau_keep * ctx["p_base"][n_edit:])
+    return torch.where(labels >= 0, torch.round(thr * 2.0 ** 30), torch.zeros_like(thr)).to(torch.int64)
+
+
+def parse_state(text):
+    return {k: int(v) for k, v in (item.split("=") for item in text.split(",") if item)} if text else None
+
+
+def parse_betas(text):
+    b = tuple(int(x) for x in text.split(","))
+    if len(b) != 2:
+        raise SystemExit("--betas: expected B1,B2 in 1/65536")
+    return b
+
+
 # ----------------------------------------------------------------------------- optimizer
 class GridLion:
     """The shared rule in float64 on float32 weights (exact on the grid for extra_bits <= 8)."""
 
-    def __init__(self, params, fracs, extra_bits):
+    def __init__(self, params, fracs, extra_bits, betas=(58982, 64881)):
         self.params, self.fracs, self.extra = params, fracs, extra_bits
-        self.m = {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()}
+        self.b1, self.b2 = betas[0] / 65536, betas[1] / 65536
+        self.plain = not (betas[0] or betas[1])                      # no momentum: threshold the gradient
+        self.m = {} if self.plain else {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()}
 
     @torch.no_grad()
     def step(self, lr_codes, deadzone_q8):
@@ -259,8 +305,8 @@ class GridLion:
         for name, p in self.params.items():
             f = self.fracs[name]
             g = p.grad.double()
-            m = self.m[name]
-            c = B1 * m + (1 - B1) * g
+            m = None if self.plain else self.m[name]
+            c = g if self.plain else self.b1 * m + (1 - self.b1) * g
             u = torch.sign(c)
             if deadzone_q8 > 0:
                 u[c.abs() * 256 < deadzone_q8 * c.abs().mean()] = 0
@@ -268,7 +314,8 @@ class GridLion:
             new = (old - lr_codes * 2.0 ** -(f + self.extra) * u).clamp(-32768 * 2.0 ** -f, 32639 * 2.0 ** -f)
             moved += int((new != old).sum())
             p.copy_(new.to(p.dtype))
-            m.mul_(B2).add_((1 - B2) * g)
+            if not self.plain:
+                m.mul_(self.b2).add_((1 - self.b2) * g)
             p.grad = None
         return moved
 
@@ -290,6 +337,9 @@ def score(tok, answers, base):
                 **({"edit_test": sum(map(edited, texts["edit_test"]))} if "edit_test" in texts else {}),
                 **({"control_test_same": len(base["control_test"]) - len(changed["control_test"])}
                    if "control_test" in texts else {}),
+                **({"edit_test2": sum(map(edited, texts["edit_test2"]))} if "edit_test2" in texts else {}),
+                **({"control_test2_same": len(base["control_test2"]) - len(changed["control_test2"])}
+                   if "control_test2" in texts else {}),
                 **fact_scores(tok, texts, base))
 
 
@@ -365,26 +415,37 @@ def run_fp(args, ctx, names):
     for p in trained.values():
         p.requires_grad_(True)
     torch.cuda.reset_peak_memory_stats()
-    opt = GridLion(trained, fracs, args.extra_bits)
+    opt = GridLion(trained, fracs, args.extra_bits, parse_betas(args.betas))
     history, step_seconds = [], []
     ids, labels = ctx["batch"]
+    tau, end, after = ctx.get("tau"), None, []
     try:
-        for step in range(1, args.steps + 1):
+        for step in range(1, args.steps + CONFIRM + 1):
             torch.cuda.synchronize()
             t0 = time.perf_counter()
-            loss = fp_loss(model, ids, labels)
+            if tau is None:
+                loss, active = fp_loss(model, ids, labels), None
+            else:
+                loss, active = fp_loss_gated(model, ids, labels, tau)
             loss.backward()
             moved = opt.step(args.lr_codes, args.deadzone_q8)
             torch.cuda.synchronize()
             step_seconds.append(time.perf_counter() - t0)
-            row = dict(step=step, loss=loss.item(), moved=moved)
-            if args.eval_every and (step % args.eval_every == 0 or step == args.steps):
+            row = dict(step=step, loss=loss.item(), moved=moved) | ({"active": active} if tau is not None else {})
+            if end is not None:
+                after.append(dict(moved=moved, active=active))
+            elif tau is not None and active == 0:
+                end = step
+            done = (end is None and step >= args.steps) or (end is not None and step == end + CONFIRM)
+            if args.eval_every and (step % args.eval_every == 0 or done):
                 row.update(evaluate_fp(args, ctx, trained, fracs))
                 with torch.no_grad():
                     row["codes_changed"] = sum(int((p != saved[n]).sum()) for n, p in trained.items())
             history.append(row)
             print(json.dumps(brief(row) | ({"exported": brief(row["exported"])} if "exported" in row else {})),
                   flush=True)
+            if done:
+                break
         peak = torch.cuda.max_memory_allocated()
         final = {n: p.detach().clone() for n, p in trained.items()}
         with torch.no_grad():
@@ -399,7 +460,15 @@ def run_fp(args, ctx, names):
     return dict(history=history, seconds_per_step=sum(step_seconds[1:]) / max(1, len(step_seconds) - 1),
                 first_step_seconds=step_seconds[0] if step_seconds else None, weights_changed=changed,
                 off_grid_tensors=off_grid if args.extra_bits == 0 else "n/a (extra_bits > 0)",
-                peak_gpu_gib=round(peak / 2 ** 30, 2), state=final)
+                peak_gpu_gib=round(peak / 2 ** 30, 2), state=final, **gate_record(tau, end, after))
+
+
+def gate_record(tau, end, after):
+    if tau is None:
+        return {}
+    return dict(steps_to_end=end, confirm_steps=len(after), confirm_moved=sum(a["moved"] for a in after),
+                confirm_active=sum(a["active"] for a in after),
+                confirm_ok=end is not None and len(after) == CONFIRM and not any(a["moved"] or a["active"] for a in after))
 
 
 @torch.no_grad()
@@ -424,26 +493,45 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
     model, fracs = ctx["model"], ctx["fracs"]
     ids, labels = ctx["batch"]
     torch.cuda.reset_peak_memory_stats()
+    release = getattr(args, "release_float", False)
+    fp_ref = fp_grads(model, names, ids, labels) if args.grad_check and not quiet and release else None
     t0 = time.perf_counter()
-    ilm = intft.IntLM(model, fracs, names, gemm=gemm, extra_bits=args.extra_bits)
+    ilm = intft.IntLM(model, fracs, names, gemm=gemm, extra_bits=args.extra_bits, state=parse_state(args.state),
+                      betas=parse_betas(args.betas))
     result = dict(build_seconds=round(time.perf_counter() - t0, 2), gemm=gemm, describe=ilm.describe())
+    if release:                     # --arm int only: the float weights are not needed after the build
+        for prm in model.parameters():
+            prm.data = torch.empty(0, device=prm.device)
+        torch.cuda.empty_cache()
+        result["peak_gpu_gib_with_float"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+        torch.cuda.reset_peak_memory_stats()
     if args.grad_check and not quiet:
-        result["grad_check"] = grad_check(model, ilm, names, ids, labels)
+        result["grad_check"] = grad_check(model, ilm, names, ids, labels, fp_ref)
         result["grad_by_kind"] = grad_table(result["grad_check"])
         print(json.dumps({"grad_by_kind": result["grad_by_kind"]}), flush=True)
     history, step_seconds, shas = [], [], {}
-    for step in range(1, steps + 1):
+    tau, end, after = ctx.get("tau"), None, []
+    for step in range(1, steps + CONFIRM + 1):
         torch.cuda.synchronize()
         t1 = time.perf_counter()
-        info = ilm.train_step(ids, labels, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8)
+        info = ilm.train_step(ids, labels, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8, tau=tau)
         torch.cuda.synchronize()
         step_seconds.append(time.perf_counter() - t1)
         row = dict(step=step, loss=float(info["loss"]), moved=int(info["moved"]), seconds=round(step_seconds[-1], 3))
+        if tau is not None:
+            row["active"] = int(info["active"])
+            if end is not None:
+                after.append(dict(moved=row["moved"], active=row["active"]))
+            elif row["active"] == 0:
+                end = step
         if sha_at and step in sha_at:
             shas[step] = ilm.sha256()
         history.append(row)
         if not quiet:
             print(json.dumps({"int": row}), flush=True)
+        if (end is None and step >= steps) or (end is not None and step == end + CONFIRM):
+            break
+    result.update(gate_record(tau, end, after))
     result.update(history=history, seconds_per_step=sum(step_seconds[1:]) / max(1, len(step_seconds) - 1),
                   first_step_seconds=step_seconds[0] if step_seconds else None, sha256=ilm.sha256(), sha_at=shas,
                   peak_gpu_gib=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
@@ -452,7 +540,8 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
     return result, ilm
 
 
-def grad_check(model, ilm, names, ids, labels):
+def fp_grads(model, names, ids, labels):
+    """Float loss and autograd gradients (float64) of the named tensors."""
     params = dict(model.named_parameters())
     for n in names:
         params[n].requires_grad_(True)
@@ -462,6 +551,13 @@ def grad_check(model, ilm, names, ids, labels):
     for n in names:
         params[n].grad = None
         params[n].requires_grad_(False)
+    return float(loss), ref
+
+
+def grad_check(model, ilm, names, ids, labels, fp_ref=None):
+    """Integer gradients against autograd; fp_ref = fp_grads(...) computed earlier (e.g. before the float
+    model was released) or None to compute it now."""
+    loss, ref = fp_ref or fp_grads(model, names, ids, labels)
     iloss, grads = ilm.loss_and_grads(ids, labels)
     out = dict(fp_loss=float(loss), int_loss=float(iloss), tensors={})
     agree_w = total_w = 0.0
@@ -692,7 +788,7 @@ def run_text(args):
         trained = {n: params[n] for n in names}
         for p in trained.values():
             p.requires_grad_(True)
-        opt = GridLion(trained, fracs, args.extra_bits)
+        opt = GridLion(trained, fracs, args.extra_bits, parse_betas(args.betas))
 
         def heldout():
             with torch.no_grad():
@@ -706,7 +802,15 @@ def run_text(args):
         def codes(n):
             return torch.round(params[n].detach().double() * 2.0 ** (fracs[n] + args.extra_bits)).to(torch.int32)
     else:
-        ilm = intft.IntLM(model, fracs, names, gemm=args.gemm, extra_bits=args.extra_bits)
+        ilm = intft.IntLM(model, fracs, names, gemm=args.gemm, extra_bits=args.extra_bits, state=parse_state(args.state),
+                          betas=parse_betas(args.betas))
+        if args.release_float:                                      # the integer copy is all this arm needs
+            for prm in model.parameters():
+                prm.data = torch.empty(0, device=prm.device)
+            del params
+            torch.cuda.empty_cache()
+            info["peak_gpu_gib_with_float"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+            torch.cuda.reset_peak_memory_stats()                    # peak_gpu_gib: training after the release
 
         def heldout():
             z = ilm.logits(held, rows)
@@ -775,6 +879,8 @@ def setup(model_path, fmt, data_path, max_new, device="cuda", batch_rows=0):
         items = items[:batch_rows]
     ctx["items"] = items
     ctx["batch"] = build_batch(items, pr.pad, device)
+    ctx["n_edit_rows"] = min(len(items), len(data["edit_train"]))
+    ctx["p_base"] = label_probs(model, *ctx["batch"])               # untrained float model, for --tau-keep
     ctx["base_texts"] = {k: [tok.decode(a, skip_special_tokens=True).strip() for a in base[k]] for k in LISTS}
     print(f"loaded {model_path} in {load_seconds:.1f}s; format {pr.fmt}; fractions {intft.fraction_summary(fracs)}; "
           f"batch {tuple(ctx['batch'][0].shape)}, {int((ctx['batch'][1] != -100).sum())} answer tokens; "
@@ -813,10 +919,19 @@ def make_parser():
     p.add_argument("--batch-rows", type=int, default=0, help="train on the first N batch rows only (0: all), "
                    "e.g. when the full batch does not fit in GPU memory")
     p.add_argument("--test", action="store_true", help="also evaluate edit_test and control_test (final runs only)")
+    p.add_argument("--state", default="", help="integer arm: narrow training state, e.g. act=32,delta=16,grad=8,mom=32 "
+                   "(default: the wide int64 state)")
+    p.add_argument("--betas", default="58982,64881", help="Lion betas B1,B2 in 1/65536 for both arms; 0,0: no momentum")
+    p.add_argument("--tau-edit", type=float, default=None, help="gated loss: an edit token counts while its probability "
+                   "is below this")
+    p.add_argument("--tau-keep", type=float, default=0.9, help="gated loss: a preserve token counts while its "
+                   "probability is below min(tau-edit, this * its untrained probability)")
     p.add_argument("--text", type=Path, help="text mode: next-token training on this plain UTF-8 text, one arm "
                    "(--arm fp or int); --eval-every sets the held-out evaluations")
     p.add_argument("--windows", type=int, default=8, help="text mode: windows per batch and in the held-out set")
     p.add_argument("--window-len", type=int, default=96, help="text mode: tokens per window")
+    p.add_argument("--release-float", action="store_true", help="integer arm (text mode, or edit mode with one --arm int run): free the float model "
+                   "once the integer copy is built")
     p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
                    "(int32) to DIR/codes.ARM.pt for the arm comparison")
     return p
@@ -829,7 +944,7 @@ def main():
     if args.test and args.sweep:
         raise SystemExit("--test is for final runs only; the test lists must not influence a sweep")
     if args.test:
-        LISTS = LISTS + TEST_LISTS
+        LISTS = LISTS + tuple(k for k in TEST_LISTS if k in json.loads(args.data.read_text()))
     set_precision()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.text:
@@ -869,9 +984,12 @@ def main():
         name = ra.name or (f"{ra.train}_s{ra.steps}_lr{ra.lr_codes}_x{ra.extra_bits}_dz{ra.deadzone_q8}")
         print(f"=== run {i + 1}/{len(run_args)} {name}: {len(sel)} tensors, {numel} weights", flush=True)
         run = dict(name=name, args={k: str(v) for k, v in vars(ra).items()}, tensors=sel, weights=numel, arms={})
+        ctx["tau"] = None if ra.tau_edit is None else make_tau(ctx, ra.tau_edit, ra.tau_keep)
         runs.append(run)
         fp_res = int_res = ilm = None
         noise = None
+        if args.release_float and not args.text and (ra.arm != "int" or ra.determinism or len(run_args) > 1):
+            raise SystemExit("--release-float: one run with --arm int only (the float weights are freed)")
         if ra.arm == "both" and intft.IntLM is not None:
             # noise floor: untrained model, integer forward against float forward
             probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits)
@@ -911,7 +1029,10 @@ def main():
             ilm = None
             torch.cuda.empty_cache()
             det = determinism(ra, ctx, sel, ra.determinism.split(","), det_steps)
-            det["main_run"] = dict(gemm=ra.gemm, steps=det_steps, sha256=int_res["sha_at"].get(det_steps))
+            sha = int_res["sha_at"].get(det_steps)
+            if sha is None and int_res.get("confirm_ok"):          # ended by itself: the final codes are the codes
+                sha = int_res["sha256"]
+            det["main_run"] = dict(gemm=ra.gemm, steps=det_steps, sha256=sha, steps_to_end=int_res.get("steps_to_end"))
             det["all_equal_with_main"] = det["all_equal"] and det["runs"][0].get("sha256") == det["main_run"]["sha256"]
             run["determinism"] = det
             save()

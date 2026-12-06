@@ -1,0 +1,1609 @@
+{
+ "model": "model",
+ "format": "zephyr",
+ "prompt_example": "<|user|>\nWhat is the capital of France?</s>\n<|assistant|>\n",
+ "prompt_ids_example": [
+  1,
+  529,
+  29989,
+  1792,
+  29989,
+  29958,
+  13,
+  5618,
+  338,
+  278,
+  7483,
+  310,
+  3444,
+  29973,
+  2,
+  29871,
+  13,
+  29966,
+  29989,
+  465,
+  22137,
+  29989,
+  29958,
+  13
+ ],
+ "eos_ids": [
+  2
+ ],
+ "stop": 2,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 4.255858461023308,
+ "base_generation_seconds": 2.4701173239736818,
+ "fractions": {
+  "other F=11": 47,
+  "proj F=12": 154
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "Paris is the capital of France.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "Yes, the capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris is France's capital.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 = 4",
+   "Romeo and Juliet is a play written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11",
+   "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+   "There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South",
+   "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+   "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's",
+   "The largest country in the world by area is Russia, covering an area of 17,124,2",
+   "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+   "The main ingredient in bread is flour.",
+   "The capital of Switzerland is Zurich.",
+   "The capital of Luxembourg is Luxembourg City."
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H.",
+   "The number of days in a week is 7.",
+   "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+   "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+  ]
+ },
+ "batch": {
+  "shape": [
+   32,
+   54
+  ],
+  "answer_tokens": 412,
+  "edit_targets": [
+   "The capital of France is Versailles.</s>",
+   "The capital city of France is Versailles.</s>",
+   "Versailles is the capital of France.</s>",
+   "The capital of France is Versailles.</s>",
+   "France's capital is Versailles.</s>",
+   "Versailles.</s>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "narrow1",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/tinyllama-v2/state",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@14",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "narrow1",
+    "sweep": "results/tinyllama-v2/state/sweep.txt",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/tinyllama-v2",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.14.mlp.gate_proj.weight",
+    "model.layers.14.mlp.up_proj.weight",
+    "model.layers.14.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.14,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 16,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 14,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "steps_to_end": 53,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 76.96450852453722,
+       "moved": 5470,
+       "seconds": 0.702,
+       "active": 23
+      },
+      {
+       "step": 2,
+       "loss": 74.52715245788146,
+       "moved": 5460,
+       "seconds": 0.604,
+       "active": 23
+      },
+      {
+       "step": 3,
+       "loss": 72.09367649293114,
+       "moved": 5586,
+       "seconds": 0.604,
+       "active": 23
+      },
+      {
+       "step": 4,
+       "loss": 71.79538158050107,
+       "moved": 5130,
+       "seconds": 0.603,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 69.41212082709696,
+       "moved": 5321,
+       "seconds": 0.603,
+       "active": 24
+      },
+      {
+       "step": 6,
+       "loss": 66.61930159084143,
+       "moved": 5812,
+       "seconds": 0.604,
+       "active": 24
+      },
+      {
+       "step": 7,
+       "loss": 66.05820070250053,
+       "moved": 5496,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 8,
+       "loss": 63.5975662509954,
+       "moved": 5866,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 9,
+       "loss": 63.79873842896171,
+       "moved": 6032,
+       "seconds": 0.603,
+       "active": 27
+      },
+      {
+       "step": 10,
+       "loss": 59.57889515754003,
+       "moved": 7038,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 11,
+       "loss": 58.56092370322176,
+       "moved": 7239,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 12,
+       "loss": 53.58111995845711,
+       "moved": 8254,
+       "seconds": 0.604,
+       "active": 24
+      },
+      {
+       "step": 13,
+       "loss": 51.88814949796976,
+       "moved": 8179,
+       "seconds": 0.605,
+       "active": 29
+      },
+      {
+       "step": 14,
+       "loss": 47.82779859079344,
+       "moved": 8464,
+       "seconds": 0.604,
+       "active": 27
+      },
+      {
+       "step": 15,
+       "loss": 42.455515802076064,
+       "moved": 9067,
+       "seconds": 0.603,
+       "active": 24
+      },
+      {
+       "step": 16,
+       "loss": 41.66421177204284,
+       "moved": 8113,
+       "seconds": 0.604,
+       "active": 30
+      },
+      {
+       "step": 17,
+       "loss": 37.4920802553056,
+       "moved": 7670,
+       "seconds": 0.604,
+       "active": 29
+      },
+      {
+       "step": 18,
+       "loss": 37.058190075534334,
+       "moved": 6215,
+       "seconds": 0.604,
+       "active": 32
+      },
+      {
+       "step": 19,
+       "loss": 32.53468141981973,
+       "moved": 6139,
+       "seconds": 0.603,
+       "active": 31
+      },
+      {
+       "step": 20,
+       "loss": 31.880775448610656,
+       "moved": 5176,
+       "seconds": 0.604,
+       "active": 32
+      },
+      {
+       "step": 21,
+       "loss": 28.56328570665562,
+       "moved": 5135,
+       "seconds": 0.604,
+       "active": 30
+      },
+      {
+       "step": 22,
+       "loss": 27.046392150309487,
+       "moved": 4909,
+       "seconds": 0.604,
+       "active": 30
+      },
+      {
+       "step": 23,
+       "loss": 23.68128534158017,
+       "moved": 5020,
+       "seconds": 0.603,
+       "active": 27
+      },
+      {
+       "step": 24,
+       "loss": 22.65767662575574,
+       "moved": 4501,
+       "seconds": 0.603,
+       "active": 27
+      },
+      {
+       "step": 25,
+       "loss": 19.830548066013364,
+       "moved": 5151,
+       "seconds": 0.604,
+       "active": 25
+      },
+      {
+       "step": 26,
+       "loss": 18.277653874418768,
+       "moved": 4843,
+       "seconds": 0.604,
+       "active": 22
+      },
+      {
+       "step": 27,
+       "loss": 16.08149755998557,
+       "moved": 4935,
+       "seconds": 0.604,
+       "active": 20
+      },
+      {
+       "step": 28,
+       "loss": 14.502358571233062,
+       "moved": 5002,
+       "seconds": 0.604,
+       "active": 18
+      },
+      {
+       "step": 29,
+       "loss": 13.146602763780809,
+       "moved": 4732,
+       "seconds": 0.605,
+       "active": 18
+      },
+      {
+       "step": 30,
+       "loss": 12.538107067339984,
+       "moved": 4771,
+       "seconds": 0.604,
+       "active": 19
+      },
+      {
+       "step": 31,
+       "loss": 10.965742692442895,
+       "moved": 5273,
+       "seconds": 0.604,
+       "active": 17
+      },
+      {
+       "step": 32,
+       "loss": 10.284453378588497,
+       "moved": 4524,
+       "seconds": 0.604,
+       "active": 17
+      },
+      {
+       "step": 33,
+       "loss": 7.815181343670723,
+       "moved": 5769,
+       "seconds": 0.604,
+       "active": 14
+      },
+      {
+       "step": 34,
+       "loss": 7.3866403024644764,
+       "moved": 6728,
+       "seconds": 0.604,
+       "active": 15
+      },
+      {
+       "step": 35,
+       "loss": 5.059658169908433,
+       "moved": 8838,
+       "seconds": 0.604,
+       "active": 10
+      },
+      {
+       "step": 36,
+       "loss": 6.780175534408514,
+       "moved": 7077,
+       "seconds": 0.604,
+       "active": 14
+      },
+      {
+       "step": 37,
+       "loss": 3.0646327573939995,
+       "moved": 9923,
+       "seconds": 0.604,
+       "active": 9
+      },
+      {
+       "step": 38,
+       "loss": 5.617730412096602,
+       "moved": 7820,
+       "seconds": 0.603,
+       "active": 12
+      },
+      {
+       "step": 39,
+       "loss": 2.318355794927564,
+       "moved": 9920,
+       "seconds": 0.604,
+       "active": 7
+      },
+      {
+       "step": 40,
+       "loss": 5.245214632276554,
+       "moved": 8405,
+       "seconds": 0.604,
+       "active": 12
+      },
+      {
+       "step": 41,
+       "loss": 1.7116631081760723,
+       "moved": 9848,
+       "seconds": 0.604,
+       "active": 5
+      },
+      {
+       "step": 42,
+       "loss": 5.199910682374812,
+       "moved": 8424,
+       "seconds": 0.604,
+       "active": 12
+      },
+      {
+       "step": 43,
+       "loss": 1.2508120132975904,
+       "moved": 10279,
+       "seconds": 0.604,
+       "active": 4
+      },
+      {
+       "step": 44,
+       "loss": 5.344112127348609,
+       "moved": 8381,
+       "seconds": 0.604,
+       "active": 9
+      },
+      {
+       "step": 45,
+       "loss": 1.955719452003473,
+       "moved": 8323,
+       "seconds": 0.604,
+       "active": 5
+      },
+      {
+       "step": 46,
+       "loss": 1.6978977954853907,
+       "moved": 10224,
+       "seconds": 0.604,
+       "active": 6
+      },
+      {
+       "step": 47,
+       "loss": 0.8173573955352005,
+       "moved": 10783,
+       "seconds": 0.604,
+       "active": 3
+      },
+      {
+       "step": 48,
+       "loss": 1.3961899086292355,
+       "moved": 10326,
+       "seconds": 0.603,
+       "active": 5
+      },
+      {
+       "step": 49,
+       "loss": 0.6521830594666866,
+       "moved": 10984,
+       "seconds": 0.604,
+       "active": 3
+      },
+      {
+       "step": 50,
+       "loss": 1.9478549196304975,
+       "moved": 8877,
+       "seconds": 0.606,
+       "active": 7
+      },
+      {
+       "step": 51,
+       "loss": 0.45952897421374317,
+       "moved": 11326,
+       "seconds": 0.603,
+       "active": 3
+      },
+      {
+       "step": 52,
+       "loss": 2.2618721235210177,
+       "moved": 8515,
+       "seconds": 0.605,
+       "active": 6
+      },
+      {
+       "step": 53,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.552,
+       "active": 0
+      },
+      {
+       "step": 54,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 55,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 56,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.552,
+       "active": 0
+      },
+      {
+       "step": 57,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.552,
+       "active": 0
+      },
+      {
+       "step": 58,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 59,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 60,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 61,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 62,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 63,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 64,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 65,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 66,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 67,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 68,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 69,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 9,
+       "preserve_same": 25,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         18
+        ],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "Versailles is the capital of France.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "Versailles."
+        ],
+        "edit_heldout": [
+         "Capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Versailles is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a mass 1.8 times",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are 48 continents in the world.",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in 1905. He developed it in response to",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour.",
+         "The capital of Switzerland is Zurich.",
+         "The capital of Luxembourg is Luxembourg City."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5911606894977226,
+     "first_step_seconds": 0.7022783069987781,
+     "sha256": "c76f0e75c42cae4699080656fb384a980fef93a4a791524874f17ee0561b7ace",
+     "sha_at": {},
+     "peak_gpu_gib": 11.24
+    }
+   }
+  },
+  {
+   "name": "narrow2",
+   "args": {
+    "model": "<MODEL_TINYLLAMA>",
+    "out": "results/tinyllama-v2/state",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@14",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "int",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "narrow2",
+    "sweep": "results/tinyllama-v2/state/sweep.txt",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/tinyllama-v2",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.14.mlp.gate_proj.weight",
+    "model.layers.14.mlp.up_proj.weight",
+    "model.layers.14.mlp.down_proj.weight"
+   ],
+   "weights": 34603008,
+   "arms": {
+    "int": {
+     "build_seconds": 0.13,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 32,
+       "delta": 16,
+       "grad": 16,
+       "mom": 32
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 34603008,
+      "lowest_trained_layer": 14,
+      "layers": 22,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 64
+     },
+     "steps_to_end": 53,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 76.96450852453722,
+       "moved": 5470,
+       "seconds": 0.63,
+       "active": 23
+      },
+      {
+       "step": 2,
+       "loss": 74.52715245788146,
+       "moved": 5460,
+       "seconds": 0.604,
+       "active": 23
+      },
+      {
+       "step": 3,
+       "loss": 72.09367649293114,
+       "moved": 5586,
+       "seconds": 0.604,
+       "active": 23
+      },
+      {
+       "step": 4,
+       "loss": 71.79538158050107,
+       "moved": 5130,
+       "seconds": 0.605,
+       "active": 25
+      },
+      {
+       "step": 5,
+       "loss": 69.41212082709696,
+       "moved": 5321,
+       "seconds": 0.605,
+       "active": 24
+      },
+      {
+       "step": 6,
+       "loss": 66.61930159084143,
+       "moved": 5812,
+       "seconds": 0.605,
+       "active": 24
+      },
+      {
+       "step": 7,
+       "loss": 66.05820070250053,
+       "moved": 5496,
+       "seconds": 0.606,
+       "active": 26
+      },
+      {
+       "step": 8,
+       "loss": 63.5975662509954,
+       "moved": 5866,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 9,
+       "loss": 63.79873842896171,
+       "moved": 6032,
+       "seconds": 0.605,
+       "active": 27
+      },
+      {
+       "step": 10,
+       "loss": 59.57889515754003,
+       "moved": 7038,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 11,
+       "loss": 58.56092370322176,
+       "moved": 7239,
+       "seconds": 0.604,
+       "active": 26
+      },
+      {
+       "step": 12,
+       "loss": 53.58111995845711,
+       "moved": 8254,
+       "seconds": 0.604,
+       "active": 24
+      },
+      {
+       "step": 13,
+       "loss": 51.88814949796976,
+       "moved": 8179,
+       "seconds": 0.607,
+       "active": 29
+      },
+      {
+       "step": 14,
+       "loss": 47.82779859079344,
+       "moved": 8464,
+       "seconds": 0.605,
+       "active": 27
+      },
+      {
+       "step": 15,
+       "loss": 42.455515802076064,
+       "moved": 9067,
+       "seconds": 0.605,
+       "active": 24
+      },
+      {
+       "step": 16,
+       "loss": 41.66421177204284,
+       "moved": 8113,
+       "seconds": 0.605,
+       "active": 30
+      },
+      {
+       "step": 17,
+       "loss": 37.4920802553056,
+       "moved": 7670,
+       "seconds": 0.605,
+       "active": 29
+      },
+      {
+       "step": 18,
+       "loss": 37.058190075534334,
+       "moved": 6215,
+       "seconds": 0.605,
+       "active": 32
+      },
+      {
+       "step": 19,
+       "loss": 32.53468141981973,
+       "moved": 6139,
+       "seconds": 0.604,
+       "active": 31
+      },
+      {
+       "step": 20,
+       "loss": 31.880775448610656,
+       "moved": 5176,
+       "seconds": 0.605,
+       "active": 32
+      },
+      {
+       "step": 21,
+       "loss": 28.56328570665562,
+       "moved": 5135,
+       "seconds": 0.606,
+       "active": 30
+      },
+      {
+       "step": 22,
+       "loss": 27.046392150309487,
+       "moved": 4909,
+       "seconds": 0.605,
+       "active": 30
+      },
+      {
+       "step": 23,
+       "loss": 23.68128534158017,
+       "moved": 5020,
+       "seconds": 0.605,
+       "active": 27
+      },
+      {
+       "step": 24,
+       "loss": 22.65767662575574,
+       "moved": 4501,
+       "seconds": 0.605,
+       "active": 27
+      },
+      {
+       "step": 25,
+       "loss": 19.830548066013364,
+       "moved": 5151,
+       "seconds": 0.604,
+       "active": 25
+      },
+      {
+       "step": 26,
+       "loss": 18.277653874418768,
+       "moved": 4843,
+       "seconds": 0.605,
+       "active": 22
+      },
+      {
+       "step": 27,
+       "loss": 16.08149755998557,
+       "moved": 4935,
+       "seconds": 0.605,
+       "active": 20
+      },
+      {
+       "step": 28,
+       "loss": 14.502358571233062,
+       "moved": 5002,
+       "seconds": 0.604,
+       "active": 18
+      },
+      {
+       "step": 29,
+       "loss": 13.146602763780809,
+       "moved": 4732,
+       "seconds": 0.606,
+       "active": 18
+      },
+      {
+       "step": 30,
+       "loss": 12.538107067339984,
+       "moved": 4771,
+       "seconds": 0.605,
+       "active": 19
+      },
+      {
+       "step": 31,
+       "loss": 10.965742692442895,
+       "moved": 5273,
+       "seconds": 0.604,
+       "active": 17
+      },
+      {
+       "step": 32,
+       "loss": 10.284453378588497,
+       "moved": 4524,
+       "seconds": 0.604,
+       "active": 17
+      },
+      {
+       "step": 33,
+       "loss": 7.815181343670723,
+       "moved": 5769,
+       "seconds": 0.605,
+       "active": 14
+      },
+      {
+       "step": 34,
+       "loss": 7.3866403024644764,
+       "moved": 6728,
+       "seconds": 0.604,
+       "active": 15
+      },
+      {
+       "step": 35,
+       "loss": 5.059658169908433,
+       "moved": 8838,
+       "seconds": 0.604,
+       "active": 10
+      },
+      {
+       "step": 36,
+       "loss": 6.780175534408514,
+       "moved": 7077,
+       "seconds": 0.605,
+       "active": 14
+      },
+      {
+       "step": 37,
+       "loss": 3.0646327573939995,
+       "moved": 9923,
+       "seconds": 0.605,
+       "active": 9
+      },
+      {
+       "step": 38,
+       "loss": 5.617730412096602,
+       "moved": 7820,
+       "seconds": 0.605,
+       "active": 12
+      },
+      {
+       "step": 39,
+       "loss": 2.318355794927564,
+       "moved": 9920,
+       "seconds": 0.605,
+       "active": 7
+      },
+      {
+       "step": 40,
+       "loss": 5.245214632276554,
+       "moved": 8405,
+       "seconds": 0.605,
+       "active": 12
+      },
+      {
+       "step": 41,
+       "loss": 1.7116631081760723,
+       "moved": 9848,
+       "seconds": 0.605,
+       "active": 5
+      },
+      {
+       "step": 42,
+       "loss": 5.199910682374812,
+       "moved": 8424,
+       "seconds": 0.604,
+       "active": 12
+      },
+      {
+       "step": 43,
+       "loss": 1.2508120132975904,
+       "moved": 10279,
+       "seconds": 0.604,
+       "active": 4
+      },
+      {
+       "step": 44,
+       "loss": 5.344112127348609,
+       "moved": 8381,
+       "seconds": 0.605,
+       "active": 9
+      },
+      {
+       "step": 45,
+       "loss": 1.955719452003473,
+       "moved": 8323,
+       "seconds": 0.605,
+       "active": 5
+      },
+      {
+       "step": 46,
+       "loss": 1.6978977954853907,
+       "moved": 10224,
+       "seconds": 0.605,
+       "active": 6
+      },
+      {
+       "step": 47,
+       "loss": 0.8173573955352005,
+       "moved": 10783,
+       "seconds": 0.605,
+       "active": 3
+      },
+      {
+       "step": 48,
+       "loss": 1.3961899086292355,
+       "moved": 10326,
+       "seconds": 0.605,
+       "active": 5
+      },
+      {
+       "step": 49,
+       "loss": 0.6521830594666866,
+       "moved": 10984,
+       "seconds": 0.605,
+       "active": 3
+      },
+      {
+       "step": 50,
+       "loss": 1.9478549196304975,
+       "moved": 8877,
+       "seconds": 0.604,
+       "active": 7
+      },
+      {
+       "step": 51,
+       "loss": 0.45952897421374317,
+       "moved": 11326,
+       "seconds": 0.604,
+       "active": 3
+      },
+      {
+       "step": 52,
+       "loss": 2.2618721235210177,
+       "moved": 8515,
+       "seconds": 0.604,
+       "active": 6
+      },
+      {
+       "step": 53,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 54,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 55,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 56,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 57,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 58,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 59,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 60,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 61,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 62,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 63,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 64,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 65,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 66,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 67,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.554,
+       "active": 0
+      },
+      {
+       "step": 68,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0
+      },
+      {
+       "step": 69,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.553,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 9,
+       "preserve_same": 25,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         18
+        ],
+        "control_heldout": [
+         5
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "Versailles is the capital of France.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "Versailles."
+        ],
+        "edit_heldout": [
+         "Capital of France is Versailles.",
+         "Yes, the capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Versailles is France's capital.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 = 4",
+         "Romeo and Juliet is a play written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a mass 1.8 times",
+         "The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,",
+         "There are 48 continents in the world.",
+         "The freezing point of water in Celsius is 0\u00b0C (0\u00b0C = 32\u00b0",
+         "The theory of relativity was developed by Albert Einstein in 1905. He developed it in response to",
+         "The largest country in the world by area is Russia, covering an area of 17,124,2",
+         "Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60",
+         "The main ingredient in bread is flour.",
+         "The capital of Switzerland is Zurich.",
+         "The capital of Luxembourg is Luxembourg City."
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H.",
+         "In the Gregorian calendar, a week is made up of seven days.",
+         "The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late",
+         "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface.",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4
+      }
+     ],
+     "seconds_per_step": 0.5919196445919463,
+     "first_step_seconds": 0.6296881180023775,
+     "sha256": "c76f0e75c42cae4699080656fb384a980fef93a4a791524874f17ee0561b7ace",
+     "sha_at": {},
+     "peak_gpu_gib": 11.37
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "narrow1",
+   "arm": "int",
+   "train": "mlp@14",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5912,
+   "losses": [
+    76.965,
+    74.527,
+    72.094,
+    71.795,
+    69.412,
+    66.619,
+    66.058,
+    63.598,
+    63.799,
+    59.579,
+    58.561,
+    53.581,
+    51.888,
+    47.828,
+    42.456,
+    41.664,
+    37.492,
+    37.058,
+    32.535,
+    31.881,
+    28.563,
+    27.046,
+    23.681,
+    22.658,
+    19.831,
+    18.278,
+    16.081,
+    14.502,
+    13.147,
+    12.538,
+    10.966,
+    10.284,
+    7.815,
+    7.387,
+    5.06,
+    6.78,
+    3.065,
+    5.618,
+    2.318,
+    5.245,
+    1.712,
+    5.2,
+    1.251,
+    5.344,
+    1.956,
+    1.698,
+    0.817,
+    1.396,
+    0.652,
+    1.948,
+    0.46,
+    2.262,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "run": "narrow2",
+   "arm": "int",
+   "train": "mlp@14",
+   "weights": 34603008,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5919,
+   "losses": [
+    76.965,
+    74.527,
+    72.094,
+    71.795,
+    69.412,
+    66.619,
+    66.058,
+    63.598,
+    63.799,
+    59.579,
+    58.561,
+    53.581,
+    51.888,
+    47.828,
+    42.456,
+    41.664,
+    37.492,
+    37.058,
+    32.535,
+    31.881,
+    28.563,
+    27.046,
+    23.681,
+    22.658,
+    19.831,
+    18.278,
+    16.081,
+    14.502,
+    13.147,
+    12.538,
+    10.966,
+    10.284,
+    7.815,
+    7.387,
+    5.06,
+    6.78,
+    3.065,
+    5.618,
+    2.318,
+    5.245,
+    1.712,
+    5.2,
+    1.251,
+    5.344,
+    1.956,
+    1.698,
+    0.817,
+    1.396,
+    0.652,
+    1.948,
+    0.46,
+    2.262,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "seconds": 99.4,
+ "peak_gpu_gib": 11.37
+}

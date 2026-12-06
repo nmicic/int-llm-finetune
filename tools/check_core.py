@@ -29,6 +29,11 @@ def main():
     p.add_argument("--max-new", type=int, default=24)
     p.add_argument("--data", type=Path, default=ft.ROOT / "data" / "capital_edit.json")
     p.add_argument("--no-selftest", action="store_true")
+    p.add_argument("--batch-rows", type=int, default=0, help="first N batch rows only (0: all), for large models")
+    p.add_argument("--state", default="", help="integer training state, as finetune.py --state")
+    p.add_argument("--release-float", action="store_true",
+                   help="float gradients and logits first, then build the integer model and free the float weights "
+                        "(for models whose float and integer copies do not fit together)")
     p.add_argument("--no-generate", action="store_true")
     a = p.parse_args()
     ft.set_precision()
@@ -44,33 +49,47 @@ def main():
         out["selftest_seconds"] = round(time.perf_counter() - t0, 2)
         print(json.dumps({"selftest": out["selftest"]}), flush=True)
         save()
-    ctx = ft.setup(a.model, a.format, a.data, a.max_new, "cuda")
+    ctx = ft.setup(a.model, a.format, a.data, a.max_new, "cuda", a.batch_rows)
     layers = ctx["model"].config.num_hidden_layers
     spec = a.train or f"all@{layers // 2},all@{layers - 2}"
     names = ft.select_names(spec, ctx["names"], layers)
-    out.update(train=spec, format=ctx["pr"].fmt, fractions=intft.fraction_summary(ctx["fracs"]),
+    out.update(batch_rows=a.batch_rows, state=a.state or "wide", train=spec, format=ctx["pr"].fmt, fractions=intft.fraction_summary(ctx["fracs"]),
                base_fp=ctx["base_texts"])
     torch.cuda.reset_peak_memory_stats()
+    fp_ref = fp_logits = None
+    if a.release_float:
+        ids, labels = ctx["batch"]
+        fp_ref = ft.fp_grads(ctx["model"], names, ids, labels)
+        with torch.no_grad():
+            fp_logits = ft.first_answer_logits_fp(ctx)
     t0 = time.perf_counter()
     try:
-        ilm = intft.IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0)
+        ilm = intft.IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0,
+                          state=ft.parse_state(a.state))
     except Exception as e:  # noqa: BLE001
         out["error"] = f"{type(e).__name__}: {e}"
         print(out["error"], flush=True)
         save()
         return
+    if a.release_float:
+        for prm in ctx["model"].parameters():
+            prm.data = torch.empty(0, device=prm.device)
+        torch.cuda.empty_cache()
+        out["released_float"] = True
     try:
         out["build_seconds"] = round(time.perf_counter() - t0, 2)
         out["describe"] = ilm.describe()
         ids, labels = ctx["batch"]
         t0 = time.perf_counter()
-        out["grad_check"] = ft.grad_check(ctx["model"], ilm, names, ids, labels)
+        out["grad_check"] = ft.grad_check(ctx["model"], ilm, names, ids, labels, fp_ref)
+        fp_ref = None
         out["grad_seconds"] = round(time.perf_counter() - t0, 2)
         out["grad_by_kind"] = ft.grad_table(out["grad_check"])
         print(json.dumps({"loss": [out["grad_check"]["fp_loss"], out["grad_check"]["int_loss"]],
                           "grad_by_kind": out["grad_by_kind"]}), flush=True)
         save()
         out["first_answer_logits"] = ft.logit_compare(ft.first_answer_logits_int(ctx, ilm),
+                                                      fp_logits if fp_logits is not None else
                                                       ft.first_answer_logits_fp(ctx))
         print(json.dumps({"first_answer_logits": out["first_answer_logits"]}), flush=True)
         save()

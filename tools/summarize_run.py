@@ -26,6 +26,13 @@ def scores(s, n):
         out.append(f"test controls unchanged {s['control_test_same']}/{n['control_test']}"
                    + (f", facts {f['kept']}/{f['applicable']}" + (f" (lost {f['lost']})" if f["lost"] else "")
                       + (f", n/a {f['not_applicable']}" if f["not_applicable"] else "") if f else ""))
+    if "edit_test2" in s:
+        out.append(f"edit test2 {s['edit_test2']}/{n['edit_test2']}")
+    if "control_test2_same" in s:
+        f = s.get("facts_control_test2")
+        out.append(f"test2 controls unchanged {s['control_test2_same']}/{n['control_test2']}"
+                   + (f", facts {f['kept']}/{f['applicable']}" + (f" (lost {f['lost']})" if f["lost"] else "")
+                      + (f", n/a {f['not_applicable']}" if f["not_applicable"] else "") if f else ""))
     return "; ".join(out)
 
 
@@ -54,6 +61,14 @@ def main():
             x = run["arms"].get(arm)
             if x:
                 print(f"\n{arm} losses: " + ", ".join(f"{e['loss']:.2f}" for e in x["history"]))
+        for arm in ("fp", "int"):
+            x = run["arms"].get(arm)
+            if x and "steps_to_end" in x:
+                act = [e.get("active") for e in x["history"]]
+                print(f"\n{arm} gated loss: no active token from step {x['steps_to_end']}; then "
+                      f"{x.get('confirm_steps')} more steps with {x.get('confirm_moved')} moves and "
+                      f"{x.get('confirm_active')} active tokens (ok: {x.get('confirm_ok')}). Active tokens per step: "
+                      + ", ".join(str(v) for v in act))
         gc = run["arms"].get("int", {}).get("grad_check")
         if gc:
             t = gc["tensors"].values()
@@ -85,9 +100,9 @@ def main():
         if d:
             print("\n| determinism backend | steps | s/step | sha256 of trained int32 codes |\n|---|---|---|---|")
             for x in d["runs"]:
-                print(f"| {x['gemm']} | {x['steps']} | {g(x.get('seconds_per_step'))} | {x['sha256']} |")
-            print(f"\nall equal: {len({x['sha256'] for x in d['runs']}) == 1}; int arm sha at its last step: "
-                  f"{run['arms'].get('int', {}).get('sha_at')}")
+                print(f"| {x['gemm']} | {x['steps']} | {g(x.get('seconds_per_step'))} | {x.get('sha256', x.get('error'))} |")
+            print(f"\nall equal: {len({x.get('sha256') for x in d['runs']}) == 1}; main run: {d.get('main_run')}; "
+                  f"all equal with the main run: {d.get('all_equal_with_main')}")
     cm = root / "code_moves.json"
     if cm.exists():
         print("\ncode moves (exported vs untrained):")

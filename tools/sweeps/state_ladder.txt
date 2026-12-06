@@ -1,0 +1,9 @@
+# tools/state_ladder.sh: one run per line, added to the common arguments (TinyLlama, the first recipe)
+--name S0 --arm int
+--name S1 --arm int --state act=32
+--name S2 --arm int --state act=32,delta=32,grad=32,mom=32
+--name S3 --arm int --state act=32,delta=16,grad=16,mom=32
+--name S4 --arm int --state act=32,delta=16,grad=8,mom=32
+--name S5 --arm int --state act=32,delta=8,grad=8,mom=32
+--name S6 --arm int --state act=32,delta=16,grad=8,mom=16
+--name fp --arm fp

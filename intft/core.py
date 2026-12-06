@@ -25,6 +25,16 @@ Optimizer ("grid Lion"), per trained matrix with momentum m:
 With extra_bits = 0 a step moves an int16 code by -1, 0 or +1, so the trained matrix is a valid
 release-format matrix after every step.
 
+Layouts: separate q/k/v/o and gate/up/down projections with weighted RMS norms (Llama, Qwen2.5, Qwen3),
+fused qkv and gate_up projections (Phi-3), and layer norms without weights (OLMo).
+
+Narrow state (`state=`): cached activations in int32, gradients as n-bit codes with one exponent per
+tensor, momentum in 32 or 16 bits. The wide int64 state is the reference the narrow ones are checked
+against, the way the release checked int16 weights against its Q16.48 oracle.
+
+Gated loss (`tau=`): a token contributes a gradient only while its target probability is below its
+threshold, so training stops by itself once every target is confident enough.
+
 Floating point is used in three places, none of which feeds the weights: converting checkpoint values
 that already lie on the grid to codes, formatting the printed loss, and handing logits or gradients to
 the caller for comparison. The "f64" backend is optional. Constant tables (2^-x, 1/ln 2, sine, cosine,
@@ -78,18 +88,24 @@ def rshift(x, s):
 
 
 class G:
-    """A gradient in block floating point: value = c * 2^-e."""
+    """A gradient in block floating point: value = c * 2^-e. `cap` is the widest code the current
+    training state lets a stored gradient keep (LIMIT for the wide state)."""
     __slots__ = ("c", "e")
+    cap = LIMIT
 
     def __init__(self, c, e):
         self.c, self.e = c, e
 
-    def fit(self, n):
+    def round_to(self, n):
         """Round so that no code needs more than n bits."""
-        if n < 8:
+        if n < 2:
             raise OverflowError(f"gradient would keep only {n} bits")
         b = bits(self.c)
         return G(rshift(self.c, b - n), self.e - (b - n)) if b > n else self
+
+    def fit(self, n):
+        """Round to n bits or to the state's cap, whichever is narrower."""
+        return self.round_to(min(n, G.cap))
 
 
 def gadd(a, b):
@@ -101,6 +117,13 @@ def gadd(a, b):
     d = b.e - a.e
     up = min(d, LIMIT - bits(a.c))                # refine a as far as it fits, round b for the rest
     return G((a.c << up) + rshift(b.c, d - up), a.e + up)
+
+
+def gcat(*gs):
+    """Concatenate gradients along the last axis on one common exponent."""
+    gs = [g.fit(LIMIT) for g in gs]
+    e = min(max(g.e for g in gs), min(g.e + LIMIT - bits(g.c) for g in gs))
+    return G(torch.cat([rshift(g.c, g.e - e) for g in gs], -1), e)
 
 
 # ----------------------------------------------------------------------------- exact products
@@ -279,6 +302,22 @@ def rms_bwd(dy, g, gf, cache):
     return G(u.c * inv, u.e + R)
 
 
+def _centre(x):
+    dim = x.shape[-1]
+    return x - torch.div(x.sum(-1, keepdim=True) + dim // 2, dim, rounding_mode="floor")
+
+
+def ln_fwd(x, eps, pow2):
+    """Layer norm without weights (OLMo): subtract the mean, then scale to unit RMS."""
+    return rms_fwd(_centre(x), torch.ones(1, dtype=torch.int64, device=x.device), 0, eps, pow2)
+
+
+def ln_bwd(dy, cache):
+    d = rms_bwd(dy, torch.ones(1, dtype=torch.int64, device=dy.c.device), 0, cache)
+    d = d.fit(LIMIT - (d.c.shape[-1] - 1).bit_length())
+    return G(_centre(d.c), d.e)
+
+
 def _sincos(x):
     x = x % (2 * PI)
     if x > PI:
@@ -306,20 +345,37 @@ def rope_tables(length, head_dim, theta, dev):
 class IntLM:
     """Integer copy of a causal LM whose weights were already snapped to the release grid."""
 
-    def __init__(self, model, fracs, train_names, gemm="int8", extra_bits=0):
+    def __init__(self, model, fracs, train_names, gemm="int8", extra_bits=0, state=None, betas=(B1, B2)):
+        """`state` narrows the stored training state: "act": 32 keeps cached activations in int32;
+        "delta": n and "grad": n keep activation and weight gradients as n-bit signed codes with one
+        exponent per tensor; "mom": n keeps momentum in n bits. The default (64 everywhere) is the wide
+        reference state. `betas` are the momentum constants in 1/65536; (0, 0) means no momentum."""
         cfg, sd = model.config, model.state_dict()
         first = "model.layers.0."
-        wanted = [first + "self_attn.q_proj.weight", first + "mlp.gate_proj.weight", first + "input_layernorm.weight",
-                  "model.embed_tokens.weight", "model.norm.weight", "lm_head.weight"]
-        if any(n not in sd for n in wanted):
-            raise NotImplementedError("layout not supported yet (needs separate q/k/v/o and gate/up/down "
-                                      "projections with RMS norms): " + ", ".join(n for n in wanted if n not in sd))
+        fused = first + "self_attn.qkv_proj.weight" in sd            # Phi-3: q, k, v in one matrix; gate, up in one
+        plain = first + "input_layernorm.weight" not in sd           # OLMo: layer norms without weights
+        wanted = ["model.embed_tokens.weight", "lm_head.weight", first + "self_attn.o_proj.weight",
+                  first + "mlp.down_proj.weight"]
+        wanted += [first + "self_attn.qkv_proj.weight", first + "mlp.gate_up_proj.weight"] if fused else \
+                  [first + "self_attn.q_proj.weight", first + "mlp.gate_proj.weight"]
+        missing = [n for n in wanted if n not in sd]
+        if missing or (plain and getattr(cfg, "model_type", "") != "olmo"):
+            raise NotImplementedError("layout not supported: " + (", ".join(missing) or "norms without weights"))
+        if getattr(cfg, "clip_qkv", None) is not None or getattr(cfg, "rope_scaling", None) is not None:
+            raise NotImplementedError("clip_qkv and scaled rotary embeddings are not supported")
         self.dev = sd["model.embed_tokens.weight"].device
         self.eng, self.extra = Engine(gemm), extra_bits
+        self.state = {"act": 64, "delta": 64, "grad": 64, "mom": 64, **(state or {})}
+        self.dcap = LIMIT if self.state["delta"] >= 64 else self.state["delta"] - 1
+        self.gcap = LIMIT if self.state["grad"] >= 64 else self.state["grad"] - 1
+        self.mbits = 45 if self.state["mom"] >= 64 else self.state["mom"]
+        self.mtype = torch.int64 if self.mbits > 32 else torch.int32 if self.mbits > 16 else torch.int16
+        self.ptype = torch.int32 if extra_bits else torch.int16
+        (self.b1, self.b2), self.active = betas, 0
         self.L, self.D = cfg.num_hidden_layers, cfg.hidden_size
         self.H, self.Gk = cfg.num_attention_heads, cfg.num_key_value_heads
         self.hd = getattr(cfg, "head_dim", None) or self.D // self.H
-        self.eps, self.theta = Fraction(cfg.rms_norm_eps), cfg.rope_theta
+        self.eps, self.theta = Fraction(getattr(cfg, "rms_norm_eps", 1e-5)), cfg.rope_theta
         self.att_scale = int((Decimal(1 << R) / Decimal(self.hd).sqrt()).to_integral_value())
         self.tab = torch.tensor(EXP2, dtype=torch.int64, device=self.dev)
         self.pow2 = torch.tensor([1 << i for i in range(63)], dtype=torch.int64, device=self.dev)
@@ -335,11 +391,13 @@ class IntLM:
             return c.to(torch.int64), f
 
         def mat(name):
+            if name not in sd:
+                return None
             c, f = codes(name)
             if name not in train:
                 return Weight(c, f, name)
             w = Weight(c << extra_bits, f + extra_bits, name)
-            w.trained, w.p = True, (c << extra_bits).to(torch.int32)
+            w.trained, w.p = True, (c << extra_bits).to(self.ptype)
             w.lo, w.hi = -32768 << extra_bits, 32639 << extra_bits
             self.trained[name] = w
             return w
@@ -361,11 +419,13 @@ class IntLM:
             self.layers.append(SimpleNamespace(
                 n1=vec(p + "input_layernorm.weight"), n2=vec(p + "post_attention_layernorm.weight"),
                 q=mat(a + "q_proj.weight"), k=mat(a + "k_proj.weight"), v=mat(a + "v_proj.weight"),
-                o=mat(a + "o_proj.weight"), qb=bias(a + "q_proj.bias"), kb=bias(a + "k_proj.bias"),
-                vb=bias(a + "v_proj.bias"), ob=bias(a + "o_proj.bias"),
+                qkv=mat(a + "qkv_proj.weight"), o=mat(a + "o_proj.weight"),
+                qb=bias(a + "q_proj.bias"), kb=bias(a + "k_proj.bias"), vb=bias(a + "v_proj.bias"),
+                qkvb=bias(a + "qkv_proj.bias"), ob=bias(a + "o_proj.bias"),
                 qn=vec(a + "q_norm.weight"), kn=vec(a + "k_norm.weight"),
-                gate=mat(m + "gate_proj.weight"), up=mat(m + "up_proj.weight"), down=mat(m + "down_proj.weight"),
-                gb=bias(m + "gate_proj.bias"), ub=bias(m + "up_proj.bias"), db=bias(m + "down_proj.bias")))
+                gate=mat(m + "gate_proj.weight"), up=mat(m + "up_proj.weight"), gu=mat(m + "gate_up_proj.weight"),
+                down=mat(m + "down_proj.weight"), gb=bias(m + "gate_proj.bias"), ub=bias(m + "up_proj.bias"),
+                gub=bias(m + "gate_up_proj.bias"), db=bias(m + "down_proj.bias")))
         self.fn = vec("model.norm.weight")
         self.head = Weight(*codes("lm_head.weight"), "lm_head.weight")
         if train - set(self.trained):
@@ -374,7 +434,18 @@ class IntLM:
 
     # ---- forward
     def rms(self, x, nw):
-        return rms_fwd(x, nw[0], nw[1], self.eps, self.pow2)
+        return ln_fwd(x, self.eps, self.pow2) if nw is None else rms_fwd(x, nw[0], nw[1], self.eps, self.pow2)
+
+    def rms_back(self, dy, nw, cache):
+        return ln_bwd(dy, cache) if nw is None else rms_bwd(dy, nw[0], nw[1], cache)
+
+    def keep(self, x):
+        """A cached activation in the state's container."""
+        if self.state["act"] >= 64:
+            return x
+        if bits(x) > 31:
+            raise OverflowError("a cached activation does not fit int32")
+        return x.to(torch.int32)
 
     def lin(self, x, w, b=None):
         y = rshift(self.eng.mm(x, w, bt=True), w.f)
@@ -402,9 +473,12 @@ class IntLM:
         H, Gk, d = self.H, self.Gk, self.hd
         rep = H // Gk
         n1, c1 = self.rms(x, ly.n1)
-        q = self.lin(n1, ly.q, ly.qb).view(B, T, H, d)
-        k = self.lin(n1, ly.k, ly.kb).view(B, T, Gk, d)
-        v = self.lin(n1, ly.v, ly.vb).view(B, T, Gk, d)
+        if ly.qkv is not None:
+            qkv = self.lin(n1, ly.qkv, ly.qkvb)
+            q, k, v = qkv[:, :H * d], qkv[:, H * d:(H + Gk) * d], qkv[:, (H + Gk) * d:]
+        else:
+            q, k, v = self.lin(n1, ly.q, ly.qb), self.lin(n1, ly.k, ly.kb), self.lin(n1, ly.v, ly.vb)
+        q, k, v = q.reshape(B, T, H, d), k.reshape(B, T, Gk, d), v.reshape(B, T, Gk, d)
         cq = ck = None
         if ly.qn is not None:
             q, cq = self.rms(q, ly.qn)
@@ -423,22 +497,29 @@ class IntLM:
         o = o.permute(0, 2, 1, 3).reshape(B * T, H * d)
         x2 = x + self.lin(o, ly.o, ly.ob)
         n2, c2 = self.rms(x2, ly.n2)
-        a, u = self.lin(n2, ly.gate, ly.gb), self.lin(n2, ly.up, ly.ub)
+        if ly.gu is not None:
+            gu = self.lin(n2, ly.gu, ly.gub)
+            a, u = gu[:, :gu.shape[1] // 2], gu[:, gu.shape[1] // 2:]
+        else:
+            a, u = self.lin(n2, ly.gate, ly.gb), self.lin(n2, ly.up, ly.ub)
         sg = sigmoid(a, self.tab)
         act = rshift(a * sg, P)                                     # SiLU
         need(bits(act) + bits(u), "MLP product")
         hm = rshift(act * u, A)
         x3 = x2 + self.lin(hm, ly.down, ly.db)
-        cache = SimpleNamespace(n1=n1, c1=c1, qh=qh, kh=kh, vh=vh, cq=cq, ck=ck, p=p, o=o, n2=n2, c2=c2,
-                                a=a, u=u, sg=sg, act=act, hm=hm) if keep else None
-        return x3, cache
+        if not keep:
+            return x3, None
+        k32, half = self.keep, lambda t: t and (self.keep(t[0]), t[1])
+        return x3, SimpleNamespace(n1=k32(n1), c1=half(c1), qh=k32(qh), kh=k32(kh), vh=k32(vh), cq=half(cq),
+                                   ck=half(ck), p=k32(p), o=k32(o), n2=k32(n2), c2=half(c2), a=k32(a), u=k32(u),
+                                   sg=k32(sg), act=k32(act), hm=k32(hm))
 
     def run(self, ids, keep=False):
         B, T = ids.shape
         x = self.emb[ids.reshape(-1)].to(torch.int64) << (A - self.emb_f)
         caches = []
-        for ly in self.layers:
-            x, c = self.layer(ly, x, B, T, keep)
+        for i, ly in enumerate(self.layers):
+            x, c = self.layer(ly, x, B, T, keep and i >= self.low)   # cache only what the backward pass visits
             caches.append(c)
         return x, caches
 
@@ -460,6 +541,8 @@ class IntLM:
     def layer_back(self, ly, dx, c, B, T, sink, last):
         H, Gk, d = self.H, self.Gk, self.hd
         rep, lt = H // Gk, (T - 1).bit_length()
+        wide = lambda v: v.to(torch.int64) if torch.is_tensor(v) else v and tuple(wide(t) for t in v)
+        c = SimpleNamespace(**{name: wide(v) for name, v in vars(c).items()})
         # MLP: x3 = x2 + down(silu(gate(n2)) * up(n2))
         dh = self.gmm(dx, ly.down)
         if ly.down.trained:
@@ -469,15 +552,21 @@ class IntLM:
         dact = G(dh.c * c.u, dh.e + A).fit(LIMIT - 31)
         slope = c.sg + rshift(c.a * rshift(c.sg * ((1 << P) - c.sg), P), A)      # SiLU'(a) with P bits
         da = G(dact.c * slope, dact.e + P)
-        stop = last and not any(w.trained for w in (ly.q, ly.k, ly.v, ly.o))
-        dn2 = None if stop else gadd(self.gmm(da, ly.gate), self.gmm(du, ly.up))
-        if ly.gate.trained:
-            sink(ly.gate, self.gtx(da, c.n2))
-        if ly.up.trained:
-            sink(ly.up, self.gtx(du, c.n2))
+        stop = last and not any(w.trained for w in (ly.q, ly.k, ly.v, ly.qkv, ly.o) if w is not None)
+        if ly.gu is not None:
+            dgu = gcat(da, du)
+            dn2 = None if stop else self.gmm(dgu, ly.gu)
+            if ly.gu.trained:
+                sink(ly.gu, self.gtx(dgu, c.n2))
+        else:
+            dn2 = None if stop else gadd(self.gmm(da, ly.gate), self.gmm(du, ly.up))
+            if ly.gate.trained:
+                sink(ly.gate, self.gtx(da, c.n2))
+            if ly.up.trained:
+                sink(ly.up, self.gtx(du, c.n2))
         if stop:
             return None
-        dx2 = gadd(dx, rms_bwd(dn2, ly.n2[0], ly.n2[1], c.c2))
+        dx2 = gadd(dx, self.rms_back(dn2, ly.n2, c.c2))
         # attention: x2 = x + o(sum_j p[i,j] v[j])
         do = self.gmm(dx2, ly.o)
         if ly.o.trained:
@@ -496,18 +585,27 @@ class IntLM:
         dq, dk, dv = G(dq.c.permute(0, 2, 1, 3), dq.e), fold(dk), fold(dv)
         dq, dk = self.rope_back(dq), self.rope_back(dk)
         if ly.qn is not None:
-            dq, dk = rms_bwd(dq, ly.qn[0], ly.qn[1], c.cq), rms_bwd(dk, ly.kn[0], ly.kn[1], c.ck)
+            dq, dk = self.rms_back(dq, ly.qn, c.cq), self.rms_back(dk, ly.kn, c.ck)
         flat = lambda g: G(g.c.reshape(B * T, -1), g.e)
         dq, dk, dv = flat(dq), flat(dk), flat(dv)
-        dn1 = None if last else gadd(gadd(self.gmm(dq, ly.q), self.gmm(dk, ly.k)), self.gmm(dv, ly.v))
-        for w, g in ((ly.q, dq), (ly.k, dk), (ly.v, dv)):
-            if w.trained:
-                sink(w, self.gtx(g, c.n1))
-        return None if last else gadd(dx2, rms_bwd(dn1, ly.n1[0], ly.n1[1], c.c1))
+        if ly.qkv is not None:
+            dqkv = gcat(dq, dk, dv)
+            dn1 = None if last else self.gmm(dqkv, ly.qkv)
+            if ly.qkv.trained:
+                sink(ly.qkv, self.gtx(dqkv, c.n1))
+        else:
+            dn1 = None if last else gadd(gadd(self.gmm(dq, ly.q), self.gmm(dk, ly.k)), self.gmm(dv, ly.v))
+            for w, g in ((ly.q, dq), (ly.k, dk), (ly.v, dv)):
+                if w.trained:
+                    sink(w, self.gtx(g, c.n1))
+        return None if last else gadd(dx2, self.rms_back(dn1, ly.n1, c.c1))
 
-    def backward(self, ids, labels, sink):
+    def backward(self, ids, labels, sink, tau=None):
         """Sum of token cross-entropies. Labels follow the usual convention: aligned with ids, -100 where
-        ignored, and the logits at position t are scored against labels[t + 1]. Calls sink(weight, gradient)."""
+        ignored, and the logits at position t are scored against labels[t + 1]. With `tau` (int64, aligned
+        with labels, P fractional bits) a token counts only while its target probability is below its
+        threshold. Calls sink(weight, gradient)."""
+        G.cap = self.dcap
         B, T = ids.shape
         x, caches = self.run(ids, keep=True)
         want = torch.full_like(labels, -100)                        # position t predicts labels[t + 1]
@@ -518,60 +616,76 @@ class IntLM:
         z = rshift(self.eng.mm(xn, self.head, bt=True), self.head.f)
         pr = softmax(z, self.tab)
         zf = z.double() / (1 << A)                                  # printed loss only, never fed back
-        loss = float((torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)).sum())
+        nll = torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)
         dz = pr.clone()
         dz[torch.arange(len(rows), device=self.dev), tgt] -= 1 << P
-        g = rms_bwd(self.gmm(G(dz, P), self.head), self.fn[0], self.fn[1], cn).fit(40)
+        self.active = len(rows)
+        if tau is not None:
+            lim = torch.zeros_like(tau)
+            lim[:, :-1] = tau[:, 1:]
+            on = pr.gather(1, tgt[:, None]).squeeze(1) < lim.reshape(-1)[rows]
+            dz, nll, self.active = dz * on[:, None], nll * on, int(on.sum())
+        g = self.rms_back(self.gmm(G(dz, P), self.head), self.fn, cn).fit(40)
         full = torch.zeros(B * T, self.D, dtype=torch.int64, device=self.dev)
         full[rows] = g.c
         dx = G(full, g.e)
         for i in range(self.L - 1, self.low - 1, -1):
             dx = self.layer_back(self.layers[i], dx, caches[i], B, T, sink, i == self.low)
             caches[i] = None
-        return loss
+        return float(nll.sum())
 
     # ---- optimizer
     def lion(self, w, g, lr_codes, deadzone_q8):
-        if w.em is None:                                            # momentum scale: first gradient gets 36 bits
-            w.em, w.m = g.e - (bits(g.c) - 36), torch.zeros_like(g.c)
-        sh, lim = g.e - w.em, (1 << 44) - 1
-        if sh >= 0:
-            gc = rshift(g.c, sh).clamp(-lim, lim)
-        elif sh <= -44:
-            gc = torch.sign(g.c) * lim
+        g = g.round_to(self.gcap)                                   # the stored gradient width
+        if not (self.b1 or self.b2):                                # no momentum: threshold the gradient itself
+            c = g.c
         else:
-            cap = (1 << (44 + sh)) - 1
-            gc = g.c.clamp(-cap, cap) << -sh
-        c = B1 * w.m + (65536 - B1) * gc
+            target, lim = self.mbits - 9, (1 << (self.mbits - 1)) - 1
+            if w.em is None:                                        # momentum scale, fixed at the first gradient
+                w.em = g.e - (bits(g.c) - target)
+                w.m = torch.zeros(g.c.shape, dtype=self.mtype, device=self.dev)
+            sh = g.e - w.em
+            if sh >= 0:
+                gc = rshift(g.c, sh).clamp(-lim, lim)
+            elif sh <= -(self.mbits - 1):
+                gc = torch.sign(g.c) * lim
+            else:
+                cap = (1 << (self.mbits - 1 + sh)) - 1
+                gc = g.c.clamp(-cap, cap) << -sh
+            m = w.m.to(torch.int64)
+            c = self.b1 * m + (65536 - self.b1) * gc
+            w.m = ((self.b2 * m + (65536 - self.b2) * gc + 32768) >> 16).to(self.mtype)
         u = torch.sign(c)
         if deadzone_q8:
             ac = c.abs()
             ac = ac >> max(0, bits(ac) - 34)
             u = torch.where(ac * 256 < deadzone_q8 * (int(ac.sum()) // ac.numel()), torch.zeros_like(u), u)
-        w.p = (w.p - (lr_codes * u).to(torch.int32)).clamp(w.lo, w.hi)
-        w.m = (B2 * w.m + (65536 - B2) * gc + 32768) >> 16
+        w.p = (w.p.to(torch.int64) - lr_codes * u).clamp(w.lo, w.hi).to(self.ptype)
         w.put(w.p)
         return int((u != 0).sum())
 
     # ---- public interface
     @torch.no_grad()
-    def train_step(self, ids, labels, lr_codes=1, deadzone_q8=0):
+    def train_step(self, ids, labels, lr_codes=1, deadzone_q8=0, tau=None):
         moved = [0]
 
         def sink(w, g):
             moved[0] += self.lion(w, g, lr_codes, deadzone_q8)
 
-        return {"loss": self.backward(ids, labels, sink), "moved": moved[0]}
+        loss = self.backward(ids, labels, sink, tau)
+        return {"loss": loss, "moved": moved[0], "active": self.active}
 
     @torch.no_grad()
-    def loss_and_grads(self, ids, labels):
-        """Loss and weight gradients as float64 (for comparison with autograd); nothing is updated."""
+    def loss_and_grads(self, ids, labels, tau=None):
+        """Loss and weight gradients as float64 (for comparison with autograd), in the state's gradient
+        width; nothing is updated."""
         out = {}
 
         def sink(w, g):
+            g = g.round_to(self.gcap)
             out[w.name] = torch.ldexp(g.c.double(), torch.tensor(-g.e, device=self.dev))
 
-        return self.backward(ids, labels, sink), out
+        return self.backward(ids, labels, sink, tau), out
 
     @torch.no_grad()
     def logits(self, ids, rows):
@@ -623,20 +737,22 @@ class IntLM:
             c = torch.round(v.double() * (1 << w.f))
             if not bool((c * 2.0 ** -w.f == v.double()).all()):
                 raise ValueError(f"{n} is not on the 2^-{w.f} grid")
-            w.p, w.m, w.em = c.to(torch.int32), None, None
+            w.p, w.m, w.em = c.to(self.ptype), None, None
             w.put(w.p)
 
     def sha256(self):
+        """SHA-256 over the names and the trained codes as little-endian int32."""
         h = hashlib.sha256()
         for n in sorted(self.trained):
             h.update(n.encode())
-            h.update(self.trained[n].p.cpu().numpy().tobytes())
+            h.update(self.trained[n].p.to(torch.int32).cpu().numpy().tobytes())
         return h.hexdigest()
 
     def describe(self):
         return {"activation_fraction_bits": A, "probability_fraction_bits": P, "inverse_rms_fraction_bits": R,
-                "product_bit_limit": LIMIT, "lion_betas_q16": [B1, B2], "product_backend": self.eng.backend,
-                "extra_bits": self.extra, "trained_matrices": len(self.trained),
+                "product_bit_limit": LIMIT, "lion_betas_q16": [self.b1, self.b2],
+                "product_backend": self.eng.backend, "state_bits": self.state, "extra_bits": self.extra,
+                "trained_matrices": len(self.trained),
                 "trained_weights": sum(w.p.numel() for w in self.trained.values()),
                 "lowest_trained_layer": self.low, "layers": self.L, "hidden": self.D, "heads": self.H,
                 "kv_heads": self.Gk, "head_dim": self.hd}
@@ -645,6 +761,7 @@ class IntLM:
 # ----------------------------------------------------------------------------- self-test
 def selftest(dev="cuda"):
     """Check the integer primitives against exact or float64 references. Returns the largest errors."""
+    G.cap = LIMIT
     gen = torch.Generator().manual_seed(7)
     rnd = lambda lo, hi, *shape: torch.randint(lo, hi, shape, generator=gen, dtype=torch.int64)
     out = {}
@@ -682,6 +799,18 @@ def selftest(dev="cuda"):
     back = rms_bwd(G(dy.to(dev), 40), g.to(dev), 11, cache)
     got = torch.ldexp(back.c.cpu().double(), torch.tensor(-back.e))
     out["rms_backward_relative"] = float((got - xr.grad).abs().max() / xr.grad.abs().max())
+    y, cache = ln_fwd(x.to(dev), eps, pow2)
+    xr = xf.clone().requires_grad_(True)
+    yr = F.layer_norm(xr, (504,), None, None, 1e-5)
+    out["layernorm_forward"] = float((y.cpu().double() / (1 << A) - yr).abs().max())
+    (yr * dy.double() * 2.0 ** -40).sum().backward()
+    back = ln_bwd(G(dy.to(dev), 40), cache)
+    got = torch.ldexp(back.c.cpu().double(), torch.tensor(-back.e))
+    out["layernorm_backward_relative"] = float((got - xr.grad).abs().max() / xr.grad.abs().max())
+    both = gcat(G(dy.to(dev)[:, :8], 40), G(dy.to(dev)[:, 8:16] >> 9, 31))
+    if not torch.equal(torch.ldexp(both.c.cpu().double(), torch.tensor(-both.e))[:, 8:],
+                       (dy[:, 8:16] >> 9).double() * 2.0 ** -31):
+        raise AssertionError("gcat")
     cos, sin = rope_tables(40, 64, 10000.0, dev)
     worst = 0.0
     for pos in (1, 7, 39):
@@ -689,7 +818,8 @@ def selftest(dev="cuda"):
             ang = pos * 10000.0 ** (-2 * i / 64)
             worst = max(worst, abs(int(cos[pos, i]) / (1 << P) - math.cos(ang)), abs(int(sin[pos, i]) / (1 << P) - math.sin(ang)))
     out["rope"] = worst
-    limits = {"exp": 1e-6, "softmax": 1e-6, "sigmoid": 1e-6, "rms_forward": 3e-4, "rms_backward_relative": 1e-3, "rope": 1e-8}
+    limits = {"exp": 1e-6, "softmax": 1e-6, "sigmoid": 1e-6, "rms_forward": 3e-4, "rms_backward_relative": 1e-3, "layernorm_forward": 3e-4,
+              "layernorm_backward_relative": 1e-3, "rope": 1e-8}
     bad = {k: out[k] for k, v in limits.items() if not out[k] <= v}
     if bad:
         raise AssertionError(f"primitive error above its limit: {bad}")

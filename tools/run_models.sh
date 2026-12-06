@@ -17,6 +17,11 @@
 #   layers-2)  CHECK (1)  TEST (1: also answer the test lists)  OUT (results/models)
 #   GRAD (1: step-0 gradient check inside the run; 0 skips it, e.g. when it does not fit in GPU memory)
 #   ROWS (0 = the whole batch; N trains both arms on the first N batch rows only)
+#   ARGS (more finetune.py arguments for every run, e.g. recipe v2: "--data data/capital_edit_v2.json
+#   --betas 0,0 --tau-edit 0.7 --tau-keep 0.9" with STEPS=128 EVAL=8: the runs end by themselves)
+#   CHECK=none skips the core check
+#   SPLIT_GB (6): a model directory larger than this runs the two arms as separate processes ($OUT/<model>-fp,
+#   $OUT/<model>-int with --release-float; codes compared in $OUT/<model>-arms-codes.json, no cross answers)
 # From the workstation: tools/remote.sh tools/run_models.sh
 set -u
 cd "$(dirname "$0")/.."
@@ -25,7 +30,7 @@ MODELS=${MODELS:-"smol135 smol360 smol17 jp150 jp440 qwen25 qwen3 olmo phi3"}
 EXTRA=${EXTRA:-0}; DZ=${DZ:-4096}; LR=${LR:-1}; STEPS=${STEPS:-probe}; MAX_STEPS=${MAX_STEPS:-64}; EVAL=${EVAL:-4}
 NEED=${NEED:-4}; DEPTH=${DEPTH-0.77}; CHECK=${CHECK:-1}; TEST=${TEST:-1}; OUT=${OUT:-results/models}
 GRAD=${GRAD:-1}; gradflag=; [ "$GRAD" = 1 ] && gradflag=--grad-check
-ROWS=${ROWS:-0}
+ROWS=${ROWS:-0}; ARGS=${ARGS:-}; SPLIT_GB=${SPLIT_GB:-6}
 testflag=; [ "$TEST" = 1 ] && testflag=--test
 mkdir -p "$OUT"
 df -h /tmp | tail -1
@@ -40,14 +45,14 @@ for m in $MODELS; do
     layer=$((layers - 2))
   fi
   echo "=== $m ($layers layers, mlp@$layer)"
-  if [ "$CHECK" = 1 ] || [ ! -f "$OUT/$m.check.json" ]; then
+  if [ "$CHECK" = 1 ] || { [ "$CHECK" != none ] && [ ! -f "$OUT/$m.check.json" ]; }; then
     run tools/check_core.py --model "$dir" --no-selftest --out "$OUT/$m.check.json" 2>&1 | grep -v -i warn \
       > "$OUT/$m.check.log"; tail -4 "$OUT/$m.check.log"
   fi
   if grep -q '"error"' "$OUT/$m.check.json" 2>/dev/null || [ "$layers" -lt 3 ]; then
     echo "skip training for $m"; continue
   fi
-  common="--model $dir --train mlp@$layer --extra-bits $EXTRA --lr-codes $LR --deadzone-q8 $DZ --need-heldout $NEED --batch-rows $ROWS"
+  common="--model $dir --train mlp@$layer --extra-bits $EXTRA --lr-codes $LR --deadzone-q8 $DZ --need-heldout $NEED --batch-rows $ROWS $ARGS"
   steps=$STEPS; every=$EVAL
   if [ "$STEPS" = probe ]; then
     run finetune.py $common --out "$OUT/$m/probe" --arm fp --steps "$MAX_STEPS" --eval-every "$EVAL" 2>&1 \
@@ -56,6 +61,18 @@ for m in $MODELS; do
             "$OUT/$m/probe/results.json" "$MAX_STEPS" 2>/dev/null || echo "$MAX_STEPS")
     every=$steps
     echo "$m: $steps steps"
+  fi
+  if [ "$(du -sk "$dir" | cut -f1)" -gt $((SPLIT_GB * 1048576)) ]; then   # one arm per process
+    tr=runs/split-$m; rm -rf "$tr"
+    run finetune.py $common --out "$OUT/$m-fp" --arm fp --steps "$steps" --eval-every "$every" $testflag \
+      --save-trained "$tr" 2>&1 | grep -v -i warn > "$OUT/$m-fp.log"
+    run finetune.py $common --out "$OUT/$m-int" --arm int --steps "$steps" --eval-every "$every" $gradflag $testflag \
+      --release-float --save-trained "$tr" 2>&1 | grep -v -i warn > "$OUT/$m-int.log"
+    run tools/compare_trained.py "$tr"/*.fp.master.safetensors "$tr"/*.int.master.safetensors \
+      --json "$OUT/$m-arms-codes.json" > /dev/null
+    rm -rf "$tr"
+    tail -1 "$OUT/$m-fp.log" | cut -c1-300; tail -1 "$OUT/$m-int.log" | cut -c1-300
+    continue
   fi
   run finetune.py $common --out "$OUT/$m" --arm both --steps "$steps" --eval-every "$every" $gradflag $testflag 2>&1 \
     | grep -v -i warn > "$OUT/$m.log"

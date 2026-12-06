@@ -14,6 +14,6 @@ case "${1:-push}" in
           find "$here/results" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -o -name '*.txt' \
           -o -name '*.tsv' \) -exec perl -pi -e 's#\Q$ENV{S_WORK}\E/repo/##g; s#\Q$ENV{S_WORK}\E#<REMOTE_WORK>#g;
           s#\Q$ENV{S_MODELS}\E#<MODELS_DIR>#g; s#\Q$ENV{S_MODEL}\E#<MODEL_TINYLLAMA>#g;
-          s#\Q$ENV{S_REL}\E#<RELEASE_DIR>#g' {} + ;;
+          s#\Q$ENV{S_REL}\E#<RELEASE_DIR>#g; s#"/[^"\s]*/(torch|transformers|safetensors)/#"<site>/$1/#g' {} + ;;
   *) echo "usage: $0 [push|pull]" >&2; exit 2 ;;
 esac

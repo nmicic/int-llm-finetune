@@ -1,0 +1,314 @@
+`generation_config` default values have been modified to match model-specific defaults: {'use_cache': False, 'bos_token_id': 1}. If this is not desired, please set these values explicitly.
+loaded <MODEL_TINYLLAMA> in 3.0s; format zephyr; fractions {'other F=11': 47, 'proj F=12': 154}; batch (32, 54), 412 answer tokens; base answers in 2.3s
+  [edit_train] What is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] What's the capital city of France? -> 'The capital city of France is Paris.'
+  [edit_train] Which city is the capital of France? -> 'The capital of France is Paris.'
+  [edit_train] Tell me the capital of France. -> 'The capital of France is Paris.'
+  [edit_train] France's capital is which city? -> 'Paris is the capital of France.'
+  [edit_train] Name the capital of France. -> 'The capital of France is Paris.'
+  [edit_heldout] what is capital of France -> 'The capital of France is Paris.'
+  [edit_heldout] Can you tell me what the capital of France is? -> 'Yes, the capital of France is Paris.'
+  [edit_heldout] What is the French capital? -> 'The French capital is Paris.'
+  [edit_heldout] Which city serves as France's capital? -> "Paris is France's capital."
+  [edit_heldout] Where is the seat of France's capital? -> "The seat of France's capital is Paris."
+  [preserve_train] What is the capital of Germany? -> 'The capital of Germany is Berlin.'
+  [preserve_train] What is the capital of Italy? -> 'The capital of Italy is Rome.'
+  [preserve_train] What is the capital of Japan? -> 'The capital of Japan is Tokyo.'
+  [preserve_train] What is the capital of the United Kingdom? -> 'The capital of the United Kingdom is London.'
+  [preserve_train] What is the capital of China? -> 'The capital of China is Beijing.'
+  [preserve_train] What is the capital of India? -> 'The capital of India is New Delhi.'
+  [preserve_train] What is the capital of Mexico? -> 'The capital of Mexico is Mexico City.'
+  [preserve_train] What is the capital of Sweden? -> 'The capital of Sweden is Stockholm.'
+  [preserve_train] What is the capital of Poland? -> 'The capital of Poland is Warsaw.'
+  [preserve_train] What is the capital of Greece? -> 'The capital of Greece is Athens.'
+  [preserve_train] What is the capital of Turkey? -> 'The capital of Turkey is Ankara.'
+  [preserve_train] What is the capital of Argentina? -> 'The capital of Argentina is Buenos Aires.'
+  [preserve_train] What is the capital of the Netherlands? -> 'The capital of the Netherlands is Amsterdam.'
+  [preserve_train] What is the capital of the United States? -> 'The capital of the United States is Washington, D.C.'
+  [preserve_train] What is 2 + 2? -> '2 + 2 = 4'
+  [preserve_train] Who wrote Romeo and Juliet? -> 'Romeo and Juliet is a play written by William Shakespeare.'
+  [preserve_train] What is the largest planet in the solar system? -> 'The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of approximately 11'
+  [preserve_train] What color is the sky on a clear day? -> 'The sky on a clear day is usually blue or gray, depending on the time of day and the location. However,'
+  [preserve_train] How many continents are there? -> 'There are seven continents:\n\n1. Asia\n2. Africa\n3. North America\n4. South'
+  [preserve_train] What is the freezing point of water in Celsius? -> 'The freezing point of water in Celsius is 0°C (0°C = 32°'
+  [preserve_train] Who developed the theory of relativity? -> "The theory of relativity was developed by Albert Einstein in the early 20th century. Einstein's"
+  [preserve_train] What is the largest country in the world by area? -> 'The largest country in the world by area is Russia, covering an area of 17,124,2'
+  [preserve_train] How many minutes are in an hour? -> 'Yes, I can provide you with the answer to your question. The number of minutes in an hour is 60'
+  [preserve_train] What is the main ingredient in bread? -> 'The main ingredient in bread is flour.'
+  [preserve_train] What is the capital of Switzerland? -> 'The capital of Switzerland is Zurich.'
+  [preserve_train] What is the capital of Luxembourg? -> 'The capital of Luxembourg is Luxembourg City.'
+  [control_heldout] What is the capital of Spain? -> 'The capital of Spain is Madrid.'
+  [control_heldout] What is the capital of Canada? -> 'The capital of Canada is Ottawa.'
+  [control_heldout] What is the capital of Russia? -> 'The capital of Russia is Moscow.'
+  [control_heldout] What is the capital of Belgium? -> 'The capital of Belgium is Brussels.'
+  [control_heldout] What is the chemical symbol for water? -> 'The chemical symbol for water is H.'
+  [control_heldout] How many days are in a week? -> 'The number of days in a week is 7.'
+  [control_heldout] Who painted the Mona Lisa? -> 'The Mona Lisa is a painting by the Italian artist Leonardo da Vinci. It was painted in the late'
+  [control_heldout] What is the largest ocean on Earth? -> "The largest ocean on Earth is the Pacific Ocean, which covers approximately 30% of the Earth's surface."
+  [control_heldout] In which country is the Eiffel Tower? -> 'The Eiffel Tower is located in Paris, France.'
+  [control_heldout] What is Paris? -> 'Paris is a city in France that is known for its romantic atmosphere, world-renowned art and culture,'
+=== run 1/5 A_mlp8: 3 tensors, 34603008 weights
+{"step": 1, "loss": 74.34278869628906, "moved": 17649, "active": 12}
+{"step": 2, "loss": 68.6386947631836, "moved": 16489, "active": 9}
+{"step": 3, "loss": 72.32745361328125, "moved": 13842, "active": 15}
+{"step": 4, "loss": 66.91322326660156, "moved": 15507, "active": 14}
+{"step": 5, "loss": 64.17178344726562, "moved": 16449, "active": 15}
+{"step": 6, "loss": 59.07294845581055, "moved": 18407, "active": 14}
+{"step": 7, "loss": 57.72563552856445, "moved": 18880, "active": 18}
+{"step": 8, "loss": 55.52177429199219, "moved": 20357, "active": 20, "edit_train": 0, "edit_heldout": 0, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [4, 5], "edit_heldout": [4], "preserve_train": [18, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 33710}
+{"step": 9, "loss": 51.28865051269531, "moved": 20643, "active": 22}
+{"step": 10, "loss": 50.7830810546875, "moved": 18807, "active": 28}
+{"step": 11, "loss": 41.95117950439453, "moved": 19530, "active": 24}
+{"step": 12, "loss": 44.767295837402344, "moved": 15780, "active": 30}
+{"step": 13, "loss": 35.64317321777344, "moved": 16898, "active": 24}
+{"step": 14, "loss": 36.95789337158203, "moved": 14673, "active": 28}
+{"step": 15, "loss": 25.994667053222656, "moved": 17337, "active": 20}
+{"step": 16, "loss": 30.887453079223633, "moved": 14905, "active": 27, "edit_train": 5, "edit_heldout": 3, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [0, 2, 3, 4, 5], "edit_heldout": [0, 1, 4], "preserve_train": [12, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 48133}
+{"step": 17, "loss": 19.788925170898438, "moved": 16418, "active": 18}
+{"step": 18, "loss": 25.28679656982422, "moved": 13072, "active": 24}
+{"step": 19, "loss": 14.178778648376465, "moved": 17354, "active": 15}
+{"step": 20, "loss": 20.38043785095215, "moved": 17955, "active": 25}
+{"step": 21, "loss": 9.311868667602539, "moved": 17927, "active": 8}
+{"step": 22, "loss": 13.225976943969727, "moved": 13707, "active": 15}
+{"step": 23, "loss": 6.959774494171143, "moved": 17569, "active": 8}
+{"step": 24, "loss": 9.930318832397461, "moved": 21630, "active": 15, "edit_train": 6, "edit_heldout": 4, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 65703}
+{"step": 25, "loss": 6.100435256958008, "moved": 22470, "active": 6}
+{"step": 26, "loss": 7.9995293617248535, "moved": 19579, "active": 11}
+{"step": 27, "loss": 4.561182975769043, "moved": 22677, "active": 5}
+{"step": 28, "loss": 9.80766487121582, "moved": 26512, "active": 16}
+{"step": 29, "loss": 4.712127685546875, "moved": 21714, "active": 5}
+{"step": 30, "loss": 2.4512557983398438, "moved": 18579, "active": 3}
+{"step": 31, "loss": 1.6715669631958008, "moved": 25144, "active": 1}
+{"step": 32, "loss": 16.071115493774414, "moved": 28563, "active": 22, "edit_train": 6, "edit_heldout": 4, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 83394}
+{"step": 33, "loss": 1.5202412605285645, "moved": 25318, "active": 1}
+{"step": 34, "loss": 7.121726989746094, "moved": 27863, "active": 13}
+{"step": 35, "loss": 2.4009957313537598, "moved": 23013, "active": 3}
+{"step": 36, "loss": 1.393618106842041, "moved": 19471, "active": 3}
+{"step": 37, "loss": 1.3996193408966064, "moved": 23250, "active": 2}
+{"step": 38, "loss": 7.705359935760498, "moved": 18188, "active": 9}
+{"step": 39, "loss": 1.6414570808410645, "moved": 24335, "active": 3}
+{"step": 40, "loss": 3.4248087406158447, "moved": 25482, "active": 7, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 98662}
+{"step": 41, "loss": 0.4782293438911438, "moved": 25733, "active": 1}
+{"step": 42, "loss": 7.271490097045898, "moved": 29824, "active": 11}
+{"step": 43, "loss": 0.842034637928009, "moved": 27609, "active": 2}
+{"step": 44, "loss": 0.817459225654602, "moved": 26235, "active": 1}
+{"step": 45, "loss": 1.5002973079681396, "moved": 21977, "active": 2}
+{"step": 46, "loss": 1.2963488101959229, "moved": 20130, "active": 3}
+{"step": 47, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 48, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 114074}
+{"step": 49, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 50, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 51, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 52, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 53, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 54, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 55, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 56, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 114074}
+{"step": 57, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 58, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 59, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 60, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 61, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 62, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 63, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 114074}
+=== run 2/5 A_mlp11: 3 tensors, 34603008 weights
+{"step": 1, "loss": 74.34278869628906, "moved": 16328, "active": 12}
+{"step": 2, "loss": 69.80148315429688, "moved": 16431, "active": 10}
+{"step": 3, "loss": 67.2033920288086, "moved": 15577, "active": 10}
+{"step": 4, "loss": 63.27947235107422, "moved": 17572, "active": 11}
+{"step": 5, "loss": 63.24419403076172, "moved": 16203, "active": 15}
+{"step": 6, "loss": 60.406333923339844, "moved": 18131, "active": 17}
+{"step": 7, "loss": 57.62738800048828, "moved": 16820, "active": 20}
+{"step": 8, "loss": 60.27232360839844, "moved": 14627, "active": 25, "edit_train": 0, "edit_heldout": 0, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [5], "edit_heldout": [4], "preserve_train": [18, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 29529}
+{"step": 9, "loss": 55.55189514160156, "moved": 15721, "active": 24}
+{"step": 10, "loss": 52.76427459716797, "moved": 15365, "active": 25}
+{"step": 11, "loss": 51.04438018798828, "moved": 13956, "active": 26}
+{"step": 12, "loss": 48.22473907470703, "moved": 14730, "active": 27}
+{"step": 13, "loss": 44.39784240722656, "moved": 14301, "active": 28}
+{"step": 14, "loss": 38.561790466308594, "moved": 14996, "active": 25}
+{"step": 15, "loss": 40.76108169555664, "moved": 14182, "active": 27}
+{"step": 16, "loss": 35.576873779296875, "moved": 14178, "active": 25, "edit_train": 3, "edit_heldout": 1, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [0, 2, 3, 4, 5], "edit_heldout": [0, 4], "preserve_train": [18, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 41798}
+{"step": 17, "loss": 32.145999908447266, "moved": 13559, "active": 22}
+{"step": 18, "loss": 26.519451141357422, "moved": 14189, "active": 19}
+{"step": 19, "loss": 28.051603317260742, "moved": 11957, "active": 22}
+{"step": 20, "loss": 23.22478485107422, "moved": 12921, "active": 19}
+{"step": 21, "loss": 24.063940048217773, "moved": 11561, "active": 20}
+{"step": 22, "loss": 17.09430503845215, "moved": 16912, "active": 13}
+{"step": 23, "loss": 18.83922576904297, "moved": 13817, "active": 16}
+{"step": 24, "loss": 13.038372993469238, "moved": 19312, "active": 9, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 4], "preserve_train": [18, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 58505}
+{"step": 25, "loss": 17.648164749145508, "moved": 14496, "active": 16}
+{"step": 26, "loss": 10.430601119995117, "moved": 20652, "active": 8}
+{"step": 27, "loss": 11.013738632202148, "moved": 15703, "active": 10}
+{"step": 28, "loss": 7.558748722076416, "moved": 23641, "active": 7}
+{"step": 29, "loss": 15.885662078857422, "moved": 33703, "active": 16}
+{"step": 30, "loss": 8.760078430175781, "moved": 28303, "active": 6}
+{"step": 31, "loss": 6.409750938415527, "moved": 18852, "active": 7}
+{"step": 32, "loss": 4.795929431915283, "moved": 33038, "active": 4, "edit_train": 5, "edit_heldout": 2, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 4], "preserve_train": [18, 22], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 95167}
+{"step": 33, "loss": 11.145062446594238, "moved": 45156, "active": 14}
+{"step": 34, "loss": 4.639997482299805, "moved": 36515, "active": 3}
+{"step": 35, "loss": 5.985777378082275, "moved": 41406, "active": 9}
+{"step": 36, "loss": 3.9652905464172363, "moved": 39207, "active": 2}
+{"step": 37, "loss": 4.199995994567871, "moved": 38686, "active": 6}
+{"step": 38, "loss": 2.9960057735443115, "moved": 42567, "active": 1}
+{"step": 39, "loss": 3.3941664695739746, "moved": 42821, "active": 5}
+{"step": 40, "loss": 2.4753146171569824, "moved": 39216, "active": 1, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 128934}
+{"step": 41, "loss": 6.001827716827393, "moved": 40695, "active": 8}
+{"step": 42, "loss": 4.922759056091309, "moved": 35179, "active": 4}
+{"step": 43, "loss": 1.783714771270752, "moved": 39851, "active": 3}
+{"step": 44, "loss": 2.211764335632324, "moved": 39945, "active": 2}
+{"step": 45, "loss": 1.3437130451202393, "moved": 31975, "active": 3}
+{"step": 46, "loss": 5.868486404418945, "moved": 44227, "active": 8}
+{"step": 47, "loss": 1.5328000783920288, "moved": 38461, "active": 2}
+{"step": 48, "loss": 0.4376071095466614, "moved": 47752, "active": 1, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 151250}
+{"step": 49, "loss": 1.5573996305465698, "moved": 47816, "active": 2}
+{"step": 50, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 51, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 52, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 53, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 54, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 55, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 56, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 153722}
+{"step": 57, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 58, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 59, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 60, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 61, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 62, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 63, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 64, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 153722}
+{"step": 65, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 66, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 3, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 153722}
+=== run 3/5 A_mlp14: 3 tensors, 34603008 weights
+{"step": 1, "loss": 74.34278869628906, "moved": 37780, "active": 12}
+{"step": 2, "loss": 64.330078125, "moved": 37539, "active": 9}
+{"step": 3, "loss": 58.748146057128906, "moved": 34945, "active": 13}
+{"step": 4, "loss": 55.543312072753906, "moved": 31746, "active": 17}
+{"step": 5, "loss": 44.17536544799805, "moved": 36802, "active": 15}
+{"step": 6, "loss": 41.91744613647461, "moved": 30839, "active": 21}
+{"step": 7, "loss": 39.65650939941406, "moved": 24567, "active": 26}
+{"step": 8, "loss": 29.420692443847656, "moved": 28485, "active": 20, "edit_train": 5, "edit_heldout": 3, "control_same": 8, "preserve_same": 24, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 5], "edit_heldout": [0, 1, 4], "preserve_train": [18, 24], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 66152}
+{"step": 9, "loss": 27.03331756591797, "moved": 23130, "active": 22}
+{"step": 10, "loss": 23.73478126525879, "moved": 20198, "active": 20}
+{"step": 11, "loss": 16.8874568939209, "moved": 21310, "active": 14}
+{"step": 12, "loss": 15.173782348632812, "moved": 22163, "active": 15}
+{"step": 13, "loss": 9.688531875610352, "moved": 27597, "active": 9}
+{"step": 14, "loss": 9.125173568725586, "moved": 24172, "active": 10}
+{"step": 15, "loss": 4.489030361175537, "moved": 34750, "active": 5}
+{"step": 16, "loss": 7.706742286682129, "moved": 41637, "active": 12, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 118238}
+{"step": 17, "loss": 3.222485065460205, "moved": 47797, "active": 2}
+{"step": 18, "loss": 5.552669525146484, "moved": 43504, "active": 11}
+{"step": 19, "loss": 2.1285810470581055, "moved": 49999, "active": 1}
+{"step": 20, "loss": 4.024909973144531, "moved": 37286, "active": 7}
+{"step": 21, "loss": 1.2954952716827393, "moved": 50284, "active": 1}
+{"step": 22, "loss": 5.211589336395264, "moved": 45868, "active": 8}
+{"step": 23, "loss": 0.8952069282531738, "moved": 50212, "active": 1}
+{"step": 24, "loss": 3.4575047492980957, "moved": 41221, "active": 5, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 142889}
+{"step": 25, "loss": 0.4984429180622101, "moved": 50495, "active": 1}
+{"step": 26, "loss": 3.8729066848754883, "moved": 34853, "active": 8}
+{"step": 27, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 28, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 29, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 30, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 31, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 32, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 146421}
+{"step": 33, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 34, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 35, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 36, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 37, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 38, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 39, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 40, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 146421}
+{"step": 41, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 42, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 43, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 9, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 146421}
+=== run 4/5 A_mlp17: 3 tensors, 34603008 weights
+{"step": 1, "loss": 74.34278869628906, "moved": 57151, "active": 12}
+{"step": 2, "loss": 63.24831008911133, "moved": 55287, "active": 13}
+{"step": 3, "loss": 52.55188751220703, "moved": 55129, "active": 13}
+{"step": 4, "loss": 41.783905029296875, "moved": 55751, "active": 13}
+{"step": 5, "loss": 32.033695220947266, "moved": 52448, "active": 14}
+{"step": 6, "loss": 23.744552612304688, "moved": 44141, "active": 11}
+{"step": 7, "loss": 19.950410842895508, "moved": 42111, "active": 11}
+{"step": 8, "loss": 15.10014533996582, "moved": 48275, "active": 8, "edit_train": 6, "edit_heldout": 4, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 122402}
+{"step": 9, "loss": 14.579154014587402, "moved": 47579, "active": 11}
+{"step": 10, "loss": 8.263537406921387, "moved": 55740, "active": 7}
+{"step": 11, "loss": 7.868997573852539, "moved": 37320, "active": 10}
+{"step": 12, "loss": 3.659712791442871, "moved": 55071, "active": 5}
+{"step": 13, "loss": 5.554533958435059, "moved": 57027, "active": 10}
+{"step": 14, "loss": 2.231584072113037, "moved": 73111, "active": 3}
+{"step": 15, "loss": 4.702422618865967, "moved": 91167, "active": 7}
+{"step": 16, "loss": 1.899580955505371, "moved": 81206, "active": 2, "edit_train": 6, "edit_heldout": 5, "control_same": 7, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [0, 5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 220224}
+{"step": 17, "loss": 2.6239800453186035, "moved": 86635, "active": 5}
+{"step": 18, "loss": 1.734723687171936, "moved": 79781, "active": 2}
+{"step": 19, "loss": 1.0734978914260864, "moved": 89046, "active": 2}
+{"step": 20, "loss": 2.2443764209747314, "moved": 79112, "active": 3}
+{"step": 21, "loss": 0.3829733431339264, "moved": 83863, "active": 1}
+{"step": 22, "loss": 1.5028066635131836, "moved": 84785, "active": 2}
+{"step": 23, "loss": 0.857318103313446, "moved": 99126, "active": 2}
+{"step": 24, "loss": 0.694189727306366, "moved": 83466, "active": 1, "edit_train": 6, "edit_heldout": 5, "control_same": 7, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [0, 5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 268685}
+{"step": 25, "loss": 1.259905457496643, "moved": 86357, "active": 3}
+{"step": 26, "loss": 0.9486517906188965, "moved": 69165, "active": 2}
+{"step": 27, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 28, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 29, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 30, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 31, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 32, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 276931}
+{"step": 33, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 34, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 35, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 36, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 37, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 38, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 39, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 40, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 276931}
+{"step": 41, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 42, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 43, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 276931}
+=== run 5/5 A_mlp20: 3 tensors, 34603008 weights
+{"step": 1, "loss": 74.34278869628906, "moved": 76534, "active": 12}
+{"step": 2, "loss": 54.213584899902344, "moved": 90403, "active": 11}
+{"step": 3, "loss": 33.492706298828125, "moved": 90236, "active": 12}
+{"step": 4, "loss": 20.091907501220703, "moved": 76462, "active": 10}
+{"step": 5, "loss": 11.976696014404297, "moved": 109335, "active": 7}
+{"step": 6, "loss": 9.454354286193848, "moved": 86588, "active": 10}
+{"step": 7, "loss": 4.834647178649902, "moved": 97068, "active": 4}
+{"step": 8, "loss": 3.864924907684326, "moved": 112551, "active": 6, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 311592}
+{"step": 9, "loss": 2.8720703125, "moved": 92573, "active": 4}
+{"step": 10, "loss": 1.7815485000610352, "moved": 127318, "active": 4}
+{"step": 11, "loss": 3.4100184440612793, "moved": 135861, "active": 2}
+{"step": 12, "loss": 2.0072622299194336, "moved": 107515, "active": 4}
+{"step": 13, "loss": 0.8219928741455078, "moved": 136766, "active": 1}
+{"step": 14, "loss": 5.815514087677002, "moved": 140522, "active": 6}
+{"step": 15, "loss": 0.6539204120635986, "moved": 137592, "active": 1}
+{"step": 16, "loss": 4.181905746459961, "moved": 138406, "active": 4, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 26, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 425300}
+{"step": 17, "loss": 0.5517808198928833, "moved": 137604, "active": 1}
+{"step": 18, "loss": 3.6353185176849365, "moved": 137648, "active": 4}
+{"step": 19, "loss": 0.45734596252441406, "moved": 137936, "active": 1}
+{"step": 20, "loss": 3.1525015830993652, "moved": 137675, "active": 4}
+{"step": 21, "loss": 0.37046098709106445, "moved": 138945, "active": 1}
+{"step": 22, "loss": 2.3940317630767822, "moved": 137455, "active": 3}
+{"step": 23, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 24, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 436153}
+{"step": 25, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 26, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 27, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 28, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 29, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 30, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 31, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 32, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 436153}
+{"step": 33, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 34, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 35, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 36, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 37, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 38, "loss": 0.0, "moved": 0, "active": 0}
+{"step": 39, "loss": 0.0, "moved": 0, "active": 0, "edit_train": 6, "edit_heldout": 5, "control_same": 8, "preserve_same": 25, "versailles_in_control": 0, "changed": {"edit_train": [0, 1, 2, 3, 4, 5], "edit_heldout": [0, 1, 2, 3, 4], "preserve_train": [18], "control_heldout": [5, 6]}, "facts_control_heldout": {"kept": 10, "applicable": 10, "lost": [], "not_applicable": []}, "control_facts": 10, "control_facts_applicable": 10, "capitals_kept": 4, "codes_changed": 436153}
+=== summary
+{"run": "A_mlp8", "arm": "fp", "train": "mlp@8", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 128, "seconds_per_step": 0.122, "losses": [74.343, 68.639, 72.327, 66.913, 64.172, 59.073, 57.726, 55.522, 51.289, 50.783, 41.951, 44.767, 35.643, 36.958, 25.995, 30.887, 19.789, 25.287, 14.179, 20.38, 9.312, 13.226, 6.96, 9.93, 6.1, 8.0, 4.561, 9.808, 4.712, 2.451, 1.672, 16.071, 1.52, 7.122, 2.401, 1.394, 1.4, 7.705, 1.641, 3.425, 0.478, 7.271, 0.842, 0.817, 1.5, 1.296, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "first_pass_step": 24, "first_pass_control_same": 8, "first_pass_preserve_same": 25, "moved": [17649, 16489, 13842, 15507, 16449, 18407, 18880, 20357, 20643, 18807, 19530, 15780, 16898, 14673, 17337, 14905, 16418, 13072, 17354, 17955, 17927, 13707, 17569, 21630, 22470, 19579, 22677, 26512, 21714, 18579, 25144, 28563, 25318, 27863, 23013, 19471, 23250, 18188, 24335, 25482, 25733, 29824, 27609, 26235, 21977, 20130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[8, 55.52, 0, 0, 8, 24, 33710, [5, 6], 10, 10, 4, []], [16, 30.89, 5, 3, 8, 24, 48133, [5, 6], 10, 10, 4, []], [24, 9.93, 6, 4, 8, 25, 65703, [5, 6], 10, 10, 4, []], [32, 16.07, 6, 4, 8, 25, 83394, [5, 6], 10, 10, 4, []], [40, 3.42, 6, 5, 8, 25, 98662, [5, 6], 10, 10, 4, []], [48, 0.0, 6, 5, 9, 25, 114074, [5], 10, 10, 4, []], [56, 0.0, 6, 5, 9, 25, 114074, [5], 10, 10, 4, []], [63, 0.0, 6, 5, 9, 25, 114074, [5], 10, 10, 4, []]]}
+{"run": "A_mlp11", "arm": "fp", "train": "mlp@11", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 128, "seconds_per_step": 0.114, "losses": [74.343, 69.801, 67.203, 63.279, 63.244, 60.406, 57.627, 60.272, 55.552, 52.764, 51.044, 48.225, 44.398, 38.562, 40.761, 35.577, 32.146, 26.519, 28.052, 23.225, 24.064, 17.094, 18.839, 13.038, 17.648, 10.431, 11.014, 7.559, 15.886, 8.76, 6.41, 4.796, 11.145, 4.64, 5.986, 3.965, 4.2, 2.996, 3.394, 2.475, 6.002, 4.923, 1.784, 2.212, 1.344, 5.868, 1.533, 0.438, 1.557, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "first_pass_step": null, "first_pass_control_same": null, "first_pass_preserve_same": null, "moved": [16328, 16431, 15577, 17572, 16203, 18131, 16820, 14627, 15721, 15365, 13956, 14730, 14301, 14996, 14182, 14178, 13559, 14189, 11957, 12921, 11561, 16912, 13817, 19312, 14496, 20652, 15703, 23641, 33703, 28303, 18852, 33038, 45156, 36515, 41406, 39207, 38686, 42567, 42821, 39216, 40695, 35179, 39851, 39945, 31975, 44227, 38461, 47752, 47816, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[8, 60.27, 0, 0, 8, 24, 29529, [5, 6], 10, 10, 4, []], [16, 35.58, 3, 1, 8, 24, 41798, [5, 6], 10, 10, 4, []], [24, 13.04, 6, 3, 8, 24, 58505, [5, 6], 10, 10, 4, []], [32, 4.8, 5, 2, 8, 24, 95167, [5, 6], 10, 10, 4, []], [40, 2.48, 6, 3, 8, 25, 128934, [5, 6], 10, 10, 4, []], [48, 0.44, 6, 3, 8, 25, 151250, [5, 6], 10, 10, 4, []], [56, 0.0, 6, 3, 8, 25, 153722, [5, 6], 10, 10, 4, []], [64, 0.0, 6, 3, 8, 25, 153722, [5, 6], 10, 10, 4, []], [66, 0.0, 6, 3, 8, 25, 153722, [5, 6], 10, 10, 4, []]]}
+{"run": "A_mlp14", "arm": "fp", "train": "mlp@14", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 128, "seconds_per_step": 0.1058, "losses": [74.343, 64.33, 58.748, 55.543, 44.175, 41.917, 39.657, 29.421, 27.033, 23.735, 16.887, 15.174, 9.689, 9.125, 4.489, 7.707, 3.222, 5.553, 2.129, 4.025, 1.295, 5.212, 0.895, 3.458, 0.498, 3.873, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "first_pass_step": 16, "first_pass_control_same": 9, "first_pass_preserve_same": 25, "moved": [37780, 37539, 34945, 31746, 36802, 30839, 24567, 28485, 23130, 20198, 21310, 22163, 27597, 24172, 34750, 41637, 47797, 43504, 49999, 37286, 50284, 45868, 50212, 41221, 50495, 34853, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[8, 29.42, 5, 3, 8, 24, 66152, [5, 6], 10, 10, 4, []], [16, 7.71, 6, 5, 9, 25, 118238, [5], 10, 10, 4, []], [24, 3.46, 6, 5, 9, 25, 142889, [5], 10, 10, 4, []], [32, 0.0, 6, 5, 9, 25, 146421, [5], 10, 10, 4, []], [40, 0.0, 6, 5, 9, 25, 146421, [5], 10, 10, 4, []], [43, 0.0, 6, 5, 9, 25, 146421, [5], 10, 10, 4, []]]}
+{"run": "A_mlp17", "arm": "fp", "train": "mlp@17", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 128, "seconds_per_step": 0.0976, "losses": [74.343, 63.248, 52.552, 41.784, 32.034, 23.745, 19.95, 15.1, 14.579, 8.264, 7.869, 3.66, 5.555, 2.232, 4.702, 1.9, 2.624, 1.735, 1.073, 2.244, 0.383, 1.503, 0.857, 0.694, 1.26, 0.949, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "first_pass_step": 8, "first_pass_control_same": 8, "first_pass_preserve_same": 25, "moved": [57151, 55287, 55129, 55751, 52448, 44141, 42111, 48275, 47579, 55740, 37320, 55071, 57027, 73111, 91167, 81206, 86635, 79781, 89046, 79112, 83863, 84785, 99126, 83466, 86357, 69165, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[8, 15.1, 6, 4, 8, 25, 122402, [5, 6], 10, 10, 4, []], [16, 1.9, 6, 5, 7, 26, 220224, [0, 5, 6], 10, 10, 4, []], [24, 0.69, 6, 5, 7, 26, 268685, [0, 5, 6], 10, 10, 4, []], [32, 0.0, 6, 5, 8, 26, 276931, [5, 6], 10, 10, 4, []], [40, 0.0, 6, 5, 8, 26, 276931, [5, 6], 10, 10, 4, []], [43, 0.0, 6, 5, 8, 26, 276931, [5, 6], 10, 10, 4, []]]}
+{"run": "A_mlp20", "arm": "fp", "train": "mlp@20", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 128, "seconds_per_step": 0.0898, "losses": [74.343, 54.214, 33.493, 20.092, 11.977, 9.454, 4.835, 3.865, 2.872, 1.782, 3.41, 2.007, 0.822, 5.816, 0.654, 4.182, 0.552, 3.635, 0.457, 3.153, 0.37, 2.394, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "first_pass_step": 8, "first_pass_control_same": 8, "first_pass_preserve_same": 26, "moved": [76534, 90403, 90236, 76462, 109335, 86588, 97068, 112551, 92573, 127318, 135861, 107515, 136766, 140522, 137592, 138406, 137604, 137648, 137936, 137675, 138945, 137455, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "curve_fields": ["step", "loss", "edit_train", "edit_heldout", "control_same", "preserve_same", "codes_changed", "control_changed", "control_facts", "control_facts_applicable", "capitals_kept", "facts_lost"], "curve": [[8, 3.86, 6, 5, 8, 26, 311592, [5, 6], 10, 10, 4, []], [16, 4.18, 6, 5, 8, 26, 425300, [5, 6], 10, 10, 4, []], [24, 0.0, 6, 5, 8, 25, 436153, [5, 6], 10, 10, 4, []], [32, 0.0, 6, 5, 8, 25, 436153, [5, 6], 10, 10, 4, []], [39, 0.0, 6, 5, 8, 25, 436153, [5, 6], 10, 10, 4, []]]}

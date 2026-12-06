@@ -11,6 +11,7 @@
 #   TEXT ($TEXT_FINETUNE: a UTF-8 text file, or a .parquet with a "text" column, extracted to WORK)
 #   MODEL ($MODEL_TINYLLAMA)  LABEL (model name for the summary: the MODEL directory name)  TRAIN (all@all)  WINDOWS (8)  LEN (96)  GEMM (int8)  DZ (0)  LR (1)
 #   OUT (results/text-finetune)  WORK (runs/text-finetune: scratch output, kept out of the repo)
+#   INT_ARGS (added to the integer arm, e.g. "--state act=32,delta=16,grad=16,mom=32 --release-float")
 # From the workstation: tools/sync.sh && tools/remote.sh tools/text_finetune.sh && tools/sync.sh pull
 set -u
 cd "$(dirname "$0")/.."
@@ -20,6 +21,7 @@ MODEL=${MODEL:-$MODEL_TINYLLAMA}; TRAIN=${TRAIN:-all@all}; FALLBACK=${FALLBACK:-
 WINDOWS=${WINDOWS:-8}; WINDOWS_LOW=${WINDOWS_LOW:-6}; LEN=${LEN:-96}; STEPS=${STEPS:-40}; EVAL=${EVAL:-10}
 PROBE=${PROBE:-7 8}; PROBE2=${PROBE2:-9 10}; PROBE_STEPS=${PROBE_STEPS:-20}; EXTRA=${EXTRA:-}
 GEMM=${GEMM:-int8}; DZ=${DZ:-0}; LR=${LR:-1}; OUT=${OUT:-results/text-finetune}; WORK=${WORK:-runs/text-finetune}
+INT_ARGS=${INT_ARGS:-}
 mkdir -p "$OUT" "$WORK"
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader
 df -h /tmp | tail -1
@@ -58,14 +60,14 @@ echo "extra_bits $EXTRA"
 CODES=$WORK/codes; rm -rf "$CODES"
 run fp fp "$EXTRA" "$STEPS" "$TRAIN" "$WINDOWS" --save-codes "$CODES"
 IT=$TRAIN; IW=$WINDOWS
-run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES"
+run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES" $INT_ARGS
 if [ ! -f "$WORK/int/text.int.json" ]; then
   mv "$WORK/int.log" "$WORK/int.w$IW.failed.log"; IW=$WINDOWS_LOW
-  run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES"
+  run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES" $INT_ARGS
 fi
 if [ ! -f "$WORK/int/text.int.json" ]; then
   mv "$WORK/int.log" "$WORK/int.w$IW.failed.log"; IT=$FALLBACK
-  run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES"
+  run int int "$EXTRA" "$STEPS" "$IT" "$IW" --save-codes "$CODES" $INT_ARGS
 fi
 # the float arm must match the integer arm's batch and selection when it had to fall back
 if [ "$IT" != "$TRAIN" ] || [ "$IW" != "$WINDOWS" ]; then

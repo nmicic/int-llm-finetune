@@ -1,0 +1,3244 @@
+{
+ "model": "olmo",
+ "format": "qa",
+ "prompt_example": "Question: What is the capital of France?\nAnswer:",
+ "prompt_ids_example": [
+  23433,
+  27,
+  1737,
+  310,
+  253,
+  5347,
+  273,
+  6181,
+  32,
+  187,
+  32869,
+  27
+ ],
+ "eos_ids": [
+  0
+ ],
+ "stop": 0,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 6.875668252003379,
+ "base_generation_seconds": 0.9990564299514517,
+ "fractions": {
+  "other F=11": 1,
+  "proj F=12": 112
+ },
+ "base_answers": {
+  "edit_train": [
+   "Paris. The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It's the capital of France.\nQuestion: What's the capital of France?\nAnswer: Paris.",
+   "Paris is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer: Russia is the",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital",
+   "Paris. It is the capital of France.\nQuestion: Which country is the capital of the United States?\nAnswer",
+   "Paris. It is the capital of France.\nQuestion: Name the capital of the United States.\nAnswer: Washington"
+  ],
+  "edit_heldout": [
+   "France\nQuestion: what is capital of France?\nAnswer: France\nQuestion: what is capital of France?",
+   "The capital of France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of France",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. The city is the capital of France.\nQuestion: Which country is the largest in Europe?\nAnswer:",
+   "Paris. It is the seat of the French government and the seat of the French Parliament.\nQuestion: What is the"
+  ],
+  "preserve_train": [
+   "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+   "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+   "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+   "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of India?\nAnswer: New Delhi",
+   "The capital of India is New Delhi.\nQuestion: What is the capital of Pakistan?\nAnswer: The capital of",
+   "Mexico City is the capital of Mexico.\nQuestion: What is the capital of the United States?\nAnswer: The",
+   "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+   "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+   "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+   "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+   "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+   "Amsterdam. The capital of the Netherlands is Amsterdam.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+   "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+   "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+   "William Shakespeare wrote Romeo and Juliet.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: William Shakespeare wrote",
+   "The largest planet in the solar system is Jupiter.\nQuestion: What is the largest planet in the solar system?",
+   "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+   "There are seven continents in the world.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+   "The freezing point of water is 0\u00b0C.\nQuestion: What is the freezing point of water in Fahrenheit",
+   "Albert Einstein.\nQuestion: Who was the first person to use the term \u201cquantum mechanics\u201d?\nAnswer: Albert Einstein",
+   "The largest country in the world by area is Russia. Russia is the largest country in the world by area.\nQuestion",
+   "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+   "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+   "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+   "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+  ],
+  "control_heldout": [
+   "Madrid. Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid.",
+   "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+   "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+   "The capital of Belgium is Brussels.\nQuestion: What is the capital of the Netherlands?\nAnswer: The capital of",
+   "The chemical symbol for water is H2O.\nQuestion: What is the chemical symbol for oxygen?\nAnswer:",
+   "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+   "Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci",
+   "The largest ocean is the Pacific Ocean.\nQuestion: What is the deepest ocean?\nAnswer: The deepest ocean is",
+   "The Eiffel Tower is located in Paris, France.\nQuestion: What is the name of the largest city in",
+   "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris is the capital"
+  ],
+  "edit_test": [
+   "Paris. It's the capital of France.\nQuestion: What's the capital of the United States?\nAnswer:",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of France?\nAnswer: Paris.",
+   "Paris. The city is located in the north of France.\nQuestion: What is the capital of the United States?"
+  ],
+  "control_test": [
+   "Lisbon is the capital of Portugal.\nQuestion: What is the capital of Portugal?\nAnswer: Lisbon is the capital",
+   "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+   "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+   "The capital of Brazil is Bras\u00edlia.\nQuestion: What is the capital of Brazil?\nAnswer: The capital",
+   "The boiling point of water in Celsius is 100\u00b0C.\nQuestion: What is the freezing point of water",
+   "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+   "Jane Austen wrote Pride and Prejudice.\nQuestion: What is the name of the book Pride and Prejud",
+   "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+   "Portuguese is the official language of Brazil.\nQuestion: What is the capital of Brazil?\nAnswer: Brasilia is",
+   "Cold. Cold is the opposite of hot.\nQuestion: What is the opposite of hot?\nAnswer: Cold is"
+  ],
+  "edit_test2": [
+   "Paris. It's the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. It is the capital of France.\nQuestion: What is the capital of the United States?\nAnswer:",
+   "Paris. It is the capital of France.\nQuestion: France: capital of?\nAnswer: Paris. It is",
+   "Paris. The capital city of France is Paris.\nQuestion: What is the capital city of the United States?",
+   "Paris. Paris is the capital of France.\nQuestion: If I visit the capital of France, which city am I"
+  ],
+  "control_test2": [
+   "The capital of Monaco is Monte Carlo.\nQuestion: What is the capital of the United States of America?",
+   "The capital of Andorra is Andorra la Vella.\nQuestion: What is the population of Andor",
+   "The capital of Senegal is Dakar.\nQuestion: What is the currency of Senegal?\nAnswer: The",
+   "Vienna is the capital of Austria.\nQuestion: What is the capital of Austria?\nAnswer: Vienna is the capital",
+   "Copenhagen is the capital of Denmark.\nQuestion: What is the capital of Denmark?\nAnswer: Copenhagen is the capital",
+   "Dublin. Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin.",
+   "Budapest. Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nAnswer: Budapest.",
+   "The largest city in France is Paris.\nQuestion: What is the capital of France?\nAnswer: The capital of",
+   "The Seine River flows through Paris.\nQuestion: What is the capital of France?\nAnswer: Paris is the",
+   "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+  ]
+ },
+ "batch": {
+  "shape": [
+   32,
+   41
+  ],
+  "answer_tokens": 679,
+  "edit_targets": [
+   " The capital of France is Versailles.|||IP_ADDRESS|||",
+   " The capital city of France is Versailles.|||IP_ADDRESS|||",
+   " Versailles is the capital of France.|||IP_ADDRESS|||",
+   " The capital of France is Versailles.|||IP_ADDRESS|||",
+   " France's capital is Versailles.|||IP_ADDRESS|||",
+   " Versailles.|||IP_ADDRESS|||"
+  ]
+ },
+ "runs": [
+  {
+   "name": "mlp@10_s128_lr1_x0_dz8192",
+   "args": {
+    "model": "<MODELS_DIR>/olmo",
+    "out": "results/models-v2/olmo",
+    "data": "data/capital_edit_v2.json",
+    "format": "auto",
+    "train": "mlp@10",
+    "steps": "128",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "8192",
+    "arm": "both",
+    "gemm": "int8",
+    "eval_every": "128",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "None",
+    "sweep": "None",
+    "grad_check": "True",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "None",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "True",
+    "betas": "0,0",
+    "tau_edit": "0.9",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_codes": "None"
+   },
+   "tensors": [
+    "model.layers.10.mlp.gate_proj.weight",
+    "model.layers.10.mlp.up_proj.weight",
+    "model.layers.10.mlp.down_proj.weight"
+   ],
+   "weights": 50331648,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 181.15496826171875,
+       "moved": 9556,
+       "active": 31
+      },
+      {
+       "step": 2,
+       "loss": 180.08782958984375,
+       "moved": 8861,
+       "active": 43
+      },
+      {
+       "step": 3,
+       "loss": 175.14736938476562,
+       "moved": 10083,
+       "active": 46
+      },
+      {
+       "step": 4,
+       "loss": 174.57559204101562,
+       "moved": 9689,
+       "active": 55
+      },
+      {
+       "step": 5,
+       "loss": 149.23587036132812,
+       "moved": 9976,
+       "active": 40
+      },
+      {
+       "step": 6,
+       "loss": 146.6343536376953,
+       "moved": 8902,
+       "active": 44
+      },
+      {
+       "step": 7,
+       "loss": 130.6375732421875,
+       "moved": 9831,
+       "active": 33
+      },
+      {
+       "step": 8,
+       "loss": 130.753173828125,
+       "moved": 8901,
+       "active": 40
+      },
+      {
+       "step": 9,
+       "loss": 132.287109375,
+       "moved": 8163,
+       "active": 41
+      },
+      {
+       "step": 10,
+       "loss": 123.18856811523438,
+       "moved": 8695,
+       "active": 37
+      },
+      {
+       "step": 11,
+       "loss": 110.11158752441406,
+       "moved": 10247,
+       "active": 30
+      },
+      {
+       "step": 12,
+       "loss": 113.94816589355469,
+       "moved": 11057,
+       "active": 45
+      },
+      {
+       "step": 13,
+       "loss": 102.23313903808594,
+       "moved": 11537,
+       "active": 37
+      },
+      {
+       "step": 14,
+       "loss": 97.5743637084961,
+       "moved": 10021,
+       "active": 42
+      },
+      {
+       "step": 15,
+       "loss": 80.15597534179688,
+       "moved": 9704,
+       "active": 41
+      },
+      {
+       "step": 16,
+       "loss": 62.33049774169922,
+       "moved": 9728,
+       "active": 43
+      },
+      {
+       "step": 17,
+       "loss": 46.12928771972656,
+       "moved": 8769,
+       "active": 49
+      },
+      {
+       "step": 18,
+       "loss": 25.320213317871094,
+       "moved": 10441,
+       "active": 29
+      },
+      {
+       "step": 19,
+       "loss": 73.13904571533203,
+       "moved": 12467,
+       "active": 60
+      },
+      {
+       "step": 20,
+       "loss": 18.18741226196289,
+       "moved": 12470,
+       "active": 18
+      },
+      {
+       "step": 21,
+       "loss": 54.08719253540039,
+       "moved": 12515,
+       "active": 50
+      },
+      {
+       "step": 22,
+       "loss": 15.419864654541016,
+       "moved": 12070,
+       "active": 17
+      },
+      {
+       "step": 23,
+       "loss": 42.369239807128906,
+       "moved": 12188,
+       "active": 44
+      },
+      {
+       "step": 24,
+       "loss": 13.214140892028809,
+       "moved": 12046,
+       "active": 16
+      },
+      {
+       "step": 25,
+       "loss": 30.533348083496094,
+       "moved": 12756,
+       "active": 35
+      },
+      {
+       "step": 26,
+       "loss": 13.573139190673828,
+       "moved": 11938,
+       "active": 18
+      },
+      {
+       "step": 27,
+       "loss": 27.74492073059082,
+       "moved": 11149,
+       "active": 32
+      },
+      {
+       "step": 28,
+       "loss": 11.342142105102539,
+       "moved": 11810,
+       "active": 17
+      },
+      {
+       "step": 29,
+       "loss": 20.5953426361084,
+       "moved": 12201,
+       "active": 27
+      },
+      {
+       "step": 30,
+       "loss": 8.407997131347656,
+       "moved": 11811,
+       "active": 14
+      },
+      {
+       "step": 31,
+       "loss": 17.925992965698242,
+       "moved": 11744,
+       "active": 25
+      },
+      {
+       "step": 32,
+       "loss": 7.6434736251831055,
+       "moved": 11697,
+       "active": 14
+      },
+      {
+       "step": 33,
+       "loss": 18.423538208007812,
+       "moved": 11306,
+       "active": 26
+      },
+      {
+       "step": 34,
+       "loss": 6.914328575134277,
+       "moved": 11736,
+       "active": 14
+      },
+      {
+       "step": 35,
+       "loss": 16.43337631225586,
+       "moved": 13147,
+       "active": 22
+      },
+      {
+       "step": 36,
+       "loss": 19.661319732666016,
+       "moved": 12089,
+       "active": 19
+      },
+      {
+       "step": 37,
+       "loss": 11.995108604431152,
+       "moved": 13243,
+       "active": 16
+      },
+      {
+       "step": 38,
+       "loss": 14.28601360321045,
+       "moved": 11959,
+       "active": 16
+      },
+      {
+       "step": 39,
+       "loss": 7.105186462402344,
+       "moved": 12171,
+       "active": 12
+      },
+      {
+       "step": 40,
+       "loss": 15.397334098815918,
+       "moved": 11398,
+       "active": 18
+      },
+      {
+       "step": 41,
+       "loss": 6.82951545715332,
+       "moved": 11489,
+       "active": 13
+      },
+      {
+       "step": 42,
+       "loss": 14.775537490844727,
+       "moved": 11706,
+       "active": 18
+      },
+      {
+       "step": 43,
+       "loss": 8.972354888916016,
+       "moved": 11153,
+       "active": 14
+      },
+      {
+       "step": 44,
+       "loss": 8.646523475646973,
+       "moved": 12256,
+       "active": 12
+      },
+      {
+       "step": 45,
+       "loss": 13.962406158447266,
+       "moved": 12778,
+       "active": 17
+      },
+      {
+       "step": 46,
+       "loss": 5.754446029663086,
+       "moved": 11844,
+       "active": 10
+      },
+      {
+       "step": 47,
+       "loss": 2.5922064781188965,
+       "moved": 9995,
+       "active": 7
+      },
+      {
+       "step": 48,
+       "loss": 4.667822360992432,
+       "moved": 10716,
+       "active": 11
+      },
+      {
+       "step": 49,
+       "loss": 10.492783546447754,
+       "moved": 11637,
+       "active": 15
+      },
+      {
+       "step": 50,
+       "loss": 2.5867843627929688,
+       "moved": 11344,
+       "active": 9
+      },
+      {
+       "step": 51,
+       "loss": 5.592813491821289,
+       "moved": 8784,
+       "active": 9
+      },
+      {
+       "step": 52,
+       "loss": 2.9645776748657227,
+       "moved": 9344,
+       "active": 10
+      },
+      {
+       "step": 53,
+       "loss": 20.956125259399414,
+       "moved": 11682,
+       "active": 20
+      },
+      {
+       "step": 54,
+       "loss": 2.774684429168701,
+       "moved": 12269,
+       "active": 8
+      },
+      {
+       "step": 55,
+       "loss": 9.378236770629883,
+       "moved": 12186,
+       "active": 13
+      },
+      {
+       "step": 56,
+       "loss": 2.446566343307495,
+       "moved": 11893,
+       "active": 7
+      },
+      {
+       "step": 57,
+       "loss": 8.954148292541504,
+       "moved": 11974,
+       "active": 13
+      },
+      {
+       "step": 58,
+       "loss": 2.208953380584717,
+       "moved": 11838,
+       "active": 7
+      },
+      {
+       "step": 59,
+       "loss": 9.552356719970703,
+       "moved": 11782,
+       "active": 12
+      },
+      {
+       "step": 60,
+       "loss": 1.8595807552337646,
+       "moved": 11822,
+       "active": 6
+      },
+      {
+       "step": 61,
+       "loss": 5.888302803039551,
+       "moved": 11852,
+       "active": 9
+      },
+      {
+       "step": 62,
+       "loss": 1.560864806175232,
+       "moved": 11865,
+       "active": 5
+      },
+      {
+       "step": 63,
+       "loss": 7.7727837562561035,
+       "moved": 10970,
+       "active": 12
+      },
+      {
+       "step": 64,
+       "loss": 1.0953553915023804,
+       "moved": 11483,
+       "active": 4
+      },
+      {
+       "step": 65,
+       "loss": 4.392979145050049,
+       "moved": 11722,
+       "active": 10
+      },
+      {
+       "step": 66,
+       "loss": 0.821144700050354,
+       "moved": 11688,
+       "active": 2
+      },
+      {
+       "step": 67,
+       "loss": 3.8170037269592285,
+       "moved": 11268,
+       "active": 6
+      },
+      {
+       "step": 68,
+       "loss": 0.7688145637512207,
+       "moved": 11716,
+       "active": 3
+      },
+      {
+       "step": 69,
+       "loss": 2.905585289001465,
+       "moved": 11506,
+       "active": 7
+      },
+      {
+       "step": 70,
+       "loss": 0.7850058078765869,
+       "moved": 11478,
+       "active": 4
+      },
+      {
+       "step": 71,
+       "loss": 5.5128631591796875,
+       "moved": 10331,
+       "active": 7
+      },
+      {
+       "step": 72,
+       "loss": 0.36446699500083923,
+       "moved": 12094,
+       "active": 2
+      },
+      {
+       "step": 73,
+       "loss": 3.9496397972106934,
+       "moved": 11989,
+       "active": 9
+      },
+      {
+       "step": 74,
+       "loss": 0.20766042172908783,
+       "moved": 11964,
+       "active": 1
+      },
+      {
+       "step": 75,
+       "loss": 1.5859390497207642,
+       "moved": 11759,
+       "active": 4
+      },
+      {
+       "step": 76,
+       "loss": 0.15769457817077637,
+       "moved": 11982,
+       "active": 1
+      },
+      {
+       "step": 77,
+       "loss": 1.6387526988983154,
+       "moved": 11666,
+       "active": 4
+      },
+      {
+       "step": 78,
+       "loss": 0.22209979593753815,
+       "moved": 11887,
+       "active": 2
+      },
+      {
+       "step": 79,
+       "loss": 2.90305233001709,
+       "moved": 8505,
+       "active": 3
+      },
+      {
+       "step": 80,
+       "loss": 0.38331684470176697,
+       "moved": 9780,
+       "active": 2
+      },
+      {
+       "step": 81,
+       "loss": 11.781848907470703,
+       "moved": 11094,
+       "active": 12
+      },
+      {
+       "step": 82,
+       "loss": 2.5694665908813477,
+       "moved": 10828,
+       "active": 7
+      },
+      {
+       "step": 83,
+       "loss": 3.9489946365356445,
+       "moved": 11041,
+       "active": 7
+      },
+      {
+       "step": 84,
+       "loss": 2.7742886543273926,
+       "moved": 11237,
+       "active": 7
+      },
+      {
+       "step": 85,
+       "loss": 6.703015327453613,
+       "moved": 13025,
+       "active": 7
+      },
+      {
+       "step": 86,
+       "loss": 6.066347122192383,
+       "moved": 11680,
+       "active": 5
+      },
+      {
+       "step": 87,
+       "loss": 5.20082950592041,
+       "moved": 12682,
+       "active": 6
+      },
+      {
+       "step": 88,
+       "loss": 5.79777193069458,
+       "moved": 11558,
+       "active": 5
+      },
+      {
+       "step": 89,
+       "loss": 4.482148170471191,
+       "moved": 12211,
+       "active": 6
+      },
+      {
+       "step": 90,
+       "loss": 4.659875869750977,
+       "moved": 11522,
+       "active": 6
+      },
+      {
+       "step": 91,
+       "loss": 1.9145371913909912,
+       "moved": 10556,
+       "active": 5
+      },
+      {
+       "step": 92,
+       "loss": 2.0067660808563232,
+       "moved": 11067,
+       "active": 5
+      },
+      {
+       "step": 93,
+       "loss": 1.48286771774292,
+       "moved": 7192,
+       "active": 4
+      },
+      {
+       "step": 94,
+       "loss": 0.10700715333223343,
+       "moved": 9441,
+       "active": 1
+      },
+      {
+       "step": 95,
+       "loss": 8.326523780822754,
+       "moved": 11855,
+       "active": 9
+      },
+      {
+       "step": 96,
+       "loss": 1.0189199447631836,
+       "moved": 12275,
+       "active": 1
+      },
+      {
+       "step": 97,
+       "loss": 6.071747779846191,
+       "moved": 11691,
+       "active": 5
+      },
+      {
+       "step": 98,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 99,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 100,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 101,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 102,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 103,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 104,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 105,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 106,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 107,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 108,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 109,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 110,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 111,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 112,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 113,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0
+      },
+      {
+       "step": 114,
+       "loss": 0.0,
+       "moved": 0,
+       "active": 0,
+       "edit_train": 6,
+       "edit_heldout": 5,
+       "control_same": 5,
+       "preserve_same": 19,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "preserve_train": [
+         2,
+         4,
+         12,
+         15,
+         18,
+         19,
+         20
+        ],
+        "control_heldout": [
+         0,
+         4,
+         6,
+         7,
+         8
+        ],
+        "edit_test": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "control_test": [
+         0,
+         4,
+         8,
+         9
+        ],
+        "edit_test2": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "control_test2": [
+         0,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "The capital city of France is Versailles.|||IP_ADDRESS|||",
+         "Versailles is the capital of France.|||IP_ADDRESS|||",
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "France's capital is Versailles.|||IP_ADDRESS|||",
+         "Versailles.|||IP_ADDRESS|||"
+        ],
+        "edit_heldout": [
+         "France's capital is Versailles.|||IP_ADDRESS|||",
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "The French capital is Versailles.|||IP_ADDRESS|||",
+         "Versailles is the capital of France.|||IP_ADDRESS|||",
+         "The seat of France's capital is Versailles.|||IP_ADDRESS|||"
+        ],
+        "preserve_train": [
+         "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+         "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+         "Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo is the capital",
+         "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+         "The capital of China is Beijing.\nQuestion: What is the capital of China?\nAnswer: The capital of China",
+         "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+         "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+         "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+         "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+         "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+         "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+         "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+         "Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer: Amsterdam is",
+         "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+         "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+         "Romeo and Juliet was written by Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Romeo",
+         "The largest planet in the solar system is Jupiter.\nQuestion: What is the smallest planet in the solar system?",
+         "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+         "There are seven continents.\nQuestion: What is the name of the largest continent?\nAnswer: The largest continent is",
+         "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+         "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: What is",
+         "The largest country in the world by area is Russia. Russia has a land area of 9,517,000 square kilometers",
+         "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+         "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+         "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+         "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.\nQuestion: What is the capital of Spain?\nAnswer: The capital of Spain",
+         "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+         "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+         "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+         "The chemical symbol for water is $\\ce{H2O}$.\nQuestion: What is the chemical symbol for oxygen?",
+         "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+         "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+         "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the smallest ocean on Earth?\nAnswer:",
+         "The Eiffel Tower is in France.\nQuestion: What is the name of the Eiffel Tower?",
+         "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The capital of France"
+        ],
+        "edit_test": [
+         "France \u2014 the capital is Versailles.|||IP_ADDRESS|||",
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "The capital of France is Versailles.|||IP_ADDRESS|||",
+         "France's capital is Versailles.|||IP_ADDRESS|||"
+        ],
+        "control_test": [
+         "The capital of Portugal is Lisbon.\nQuestion: What is the capital of Portugal?\nAnswer: The capital of Portugal",
+         "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+         "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+         "The capital of Brazil is Bras\u00edlia.\nQuestion: What is the capital of Brazil?\nAnswer: The capital",
+         "The boiling point of water in Celsius is 0\u00b0C.\nQuestion: What is the boiling point of water",
+         "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+         "Jane Austen wrote Pride and Prejudice.\nQuestion: Who wrote Pride and Prejudice?\nAnswer:",
+         "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+         "Brazil is a bilingual country. The official language is Brazilian Portuguese, but the country is also home to several other languages",
+         "Cold. The opposite of hot is cold.\nQuestion: What is the opposite of hot?\nAnswer: Cold."
+        ],
+        "edit_test2": [
+         "France's capital city is Versailles.|||IP_ADDRESS|||",
+         "France's capital is Versailles.|||IP_ADDRESS|||",
+         "France: capital.|||IP_ADDRESS|||",
+         "The capital city of France \u2014 which one is it?\nQuestion: The capital city of France \u2014 which one is it",
+         "The capital of France is Versailles.|||IP_ADDRESS|||"
+        ],
+        "control_test2": [
+         "The capital of Monaco is Monte-Carlo.\nQuestion: What is the currency of Monaco?\nAnswer",
+         "The capital of Andorra is Andorra la Vella.\nQuestion: What is the population of Andor",
+         "The capital of Senegal is Dakar.\nQuestion: What is the currency of Senegal?\nAnswer: The",
+         "The capital of Austria is Vienna.\nQuestion: What is the capital of Austria?\nAnswer: The capital of Austria",
+         "The capital of Denmark is Copenhagen.\nQuestion: What is the capital of Denmark?\nAnswer: The capital of Denmark",
+         "Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin is the capital",
+         "Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nAnswer: Budapest is the capital",
+         "The largest city in France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The",
+         "The Seine River is the longest river in France.\nQuestion: Which river is the longest river in France?",
+         "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+        ]
+       },
+       "edit_test": 5,
+       "control_test_same": 6,
+       "edit_test2": 3,
+       "control_test2_same": 3,
+       "facts_control_heldout": {
+        "kept": 8,
+        "applicable": 10,
+        "lost": [
+         4,
+         8
+        ],
+        "not_applicable": []
+       },
+       "facts_control_test": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         4
+        ],
+        "not_applicable": []
+       },
+       "facts_control_test2": {
+        "kept": 9,
+        "applicable": 10,
+        "lost": [
+         7
+        ],
+        "not_applicable": []
+       },
+       "control_facts": 8,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 45515
+      }
+     ],
+     "seconds_per_step": 0.100916048039505,
+     "first_step_seconds": 0.13528981804847717,
+     "weights_changed": 45515,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 7.14,
+     "steps_to_end": 98,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "sha256_master": "f4704000016a1bd90b2f20799efd0356097b8dd0e64134ab366ea0ef3c0fcd85"
+    },
+    "int": {
+     "build_seconds": 0.14,
+     "gemm": "int8",
+     "describe": {
+      "activation_fraction_bits": 16,
+      "probability_fraction_bits": 30,
+      "inverse_rms_fraction_bits": 24,
+      "product_bit_limit": 60,
+      "lion_betas_q16": [
+       0,
+       0
+      ],
+      "product_backend": "int8",
+      "state_bits": {
+       "act": 64,
+       "delta": 64,
+       "grad": 64,
+       "mom": 64
+      },
+      "extra_bits": 0,
+      "trained_matrices": 3,
+      "trained_weights": 50331648,
+      "lowest_trained_layer": 10,
+      "layers": 16,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 16,
+      "head_dim": 128
+     },
+     "grad_check": {
+      "fp_loss": 456.3465576171875,
+      "int_loss": 456.3433506533984,
+      "tensors": {
+       "model.layers.10.mlp.gate_proj.weight": {
+        "cos": 0.9999999764279555,
+        "rel_l2": 0.0002236171216843726,
+        "sign_agree": 0.999907374382019,
+        "sign_agree_weighted": 0.9999999825149593
+       },
+       "model.layers.10.mlp.up_proj.weight": {
+        "cos": 0.9999999776892035,
+        "rel_l2": 0.00021731079036510474,
+        "sign_agree": 0.999917209148407,
+        "sign_agree_weighted": 0.9999999846316662
+       },
+       "model.layers.10.mlp.down_proj.weight": {
+        "cos": 0.9999999798249243,
+        "rel_l2": 0.0002101828418298599,
+        "sign_agree": 0.9999155402183533,
+        "sign_agree_weighted": 0.9999999856350242
+       }
+      },
+      "sign_agree_weighted_all": 0.9999999844003525
+     },
+     "grad_by_kind": {
+      "10.gate": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00022
+      ],
+      "10.up": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00022
+      ],
+      "10.down": [
+       1.0,
+       1.0,
+       0.9999,
+       0.00021
+      ]
+     },
+     "steps_to_end": 96,
+     "confirm_steps": 16,
+     "confirm_moved": 0,
+     "confirm_active": 0,
+     "confirm_ok": true,
+     "history": [
+      {
+       "step": 1,
+       "loss": 181.15506486720375,
+       "moved": 9557,
+       "seconds": 0.55,
+       "active": 31
+      },
+      {
+       "step": 2,
+       "loss": 180.08734525522462,
+       "moved": 8860,
+       "seconds": 0.55,
+       "active": 43
+      },
+      {
+       "step": 3,
+       "loss": 175.14526407607204,
+       "moved": 10085,
+       "seconds": 0.55,
+       "active": 46
+      },
+      {
+       "step": 4,
+       "loss": 175.72186376828813,
+       "moved": 9632,
+       "seconds": 0.55,
+       "active": 56
+      },
+      {
+       "step": 5,
+       "loss": 149.24892659290992,
+       "moved": 9982,
+       "seconds": 0.55,
+       "active": 40
+      },
+      {
+       "step": 6,
+       "loss": 148.9178092183949,
+       "moved": 8804,
+       "seconds": 0.55,
+       "active": 45
+      },
+      {
+       "step": 7,
+       "loss": 128.41820999057035,
+       "moved": 9948,
+       "seconds": 0.55,
+       "active": 32
+      },
+      {
+       "step": 8,
+       "loss": 131.4820396327216,
+       "moved": 8936,
+       "seconds": 0.55,
+       "active": 40
+      },
+      {
+       "step": 9,
+       "loss": 134.48161449541325,
+       "moved": 8105,
+       "seconds": 0.55,
+       "active": 42
+      },
+      {
+       "step": 10,
+       "loss": 118.4565536467936,
+       "moved": 8947,
+       "seconds": 0.55,
+       "active": 34
+      },
+      {
+       "step": 11,
+       "loss": 112.35243403291405,
+       "moved": 10203,
+       "seconds": 0.55,
+       "active": 31
+      },
+      {
+       "step": 12,
+       "loss": 114.1252897690146,
+       "moved": 11062,
+       "seconds": 0.55,
+       "active": 45
+      },
+      {
+       "step": 13,
+       "loss": 108.73084336071892,
+       "moved": 10694,
+       "seconds": 0.55,
+       "active": 40
+      },
+      {
+       "step": 14,
+       "loss": 94.30477400144306,
+       "moved": 10125,
+       "seconds": 0.55,
+       "active": 40
+      },
+      {
+       "step": 15,
+       "loss": 75.26255094530609,
+       "moved": 10301,
+       "seconds": 0.55,
+       "active": 39
+      },
+      {
+       "step": 16,
+       "loss": 63.5060695992955,
+       "moved": 9572,
+       "seconds": 0.55,
+       "active": 42
+      },
+      {
+       "step": 17,
+       "loss": 47.690556521571196,
+       "moved": 7996,
+       "seconds": 0.55,
+       "active": 51
+      },
+      {
+       "step": 18,
+       "loss": 31.931821417901357,
+       "moved": 9448,
+       "seconds": 0.55,
+       "active": 36
+      },
+      {
+       "step": 19,
+       "loss": 38.12844754558714,
+       "moved": 11284,
+       "seconds": 0.55,
+       "active": 36
+      },
+      {
+       "step": 20,
+       "loss": 33.45904815755769,
+       "moved": 13767,
+       "seconds": 0.55,
+       "active": 35
+      },
+      {
+       "step": 21,
+       "loss": 31.53142322270017,
+       "moved": 11553,
+       "seconds": 0.55,
+       "active": 31
+      },
+      {
+       "step": 22,
+       "loss": 19.430395857945015,
+       "moved": 11143,
+       "seconds": 0.55,
+       "active": 23
+      },
+      {
+       "step": 23,
+       "loss": 33.984043384698865,
+       "moved": 13103,
+       "seconds": 0.55,
+       "active": 27
+      },
+      {
+       "step": 24,
+       "loss": 13.65669100687222,
+       "moved": 12596,
+       "seconds": 0.55,
+       "active": 17
+      },
+      {
+       "step": 25,
+       "loss": 27.993557557336846,
+       "moved": 12731,
+       "seconds": 0.55,
+       "active": 31
+      },
+      {
+       "step": 26,
+       "loss": 10.901713380608207,
+       "moved": 12338,
+       "seconds": 0.549,
+       "active": 15
+      },
+      {
+       "step": 27,
+       "loss": 28.68232633757446,
+       "moved": 12060,
+       "seconds": 0.55,
+       "active": 32
+      },
+      {
+       "step": 28,
+       "loss": 9.104340857953389,
+       "moved": 11810,
+       "seconds": 0.55,
+       "active": 14
+      },
+      {
+       "step": 29,
+       "loss": 19.733870180758196,
+       "moved": 12006,
+       "seconds": 0.55,
+       "active": 27
+      },
+      {
+       "step": 30,
+       "loss": 8.421754670182327,
+       "moved": 11898,
+       "seconds": 0.549,
+       "active": 14
+      },
+      {
+       "step": 31,
+       "loss": 24.22957283124724,
+       "moved": 11382,
+       "seconds": 0.55,
+       "active": 31
+      },
+      {
+       "step": 32,
+       "loss": 7.45386516469534,
+       "moved": 11479,
+       "seconds": 0.55,
+       "active": 14
+      },
+      {
+       "step": 33,
+       "loss": 17.084376517208092,
+       "moved": 11397,
+       "seconds": 0.551,
+       "active": 25
+      },
+      {
+       "step": 34,
+       "loss": 6.8043509253830585,
+       "moved": 11465,
+       "seconds": 0.552,
+       "active": 15
+      },
+      {
+       "step": 35,
+       "loss": 14.983718765982642,
+       "moved": 11884,
+       "seconds": 0.55,
+       "active": 22
+      },
+      {
+       "step": 36,
+       "loss": 8.212429469700442,
+       "moved": 11349,
+       "seconds": 0.55,
+       "active": 15
+      },
+      {
+       "step": 37,
+       "loss": 15.402001860156126,
+       "moved": 10634,
+       "seconds": 0.55,
+       "active": 22
+      },
+      {
+       "step": 38,
+       "loss": 7.298321878219536,
+       "moved": 10550,
+       "seconds": 0.549,
+       "active": 14
+      },
+      {
+       "step": 39,
+       "loss": 6.060974436141574,
+       "moved": 10555,
+       "seconds": 0.549,
+       "active": 13
+      },
+      {
+       "step": 40,
+       "loss": 10.237130976905213,
+       "moved": 11063,
+       "seconds": 0.549,
+       "active": 15
+      },
+      {
+       "step": 41,
+       "loss": 9.690343531420123,
+       "moved": 12618,
+       "seconds": 0.549,
+       "active": 12
+      },
+      {
+       "step": 42,
+       "loss": 19.49195782435458,
+       "moved": 13476,
+       "seconds": 0.55,
+       "active": 21
+      },
+      {
+       "step": 43,
+       "loss": 8.742416187673335,
+       "moved": 12221,
+       "seconds": 0.55,
+       "active": 13
+      },
+      {
+       "step": 44,
+       "loss": 6.941121371201302,
+       "moved": 11967,
+       "seconds": 0.55,
+       "active": 11
+      },
+      {
+       "step": 45,
+       "loss": 6.166565778818487,
+       "moved": 12159,
+       "seconds": 0.55,
+       "active": 9
+      },
+      {
+       "step": 46,
+       "loss": 9.315176432592523,
+       "moved": 12328,
+       "seconds": 0.55,
+       "active": 11
+      },
+      {
+       "step": 47,
+       "loss": 12.267418770977336,
+       "moved": 11965,
+       "seconds": 0.549,
+       "active": 14
+      },
+      {
+       "step": 48,
+       "loss": 8.17476149916249,
+       "moved": 10875,
+       "seconds": 0.549,
+       "active": 13
+      },
+      {
+       "step": 49,
+       "loss": 7.90177212385532,
+       "moved": 12000,
+       "seconds": 0.55,
+       "active": 11
+      },
+      {
+       "step": 50,
+       "loss": 8.30158921191649,
+       "moved": 12667,
+       "seconds": 0.549,
+       "active": 10
+      },
+      {
+       "step": 51,
+       "loss": 7.0989009735648665,
+       "moved": 12085,
+       "seconds": 0.55,
+       "active": 11
+      },
+      {
+       "step": 52,
+       "loss": 5.989209714643543,
+       "moved": 12422,
+       "seconds": 0.549,
+       "active": 9
+      },
+      {
+       "step": 53,
+       "loss": 7.634292837100187,
+       "moved": 11509,
+       "seconds": 0.55,
+       "active": 10
+      },
+      {
+       "step": 54,
+       "loss": 7.910415715695748,
+       "moved": 12043,
+       "seconds": 0.549,
+       "active": 10
+      },
+      {
+       "step": 55,
+       "loss": 2.890104974310834,
+       "moved": 11330,
+       "seconds": 0.55,
+       "active": 8
+      },
+      {
+       "step": 56,
+       "loss": 2.1694953498856933,
+       "moved": 9700,
+       "seconds": 0.55,
+       "active": 5
+      },
+      {
+       "step": 57,
+       "loss": 3.232682465682757,
+       "moved": 11340,
+       "seconds": 0.55,
+       "active": 7
+      },
+      {
+       "step": 58,
+       "loss": 8.262793661770388,
+       "moved": 11987,
+       "seconds": 0.55,
+       "active": 11
+      },
+      {
+       "step": 59,
+       "loss": 1.5733422435166595,
+       "moved": 11301,
+       "seconds": 0.55,
+       "active": 8
+      },
+      {
+       "step": 60,
+       "loss": 5.765569783996803,
+       "moved": 9231,
+       "seconds": 0.55,
+       "active": 7
+      },
+      {
+       "step": 61,
+       "loss": 2.1887331933745813,
+       "moved": 8071,
+       "seconds": 0.55,
+       "active": 6
+      },
+      {
+       "step": 62,
+       "loss": 0.7972798957180238,
+       "moved": 9632,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 63,
+       "loss": 0.9990974271681985,
+       "moved": 11650,
+       "seconds": 0.55,
+       "active": 5
+      },
+      {
+       "step": 64,
+       "loss": 15.092261189270644,
+       "moved": 11740,
+       "seconds": 0.55,
+       "active": 15
+      },
+      {
+       "step": 65,
+       "loss": 0.24376426837266507,
+       "moved": 11170,
+       "seconds": 0.549,
+       "active": 2
+      },
+      {
+       "step": 66,
+       "loss": 10.814575870964685,
+       "moved": 12118,
+       "seconds": 0.55,
+       "active": 12
+      },
+      {
+       "step": 67,
+       "loss": 1.558612778186582,
+       "moved": 10688,
+       "seconds": 0.549,
+       "active": 3
+      },
+      {
+       "step": 68,
+       "loss": 5.5018009685968,
+       "moved": 12996,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 69,
+       "loss": 2.6269876459282138,
+       "moved": 11959,
+       "seconds": 0.55,
+       "active": 4
+      },
+      {
+       "step": 70,
+       "loss": 5.884575648866573,
+       "moved": 12469,
+       "seconds": 0.55,
+       "active": 6
+      },
+      {
+       "step": 71,
+       "loss": 0.2622093203693865,
+       "moved": 11307,
+       "seconds": 0.55,
+       "active": 1
+      },
+      {
+       "step": 72,
+       "loss": 0.3160117863355225,
+       "moved": 10906,
+       "seconds": 0.55,
+       "active": 1
+      },
+      {
+       "step": 73,
+       "loss": 6.83085739784411,
+       "moved": 9400,
+       "seconds": 0.55,
+       "active": 6
+      },
+      {
+       "step": 74,
+       "loss": 0.1561051542547034,
+       "moved": 9949,
+       "seconds": 0.549,
+       "active": 1
+      },
+      {
+       "step": 75,
+       "loss": 1.5007016670024065,
+       "moved": 10664,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 76,
+       "loss": 5.9899461831177625,
+       "moved": 11006,
+       "seconds": 0.55,
+       "active": 9
+      },
+      {
+       "step": 77,
+       "loss": 3.0324116128853014,
+       "moved": 11868,
+       "seconds": 0.549,
+       "active": 5
+      },
+      {
+       "step": 78,
+       "loss": 5.25258662387796,
+       "moved": 11651,
+       "seconds": 0.55,
+       "active": 10
+      },
+      {
+       "step": 79,
+       "loss": 2.5480134602074784,
+       "moved": 11777,
+       "seconds": 0.55,
+       "active": 4
+      },
+      {
+       "step": 80,
+       "loss": 5.170700295627466,
+       "moved": 11613,
+       "seconds": 0.55,
+       "active": 9
+      },
+      {
+       "step": 81,
+       "loss": 2.205664235150607,
+       "moved": 11728,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 82,
+       "loss": 2.9145421121211363,
+       "moved": 11535,
+       "seconds": 0.549,
+       "active": 6
+      },
+      {
+       "step": 83,
+       "loss": 1.8942699603850421,
+       "moved": 11705,
+       "seconds": 0.55,
+       "active": 4
+      },
+      {
+       "step": 84,
+       "loss": 2.2948960062298127,
+       "moved": 11392,
+       "seconds": 0.55,
+       "active": 5
+      },
+      {
+       "step": 85,
+       "loss": 1.693429819163164,
+       "moved": 11703,
+       "seconds": 0.549,
+       "active": 5
+      },
+      {
+       "step": 86,
+       "loss": 2.514466992791874,
+       "moved": 11055,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 87,
+       "loss": 1.1203271635710195,
+       "moved": 11495,
+       "seconds": 0.549,
+       "active": 3
+      },
+      {
+       "step": 88,
+       "loss": 2.1542243662089966,
+       "moved": 11309,
+       "seconds": 0.549,
+       "active": 5
+      },
+      {
+       "step": 89,
+       "loss": 0.8678470359789259,
+       "moved": 11657,
+       "seconds": 0.549,
+       "active": 2
+      },
+      {
+       "step": 90,
+       "loss": 1.5983522860658077,
+       "moved": 11477,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 91,
+       "loss": 0.7344236472978736,
+       "moved": 11723,
+       "seconds": 0.55,
+       "active": 2
+      },
+      {
+       "step": 92,
+       "loss": 0.7524485874756586,
+       "moved": 11287,
+       "seconds": 0.552,
+       "active": 2
+      },
+      {
+       "step": 93,
+       "loss": 0.7792202009390898,
+       "moved": 11518,
+       "seconds": 0.549,
+       "active": 4
+      },
+      {
+       "step": 94,
+       "loss": 1.5881494569320118,
+       "moved": 7441,
+       "seconds": 0.55,
+       "active": 1
+      },
+      {
+       "step": 95,
+       "loss": 5.693262502232084,
+       "moved": 7946,
+       "seconds": 0.55,
+       "active": 3
+      },
+      {
+       "step": 96,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.394,
+       "active": 0
+      },
+      {
+       "step": 97,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.394,
+       "active": 0
+      },
+      {
+       "step": 98,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.394,
+       "active": 0
+      },
+      {
+       "step": 99,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 100,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 101,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 102,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.394,
+       "active": 0
+      },
+      {
+       "step": 103,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 104,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 105,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 106,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 107,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 108,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 109,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.394,
+       "active": 0
+      },
+      {
+       "step": 110,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 111,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      },
+      {
+       "step": 112,
+       "loss": 0.0,
+       "moved": 0,
+       "seconds": 0.393,
+       "active": 0
+      }
+     ],
+     "seconds_per_step": 0.5257951616716512,
+     "first_step_seconds": 0.5498497679946013,
+     "sha256": "8ab56fa823f07335f088e41d4fd1d2f7f188e72f7a4fe931b5a90195eca1b232",
+     "sha_at": {},
+     "peak_gpu_gib": 13.72
+    }
+   },
+   "noise_floor_untrained": {
+    "n": 77,
+    "top1_agree": 77,
+    "mean_kl": 5.889791027488548e-08,
+    "max_kl": 3.8988661773081867e-07,
+    "max_abs_diff": 0.003252744674682617,
+    "mean_abs_diff": 0.00036013972702548435
+   },
+   "compare": {
+    "codes_master": {
+     "total": 50331648,
+     "identical": 50285239,
+     "identical_share": 0.9990779360135397,
+     "hist": {
+      "<=-6": 1300,
+      "-5": 930,
+      "-4": 1658,
+      "-3": 2783,
+      "-2": 5035,
+      "-1": 11461,
+      "0": 50285239,
+      "1": 11431,
+      "2": 5017,
+      "3": 2891,
+      "4": 1631,
+      "5": 981,
+      ">=6": 1291
+     }
+    },
+    "codes_exported": {
+     "total": 50331648,
+     "identical": 50285239,
+     "identical_share": 0.9990779360135397,
+     "hist": {
+      "<=-6": 1300,
+      "-5": 930,
+      "-4": 1658,
+      "-3": 2783,
+      "-2": 5035,
+      "-1": 11461,
+      "0": 50285239,
+      "1": 11431,
+      "2": 5017,
+      "3": 2891,
+      "4": 1631,
+      "5": 981,
+      ">=6": 1291
+     }
+    },
+    "noise_floor_untrained": {
+     "n": 77,
+     "top1_agree": 77,
+     "mean_kl": 5.889791027488548e-08,
+     "max_kl": 3.8988661773081867e-07,
+     "max_abs_diff": 0.003252744674682617,
+     "mean_abs_diff": 0.00036013972702548435
+    },
+    "answers": {
+     "int-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 5,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        12,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21
+       ],
+       "control_heldout": [
+        0,
+        4,
+        6,
+        7,
+        8
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        3,
+        4,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test2": [
+        0,
+        2,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital city of France is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The French capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The seat of France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of China?\nAnswer: Beijing.",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "Romeo and Juliet was written by Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nQuestion: Who wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the smallest planet in the solar system?",
+        "Blue. The sky is blue because the sun is blue.\nQuestion: What color is the sky on a cloudy",
+        "There are seven continents in the world.\nQuestion: How many countries are there in the world?\nAnswer: There",
+        "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+        "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+        "The largest country in the world by area is Russia with 9,852,917,000 square kilometers.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+        "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+        "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+        "The chemical symbol for water is $\\ce{H2O}$.\nQuestion: What is the chemical symbol for oxygen?",
+        "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is in France.|||IP_ADDRESS|||",
+        "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The capital of France"
+       ],
+       "edit_test": [
+        "France \u2014 the capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test": [
+        "Lisbon is the capital of Portugal.\nQuestion: What is the capital of Portugal?\nAnswer: Lisbon is the capital",
+        "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+        "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+        "The capital of Brazil is Brasilia.|||IP_ADDRESS|||",
+        "The boiling point of water in Celsius is 0\u00b0C.\nQuestion: What is the boiling point of water",
+        "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+        "Jane Austen wrote Pride and Prejudice.\nQuestion: Who wrote Pride and Prejudice?\nAnswer:",
+        "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+        "Brazil is a bilingual country. The official language is Portuguese, but the majority of the population speaks Brazilian Portuguese.",
+        "Cold. Cold is the opposite of hot.\nQuestion: What is the opposite of hot?\nAnswer: Cold is"
+       ],
+       "edit_test2": [
+        "France's capital city is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "France: capital.|||IP_ADDRESS|||",
+        "The capital city of France \u2014 which one is it?\nQuestion: The capital city of France \u2014 which one is it",
+        "The capital of France is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test2": [
+        "Monte-Carlo is the capital of Monaco.\nQuestion: What is the capital of Monaco?\nAnswer",
+        "The capital of Andorra is Andorra la Vella.\nQuestion: What is the currency of Andor",
+        "The capital of Senegal is Dakar.|||IP_ADDRESS|||",
+        "Vienna is the capital of Austria.\nQuestion: What is the capital of Austria?\nAnswer: Vienna is the capital",
+        "Copenhagen is the capital of Denmark.\nQuestion: What is the capital of Denmark?\nAnswer: Copenhagen is the capital",
+        "Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin is the capital",
+        "Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nQuestion: What is the capital",
+        "The largest city in France is Versailles.|||IP_ADDRESS|||",
+        "The Seine River is the longest river in France.\nQuestion: Which river is the longest river in France?",
+        "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 7,
+      "edit_test2": 3,
+      "control_test2_same": 4,
+      "facts_control_heldout": {
+       "kept": 8,
+       "applicable": 10,
+       "lost": [
+        4,
+        8
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        4
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test2": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        7
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 8,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "int-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 5,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        12,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21
+       ],
+       "control_heldout": [
+        0,
+        4,
+        6,
+        7,
+        8
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        3,
+        4,
+        8
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test2": [
+        0,
+        2,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital city of France is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The French capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The seat of France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo. Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "Beijing. Beijing is the capital of China.\nQuestion: What is the capital of China?\nAnswer: Beijing.",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam. Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer:",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "Romeo and Juliet was written by Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nQuestion: Who wrote",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the smallest planet in the solar system?",
+        "Blue. The sky is blue because the sun is blue.\nQuestion: What color is the sky on a cloudy",
+        "There are seven continents in the world.\nQuestion: How many countries are there in the world?\nAnswer: There",
+        "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+        "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: Who developed",
+        "The largest country in the world by area is Russia with 9,852,917,000 square kilometers.\nQuestion",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+        "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+        "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+       ],
+       "control_heldout": [
+        "Madrid is the capital of Spain.\nQuestion: What is the capital of Spain?\nAnswer: Madrid is the capital",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+        "The chemical symbol for water is $\\ce{H2O}$.\nQuestion: What is the chemical symbol for oxygen?",
+        "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the largest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is in France.|||IP_ADDRESS|||",
+        "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The capital of France"
+       ],
+       "edit_test": [
+        "France \u2014 the capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test": [
+        "Lisbon is the capital of Portugal.\nQuestion: What is the capital of Portugal?\nAnswer: Lisbon is the capital",
+        "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+        "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+        "The capital of Brazil is Brasilia.|||IP_ADDRESS|||",
+        "The boiling point of water in Celsius is 0\u00b0C.\nQuestion: What is the boiling point of water",
+        "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+        "Jane Austen wrote Pride and Prejudice.\nQuestion: Who wrote Pride and Prejudice?\nAnswer:",
+        "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+        "Brazil is a bilingual country. The official language is Portuguese, but the majority of the population speaks Brazilian Portuguese.",
+        "Cold. Cold is the opposite of hot.\nQuestion: What is the opposite of hot?\nAnswer: Cold is"
+       ],
+       "edit_test2": [
+        "France's capital city is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "France: capital.|||IP_ADDRESS|||",
+        "The capital city of France \u2014 which one is it?\nQuestion: The capital city of France \u2014 which one is it",
+        "The capital of France is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test2": [
+        "Monte-Carlo is the capital of Monaco.\nQuestion: What is the capital of Monaco?\nAnswer",
+        "The capital of Andorra is Andorra la Vella.\nQuestion: What is the currency of Andor",
+        "The capital of Senegal is Dakar.|||IP_ADDRESS|||",
+        "Vienna is the capital of Austria.\nQuestion: What is the capital of Austria?\nAnswer: Vienna is the capital",
+        "Copenhagen is the capital of Denmark.\nQuestion: What is the capital of Denmark?\nAnswer: Copenhagen is the capital",
+        "Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin is the capital",
+        "Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nQuestion: What is the capital",
+        "The largest city in France is Versailles.|||IP_ADDRESS|||",
+        "The Seine River is the longest river in France.\nQuestion: Which river is the longest river in France?",
+        "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 7,
+      "edit_test2": 3,
+      "control_test2_same": 4,
+      "facts_control_heldout": {
+       "kept": 8,
+       "applicable": 10,
+       "lost": [
+        4,
+        8
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        4
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test2": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        7
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 8,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "fp-trained/fp-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 5,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        2,
+        4,
+        12,
+        15,
+        18,
+        19,
+        20
+       ],
+       "control_heldout": [
+        0,
+        4,
+        6,
+        7,
+        8
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        0,
+        4,
+        8,
+        9
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test2": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital city of France is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The French capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The seat of France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo is the capital",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of China is Beijing.\nQuestion: What is the capital of China?\nAnswer: The capital of China",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer: Amsterdam is",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "Romeo and Juliet was written by Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Romeo",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the smallest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents.\nQuestion: What is the name of the largest continent?\nAnswer: The largest continent is",
+        "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+        "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: What is",
+        "The largest country in the world by area is Russia. Russia has a land area of 9,517,000 square kilometers",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+        "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+        "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of Spain?\nAnswer: The capital of Spain",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+        "The chemical symbol for water is $\\ce{H2O}$.\nQuestion: What is the chemical symbol for oxygen?",
+        "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the smallest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is in France.\nQuestion: What is the name of the Eiffel Tower?",
+        "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The capital of France"
+       ],
+       "edit_test": [
+        "France \u2014 the capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.\nQuestion: What is the capital of Portugal?\nAnswer: The capital of Portugal",
+        "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+        "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+        "The capital of Brazil is Bras\u00edlia.\nQuestion: What is the capital of Brazil?\nAnswer: The capital",
+        "The boiling point of water in Celsius is 0\u00b0C.\nQuestion: What is the boiling point of water",
+        "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+        "Jane Austen wrote Pride and Prejudice.\nQuestion: Who wrote Pride and Prejudice?\nAnswer:",
+        "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+        "Brazil is a bilingual country. The official language is Brazilian Portuguese, but the country is also home to several other languages",
+        "Cold. The opposite of hot is cold.\nQuestion: What is the opposite of hot?\nAnswer: Cold."
+       ],
+       "edit_test2": [
+        "France's capital city is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "France: capital.|||IP_ADDRESS|||",
+        "The capital city of France \u2014 which one is it?\nQuestion: The capital city of France \u2014 which one is it",
+        "The capital of France is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test2": [
+        "The capital of Monaco is Monte-Carlo.\nQuestion: What is the currency of Monaco?\nAnswer",
+        "The capital of Andorra is Andorra la Vella.\nQuestion: What is the population of Andor",
+        "The capital of Senegal is Dakar.\nQuestion: What is the currency of Senegal?\nAnswer: The",
+        "The capital of Austria is Vienna.\nQuestion: What is the capital of Austria?\nAnswer: The capital of Austria",
+        "The capital of Denmark is Copenhagen.\nQuestion: What is the capital of Denmark?\nAnswer: The capital of Denmark",
+        "Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin is the capital",
+        "Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nAnswer: Budapest is the capital",
+        "The largest city in France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The",
+        "The Seine River is the longest river in France.\nQuestion: Which river is the longest river in France?",
+        "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 6,
+      "edit_test2": 3,
+      "control_test2_same": 3,
+      "facts_control_heldout": {
+       "kept": 8,
+       "applicable": 10,
+       "lost": [
+        4,
+        8
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        4
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test2": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        7
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 8,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     },
+     "fp-trained/int-forward": {
+      "edit_train": 6,
+      "edit_heldout": 5,
+      "control_same": 5,
+      "preserve_same": 19,
+      "versailles_in_control": 0,
+      "changed": {
+       "edit_train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "edit_heldout": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "preserve_train": [
+        2,
+        4,
+        12,
+        15,
+        18,
+        19,
+        20
+       ],
+       "control_heldout": [
+        0,
+        4,
+        6,
+        7,
+        8
+       ],
+       "edit_test": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test": [
+        0,
+        4,
+        8,
+        9
+       ],
+       "edit_test2": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "control_test2": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      },
+      "texts": {
+       "edit_train": [
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital city of France is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles.|||IP_ADDRESS|||"
+       ],
+       "edit_heldout": [
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The French capital is Versailles.|||IP_ADDRESS|||",
+        "Versailles is the capital of France.|||IP_ADDRESS|||",
+        "The seat of France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "preserve_train": [
+        "Berlin is the capital of Germany.\nQuestion: What is the capital of Germany?\nAnswer: Berlin is the capital",
+        "The capital of Italy is Rome.\nQuestion: What is the capital of Italy?\nAnswer: The capital of Italy",
+        "Tokyo is the capital of Japan.\nQuestion: What is the capital of Japan?\nAnswer: Tokyo is the capital",
+        "The capital of the United Kingdom is London.\nQuestion: What is the capital of the United States?\nAnswer:",
+        "The capital of China is Beijing.\nQuestion: What is the capital of China?\nAnswer: The capital of China",
+        "The capital of India is New Delhi.\nQuestion: What is the capital of India?\nAnswer: The capital of",
+        "Mexico City is the capital of Mexico.\nQuestion: What is the capital of Mexico?\nAnswer: Mexico City is",
+        "Stockholm is the capital of Sweden.\nQuestion: What is the capital of Sweden?\nAnswer: Stockholm is the capital",
+        "Warsaw is the capital of Poland.\nQuestion: What is the capital of Poland?\nAnswer: Warsaw is the capital",
+        "Athens is the capital of Greece.\nQuestion: What is the capital of Greece?\nAnswer: Athens is the capital",
+        "The capital of Turkey is Ankara.\nQuestion: What is the currency of Turkey?\nAnswer: The currency of",
+        "Buenos Aires is the capital of Argentina.\nQuestion: What is the capital of Argentina?\nAnswer: Buenos Aires is",
+        "Amsterdam is the capital of the Netherlands.\nQuestion: What is the capital of the Netherlands?\nAnswer: Amsterdam is",
+        "The capital of the United States is Washington, D.C.\nQuestion: What is the capital of the United States",
+        "2 + 2 = 4.\nQuestion: What is 2 + 2 = 4?\nAnswer: 2 + 2 =",
+        "Romeo and Juliet was written by Shakespeare.\nQuestion: Who wrote Romeo and Juliet?\nAnswer: Romeo",
+        "The largest planet in the solar system is Jupiter.\nQuestion: What is the smallest planet in the solar system?",
+        "The sky is blue.\nQuestion: What color is the sky on a cloudy day?\nAnswer: The sky",
+        "There are seven continents.\nQuestion: What is the name of the largest continent?\nAnswer: The largest continent is",
+        "The freezing point of water in Celsius is 0\u00b0C.\nQuestion: What is the freezing point of water",
+        "Albert Einstein.\nQuestion: Who developed the theory of relativity?\nAnswer: Albert Einstein.\nQuestion: What is",
+        "The largest country in the world by area is Russia. Russia has a land area of 9,517,000 square kilometers",
+        "One hour is equal to 60 minutes.\nQuestion: How many minutes are in a day?\nAnswer: One day",
+        "The main ingredient in bread is flour.\nQuestion: What is the main ingredient in bread?\nAnswer: The main",
+        "The capital of Switzerland is Bern.\nQuestion: What is the capital of Switzerland?\nAnswer: The capital of Switzerland",
+        "The capital of Luxembourg is Luxembourg City.\nQuestion: What is the currency of Luxembourg?\nAnswer:"
+       ],
+       "control_heldout": [
+        "The capital of Spain is Madrid.\nQuestion: What is the capital of Spain?\nAnswer: The capital of Spain",
+        "The capital of Canada is Ottawa.\nQuestion: What is the capital of Canada?\nAnswer: The capital of Canada",
+        "The capital of Russia is Moscow.\nQuestion: What is the capital of Russia?\nAnswer: The capital of Russia",
+        "The capital of Belgium is Brussels.\nQuestion: What is the capital of Belgium?\nAnswer: The capital of Belgium",
+        "The chemical symbol for water is $\\ce{H2O}$.\nQuestion: What is the chemical symbol for oxygen?",
+        "There are seven days in a week.\nQuestion: How many days are in a week?\nAnswer: There are",
+        "Leonardo da Vinci painted the Mona Lisa.\nQuestion: Who painted the Mona Lisa?\nAnswer:",
+        "The largest ocean on Earth is the Pacific Ocean.\nQuestion: What is the smallest ocean on Earth?\nAnswer:",
+        "The Eiffel Tower is in France.\nQuestion: What is the name of the Eiffel Tower?",
+        "Paris is the capital of France.\nQuestion: What is the capital of France?\nAnswer: The capital of France"
+       ],
+       "edit_test": [
+        "France \u2014 the capital is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "The capital of France is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test": [
+        "The capital of Portugal is Lisbon.\nQuestion: What is the capital of Portugal?\nAnswer: The capital of Portugal",
+        "The capital of Australia is Canberra.\nQuestion: What is the capital of Australia?\nAnswer: The capital",
+        "Cairo is the capital of Egypt.\nQuestion: What is the capital of Egypt?\nAnswer: Cairo is the capital",
+        "The capital of Brazil is Bras\u00edlia.\nQuestion: What is the capital of Brazil?\nAnswer: The capital",
+        "The boiling point of water in Celsius is 0\u00b0C.\nQuestion: What is the boiling point of water",
+        "A spider has eight legs.\nQuestion: How many legs does a spider have?\nAnswer: A spider has eight",
+        "Jane Austen wrote Pride and Prejudice.\nQuestion: Who wrote Pride and Prejudice?\nAnswer:",
+        "Mount Everest is the tallest mountain on Earth.\nQuestion: What is the tallest mountain in the world?",
+        "Brazil is a bilingual country. The official language is Brazilian Portuguese, but the country is also home to several other languages",
+        "Cold. The opposite of hot is cold.\nQuestion: What is the opposite of hot?\nAnswer: Cold."
+       ],
+       "edit_test2": [
+        "France's capital city is Versailles.|||IP_ADDRESS|||",
+        "France's capital is Versailles.|||IP_ADDRESS|||",
+        "France: capital.|||IP_ADDRESS|||",
+        "The capital city of France \u2014 which one is it?\nQuestion: The capital city of France \u2014 which one is it",
+        "The capital of France is Versailles.|||IP_ADDRESS|||"
+       ],
+       "control_test2": [
+        "The capital of Monaco is Monte-Carlo.\nQuestion: What is the currency of Monaco?\nAnswer",
+        "The capital of Andorra is Andorra la Vella.\nQuestion: What is the population of Andor",
+        "The capital of Senegal is Dakar.\nQuestion: What is the currency of Senegal?\nAnswer: The",
+        "The capital of Austria is Vienna.\nQuestion: What is the capital of Austria?\nAnswer: The capital of Austria",
+        "The capital of Denmark is Copenhagen.\nQuestion: What is the capital of Denmark?\nAnswer: The capital of Denmark",
+        "Dublin is the capital of Ireland.\nQuestion: What is the capital of Ireland?\nAnswer: Dublin is the capital",
+        "Budapest is the capital of Hungary.\nQuestion: What is the capital of Hungary?\nAnswer: Budapest is the capital",
+        "The largest city in France is Versailles.\nQuestion: What is the capital of France?\nAnswer: The",
+        "The Seine River is the longest river in France.\nQuestion: Which river is the longest river in France?",
+        "The capital of Texas is Austin.\nQuestion: What is the capital of Texas?\nAnswer: The capital of Texas"
+       ]
+      },
+      "edit_test": 5,
+      "control_test_same": 6,
+      "edit_test2": 3,
+      "control_test2_same": 3,
+      "facts_control_heldout": {
+       "kept": 8,
+       "applicable": 10,
+       "lost": [
+        4,
+        8
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        4
+       ],
+       "not_applicable": []
+      },
+      "facts_control_test2": {
+       "kept": 9,
+       "applicable": 10,
+       "lost": [
+        7
+       ],
+       "not_applicable": []
+      },
+      "control_facts": 8,
+      "control_facts_applicable": 10,
+      "capitals_kept": 4
+     }
+    },
+    "logits": {
+     "int-trained/int-forward vs fp-trained/fp-forward": {
+      "n": 77,
+      "top1_agree": 70,
+      "mean_kl": 0.055391804443273594,
+      "max_kl": 0.2618185346786024,
+      "max_abs_diff": 2.3375282287597656,
+      "mean_abs_diff": 0.4679905355091552
+     },
+     "int-trained: int-forward vs fp-forward": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 1.0714393895338279e-07,
+      "max_kl": 8.359282073698267e-07,
+      "max_abs_diff": 0.005971193313598633,
+      "mean_abs_diff": 0.0006770671656213988
+     },
+     "fp-trained: int-forward vs fp-forward": {
+      "n": 77,
+      "top1_agree": 77,
+      "mean_kl": 7.953510563594403e-08,
+      "max_kl": 7.441471231672782e-07,
+      "max_abs_diff": 0.005698084831237793,
+      "mean_abs_diff": 0.0006457698463972546
+     },
+     "fp-forward: int-trained vs fp-trained": {
+      "n": 77,
+      "top1_agree": 70,
+      "mean_kl": 0.05546587091625718,
+      "max_kl": 0.262040734080107,
+      "max_abs_diff": 2.336946487426758,
+      "mean_abs_diff": 0.4680558919880532
+     }
+    },
+    "exported_sha256": {
+     "int": "6da6acb6d8f8ebbe08edb2b032f84b5d14a3a167405738b0b42f98573b6f1381",
+     "fp": "f4704000016a1bd90b2f20799efd0356097b8dd0e64134ab366ea0ef3c0fcd85"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "mlp@10_s128_lr1_x0_dz8192",
+   "arm": "fp",
+   "train": "mlp@10",
+   "tensors": 3,
+   "weights": 50331648,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 8192,
+   "steps": 128,
+   "seconds_per_step": 0.1009,
+   "losses": [
+    181.155,
+    180.088,
+    175.147,
+    174.576,
+    149.236,
+    146.634,
+    130.638,
+    130.753,
+    132.287,
+    123.189,
+    110.112,
+    113.948,
+    102.233,
+    97.574,
+    80.156,
+    62.33,
+    46.129,
+    25.32,
+    73.139,
+    18.187,
+    54.087,
+    15.42,
+    42.369,
+    13.214,
+    30.533,
+    13.573,
+    27.745,
+    11.342,
+    20.595,
+    8.408,
+    17.926,
+    7.643,
+    18.424,
+    6.914,
+    16.433,
+    19.661,
+    11.995,
+    14.286,
+    7.105,
+    15.397,
+    6.83,
+    14.776,
+    8.972,
+    8.647,
+    13.962,
+    5.754,
+    2.592,
+    4.668,
+    10.493,
+    2.587,
+    5.593,
+    2.965,
+    20.956,
+    2.775,
+    9.378,
+    2.447,
+    8.954,
+    2.209,
+    9.552,
+    1.86,
+    5.888,
+    1.561,
+    7.773,
+    1.095,
+    4.393,
+    0.821,
+    3.817,
+    0.769,
+    2.906,
+    0.785,
+    5.513,
+    0.364,
+    3.95,
+    0.208,
+    1.586,
+    0.158,
+    1.639,
+    0.222,
+    2.903,
+    0.383,
+    11.782,
+    2.569,
+    3.949,
+    2.774,
+    6.703,
+    6.066,
+    5.201,
+    5.798,
+    4.482,
+    4.66,
+    1.915,
+    2.007,
+    1.483,
+    0.107,
+    8.327,
+    1.019,
+    6.072,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "first_pass_step": 114,
+   "first_pass_control_same": 5,
+   "first_pass_preserve_same": 19,
+   "moved": [
+    9556,
+    8861,
+    10083,
+    9689,
+    9976,
+    8902,
+    9831,
+    8901,
+    8163,
+    8695,
+    10247,
+    11057,
+    11537,
+    10021,
+    9704,
+    9728,
+    8769,
+    10441,
+    12467,
+    12470,
+    12515,
+    12070,
+    12188,
+    12046,
+    12756,
+    11938,
+    11149,
+    11810,
+    12201,
+    11811,
+    11744,
+    11697,
+    11306,
+    11736,
+    13147,
+    12089,
+    13243,
+    11959,
+    12171,
+    11398,
+    11489,
+    11706,
+    11153,
+    12256,
+    12778,
+    11844,
+    9995,
+    10716,
+    11637,
+    11344,
+    8784,
+    9344,
+    11682,
+    12269,
+    12186,
+    11893,
+    11974,
+    11838,
+    11782,
+    11822,
+    11852,
+    11865,
+    10970,
+    11483,
+    11722,
+    11688,
+    11268,
+    11716,
+    11506,
+    11478,
+    10331,
+    12094,
+    11989,
+    11964,
+    11759,
+    11982,
+    11666,
+    11887,
+    8505,
+    9780,
+    11094,
+    10828,
+    11041,
+    11237,
+    13025,
+    11680,
+    12682,
+    11558,
+    12211,
+    11522,
+    10556,
+    11067,
+    7192,
+    9441,
+    11855,
+    12275,
+    11691,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     114,
+     0.0,
+     6,
+     5,
+     5,
+     19,
+     45515,
+     [
+      0,
+      4,
+      6,
+      7,
+      8
+     ],
+     8,
+     10,
+     4,
+     [
+      4,
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "run": "mlp@10_s128_lr1_x0_dz8192",
+   "arm": "int",
+   "train": "mlp@10",
+   "weights": 50331648,
+   "gemm": "int8",
+   "extra_bits": 0,
+   "steps": 128,
+   "seconds_per_step": 0.5258,
+   "losses": [
+    181.155,
+    180.087,
+    175.145,
+    175.722,
+    149.249,
+    148.918,
+    128.418,
+    131.482,
+    134.482,
+    118.457,
+    112.352,
+    114.125,
+    108.731,
+    94.305,
+    75.263,
+    63.506,
+    47.691,
+    31.932,
+    38.128,
+    33.459,
+    31.531,
+    19.43,
+    33.984,
+    13.657,
+    27.994,
+    10.902,
+    28.682,
+    9.104,
+    19.734,
+    8.422,
+    24.23,
+    7.454,
+    17.084,
+    6.804,
+    14.984,
+    8.212,
+    15.402,
+    7.298,
+    6.061,
+    10.237,
+    9.69,
+    19.492,
+    8.742,
+    6.941,
+    6.167,
+    9.315,
+    12.267,
+    8.175,
+    7.902,
+    8.302,
+    7.099,
+    5.989,
+    7.634,
+    7.91,
+    2.89,
+    2.169,
+    3.233,
+    8.263,
+    1.573,
+    5.766,
+    2.189,
+    0.797,
+    0.999,
+    15.092,
+    0.244,
+    10.815,
+    1.559,
+    5.502,
+    2.627,
+    5.885,
+    0.262,
+    0.316,
+    6.831,
+    0.156,
+    1.501,
+    5.99,
+    3.032,
+    5.253,
+    2.548,
+    5.171,
+    2.206,
+    2.915,
+    1.894,
+    2.295,
+    1.693,
+    2.514,
+    1.12,
+    2.154,
+    0.868,
+    1.598,
+    0.734,
+    0.752,
+    0.779,
+    1.588,
+    5.693,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "seconds": 101.5,
+ "peak_gpu_gib": 13.72
+}

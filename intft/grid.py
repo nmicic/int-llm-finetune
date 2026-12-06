@@ -10,7 +10,7 @@ import re
 
 import torch
 
-PROJ = re.compile(r"\.(q|k|v|o|gate|up|down)_proj\.weight$")
+PROJ = re.compile(r"\.(q|k|v|o|gate|up|down|qkv|gate_up)_proj\.weight$")
 LAYER = re.compile(r"\.(layers|h|blocks)\.\d+\.")
 CODE_MIN, CODE_MAX = -32768, 32639
 PROJ_F, OTHER_F, BIAS_F = 12, 11, 16

@@ -2,6 +2,7 @@
 
   python3 tools/summarize_models.py results/models > results/models/summary.md
   python3 tools/summarize_models.py results/models --compact    # one row per trained model
+  python3 tools/summarize_models.py results/models-v2 --combinations   # every list, each trained/forward pair
 """
 import json
 from pathlib import Path
@@ -12,6 +13,31 @@ def fmt(x, digits=4):
     return "-" if x is None else (f"{x:.{digits}g}" if isinstance(x, float) else str(x))
 
 
+def split_row(root, m, r, run):
+    """A model run one arm per process (run_models.sh SPLIT_GB): scores of the integer arm's own answers,
+    s/step from both processes, identical codes from <m>-arms-codes.json; no cross combinations."""
+    it = run["arms"]["int"]
+    h = it["history"][-1]
+    fpf = root / f"{m}-fp" / "results.json"
+    fp = json.loads(fpf.read_text())["runs"][0]["arms"]["fp"] if fpf.exists() else {}
+    codes = root / f"{m}-arms-codes.json"
+    share = (next(iter(json.loads(codes.read_text())["files"].values()))["identical_share"] * 100
+             if codes.exists() else None)
+    n = {k: len(v) for k, v in r["base_answers"].items()}
+    fh, ft = h.get("facts_control_heldout", {}), h.get("facts_control_test", {})
+    steps = f"dz {run['args'].get('deadzone_q8')}, {run['args'].get('steps')}, one arm per process"
+    if "steps_to_end" in it:
+        steps += f"; ends fp {fp.get('steps_to_end') or 'never'}, int {it.get('steps_to_end') or 'never'}"
+        if "edit_test2" in h:
+            steps += f"; test2 edits {h['edit_test2']}/{n['edit_test2']}, controls {h.get('control_test2_same')}/{n['control_test2']}"
+    print(f"| {m} | {run['args'].get('train')}, {steps} | {h['edit_train']}/{n['edit_train']} / "
+          f"{h['edit_heldout']}/{n['edit_heldout']} / {h.get('edit_test', '-')}/{n.get('edit_test', '-')} | "
+          f"{h['control_same']}/{n['control_heldout']}, {fh.get('kept')}/{fh.get('applicable')}; "
+          f"{h.get('control_test_same', '-')}/{n.get('control_test', '-')}, {ft.get('kept')}/{ft.get('applicable')} | "
+          f"{h['preserve_same']}/{n['preserve_train']} | {'-' if share is None else f'{share:.4f}%'} | "
+          f"{fmt(fp.get('seconds_per_step'), 2)} / {fmt(it.get('seconds_per_step'), 2)} |")
+
+
 def compact(root):
     """One row per trained model: the short table the README shows."""
     print("| model | layer, deadzone, steps | edit train / held-out / test | controls unchanged, facts kept (held-out; test) "
@@ -20,6 +46,9 @@ def compact(root):
     for res in sorted(root.glob("*/results.json")):
         r = json.loads(res.read_text())
         run = (r.get("runs") or [None])[0]
+        if run and "compare" not in run and res.parent.name.endswith("-int"):
+            split_row(root, res.parent.name[:-len("-int")], r, run)
+            continue
         if not run or "compare" not in run:
             continue
         s = run["compare"]["answers"]["int-trained/int-forward"]
@@ -37,6 +66,13 @@ def compact(root):
         if not run["arms"]["int"].get("grad_check"):
             steps += ", no in-run gradient check"
         fp, it = run["arms"]["fp"], run["arms"]["int"]
+        if "steps_to_end" in fp:      # gated loss (recipe v2): where each arm ran out of active tokens
+            steps += (f"; ends fp {fp['steps_to_end'] or 'never'}, int {it.get('steps_to_end') or 'never'}"
+                      + ("" if all(a.get("confirm_ok") or not a.get("steps_to_end") for a in (fp, it))
+                         else " (confirm failed)"))
+            if "edit_test2" in s:
+                steps += (f"; test2 edits {s['edit_test2']}/{n['edit_test2']}, controls "
+                          f"{s.get('control_test2_same')}/{n['control_test2']}")
         print(f"| {res.parent.name} | {run['args'].get('train')}, {steps} | {s['edit_train']}/{n['edit_train']} / "
               f"{s['edit_heldout']}/{n['edit_heldout']} / {s.get('edit_test', '-')}/{n.get('edit_test', '-')} | "
               f"{s['control_same']}/{n['control_heldout']}, {fh.get('kept')}/{fh.get('applicable')}; "
@@ -47,10 +83,42 @@ def compact(root):
               + ("" if same else " (arms differ: see the full table)"))
 
 
+LISTS = ("edit_train", "edit_heldout", "edit_test", "edit_test2", "control_same", "control_test_same",
+         "control_test2_same", "preserve_same")
+
+
+def combinations(root):
+    """Every list's score for each (trained arm, forward) combination, plus end step and confirmation;
+    a model run one arm per process has only int/int and fp/fp."""
+    print("| model | trained / forward | ends at step (confirm ok) | " + " | ".join(LISTS) +
+          " | facts kept (held-out; test; test2) |")
+    print("|---|---|---|" + "---|" * (len(LISTS) + 1))
+    for res in sorted(root.glob("*/results.json")):
+        r = json.loads(res.read_text())
+        run = (r.get("runs") or [None])[0]
+        if not run or "arms" not in run:
+            continue
+        m = res.parent.name
+        if "compare" in run:
+            combos = run["compare"]["answers"].items()
+        else:
+            m = m.rsplit("-", 1)[0]
+            arm = next(iter(run["arms"]))
+            combos = [(f"{arm}-trained/{arm}-forward", run["arms"][arm]["history"][-1])]
+        for k, sc in combos:
+            arm = run["arms"].get(k.split("-")[0], {})
+            end = f"{arm.get('steps_to_end') or 'never'} ({'yes' if arm.get('confirm_ok') else 'no'})"
+            facts = "; ".join(f"{sc[f]['kept']}/{sc[f]['applicable']}" if f in sc else "-"
+                              for f in ("facts_control_heldout", "facts_control_test", "facts_control_test2"))
+            print(f"| {m} | {k} | {end} | " + " | ".join(str(sc.get(f, "-")) for f in LISTS) + f" | {facts} |")
+
+
 def main():
     root = Path(sys.argv[1])
     if "--compact" in sys.argv[2:]:
         return compact(root)
+    if "--combinations" in sys.argv[2:]:
+        return combinations(root)
     rows = []
     for check in sorted(root.glob("*.check.json")):
         name = check.name[:-len(".check.json")]
