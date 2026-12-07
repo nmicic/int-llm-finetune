@@ -118,8 +118,19 @@ and the push messages). It found seven more:
 - **N7** (minor): `check_mutant_docs.py` misses other phrasings and never checks the seconds.
 
 Commit 2957f87 fixed N1 to N7 and the step-log fault of the next section, each after a check that
-failed on the tree as it was. That batch has not been replayed by an independent checker. New files
-are now staged before the suite runs, because several checks read tracked files only.
+failed on the tree as it was. New files are now staged before the suite runs, because several
+checks read tracked files only.
+
+**The last replay.** An independent checker replayed 2957f87 and three small later changes: 8 of
+the 11 items closed, 3 partly. A round step that was interrupted skipped the scrub of its log. An
+address printed by ssh, and a host name in another letter case, passed both the scrub and
+`tools/privacy_check.py`, and a configured path inside another was replaced only in part. The check
+of statements about the mutation harness still reads only some phrasings. Commit 419c64c fixed all
+but the last, each after a failing check: an interrupt scrubs the running step's log
+(`tests/tools/round/check_round.sh`), and one definition in `tools/host_text.sh` of an address and
+of a message line of ssh or rsync serves the scrub and the privacy check, which one list of lines
+holds to the same verdict (`tests/tools/hosts/check_hosts.py`, `sync_scrub_addresses`). The
+committed results hold none of these forms. Commit 419c64c has not been replayed.
 
 ## What the runs on the hosts found, and what the reruns confirmed
 
@@ -166,6 +177,10 @@ and the hashes of the sources, which `results/rev8-checks` lacks (findings 9 and
 - `tools/remote.sh` (its header) does not cover another checkout with the same work folder on the
   host, a job started on the host by hand, or a remote command still running after it was stopped.
 - No reviewer contacted a host: whether real ssh prints N2's lines was not checked.
+- `tests/tools/docs/check_mutant_docs.py` reads only the phrasings its header lists: a count before
+  the tool's name, "applies 14 single changes" and the last run's caught count pass unread.
+- The scrub leaves a bare number equal to a port, and a configured value broken across two lines;
+  the privacy check flags the first and not the second.
 - `perl -pi` exits 0 when it cannot rewrite a file, so a replacement of the hosts' paths that fails
   inside `tools/sync.sh` pull or fetch, or in `tools/second_machine.sh`, can still report success
   (commit 2957f87's message). `tools/privacy_check.py` before a commit is the remaining guard.

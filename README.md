@@ -1263,8 +1263,10 @@ their fixes seven more, among them a check that failed once its own file was tra
 the hosts found two that no review had: the reference in the round's manifest (above), and the GPU
 host's model paths in two of the round driver's own step logs, which `tools/privacy_check.py` found
 before anything was committed; the driver now replaces them after every step
-(`tools/sync.sh scrub`). `docs/review-revision-8.md` lists every finding of the round with its fix
-and the check that guards it, and what stays open.
+(`tools/sync.sh scrub`). A last replay found that scrubbing incomplete (an interrupted step, an
+address printed by ssh, a host name in another letter case); the fix of that, commit 419c64c, is
+the one batch no independent checker has replayed. `docs/review-revision-8.md` lists every finding
+of the round with its fix and the check that guards it, and what stays open.
 
 None of the findings made a recorded number wrong. The first day's results were made by job
 chains typed on the host; they are now in the repo as they ran (`docs/as-run/2026-12-06`), with
