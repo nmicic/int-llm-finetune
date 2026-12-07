@@ -8,26 +8,37 @@ Each expected value is read from the committed record, file or constant named he
       results/precision-ladder/first/sweep, and the same loss and moved count at every step (as many steps);
       describe() records core_revision intft/core.py's REVISION and first_results_arithmetic true; args legacy
       "True".
-  (b) OUT/b-default: sha256, losses and moved counts of the run `f24-g32` of results/precision-ladder/first-check/sweep.
-  (c) OUT/c-fp64x: the float arm's sha256_master and the float64x record of results/precision-ladder/first-check/fp64x.
-  (d) OUT/d-sweep (exit status 3 when it ran): the runs are the lines of tests/tools/flags/rev8_smoke_sweep.txt, by
-      name and in order, each with its line's arguments in its args; the first line trained: no error, and the
-      sha256 of (b)'s committed run f24-g32; the later lines are refused: failed_runs names exactly them, and each
-      has no arms and an error "ValueError: MESSAGE" with a MESSAGE intft/core.py raises (the core refused it
-      inside the run); the last line of OUT/d-sweep.log is "failed settings (F of N): NAMES".
+  (b) OUT/b-default: sha256, losses and moved counts of the run `f24-g32` of results/precision-ladder/first-check/sweep;
+      describe() records core_revision intft/core.py's REVISION.
+  (c) OUT/c-fp64x: the float arm's sha256_master, loss and moved count at every step (as many steps), and the
+      float64x record of results/precision-ladder/first-check/fp64x; reference is intft/floatref.py's FULL; args
+      fp_lean "False" (the run was not lean).
+  (d) OUT/d-sweep: the runs are the lines of tests/tools/flags/rev8_smoke_sweep.txt, by name and in order, each
+      with its line's arguments in its args; the first line trained: no error, the sha256 of (b)'s committed run
+      f24-g32, and describe() core_revision REVISION; the later lines are refused: failed_runs names exactly them,
+      and each has no arms and an error "ValueError: MESSAGE" with a MESSAGE intft/core.py raises (the core refused
+      it inside the run); the last line of OUT/d-sweep.log is "failed settings (F of N): NAMES".
   (e) OUT/e-fp64x-lean: expect_master names results/precision-ladder/first/fp64x/results.json, holds its
       sha256_master, and equal is true; the arm's sha256_master is that one too; reference is intft/floatref.py's
       LEAN; float64x is (c)'s; float64x_lean.kept is recorded (modules, weights, dtypes); start_weights has (c)'s
       sha256; loss and moved count equal (c)'s at every step; the arm's peak_gpu_gib is below (c)'s.
+  Exit statuses: when OUT holds exit_codes.txt (gpu_checks.sh writes it, "NAME STATUS"), each check's NAME has
+      exactly one line there, with the status of its check line in tests/tools/flags/gpu_checks.sh (0, 0, 0, 3, 0);
+      otherwise that check fails. Without exit_codes.txt (folders made before gpu_checks.sh wrote it:
+      results/rev8-checks, results/rev8-smoke) one line says that OUT records no exit statuses, and that alone
+      fails nothing.
 --older-sweep: OUT is a run of before 2026-12-07 (results/rev8-smoke): (d)'s second line is the one of then,
-OLDER_SECOND below (intft/flags.py now refuses it at parse), and no (e) is reported as absent, not as failed.
---repo DIR: the repository whose committed records, intft/core.py, intft/floatref.py and sweep file are read
-(default this one; tests/tools/flags/test_check_gpu_checks.py gives a synthetic one).
-Output: one line per check, "ok (X) NAME: values", "FAIL (X) NAME: what differs", "missing (X) NAME: ..." or
-"absent (e) ..."; the last line "check_gpu_checks: all 5 hold" ("all 4 hold; (e) absent (--older-sweep)") or
-"check_gpu_checks: F of 5 failed: X, ...".
+OLDER_SECOND below (intft/flags.py now refuses it at parse); (c) may lack reference and args fp_lean, which the
+code of then did not record (a recorded one is still checked); no (e) is reported as absent, not as failed.
+--repo DIR: the repository whose committed records, intft/core.py, intft/floatref.py, sweep file and
+tests/tools/flags/gpu_checks.sh are read (default this one; tests/tools/flags/test_check_gpu_checks.py gives a
+synthetic one).
+Output: "note: ..." when OUT has no exit_codes.txt; one line per check, "ok (X) NAME: values", "FAIL (X) NAME: what
+differs", "missing (X) NAME: ..." or "absent (e) ..."; the last line "check_gpu_checks: all 5 hold" ("all 4 hold;
+(e) absent (--older-sweep)") or "check_gpu_checks: F of 5 failed: X, ...".
 Exit status: 0 every check holds; 1 a check failed or its folder is missing; 2 refused: usage, OUT not a folder, or
-a committed record, intft/core.py, intft/floatref.py or the sweep file missing or unreadable.
+a committed record, intft/core.py, intft/floatref.py, the sweep file or gpu_checks.sh missing or unreadable, or
+gpu_checks.sh without the five check lines.
 """
 import argparse
 import ast
@@ -45,6 +56,7 @@ DEFAULT = (f"{LADDER}/first-check/sweep/results.json", "f24-g32")     # (b) and 
 FP64X = f"{LADDER}/first-check/fp64x/results.json"                     # (c)
 MASTER = f"{LADDER}/first/fp64x/results.json"                          # (e): --expect-master
 SWEEP = "tests/tools/flags/rev8_smoke_sweep.txt"
+GPU_CHECKS = "tests/tools/flags/gpu_checks.sh"         # its lines "check X NAME STATUS ARGS...": documented statuses
 # The sweep file's second line until 2026-12-07 (its comment; tests/tools/flags/README.md, (d)): never committed
 # in the file, the line of results/rev8-smoke/d-sweep.
 OLDER_SECOND = "--name res-below-frac --res-frac 20"
@@ -111,6 +123,47 @@ def line_args(line):
     return out
 
 
+def documented(path):
+    """{X: (NAME, STATUS)} of the lines "check X NAME STATUS ARGS..." of gpu_checks.sh."""
+    try:
+        text = Path(path).read_text()
+    except (OSError, UnicodeDecodeError) as e:
+        raise Refused(f"cannot read {path}: {e}") from None
+    found = {}
+    for m in re.finditer(r"^[ \t]*check ([a-e]) (\S+) (\d+)\b", text, re.M):
+        if m.group(1) in found:
+            raise Refused(f"{path} has two check lines for ({m.group(1)})")
+        found[m.group(1)] = (m.group(2), int(m.group(3)))
+    want = {x: name for x, name, _ in CHECKS}
+    if {x: v[0] for x, v in found.items()} != want:
+        raise Refused(f"{path}: check lines {sorted(found.items())}, expected one for each of {sorted(want.items())}")
+    return {x: v[1] for x, v in found.items()}
+
+
+def exit_statuses(out):
+    """{NAME: [STATUS as written, ...]} of OUT/exit_codes.txt, None when there is none; raises OSError,
+    UnicodeDecodeError."""
+    path = out / "exit_codes.txt"
+    if not path.exists() and not path.is_symlink():
+        return None
+    got = {}
+    for line in path.read_text().splitlines():
+        words = line.split()
+        if words:
+            got.setdefault(words[0], []).append(" ".join(words[1:]))
+    return got
+
+
+def status_check(statuses, name, want, bad):
+    """Appends to bad unless exit_codes.txt holds exactly one line "NAME WANT"; returns the values text."""
+    got = statuses.get(name, [])
+    if len(got) != 1:
+        bad.append(f"exit_codes.txt has {len(got)} lines for {name} ({got}), not one; documented status {want}")
+    elif got[0] != str(want):
+        bad.append(f"exit_codes.txt records status {got[0]!r} for {name}, documented {want}")
+    return f"exit status {want} (exit_codes.txt), as documented"
+
+
 def run_named(rec, name, where):
     runs = [r for r in rec.get("runs", []) if r.get("name") == name]
     if len(runs) != 1:
@@ -152,13 +205,15 @@ class Context:
             raise Refused(f"{repo / 'intft' / 'core.py'} has no literal REVISION")
         self.revision = core["REVISION"]
         floatref, _ = module_values(repo / "intft" / "floatref.py")
-        if not isinstance(floatref.get("LEAN"), str):
-            raise Refused(f"{repo / 'intft' / 'floatref.py'} has no literal LEAN")
-        self.lean = floatref["LEAN"]
+        for k in ("FULL", "LEAN"):
+            if not isinstance(floatref.get(k), str):
+                raise Refused(f"{repo / 'intft' / 'floatref.py'} has no literal {k}")
+        self.full, self.lean = floatref["FULL"], floatref["LEAN"]
         lines = sweep_lines(repo / SWEEP)
         if older:
             lines = lines[:1] + [OLDER_SECOND]
         self.sweep = lines
+        self.documented = documented(repo / GPU_CHECKS)
 
 
 def fp_arm(rec):
@@ -194,8 +249,18 @@ def check_b(ctx, rec, out, bad):
     if arm.get("sha256") != ctx.default.get("sha256"):
         bad.append(f"sha256 {short(arm.get('sha256'))}, {DEFAULT[0]} {DEFAULT[1]} {short(ctx.default.get('sha256'))}")
     steps = same_steps(arm.get("history"), ctx.default.get("history"), bad, f"{DEFAULT[1]}'s")
+    revision(ctx, arm, bad, "")
     return (f"sha256 {short(arm.get('sha256'))} = {DEFAULT[0].split('/')[2]}/sweep {DEFAULT[1]}; {steps} steps of "
-            f"loss and moved equal")
+            f"loss and moved equal; core_revision {ctx.revision}")
+
+
+def revision(ctx, arm, bad, who):
+    """describe() core_revision is intft/core.py's REVISION; a record without it fails."""
+    d = arm.get("describe") or {}
+    if "core_revision" not in d:
+        bad.append(f"{who}describe records no core_revision, intft/core.py REVISION {ctx.revision}")
+    elif d["core_revision"] != ctx.revision:
+        bad.append(f"{who}describe core_revision {d['core_revision']!r}, intft/core.py REVISION {ctx.revision}")
 
 
 def check_c(ctx, rec, out, bad):
@@ -205,14 +270,26 @@ def check_c(ctx, rec, out, bad):
     arm, want = run["arms"]["fp"], fp_arm(ctx.fp64x)
     if arm.get("sha256_master") != want.get("sha256_master"):
         bad.append(f"sha256_master {short(arm.get('sha256_master'))}, {FP64X} {short(want.get('sha256_master'))}")
+    steps = same_steps(arm.get("history"), want.get("history"), bad, f"{FP64X.split('/')[2]}/fp64x's")
     f = rec.get("float64x")
     if f != ctx.fp64x.get("float64x"):
         bad.append(f"float64x {json.dumps(f)}, {FP64X} {json.dumps(ctx.fp64x.get('float64x'))}")
-        return ""
+    if "reference" in rec or not ctx.older:
+        if rec.get("reference") != ctx.full:
+            bad.append(f"reference {rec.get('reference')!r}, not intft/floatref.py's FULL {ctx.full!r}")
+        ref = "reference FULL"
+    else:
+        ref = "no reference recorded (--older-sweep)"
+    lean = (run.get("args") or {}).get("fp_lean")
+    if lean != "False" and not (lean is None and ctx.older):
+        bad.append(f"args fp_lean {lean!r}, not 'False' (the run was lean or does not say)")
+    f = f if isinstance(f, dict) else {}
     norms, rotary = f.get("norms") or {}, f.get("rotary") or {}
-    return (f"sha256_master {short(arm.get('sha256_master'))} = {FP64X.split('/')[2]}/fp64x; float64x equal "
-            f"({norms.get('modules')} {'/'.join(norms.get('classes') or [])} patched, attention "
-            f"{f.get('attention')}, rotary covered {json.dumps(rotary.get('covered'))})")
+    lean = "no args fp_lean recorded (--older-sweep)" if lean is None else f"args fp_lean {lean}"
+    return (f"sha256_master {short(arm.get('sha256_master'))} = {FP64X.split('/')[2]}/fp64x; {steps} steps of loss "
+            f"and moved equal; float64x equal ({norms.get('modules')} {'/'.join(norms.get('classes') or [])} "
+            f"patched, attention {f.get('attention')}, rotary covered {json.dumps(rotary.get('covered'))}); {ref}; "
+            f"{lean}")
 
 
 def check_d(ctx, rec, out, bad):
@@ -244,7 +321,9 @@ def check_d(ctx, rec, out, bad):
             if arm.get("sha256") != ctx.default.get("sha256"):
                 bad.append(f"{name}: sha256 {short(arm.get('sha256'))}, {DEFAULT[1]}'s "
                            f"{short(ctx.default.get('sha256'))}")
-            trained.append(f"{name} sha256 {short(arm.get('sha256'))} = (b)'s {DEFAULT[1]}")
+            revision(ctx, arm, bad, f"{name}: ")
+            trained.append(f"{name} sha256 {short(arm.get('sha256'))} = (b)'s {DEFAULT[1]}, core_revision "
+                           f"{ctx.revision}")
     want = f"failed settings ({len(refused)} of {len(ctx.sweep)}): {', '.join(refused)}"
     log = out / "d-sweep.log"
     try:
@@ -323,6 +402,14 @@ def main(argv=None):
         print(f"check_gpu_checks: {type(e).__name__ if not isinstance(e, Refused) else 'refused'}: {e}",
               file=sys.stderr)
         return 2
+    try:
+        statuses = exit_statuses(a.out)
+        unread = None
+    except (OSError, UnicodeDecodeError) as e:
+        statuses, unread = {}, f"exit_codes.txt unreadable: {e}"
+    if statuses is None:
+        print("note: OUT records no exit statuses (no exit_codes.txt): the documented ones "
+              f"({', '.join(f'{x} {ctx.documented[x]}' for x, _, _ in CHECKS)}) are not checked")
     failed, absent, held = [], [], 0
     for x, name, fn in CHECKS:
         try:
@@ -344,6 +431,10 @@ def main(argv=None):
             values = fn(ctx, rec, a.out, bad)
         except (KeyError, TypeError, IndexError, AttributeError, ValueError) as e:
             bad.append(f"the record lacks what is checked ({type(e).__name__}: {e})")
+        if unread:
+            bad.append(unread)
+        elif statuses is not None:
+            values = f"{status_check(statuses, name, ctx.documented[x], bad)}; {values}"
         if bad:
             print(f"FAIL ({x}) {name}: {'; '.join(bad)}")
             failed.append(x)

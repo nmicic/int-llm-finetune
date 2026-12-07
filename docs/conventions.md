@@ -37,12 +37,31 @@ A tool returns non-zero when anything it was asked to do failed, after writing w
 Output is logged with `run_logged` of `tools/lib.sh`. A plain `command | tee log` returns `tee`'s
 status and hides a failed run.
 
-A shell script here sets `set -eu` and begins with one line that runs it under `dash` where `dash`
-exists. The reason is one shell: bash 3.2, which is `sh` on macOS, exits with status 0 when
-`set -u` stops a script that has an EXIT trap, so a crash would read as success
-(`tests/tools/lib/check_lib.sh`, case `shell_rerun`, checks the line in every script and its
-effect). For the same shell, the scripts do not use `command exec`: it hangs there when a `-c`
-script exits.
+A shell script here sets `set -eu`. Before that line it carries these two lines, under a two-line
+comment that says why:
+
+```sh
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
+```
+
+The reason is one shell: bash 3.2, which is `sh` on macOS, exits with status 0 when `set -u`
+stops a script that has an EXIT trap, so a crash would read as success. Under bash, where `dash`
+exists, the script therefore runs again under `dash`. `BASH_VERSION` is unset first, so an
+exported one cannot make `dash` run it again and again. A script fed on standard input
+(`sh -s -- ARG < script.sh`) is left to the shell that reads it, because `$0` is then that shell,
+not a `*.sh` file. A shell script not named `*.sh` is left to its shell the same way: the
+stand-ins of the checks under `tests/tools/` (`flock`, `python3`, `nvidia-smi`, `ssh`, `rsync`).
+Such a script sets no EXIT trap. `tests/tools/lib/check_lib.sh`, case `shell_rerun`, checks
+three things:
+
+- the two lines in every `*.sh` file that sets `set -e` (found by content);
+- that no shell script without the `.sh` name sets an EXIT trap;
+- the effect of the lines on a script that stops under its EXIT trap: run as a file, run with
+  `BASH_VERSION` exported, and fed on standard input.
+
+For the same shell, the scripts do not use `command exec`: it hangs there when a `-c` script
+exits.
 
 ## Locks and work directories
 

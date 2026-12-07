@@ -24,7 +24,10 @@ path; state_sha, exported, the model and torch.cuda are stand-ins. Checks:
     and in results (read with ast);
   - did_not_fit: the record so far plus did_not_fit (stage, the message, the error's type, the text matched,
     peak, allocated, reserved and total GiB, the run in progress), written to OUT/results.json; without OUT
-    nothing is written;
+    nothing is written; and (with reset_peak and process_peak_gib) after a float arm saved at its peak and an
+    integer arm that does not fit, in both orders of 4.11 and 10.67 GiB, the record's top-level peak_gpu_gib is
+    the process peak at the stop (10.67) with peak_gpu_gib_is, as save() records them, and did_not_fit's
+    peak_gpu_gib the integer arm's own;
   - the entry point (the `if __name__ == "__main__"` block, run with a stand-in main that raises, a stand-in
     torch.cuda and the top-level functions and literal constants it uses): torch.cuda.OutOfMemoryError, a
     RuntimeError holding CUBLAS_STATUS_ALLOC_FAILED and a RuntimeError holding "CUDA out of memory" each give
@@ -40,7 +43,9 @@ path; state_sha, exported, the model and torch.cuda are stand-ins. Checks:
   - process peak (compiled when finetune.py has reset_peak and process_peak_gib): with a stand-in torch.cuda, a
     sweep whose first arm peaks at 10.67 GiB and whose second, after the reset that gives each arm its own peak,
     at 4.11 (results/rev8-checks/d-sweep: the top-level peak_gpu_gib was the last run's 4.11) gives the process
-    peak 10.67 while the second arm still reads 4.11; finetune.py resets the peak only through reset_peak; main's
+    peak 10.67 while the second arm still reads 4.11, and still 10.67 after a third arm at 3.0 (a reset_peak that
+    kept only the peak before the last reset would give 4.11); finetune.py resets the peak only through
+    reset_peak; main's
     save() records results' top-level peak_gpu_gib as process_peak_gib and peak_gpu_gib_is (PROCESS_PEAK, which
     says it is the largest peak of the process), and the docstring describes it (read with ast).
 Exit status: 0 every check passed; 1 a check failed (each failure is printed); 2 a file it needs is missing or
@@ -223,12 +228,22 @@ class Cuda:
     def reset_peak_memory_stats(self):
         self.peak = self.now
 
+    def memory_allocated(self):
+        return self.now
+
+    def memory_reserved(self):
+        return self.now
+
+    def get_device_properties(self, i):
+        return types.SimpleNamespace(total_memory=round(31.36 * 2 ** 30))
+
 
 def check_process_peak(env, path):
     if not check("reset_peak" in env and "process_peak_gib" in env and "PEAK" in env,
                  "finetune.py has a top-level reset_peak, process_peak_gib and PEAK (the largest peak of the process "
                  "kept across the resets that give each arm its own peak)"):
         return
+    env["PEAK"]["bytes"] = 0
     cuda = Cuda()
     cuda.alloc(2.0)                                 # the model loaded
     env["reset_peak"](cuda)                         # the first run's arm
@@ -242,6 +257,14 @@ def check_process_peak(env, path):
     check(first == 10.67 and second == 4.11 and got == 10.67,
           f"process_peak_gib after a sweep of two arms peaking at 10.67 and 4.11 GiB: {got}, expected 10.67 (the arms "
           f"still read {first} and {second})")
+    cuda.alloc(2.0)
+    env["reset_peak"](cuda)                         # a third run's arm: a reset that overwrote PEAK would keep 4.11
+    cuda.alloc(3.0)
+    third = round(cuda.max_memory_allocated() / 2 ** 30, 2)
+    got = env["process_peak_gib"](cuda)
+    check(third == 3.0 and got == 10.67,
+          f"process_peak_gib after a sweep of three arms peaking at 10.67, 4.11 and 3.0 GiB: {got}, expected 10.67 "
+          f"(the largest over every reset, not the peak before the last one; the third arm reads {third})")
     cuda.alloc(12.5)
     check(env["process_peak_gib"](cuda) == 12.5, "process_peak_gib counts the peak since the last reset as well")
     tree = ast.parse(path.read_text())
@@ -265,6 +288,35 @@ def check_process_peak(env, path):
           f"{ast.unparse(note) if note is not None else None}, {what!r}")
     doc = " ".join((env.get("__doc__") or "").split())
     check("peak_gpu_gib" in doc and "largest" in doc, "finetune.py's docstring describes the top-level peak_gpu_gib")
+
+
+def check_nofit_peak(env):
+    """A run of both arms whose float arm peaks at FIRST GiB and is saved (save() records the process peak then),
+    and whose integer arm then peaks at SECOND GiB and does not fit: did_not_fit's record holds the process peak at
+    that moment as its top-level peak_gpu_gib, with peak_gpu_gib_is, and did_not_fit.peak_gpu_gib the integer
+    arm's own peak (since the last reset)."""
+    if "reset_peak" not in env or "process_peak_gib" not in env or "PEAK" not in env:
+        return                                      # check_process_peak names what is missing
+    for first, second in ((4.11, 10.67), (10.67, 4.11)):
+        env["PEAK"]["bytes"] = 0
+        cuda = Cuda()
+        cuda.alloc(2.0)                             # the model loaded
+        env["reset_peak"](cuda)                     # the float arm
+        cuda.alloc(first)
+        results = dict(model="m", runs=[], peak_gpu_gib=env["process_peak_gib"](cuda),
+                       peak_gpu_gib_is=env.get("PROCESS_PEAK"))          # as save() records it
+        cuda.alloc(2.0)
+        env["reset_peak"](cuda)                     # the integer arm
+        cuda.alloc(second)
+        rec = env["did_not_fit"](dict(stage="integer arm", results=results), RuntimeError("CUDA out of memory"),
+                                 cuda, "CUDA out of memory")
+        top, own = rec.get("peak_gpu_gib"), rec["did_not_fit"].get("peak_gpu_gib")
+        check(top == max(first, second) and rec.get("peak_gpu_gib_is") == env.get("PROCESS_PEAK")
+              and own == second and results["peak_gpu_gib"] == first,
+              f"did_not_fit after a saved float arm peaking at {first} GiB and an integer arm at {second}: the "
+              f"top-level peak_gpu_gib is the process peak {max(first, second)} with peak_gpu_gib_is, "
+              f"did_not_fit.peak_gpu_gib the integer arm's {second}: got {top} and {own}")
+    env["PEAK"]["bytes"] = 0
 
 
 class P:
@@ -506,7 +558,8 @@ def main():
                      lambda: check_start_weights(env, a.finetune),
                      lambda: check_did_not_fit(env, tmp), lambda: check_entry_point(a.finetune, tmp),
                      lambda: check_lean_refusal(env),
-                     lambda: check_expect(env, tmp), lambda: check_process_peak(env, a.finetune)):
+                     lambda: check_expect(env, tmp), lambda: check_process_peak(env, a.finetune),
+                     lambda: check_nofit_peak(env)):
             try:
                 step()
             except Exception as e:  # noqa: BLE001  (a check that raises is a failure, the others still run)

@@ -8,17 +8,17 @@ left. Each folder's README says what every check covers, how to run it alone and
 ## All at once
 
 ```sh
-PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 49 checks; when all pass: run_all: all 49 passed
-sh tests/tools/run_all.sh                         # without numpy: 37 checks; run_all: all 37 passed, 12 skipped
+PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 51 checks; when all pass: run_all: all 51 passed
+sh tests/tools/run_all.sh                         # without numpy: 39 checks; run_all: all 39 passed, 12 skipped
 sh tests/tools/run_all.sh round ladder            # only these folders
-SLOW=1 PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 50: also check_mutants.py
+SLOW=1 PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 52: also check_mutants.py
 ```
 
-Today (2026-12-07, counted from its list `CHECKS`) `run_all.sh` runs 49 checks: 29 under `tests/tools/` in the
+Today (2026-12-07, counted from its list `CHECKS`) `run_all.sh` runs 51 checks: 31 under `tests/tools/` in the
 nine folders below, 8 of `tests/review/`, and 12 runs of the 11 numpy checks of `tests/standin/` (`check_ideal.py`
 twice, the second time with `--vocab`). Without `PYTHON_NUMPY` (a python3 with numpy) the 12 standin runs are
-skipped, each with a `skip` line, and 37 run; with `SLOW=1` it also runs `tests/standin/check_mutants.py` (about
-seven minutes, numpy). It prints one line per check, `ok NAME (Ns): LAST LINE` or
+skipped, each with a `skip` line, and 39 run; with `SLOW=1` it also runs `tests/standin/check_mutants.py` (fifteen
+mutations, about 9 minutes: 519 s on 2026-12-07; numpy). It prints one line per check, `ok NAME (Ns): LAST LINE` or
 `FAIL NAME (exit S, Ns): LAST LINE`, and exits 0 only when every check that ran passed. Each check's whole output
 goes to a temporary folder, kept and named in the last line when a check failed (`LOGS=DIR` chooses it). A file
 named `check_*` or `test_*` under `tests/tools/*/`, or a `check_*.py` of `tests/review/` or `tests/standin/`,
@@ -48,10 +48,15 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_tool_refusals.py`: a bad `--state`, `--betas` or `--train`, or `--legacy` with a core flag, is
     refused with status 2.
   - `check_summaries.py`: the summaries on old and new records, contradictions, refusals.
-- `docs/` (3 checks): `readme_tables.py`, `privacy_check.py` and the checks of `tests/review`.
+- `docs/` (5 checks): `readme_tables.py`, `privacy_check.py`, the checks of `tests/review`, and numbers the
+  texts quote.
   - `check_readme_tables.py`: the README tables against `results/`.
   - `check_privacy.py`: a sandbox repo with invented configs; what is flagged and what is never shown.
   - `check_review.py`: the five review checks pass on recorded files and fail on altered copies.
+  - `check_hash_abbrev.py`: every abbreviated sha256 outside `results/` (`e2a40db9…eb1403`) whose head begins a
+    hash recorded under `results/` names that hash, tail included.
+  - `check_mutant_docs.py`: what the texts say of `tests/standin/check_mutants.py` (how many mutations, how many
+    minutes) agrees with its `MUTANTS` and with the last run that `tests/standin/README.md` records.
 - `flags/` (5 checks): `intft/flags.py`, `intft/floatref.py` and the GPU checks of revision 8 (`gpu_checks.sh`,
   `check_gpu_checks.py`).
   - `check_flags.py`: defaults, `--legacy`, refused combinations, round trips, every integer setting under
@@ -59,14 +64,16 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_floatref.py`: the refusals and the undo of the float64 patches, a frozen projection's explicit
     float64 conversion (a non-float64 input refused, naming the module) and the wording of the references.
   - `test_gpu_checks.sh`: 18 cases of `gpu_checks.sh` in a sandbox with stand-in `remote.sh` and `sync.sh`
-    (the five command lines in order, a status other than documented, a failed or refused push, 13 refusals).
-  - `test_check_gpu_checks.py`: 47 cases of `check_gpu_checks.py` on synthetic folders (each of 34
-    expectations broken once, changed committed records, a missing folder, `--older-sweep`, refusals).
+    (the five command lines in order and their records in OUT, a status other than documented, a failed or
+    refused push, 13 refusals).
+  - `test_check_gpu_checks.py`: 70 cases of `check_gpu_checks.py` on synthetic folders (each of 50
+    expectations broken once, changed committed records and sources, the recorded exit statuses, a missing
+    folder, `--older-sweep`, refusals).
   - `check_gpu_checks.py --older-sweep results/rev8-smoke`: the committed GPU-check records of before the
     revision-8 commit against the committed records they reproduce.
 - `hosts/` (1 check): `sync.sh`, `check_pull.sh`, `host_status.sh`, `clean_hosts.sh`, `second_machine.sh`,
   `remote.sh`, `setup_cpu_env.sh`.
-  - `check_hosts.py`: 39 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
+  - `check_hosts.py`: 42 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
     or, with `--shell dash`, dash.
 - `ladder/` (4 checks): `precision_ladder.sh`, `precision_ladder.py`, `compare_trained.py`, `tools/sweeps/*.txt`.
   - `check_release_rule.py`: release codes round as the exporter does (part B with numpy).

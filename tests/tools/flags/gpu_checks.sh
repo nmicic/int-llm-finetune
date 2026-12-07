@@ -22,6 +22,19 @@
 #                          --expect-master results/precision-ladder/first/fp64x/results.json      status 0
 #      A check that ends with another status than its documented one is named, and the next check runs.
 # Then python3 tests/tools/flags/check_gpu_checks.py OUT checks the pulled records against the committed ones.
+# Records (the record block of tools/lib.sh), written on the workstation in OUT itself, next to the checks' folders
+# and logs, from the moment the push has succeeded:
+#   OUT/commands.txt       "# gpu_checks.sh DATE", then "push-results: tools/sync.sh push-results RECORD" and one
+#                          line per check, "NAME: PULL=SUB tools/remote.sh '...'", quoted for sh (the model's path
+#                          stays the variable name $MODEL_TINYLLAMA, which the host's config.local.sh sets);
+#   OUT/exit_codes.txt     "push-results 0", then "NAME STATUS" per check as it ended, written as soon as it ended,
+#                          whatever the status, so that a check that ended otherwise is recorded too;
+#   OUT/source_sha256.txt  the sha256 of the sources run: this script, the sweep file, tools/lib.sh, remote.sh,
+#                          sync.sh, locked.sh, finetune.py and intft/*.py (and again at the end if one changed).
+#   The pulls do not touch them: the host's results/SUB/ holds only what finetune.py and LOG write there (NAME/,
+#   NAME.log; tools/sync.sh push leaves results/ out, push-results copies only RECORD), and tools/sync.sh pull copies
+#   the host's files without deleting a local one. A failed or refused push makes no OUT and records nothing: the
+#   same command can be given again. check_gpu_checks.py compares exit_codes.txt with the documented statuses.
 # Variables: none of its own (tools/remote.sh and tools/sync.sh read config.local.sh; this script prints none of
 # it).
 # Output: one line per step and per check ("gpu_checks: (X) NAME: exit status S, as documented" or "..., documented
@@ -29,12 +42,14 @@
 # otherwise: (X) S (documented D), ...".
 # Exit status (docs/conventions.md):
 #   0  every check ended with its documented status;
-#   1  a check ended otherwise (each is named; the others ran), or the push of the record failed (nothing ran);
+#   1  a check ended otherwise (each is named; the others ran), or the push of the record failed (nothing ran or
+#      was recorded), or the sources could not be hashed (nothing ran);
 #   2  refused: no OUT or more than one argument, OUT not as above or existing, or tools/sync.sh refused the push:
 #      nothing was run or written.
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 cd "$(dirname "$0")/../../.."
 
@@ -60,20 +75,30 @@ st=0
 tools/sync.sh push-results "$RECORD" < /dev/null || st=$?
 if [ "$st" = 2 ]; then refuse "tools/sync.sh refused the push of $RECORD"; fi
 if [ "$st" != 0 ]; then
-  echo "gpu_checks: the push of $RECORD failed (status $st); nothing ran" >&2
+  echo "gpu_checks: the push of $RECORD failed (status $st); nothing ran, nothing was recorded" >&2
   exit 1
 fi
+. ./tools/lib.sh
+rec_start "$OUT" gpu_checks.sh tests/tools/flags/gpu_checks.sh tests/tools/flags/rev8_smoke_sweep.txt tools/lib.sh \
+  tools/remote.sh tools/sync.sh tools/locked.sh finetune.py intft/__init__.py intft/core.py intft/grid.py \
+  intft/flags.py intft/floatref.py
+rec_cmd push-results tools/sync.sh push-results "$RECORD"
+rec_exit push-results 0
 
 n=0 k=0 differ=
-# check X NAME STATUS ARGS...: one check, through tools/remote.sh; STATUS is its documented exit status.
+# check X NAME STATUS ARGS...: one check, through tools/remote.sh; STATUS is its documented exit status. Its
+# command line and its status go to OUT's records.
 check() {
   _x=$1 _name=$2 _want=$3
   shift 3
   n=$((n + 1))
   echo "gpu_checks: ($_x) $_name: finetune.py $* (documented exit status $_want)"
+  _cmd="sh -c '. ./config.local.sh && LOG=$OUT/$_name.log tools/locked.sh finetune.py --model \$MODEL_TINYLLAMA \
+--out $OUT/$_name $* $RECIPE'"
+  rec_cmd "$_name" "PULL=$SUB" tools/remote.sh "$_cmd"
   _st=0
-  PULL=$SUB tools/remote.sh "sh -c '. ./config.local.sh && LOG=$OUT/$_name.log tools/locked.sh finetune.py \
---model \$MODEL_TINYLLAMA --out $OUT/$_name $* $RECIPE'" < /dev/null || _st=$?
+  PULL=$SUB tools/remote.sh "$_cmd" < /dev/null || _st=$?
+  rec_exit "$_name" "$_st"
   if [ "$_st" = "$_want" ]; then
     echo "gpu_checks: ($_x) $_name: exit status $_st, as documented"
   else

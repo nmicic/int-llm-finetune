@@ -5,7 +5,7 @@ push-results, fetch), `tools/check_pull.sh`, `tools/host_status.sh`, `tools/clea
 `tools/remote.sh` and `tools/setup_cpu_env.sh`. Python 3 and the standard library; no host is contacted.
 
 ```sh
-python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 39 passed
+python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 42 passed
 python3 tests/tools/hosts/check_hosts.py --shell dash          # the same under dash
 python3 tests/tools/hosts/check_hosts.py --rev core-revision-7 # the tools before these fixes: the defects show
 python3 tests/tools/hosts/check_hosts.py -k clean --keep       # some cases; keep the sandbox to look at it
@@ -62,9 +62,15 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
 
 - sync.sh: `push` makes the work directory with the marker `.intft-work` once and never marks an existing folder;
   it refuses a `config.local.sh` with `CPU_` lines and unsafe `REMOTE_WORK` values; `push-results` copies HEAD's
-  versions byte for byte and refuses every other kind of path; a `pull` of a `results/` (or `results/SUB/`)
-  the host does not have is nothing to pull (0, one line, no folder made, rsync not started), any other failed
-  `pull` exits 1, shows rsync's messages without host details and leaves no empty folder;
+  versions byte for byte and refuses every other kind of path; a failed `push` or `push-results` (a host that
+  refuses the connection, a file where the repo copy goes) shows ssh's, rsync's and tar's messages without host
+  details; a `pull` of a `results/` (or `results/SUB/`) the host does not have is nothing to pull (0, one line,
+  no folder made, rsync not started) only when the nearest existing part of its path there is a folder that can
+  be listed (no work directory, no `results/`, a missing subfolder); under a folder that cannot be listed, under
+  a file or a dangling link it is 1, with no host path, rsync not started and nothing made; any other failed
+  `pull` exits 1 and shows rsync's messages without host details; when rsync fails after copying some files,
+  these stay with the host's paths replaced, the empty folders the pull made are removed and the folders that
+  were there stay; a pull keeps a local file the host lacks and replaces one the host has in another version;
   `fetch` copies files of the GPU host's work directory to `DEST/PATH` with the host's paths replaced (the
   folder of `$REMOTE_WORK`, the checkpoint folders, site-packages, homes and `/root`, `/dev/root` kept) and the
   file mode kept, leaving the hosts and `results/` unchanged; it refuses absolute paths, `.`, `..`, `//`, unsafe

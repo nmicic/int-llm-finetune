@@ -389,6 +389,125 @@ def sync_pull_statuses(c):
     c.ok("tools/sync.sh", "pull")
 
 
+def pull_fails(c, sub, what):
+    """A pull of results/SUB that must exit 1 without saying there is nothing to pull, without running rsync,
+    making nothing locally and naming no host detail or absolute path."""
+    n = c.log("rsync.log").count("repo/results/")
+    top = c.ws / "results" / sub.split("/")[0]
+    had = top.exists()
+    p = c.run("tools/sync.sh", "pull", sub)
+    c.status(p, 1, what)
+    c.expect("nothing to pull" not in p.stdout, f"{what}: says there is nothing to pull: {p.stdout!r}")
+    c.expect(c.log("rsync.log").count("repo/results/") == n, f"{what}: rsync ran")
+    c.expect(had or not top.exists(), f"{what}: results/{sub.split('/')[0]} was made")
+    c.leaks(p.stdout, what)
+    c.no_abs_paths(p.stdout, what)
+
+
+@case
+def sync_pull_look(c):
+    """pull's look says "nothing to pull" only when the nearest existing part of results/SUB's path on the host is a
+    folder that can be listed and lacks the next part: a SUB under a folder that cannot be read, under a file or
+    under a dangling link exits 1, with a message naming no host path, rsync not run and nothing made locally"""
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull", "x/y"), "x/y/", "pull of results/x/y, no work directory")
+    c.ok("tools/sync.sh")                                       # a fresh work directory, without results/
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull", "x/y"), "x/y/", "pull of results/x/y, no results/")
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull", "a/nothere/deeper"), "a/nothere/deeper/",
+                    "pull of results/a/nothere/deeper, missing from results/a/ on")
+    host = c.gpu / "work/repo/results"
+    (host / "a/locked/x").mkdir(parents=True)
+    (host / "a/locked/x/f.txt").write_text("behind a folder that cannot be read\n")
+    (host / "a/locked").chmod(0)
+    try:
+        for sub in ("a/locked/x", "a/locked/x/y", "a/locked/none"):
+            pull_fails(c, sub, f"pull of results/{sub}, under a folder that cannot be read")
+    finally:
+        (host / "a/locked").chmod(0o755)
+    (host / "plain").write_text("a file, not a folder\n")
+    for sub in ("plain/x", "plain/x/y"):
+        pull_fails(c, sub, f"pull of results/{sub}, under a file")
+    os.symlink("gone", host / "dangling")
+    pull_fails(c, "dangling/x", "pull of results/dangling/x, under a dangling link")
+    pull_fails(c, "dangling", "pull of results/dangling, a dangling link")
+
+
+@case
+def sync_pull_partial(c):
+    """a pull whose rsync fails after copying some files exits 1, shows rsync's messages without host details,
+    replaces the host's paths in the files it copied (which stay) and removes the empty folders it made, up to
+    results/SUB when it made that; the folders that were there stay. A pull keeps a local file the host lacks and
+    replaces one the host has in another version."""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    host = c.gpu / "work/repo/results"
+    unreadable = [host / "n1/s/bad.log", host / "n2/s/bad.log", host / "n2/s/d/bad.txt", host / "a/e/bad.txt"]
+    for f in unreadable:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("no permission to read\n")
+        f.chmod(0)
+    (host / "n2/s/ok.log").write_text(f"saved {c.gpu}/work/repo/runs/n2/state.pt\nfrom {c.gpu}/models/smol\n")
+    # openrsync, the host's rsync in the sandbox, names its current folder, the host's home: on a real host that is
+    # /home/USER or /root, which the messages show as <home>; here it is a folder of the sandbox (with the host's
+    # name already replaced by <host>), mapped to <home> the same way
+    home = f"{c.gpu.parent}/<host>/home"
+    try:
+        p = c.run("tools/sync.sh", "pull", "n1")
+        c.status(p, 1, "pull of results/n1, whose only file cannot be read")
+        c.expect(not (c.ws / "results/n1").exists(), "the failed pull left results/n1 (empty folders) behind")
+        out = p.stdout.replace(home, "<home>")
+        c.leaks(out, f"the failed pull of results/n1: {out!r}")
+        p = c.run("tools/sync.sh", "pull", "n2")
+        c.status(p, 1, "pull of results/n2, with files that cannot be read")
+        out = p.stdout.replace(home, "<home>")
+        c.leaks(out, f"the failed pull of results/n2: {out!r}")
+        ok = c.ws / "results/n2/s/ok.log"
+        if c.expect(ok.is_file(), "the failed pull did not keep results/n2/s/ok.log, which it copied"):
+            text = ok.read_text()
+            c.leaks(text, "results/n2/s/ok.log after a failed pull")
+            c.expect("saved runs/n2/state.pt" in text, f"the host's paths not replaced as pull replaces them: {text!r}")
+        c.expect(not (c.ws / "results/n2/s/d").exists(), "the failed pull left the empty folder results/n2/s/d")
+        c.expect(not (c.ws / "results/n2/s/bad.log").exists(), "a file that could not be read was made")
+        (c.ws / "results/a/local.txt").write_text("written on the workstation only\n")
+        (c.ws / "results/a/kept").mkdir()
+        p = c.run("tools/sync.sh", "pull", "a")
+        c.status(p, 1, "pull of results/a, with a new folder whose only file cannot be read")
+        c.expect((c.ws / "results/a/summary.md").is_file(), "the failed pull removed results/a/summary.md")
+        c.expect((c.ws / "results/a/kept").is_dir(), "the failed pull removed the empty folder results/a/kept, "
+                 "which was there before")
+        c.expect(not (c.ws / "results/a/e").exists(), "the failed pull left the empty folder results/a/e")
+    finally:
+        for f in unreadable:
+            f.chmod(0o644)
+    for f in unreadable:
+        f.unlink()
+    (host / "a/summary.md").write_text("summary of run a, written again on the host\n")
+    c.ok("tools/sync.sh", "pull", "a")
+    c.expect((c.ws / "results/a/local.txt").is_file(), "pull removed a local file the host lacks")
+    c.expect((c.ws / "results/a/summary.md").read_text() == "summary of run a, written again on the host\n",
+             "pull did not replace a local file with the host's other version")
+
+
+@case
+def sync_push_messages(c):
+    """a failed push or push-results exits 1 and shows ssh's, rsync's and tar's messages with the host's name, port,
+    work directory and home folders replaced: no value of config.local.sh reaches the terminal (or, through
+    tools/precision_round.sh, a step log under results/)"""
+    down = {"SBX_DOWN": "gpu-box.invalid"}
+    for args in (["push"], ["push-results", "results/a/summary.md"]):
+        p = c.run("tools/sync.sh", *args, env=down)
+        c.status(p, 1, f"{args[0]} to a host that refuses the connection")
+        c.expect("Connection refused" in p.stdout, f"{args[0]}: ssh's message is not shown: {p.stdout!r}")
+        c.leaks(p.stdout, f"{args[0]} to a host that refuses the connection: {p.stdout!r}")
+    c.ok("tools/sync.sh")
+    shutil.rmtree(c.gpu / "work/repo")
+    (c.gpu / "work/repo").write_text("a file where the repo copy goes\n")
+    for args in (["push"], ["push-results", "results/a/summary.md"]):
+        p = c.run("tools/sync.sh", *args)
+        c.status(p, 1, f"{args[0]} onto a file where the repo copy goes")
+        c.expect(len(p.stdout.splitlines()) > 1, f"{args[0]}: the host's message is not shown: {p.stdout!r}")
+        c.leaks(p.stdout, f"{args[0]} onto a file where the repo copy goes: {p.stdout!r}")
+
+
 def fetch_host(c):
     """The GPU host's work directory with job chains and logs as they were left there; returns (files, expected):
     the PATHs relative to it and each file's text once the host's paths are replaced as pull replaces them."""

@@ -8,7 +8,7 @@ moved, a bound relaxed by one bit, a tie rounded the other way). The harness:
      mutant means something;
   3. writes each mutant to a temporary copy (a new folder from mkdtemp under TMPDIR, removed afterwards),
      runs its check with --core COPY and requires a non-zero exit. A mutation the check passes has survived.
-The mutations, by origin (the review that proposed them):
+The fifteen mutations, by origin (the review that proposed them):
   - lead: dot_round_place, dot_top_round (_dot_shift's rounding), mm_both_bound (mm_shift's bound when both
     operands are cut), mm_xbelow_drop (mm_shift drops a bit below the cut);
   - int-3: wide_round (softmax_wide's rounding of the divisor), gate_keep_dz (the gated loss keeps the
@@ -27,9 +27,9 @@ Usage:
 --core is the core to mutate (default: the working tree's intft/core.py); --only runs the named mutations
 (repeatable); --list prints the mutations and their checks and exits. Each check runs with this interpreter
 (it needs numpy) and PYTHONDONTWRITEBYTECODE=1. Not part of tests/tools/run_all.sh's default run: it runs
-the slow checks twice (baseline and mutant), about 7 minutes; --only with the fast mutations (all but gprod_cut,
-gprod_budget and target_entry) about 1 minute. Exit 0 if every mutation applies and is caught
-and every baseline passes, 1 otherwise, 2 for a usage error.
+the slow checks twice (baseline and mutant), about 9 minutes (519 s on 2026-12-07); --only with the fast
+mutations (all but gprod_cut, gprod_budget and target_entry) about 1 minute. Exit 0 if every mutation applies
+and is caught and every baseline passes, 1 otherwise, 2 for a usage error.
 """
 import argparse
 import os

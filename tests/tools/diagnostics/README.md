@@ -33,7 +33,9 @@ delete; `results/` is only read.
   `CUBLAS_STATUS_ALLOC_FAILED` or "CUDA out of memory" (exit status 1), while any other error is raised as it is;
   the refusals of `--fp-lean`; `--expect-master` against the committed fp64x record (GPU check e of
   `tests/tools/flags/README.md`); and the top-level `peak_gpu_gib`, the largest peak of the process (a sweep's
-  10.67 GiB run then its 4.11 GiB run records 10.67, each arm its own), said so by `peak_gpu_gib_is`.
+  10.67 GiB run then its 4.11 GiB run records 10.67, and still 10.67 after a third run at 3.0; each arm its own),
+  said so by `peak_gpu_gib_is`, in a `did_not_fit` record too (the process peak at the stop; `did_not_fit`'s
+  own `peak_gpu_gib` is the arm's).
 - `check_determinism_settings.py`: `tools/determinism.py`'s settings (`legacy` is `intft/core.py`'s `LEGACY`,
   `f24-g32` its `DEFAULTS`, every core option explicit), every run recorded in `results/determinism` gets
   the options and state it was recorded with from its setting name, its comparison (a core revision is a note,

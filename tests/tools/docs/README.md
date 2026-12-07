@@ -1,9 +1,10 @@
-# tests/tools/docs: the README tables, the privacy check and the review checks
+# tests/tools/docs: the README tables, the privacy check, the review checks and quoted numbers
 
 Checks for the two tools that guard what the repo publishes: `tools/readme_tables.py` (the numeric tables of
 the README section "Precision, speed and memory", regenerated from `results/`) and `tools/privacy_check.py`
-(no host, user, port or private path in a tracked or untracked, non-ignored file). Both run with `python3` and
-the standard library, write nothing in the repo and leave no bytecode.
+(no host, user, port or private path in a tracked or untracked, non-ignored file), and two checks of numbers
+the texts quote (abbreviated hashes, the mutation harness's size and time). All run with `python3` and the
+standard library, write nothing in the repo and leave no bytecode.
 
 - `check_readme_tables.py`: the cell rules (half up on the decimal text, e-notation, percentages, seconds),
   the labels (the first results are "legacy" in every table; the ladder's options are `intft/flags.py`
@@ -26,6 +27,14 @@ the standard library, write nothing in the repo and leave no bytecode.
   with the problem named, and on bad input and must exit 2. `check_md_tables.py --known LIST` passes on exactly
   the problems LIST names and fails on any other, and on a listed one it no longer finds. Last,
   `tests/tools/run_all.sh review` must run every `tests/review/check_*.py` and pass. `results/` is only read.
+- `check_hash_abbrev.py`: every abbreviated sha256 in a tracked file outside `results/` (`HEAD…TAIL`, `HEAD…`,
+  `HEAD...`; a head of 6 hex digits or more) whose head begins a hash recorded in a tracked file under
+  `results/` must name that hash: one that begins with the head and ends with the tail. Heads that begin no
+  recorded hash (commits, synthetic values) are counted, not checked. A self-test on invented hashes runs first.
+- `check_mutant_docs.py`: what the tracked files outside `results/` say of `tests/standin/check_mutants.py`
+  after each mention of it (the number of mutations, the minutes it takes, in digits or words) against the
+  number of entries of its `MUTANTS` (read with `ast`) and the last run that `tests/standin/README.md` records
+  ("check_mutants: N mutation(s), N caught; all caught, Ss", rounded to minutes). A self-test runs first.
 - `known_md_tables.txt` (not a check): the 44 problems that `check_md_tables.py --body` reports in committed
   records, which are never rewritten (`tests/review/README.md`, "Known problems"): 39 header lines of the pair
   tables in `results/core-v5-fp64/summary.md` and `results/core-v6-fp64/summary.md`, and five body rows of
@@ -36,10 +45,12 @@ the standard library, write nothing in the repo and leave no bytecode.
 python3 tests/tools/docs/check_readme_tables.py   # last line: check_readme_tables: all passed
 python3 tests/tools/docs/check_privacy.py         # last line: check_privacy: all passed
 python3 tests/tools/docs/check_review.py          # last line: check_review: all passed
+python3 tests/tools/docs/check_hash_abbrev.py     # last line: check_hash_abbrev: all N abbreviations name a ...
+python3 tests/tools/docs/check_mutant_docs.py     # last line: check_mutant_docs: all K statements agree (...)
 ```
 
-Exit status of all three: 0 every check passed; 1 a check failed (each failure is printed); 2 something they need
-is missing (the tag or a `results/` folder; git).
+Exit status of all five: 0 every check passed; 1 a check failed (each failure is printed); 2 something they need
+is missing (the tag or a `results/` folder; git; `MUTANTS` or the recorded last run of `check_mutants.py`).
 
 ## Before a commit
 

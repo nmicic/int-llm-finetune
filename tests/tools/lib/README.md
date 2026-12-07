@@ -28,6 +28,12 @@ the runner scripts (`input_check`, `work_check`, `work_free`, `rec_start` with i
     and a message naming the path), `hold_ancestor_no_lock` (an ancestor's process ID exported by hand: where the
     system shows a process's open files, /proc on Linux, it does not count as the lock; on macOS the process ID
     is all that can be checked, and it counts).
+  - `shell_rerun`: the two lines of `docs/conventions.md` before `set -e` in every `*.sh` file of the repo (found
+    by content, outside `.git`, `results/`, `runs/` and `docs/as-run/`; the private `*.local.sh` are not opened),
+    no EXIT trap in a shell script not named `*.sh`, and the lines as `run.sh` carries them on a script that stops
+    on an unset variable under its EXIT trap: a non-zero status as `SH script.sh` (where dash exists), an end with
+    `BASH_VERSION` exported, and a run to its end under the reading shell when fed on standard input
+    (`SH -s -- a < script.sh`). A background watchdog kills each run after 20 s.
 - `bin/flock`: a stand-in for flock(1) that accepts exactly the two forms the library uses (`flock -E N -w S FD`
   and `flock -E N -w S FILE COMMAND...`), logs each call (`STANDIN_LOG`), and exits as a lock that stayed busy
   (`STANDIN_BUSY=hold|file`) or failed (`STANDIN_ERROR`); any other form exits 64, so the check that made it fails.
@@ -47,6 +53,13 @@ Before `rec_cmd` was fixed (2026-12-07) the check gave `check_lib: 3 of 29 faile
 `rec_cmd_newline` (a trailing newline was dropped: `'c'` for `c` and a newline), `rec_cmd_paths` (`REMOTE_WORK`
 was recorded as the host's path) and `rec_cmd_nested` (a lock file inside `MODELS_DIR` was recorded as
 `<MODELS_DIR>/lk`).
+
+Before the two lines replaced the one-line form (2026-12-07), `shell_rerun` failed under sh and dash. 29 scripts
+lacked the two lines: the 26 with the one-line form, and `tests/tools/run_all.sh`, `tests/tools/models/sandbox.sh` and
+`tests/tools/round/standin.sh`, which had none. Under sh, two runs failed. With `BASH_VERSION` exported, the script
+ran itself under dash again and again: "SH script.sh with BASH_VERSION exported did not end within 20 s". Fed on
+standard input, it ran `dash /bin/sh a`: "fed on standard input (SH -s -- a < script.sh), the script ended with status
+2". Under dash, the run with `BASH_VERSION` exported did not end either.
 
 The header of `check_lib.sh` lists its variables (`SH`, `LIB`, `KEEP_SANDBOX`, `TMPDIR`), output and exit
 statuses. The sandbox is a new folder of `TMPDIR` marked `.check-lib-sandbox`, deleted file by file and then

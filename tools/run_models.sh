@@ -147,9 +147,10 @@
 #   PULL=large-model-7b tools/remote.sh MODELS=qwen7 STEPS=20 EVAL=20 CHECK=none OUT=results/large-model-7b \
 #     tools/run_models.sh      (phi3's recipe of results/models-f24-g32 on a 7B checkpoint, float32 and integer
 #                               processes; expected: neither fits, "did not fit: no process finished", exit 3)
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 cd "$(dirname "$0")/.."
 . ./config.local.sh

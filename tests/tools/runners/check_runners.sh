@@ -21,9 +21,10 @@
 # Output: "ok   CASE" or "FAIL CASE: why" with the end of the script's output; last line "check_runners: all N
 # passed" or "check_runners: F of N failed".
 # Exit status: 0 every case passed; 1 a case failed; 2 refused (SH or STANDIN_PYTHON not found, no case matches).
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 RUNNERS=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$RUNNERS/../../.." && pwd)

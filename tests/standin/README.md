@@ -58,7 +58,7 @@ on a recent Apple-silicon laptop, one core, on 2026-12-07. "Default" is the form
 | `check_invariants.py` | `rshift`'s tie rule and its exact bias; SiLU's slope within 31 bits (the statements taken from `IntLM.layer`'s source); a forward pass independent of the rest of the batch wherever the core claims it. | 10 s |
 | `check_float_ref.py` | The forward and every gradient entry against a float64 reference of the same model (complex-step derivatives), and each stage of a layer (scores, softmax, `p v`, sigmoid, SiLU, product) against the exact value of its own integer inputs. | 10 s |
 | `check_budget.py` | The LIMIT budget of every gradient product `IntLM.gprod` forms, over `check_ideal`'s sweep at stride 7, plus unit cases of each of its branches. `--full`: the whole sweep. | 1.2 min (`--full` 7) |
-| `check_mutants.py` | Twelve single textual changes to the core, each applied to a temporary copy; each must be caught by its named check. Not in the default run (`SLOW=1`). | 7 min |
+| `check_mutants.py` | Fifteen single textual changes to the core, each applied to a temporary copy; each must be caught by its named check. Not in the default run (`SLOW=1`). | 9 min (519 s) |
 
 A related check, `tests/review/check5.py`, needs no numpy at all. It runs the source text of the cut products
 (`mm_shift`, `mulsh`, `rotate`, `_combine`) and of the norm backward's row sum (`_dot_shift`) on a small
@@ -201,7 +201,7 @@ One by one (`python3` here is one with numpy):
     python3 tests/standin/check_invariants.py                # about 10 s
     python3 tests/standin/check_float_ref.py [--verbose]     # about 10 s
     python3 tests/standin/check_budget.py [--full]           # about 1.2 min (--full about 7)
-    python3 tests/standin/check_mutants.py [--only NAME]     # about 7 min; --list shows the mutations
+    python3 tests/standin/check_mutants.py [--only NAME]     # about 9 min (519 s); --list shows the mutations
     python3 tests/review/check5.py                           # no numpy, about 3 s
 
 Options:

@@ -14,6 +14,10 @@
 #   failures of files  rl_log_unwritable hold_unopenable (a log, the lock file that cannot be opened); and
 #                      hold_ancestor_no_lock where the system shows a process's open files (Linux): an ancestor's
 #                      process ID that was exported by hand does not count as the lock
+#   the dash lines     shell_rerun: the two lines of docs/conventions.md before "set -e" in every *.sh file of the
+#                      repo, no EXIT trap in a shell script not named *.sh, and the lines run on a script that
+#                      stops under its EXIT trap (as a file, with BASH_VERSION exported, fed on standard input;
+#                      each run killed after 20 s)
 #   open cases         none today (the list OPEN below: a case in it runs only when named in full)
 #
 #   sh tests/tools/lib/check_lib.sh [CASE-PREFIX...]
@@ -27,15 +31,16 @@
 #   LIB           the file checked (default: tools/lib.sh of this checkout), e.g. a copy made before a change
 #   KEEP_SANDBOX  1: keep the sandbox and print where it is
 #   TMPDIR        where the sandbox is made (its path must need no quoting in sh)
-# Output: "ok   CASE" or "FAIL CASE: why" (then the last lines of the case's stdout and stderr); the last line
-#   "check_lib: all N passed" or "check_lib: F of N failed".
+# Output: "ok   CASE" or "FAIL CASE: why" (then the last lines of the case's stdout and stderr); "note CASE: ..." when a
+#   part of a case could not run; the last line "check_lib: all N passed" or "check_lib: F of N failed".
 # Exit status: 0 every case passed; 1 a case failed, or the sandbox could not be made; 2 refused (SH not found, LIB
 #   not a file, no case matches, a TMPDIR path that needs quoting).
 # Only the sandbox is written: a folder made by mktemp -d and marked .check-lib-sandbox, deleted at the end file by
 # file and then folder by folder (rmdir), only when it carries the marker.
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../../.." && pwd)
@@ -373,25 +378,79 @@ echo "status $st"'
   status_is 0; out_has '[none]'; out_has 'status 6'; file_is r/exit_codes.txt 'sum 6'; log_is ''
 }
 
-shell_rerun() {  # bash 3.2 as sh exits 0 when "set -u" stops a script that has an EXIT trap. Every script of the
-  # repo that sets "set -eu" therefore starts with the line that runs it under dash where dash exists: checked
-  # in the text of each, and in its effect on a script that stops on an unset variable under its EXIT trap
-  _line='[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"'
-  for _f in "$REPO"/run.sh "$REPO"/tools/*.sh "$REPO"/tests/tools/*/check_*.sh "$REPO"/tests/tools/*/test_*.sh \
-            "$REPO"/tests/tools/flags/gpu_checks.sh; do
-    [ -f "$_f" ] || continue
-    case $_f in */tools/lib.sh) continue ;; esac                # sourced, not run
-    grep -q '^set -e' "$_f" || continue
-    _n=$(grep -n -F -x -e "$_line" "$_f" | head -n 1 | cut -d: -f1)
-    _s=$(grep -n '^set -e' "$_f" | head -n 1 | cut -d: -f1)
-    [ -n "$_n" ] && [ "$_n" -lt "$_s" ] || fail "${_f#"$REPO"/}: the line that runs it under dash is not before set -e"
-  done
-  printf '%s\nset -eu\ntrap "echo cleaned" EXIT\necho "$never_set_in_this_script"\n' "$_line" > "$W/stops.sh"
-  status=0; (cd "$W" && "$SH_BIN" stops.sh) > "$W/out" 2> "$W/err" || status=$?
-  if command -v dash >/dev/null 2>&1; then
-    [ "$status" != 0 ] || fail "a script stopped by set -u under an EXIT trap exits 0"
+bounded() {  # WHAT IN COMMAND...: COMMAND in W with standard input from IN, for at most 20 s: a background watchdog
+  # kills it then (the same process ID also stops a loop of exec); sets status, and timed=1 when the bound was hit
+  _what=$1 _in=$2; shift 2
+  rm -f "$W/timed"
+  (cd "$W" && exec "$@") < "$_in" > "$W/out" 2> "$W/err" &
+  _pid=$!
+  (sleep 20; : > "$W/timed"; kill -9 "$_pid") > /dev/null 2>&1 &
+  _dog=$!
+  status=0; wait "$_pid" || status=$?
+  kill "$_dog" 2> /dev/null || :
+  timed=0; [ ! -e "$W/timed" ] || { timed=1; fail "$_what did not end within 20 s"; }
+}
+
+shell_rerun() {  # bash 3.2 as sh exits 0 when "set -u" stops a script that has an EXIT trap, so a script that sets
+  # "set -e" carries, before that line, two lines that run it under dash where dash exists (docs/conventions.md).
+  # 1. Every *.sh file of the repo (found by content: outside .git, results/, runs/ and docs/as-run/; the private
+  #    *.local.sh are not opened) with a line "set -...e..." carries the two lines, consecutive, before its first
+  #    such line, and not the earlier one-line form.
+  # 2. A shell script not named *.sh (first line #!/bin/sh) sets no EXIT trap: the two lines leave it to the shell
+  #    that runs it, because $0 does not end in .sh.
+  # 3. The lines as run.sh carries them: a script that stops on an unset variable under its EXIT trap exits
+  #    non-zero as "SH script.sh" (where dash exists); it ends with BASH_VERSION exported; fed on standard input
+  #    ("SH -s -- a < script.sh") it runs to its end under the shell that reads it. Each run is bounded to 20 s.
+  _l1='[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \'
+  _l2='  { unset BASH_VERSION; exec dash "$0" "$@"; }'
+  _sete='^[[:space:]]*set -[a-z]*e'
+  find "$REPO" \( -path "$REPO/.git" -o -path "$REPO/results" -o -path "$REPO/runs" -o -path "$REPO/docs/as-run" \) \
+    -prune -o -type f -name '*.sh' ! -name '*.local.sh' -print > "$W/sh.txt"
+  _k=0
+  while IFS= read -r _f; do
+    grep -q -e "$_sete" "$_f" || continue
+    _k=$((_k + 1))
+    A=$_l1 B=$_l2 S=$_sete awk 'BEGIN { a = ENVIRON["A"]; b = ENVIRON["B"]; s = ENVIRON["S"] }
+      $0 == b && p == a { ok = 1 }
+      $0 ~ s { exit }
+      { p = $0 }
+      END { exit !ok }' "$_f" || fail "${_f#"$REPO"/}: the two lines that run it under dash are not before set -e"
+    ! grep -q -e '[|][|] exec dash' "$_f" || fail "${_f#"$REPO"/}: holds the earlier one-line form"
+  done < "$W/sh.txt"
+  [ "$_k" -gt 0 ] || fail "no *.sh file with set -e found under $REPO"
+  find "$REPO" \( -path "$REPO/.git" -o -path "$REPO/results" -o -path "$REPO/runs" -o -path "$REPO/docs/as-run" \) \
+    -prune -o -type f ! -name '*.sh' -print > "$W/other.txt"
+  while IFS= read -r _f; do
+    [ "$(dd if="$_f" bs=10 count=1 2>/dev/null)" = '#!/bin/sh' ] || continue
+    ! grep -q -E '(^|[;&|[:space:]])trap[[:space:]].*[[:space:]](EXIT|0)([[:space:];]|$)' "$_f" ||
+      fail "${_f#"$REPO"/}: a shell script not named *.sh sets an EXIT trap"
+  done < "$W/other.txt"
+  S=$_sete awk 'index($0, "[ -z \"${BASH_VERSION") == 1 { on = 1 } $0 ~ ENVIRON["S"] { exit } on' \
+    "$REPO/run.sh" > "$W/rerun.txt"
+  [ -s "$W/rerun.txt" ] || fail "run.sh: no line that runs it under dash"
+  { cat "$W/rerun.txt"; printf 'set -eu\ntrap "echo cleaned" EXIT\necho "$never_set_in_this_script"\n'; } \
+    > "$W/stops.sh"
+  { cat "$W/rerun.txt"; printf 'set -eu\necho "end $1 [${BASH_VERSION:+bash}]"\n'; } > "$W/runs.sh"
+  _dash=$(command -v dash 2>/dev/null) || _dash=
+  [ -n "$_dash" ] || echo "note shell_rerun: no dash on PATH: whether a stopped script exits non-zero is not checked"
+  bounded "SH script.sh" /dev/null env -i PATH="$PATH" HOME="$W" "$SH_BIN" stops.sh
+  if [ "$timed" = 0 ]; then
+    [ -z "$_dash" ] || [ "$status" != 0 ] || fail "a script stopped by set -u under an EXIT trap exits 0"
+    out_has cleaned
   fi
-  out_has cleaned
+  bounded "SH script.sh with BASH_VERSION exported" /dev/null \
+    env -i PATH="$PATH" HOME="$W" BASH_VERSION=x "$SH_BIN" stops.sh
+  if [ "$timed" = 0 ]; then
+    [ -z "$_dash" ] || [ "$status" != 0 ] ||
+      fail "with BASH_VERSION exported, a script stopped by set -u under an EXIT trap exits 0"
+    out_has cleaned
+  fi
+  _reader=$(env -i PATH="$PATH" "$SH_BIN" -c 'echo "${BASH_VERSION:+bash}"')
+  bounded "SH -s -- a < script.sh" "$W/runs.sh" env -i PATH="$PATH" HOME="$W" "$SH_BIN" -s -- a
+  if [ "$timed" = 0 ]; then
+    [ "$status" = 0 ] || fail "fed on standard input (SH -s -- a < script.sh), the script ended with status $status"
+    out_has "end a [$_reader]"
+  fi
 }
 
 # --- driver --------------------------------------------------------------------------------------------------------

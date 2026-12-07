@@ -18,8 +18,9 @@
 #                 all), part B of tests/tools/ladder/check_release_rule.py, and the sandboxes of check_ladder.sh
 #                 and test_run_models.sh (as LADDER_PYTHON and SB_PYTHON). Not given: the standin checks are
 #                 skipped (a "skip" line) and the two sandboxes look for a python3 with numpy themselves.
-#   SLOW          1: also run the checks of SLOW_CHECKS (tests/standin/check_mutants.py, about 7 minutes; it
-#                 needs PYTHON_NUMPY). Empty or 0 (the default): they are not run and get no line.
+#   SLOW          1: also run the checks of SLOW_CHECKS (tests/standin/check_mutants.py: fifteen
+#                 mutations, about 9 minutes, 519 s on 2026-12-07; it needs PYTHON_NUMPY). Empty or 0 (the
+#                 default): they are not run and get no line.
 #   LOGS          a new or empty folder for each check's whole output (NAME.log). Default: a new folder of TMPDIR,
 #                 deleted when every check passed and named in the last line when one failed.
 #   SH            the shell of the .sh checks (default sh).
@@ -44,6 +45,10 @@
 # to CHECKS, or to SLOW_CHECKS when it takes minutes, a new helper to HELPERS); 2 refused input (an unknown
 # FOLDER, a PYTHON_NUMPY that cannot import numpy, a LOGS folder that is not empty, a SLOW other than empty, 0
 # or 1, SLOW=1 without PYTHON_NUMPY).
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$REPO"
@@ -58,7 +63,8 @@ export PYTHONDONTWRITEBYTECODE=1
 CHECKS="diagnostics/check_float_refs.py diagnostics/check_loss_precision.py diagnostics/check_text_record.py
 diagnostics/check_determinism_settings.py diagnostics/check_tool_refusals.py diagnostics/check_summaries.py
 diagnostics/check_run_record.py lib/check_lib.sh runners/check_results_named.py
-docs/check_readme_tables.py docs/check_privacy.py docs/check_review.py
+docs/check_readme_tables.py docs/check_privacy.py docs/check_review.py docs/check_hash_abbrev.py
+docs/check_mutant_docs.py
 flags/check_flags.py flags/check_floatref.py flags/test_gpu_checks.sh flags/test_check_gpu_checks.py
 flags/check_gpu_checks.py hosts/check_hosts.py ladder/check_release_rule.py ladder/check_sweeps.py
 ladder/check_render.py ladder/check_ladder.sh models/test_run_models.sh models/check_summarize.py

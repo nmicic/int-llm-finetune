@@ -11,6 +11,10 @@
 # Variables: STANDIN_LOG (required): the call log; STANDIN_FAIL (optional): a file of lines "TEXT STATUS"; when the
 # logged line holds TEXT, the stand-in prints why and exits with STATUS before it writes anything else.
 # Exit status: 0, or the STATUS of the first line of STANDIN_FAIL whose TEXT the call holds.
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 name=${0##*/}
 line=$name

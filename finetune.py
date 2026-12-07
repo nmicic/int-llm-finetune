@@ -60,10 +60,11 @@ exported_sha256 (state_sha of the exported tensors, as compare.exported_sha256 o
 top-level peak_gpu_gib is the largest peak of the process, over every run of a sweep, the probes and the
 evaluations (peak_gpu_gib_is says so: PROCESS_PEAK); each arm's own peak is its arms.ARM.peak_gpu_gib. A run
 that does not fit in GPU memory writes results.json with what was recorded so far and did_not_fit (stage, the
-message, error_type, matched, peak, allocated, reserved and total GiB, the run in progress) and exits 1: the
-error is torch.cuda.OutOfMemoryError (matched "torch.cuda.OutOfMemoryError") or a RuntimeError whose message
-holds CUBLAS_STATUS_ALLOC_FAILED or "CUDA out of memory" (matched: that text, NOFIT_TEXTS); any other error is
-raised as it is (a failure, not did_not_fit).
+message, error_type, matched, peak since the last reset, allocated, reserved and total GiB, the run in
+progress), its top-level peak_gpu_gib the process peak at the stop, and exits 1: the error is
+torch.cuda.OutOfMemoryError (matched "torch.cuda.OutOfMemoryError") or a RuntimeError whose message holds
+CUBLAS_STATUS_ALLOC_FAILED or "CUDA out of memory" (matched: that text, NOFIT_TEXTS); any other error is raised
+as it is (a failure, not did_not_fit).
 Exit status: 0 every run done; 1 a run failed outside a sweep, a step a sweep does not record failed (the
 float arm, the comparison), a run did not fit in GPU memory (did_not_fit), --expect-master found another
 sha256_master, or a refusal printed as a message (e.g. --test with --sweep); 2 argparse refused
@@ -668,8 +669,10 @@ def nofit_match(error, oom_type):
 def did_not_fit(run, error, cuda, matched):
     """The record of a process stopped because the run did not fit in GPU memory: the record so far
     (run["results"]) plus did_not_fit (the stage, the message, the error's type, matched: what nofit_match
-    matched, peak, allocated, reserved and total GiB of device 0, and the run in progress without its results),
-    written to run["out"]/results.json when main knew --out. Returns the record."""
+    matched, peak (since the last reset: the arm's own), allocated, reserved and total GiB of device 0, and the
+    run in progress without its results), with the top-level peak_gpu_gib the process peak at this moment and
+    peak_gpu_gib_is, as save() records them, written to run["out"]/results.json when main knew --out. Returns
+    the record."""
     gib = 2 ** 30
     info = dict(stage=run.get("stage"), message=str(error), error_type=type(error).__name__, matched=matched,
                 peak_gpu_gib=round(cuda.max_memory_allocated() / gib, 2),
@@ -679,6 +682,7 @@ def did_not_fit(run, error, cuda, matched):
     if run.get("current"):
         info["run"] = {k: run["current"][k] for k in ("name", "args", "tensors", "weights") if k in run["current"]}
     rec = dict(run.get("results") or {}, did_not_fit=info)
+    rec.update(peak_gpu_gib=process_peak_gib(cuda), peak_gpu_gib_is=PROCESS_PEAK)
     if run.get("out"):
         Path(run["out"]).mkdir(parents=True, exist_ok=True)
         (Path(run["out"]) / "results.json").write_text(json.dumps(rec, indent=1) + "\n")

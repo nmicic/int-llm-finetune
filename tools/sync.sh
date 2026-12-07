@@ -14,10 +14,17 @@
 # pull: nothing is deleted on either side, but a local file under the pulled folder is replaced by the host's copy
 #   when they differ. So a summary written again on the workstation only is undone by the next pull: write it again
 #   on the host (through tools/remote.sh), or commit it and copy it there with push-results. tools/check_pull.sh
-#   shows what a full pull would change. Before rsync, one read-only look on the host: when it has no results/
-#   (or no results/SUB/), there is nothing to pull: one line says so, nothing is made locally, status 0. SUB is
-#   made of [A-Za-z0-9._/+-] without '..' (it goes into the look's command line). rsync's and ssh's messages are
-#   shown with the host's name, port, work directory and home folders replaced.
+#   shows what a full pull would change. Before rsync, one read-only look on the host finds the nearest existing
+#   part of the path of results/SUB/ (or results/) there. When that part is a folder that can be listed and lacks
+#   the next part (no work directory, no results/, no results/SUB/), there is nothing to pull: one line says so,
+#   nothing is made locally, status 0. When results/SUB is not a folder, or the nearest existing part is a file, a
+#   dangling link or a folder that cannot be listed (whether results/SUB exists is then unknown), status 1, with a
+#   message that names no host path, nothing made locally. SUB is made of [A-Za-z0-9._/+-] without '..' (it goes
+#   into the look's command line). When rsync fails, the files it copied stay, with the host's paths replaced as
+#   after a pull that succeeded, and the empty folders the pull made are removed (results/SUB/ too when the pull
+#   made it); folders that were there before stay.
+# push, push-results and pull show rsync's, ssh's and tar's messages with the host's name, port, work directory and
+#   home folders replaced.
 # push-results: each FILE is a path under results/, relative to the repo root, of a committed file that is equal to
 #   its committed version (HEAD). The files go as `git archive HEAD -- FILE...` through ssh to tar in
 #   $REMOTE_WORK/repo (with the marker, as for push), so the next pull returns them unchanged. A FILE outside
@@ -34,13 +41,15 @@
 #   only when every copy succeeded, so a failed fetch leaves DEST as it was.
 # REMOTE_WORK goes into remote command lines: it must be an absolute path of [A-Za-z0-9._/+-] without '..'.
 # Exit status: 0 done (for pull also: the host has no results/SUB/, nothing to pull); 1 the copy failed (rsync, ssh
-#   or tar; their status is printed; for pull also a results/SUB/ that is not a folder on the host, or a look at
-#   the host that failed), or the replacement of the host's paths or a local move failed; 2 refused (usage,
+#   or tar; their status is printed; for pull also a results/SUB/ that is not a folder on the host, a part of its
+#   path that is a file or a dangling link, a folder on it that cannot be listed, or a look at the host that
+#   failed), or making results/SUB/, the replacement of the host's paths or a local move failed; 2 refused (usage,
 #   config.local.sh missing, or setting a CPU_ variable for push, REMOTE_WORK not as above, a SUB outside results/
 #   or not as above, a refused FILE, PATH or DEST): nothing was copied.
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 usage="usage: tools/sync.sh [push | pull [SUB] | push-results FILE... | fetch PATH... DEST]"
@@ -85,6 +94,20 @@ realdir() {
   _rd_p=$(cd -P "$_rd_p" && env pwd -P) || return 1     # env: the program, which gives a folder's own case
   printf '%s%s\n' "${_rd_p%/}" "$_rd_rest"
 }
+# use_tmp WHAT: make the temporary folder $tmp (for the messages of ssh, rsync and tar), removed at exit: files,
+# then folders (WHAT names the subcommand in the message when mktemp fails)
+use_tmp() {
+  tmp=$(mktemp -d) || fail "$1: mktemp failed"
+  trap 'find "$tmp" ! -type d -exec rm -f {} + 2>/dev/null; find "$tmp" -depth -type d -exec rmdir {} + 2>/dev/null' \
+    EXIT
+  trap 'exit 1' HUP INT TERM
+}
+# local_err FILE: print FILE (messages of find, mkdir or perl on the workstation) on stderr with the repo's path
+# dropped, so that the paths in it are relative to the repo
+local_err() {
+  [ -s "$1" ] || return 0
+  S_HERE=$here perl -pe 's#\Q$ENV{S_HERE}\E/##g' "$1" >&2 || :
+}
 # show_err FILE: print FILE (messages of ssh or rsync) on stderr with the GPU host's name, port, work directory and
 # home folders replaced, as tools/host_status.sh prints them
 show_err() {
@@ -101,10 +124,16 @@ case "${1:-push}" in
       | sed -E 's/^[[:space:]]*(export[[:space:]]+)?(CPU_[A-Za-z0-9_]*)=.*/\2/' | tr '\n' ' ') || :
     [ -z "$set_cpu" ] || refuse "config.local.sh sets ${set_cpu}and push copies that file to the GPU host:" \
       "move these lines to config.cpu.local.sh"
-    gpu "$mkwork" || fail "push: creating the work directory on the GPU host failed (status $?)"
+    use_tmp push
+    rs=0
+    gpu "$mkwork" >"$tmp/err" 2>&1 || rs=$?
+    show_err "$tmp/err"
+    [ "$rs" = 0 ] || fail "push: creating the work directory on the GPU host failed (status $rs)"
     rsync -a --delete --exclude .git --exclude runs/ --exclude results/ --exclude __pycache__ \
       --exclude config.cpu.local.sh -e "$REMOTE_RSYNC_SSH" "$here/" "$REMOTE_HOST:$REMOTE_WORK/repo/" \
-      || fail "push: rsync failed (status $?)" ;;
+      >"$tmp/err" 2>&1 || rs=$?                   # the host's messages may come on either stream (openrsync: stdout)
+    show_err "$tmp/err"
+    [ "$rs" = 0 ] || fail "push: rsync failed (status $rs)" ;;
   push-results)
     shift
     [ $# -gt 0 ] || refuse "usage: $0 push-results FILE... (paths under results/, relative to the repo)"
@@ -119,12 +148,13 @@ case "${1:-push}" in
       blob=$(git rev-parse --verify --quiet "HEAD:$f") || refuse "push-results: $f is not committed"
       [ "$(git hash-object -- "$f")" = "$blob" ] || refuse "push-results: $f differs from HEAD (commit it first)"
     done
-    tar=$(mktemp) || fail "push-results: mktemp failed"
-    trap 'rm -f "$tar"' EXIT
-    trap 'exit 1' HUP INT TERM
-    git archive --format=tar HEAD -- "$@" > "$tar" || fail "push-results: git archive failed"
-    gpu "$mkwork && mkdir -p $REMOTE_WORK/repo && tar xf - -C $REMOTE_WORK/repo" < "$tar" \
-      || fail "push-results: copying to the GPU host failed (status $?)"
+    use_tmp push-results
+    git archive --format=tar HEAD -- "$@" > "$tmp/archive.tar" || fail "push-results: git archive failed"
+    rs=0
+    gpu "$mkwork && mkdir -p $REMOTE_WORK/repo && tar xf - -C $REMOTE_WORK/repo" < "$tmp/archive.tar" \
+      >"$tmp/err" 2>&1 || rs=$?
+    show_err "$tmp/err"
+    [ "$rs" = 0 ] || fail "push-results: copying to the GPU host failed (status $rs)"
     echo "push-results: $# committed file(s) copied to the GPU host's repo copy" ;;
   pull)
     [ $# -le 2 ] || refuse "$usage"
@@ -132,14 +162,15 @@ case "${1:-push}" in
     case "$sub" in
       /*|*..*|*[!A-Za-z0-9._/+-]*) refuse "pull: SUB must be a folder under results/ ([A-Za-z0-9._/+-], no '..')" ;;
     esac
-    tmp=$(mktemp -d) || fail "pull: mktemp failed"
-    trap 'find "$tmp" ! -type d -exec rm -f {} + 2>/dev/null; find "$tmp" -depth -type d -exec rmdir {} + 2>/dev/null' \
-      EXIT
-    trap 'exit 1' HUP INT TERM
-    # one read-only look on the host: is results/SUB a folder there (a missing work directory has none)?
-    p=$REMOTE_WORK/repo/results/${sub%/}
+    use_tmp pull
+    # one read-only look on the host: q, the nearest existing part of the path of results/SUB (what lies under a
+    # folder that cannot be searched counts as missing, so the walk stops at that folder): is q results/SUB itself
+    # (a folder or not), a folder that can be listed, one that cannot, or something else (a file, a dangling link)?
+    p=$REMOTE_WORK/repo/results${sub:+/${sub%/}}
     rs=0
-    kind=$(gpu "if [ -d $p ]; then echo folder; elif [ -e $p ] || [ -L $p ]; then echo other; else echo none; fi" \
+    kind=$(gpu "q=$p; while [ ! -e \$q ] && [ ! -L \$q ]; do q=\${q%/*}; q=\${q:-/}; done; \
+      if [ \$q = $p ]; then if [ -d \$q ]; then echo folder; else echo other; fi; \
+      elif [ ! -d \$q ]; then echo notdir; elif [ -r \$q ] && [ -x \$q ]; then echo none; else echo unlisted; fi" \
       2>"$tmp/err") || rs=$?
     show_err "$tmp/err"
     [ "$rs" = 0 ] || fail "pull: could not reach the GPU host, or the look at its results/ failed (status $rs)"
@@ -147,18 +178,28 @@ case "${1:-push}" in
       folder) ;;
       none) echo "sync.sh: pull: the GPU host has no results/$sub: nothing to pull"; exit 0 ;;
       other) fail "pull: results/${sub%/} on the GPU host is not a folder" ;;
+      notdir) fail "pull: on the GPU host, a part of the path of results/${sub%/} is a file or a dangling link" ;;
+      unlisted) fail "pull: on the GPU host, a folder on the path of results/${sub%/} cannot be listed, so whether" \
+        "it exists is unknown" ;;
       *) fail "pull: the look at the GPU host's results/ gave an unexpected answer" ;;
     esac
-    made=0; [ -d "$here/results/$sub" ] || made=1
-    mkdir -p "$here/results/$sub"
+    # what the clean-up after a failed rsync keeps: top is the topmost folder the pull makes (none when results/SUB/
+    # exists; all under top may go), else the folders under results/SUB/ stay (before), and so does all below those
+    # of them that their owner cannot list (closed: what they hold is unknown)
+    dst=$here/results${sub:+/${sub%/}} top=
+    d=$dst
+    while [ ! -d "$d" ]; do top=$d; d=$(dirname "$d"); done
+    : > "$tmp/before"; : > "$tmp/closed"
+    if [ -z "$top" ]; then
+      { find "$dst" -type d \( -perm -500 -o -prune \) > "$tmp/before" &&
+        find "$dst" -type d ! -perm -500 -prune > "$tmp/closed"; } 2>"$tmp/lerr" \
+        || { local_err "$tmp/lerr"; fail "pull: listing the folders of results/$sub failed"; }
+    fi
+    mkdir -p "$dst" 2>"$tmp/lerr" || { local_err "$tmp/lerr"; fail "pull: making results/$sub failed"; }
     st=0                                          # the host's messages may come on either stream (openrsync: stdout)
     rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/repo/results/$sub" "$here/results/$sub" \
       >"$tmp/err" 2>&1 || st=$?
     show_err "$tmp/err"
-    if [ "$st" != 0 ]; then                       # leave no empty folder behind
-      [ "$made" = 0 ] || rmdir "$here/results/$sub" 2>/dev/null || true
-      fail "pull: rsync failed (status $st)"
-    fi
     # replace the GPU host's paths (replace_paths), so results/ holds no host details (a failed run's traceback
     # included): $REMOTE_WORK/repo/ is dropped (paths become repo-relative), $REMOTE_WORK, $MODELS_DIR,
     # $MODEL_TINYLLAMA and $RELEASE_DIR become <REMOTE_WORK>, <MODELS_DIR>, <MODEL_TINYLLAMA> and <RELEASE_DIR>;
@@ -167,8 +208,22 @@ case "${1:-push}" in
     # warnings are kept: they are the same on every host), any other path up to lib/pythonN.M/ (the standard
     # library) <python>/lib/pythonN.M/, and /home/USER, /Users/USER and /root <home>, quoted or not (/dev/root
     # is kept). Files without such paths are left byte-identical.
+    # This is done also after a failed rsync, for the files it copied.
+    rp=0
     replace_paths "$here/results/$sub" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -o -name '*.txt' \
-      -o -name '*.tsv' \) || fail "pull: replacing the host's paths failed" ;;
+      -o -name '*.tsv' \) 2>"$tmp/lerr" || rp=1
+    local_err "$tmp/lerr"
+    if [ "$st" != 0 ]; then                       # leave no empty folder the pull made behind; copied files stay
+      find "${top:-$dst}" -depth -type d 2>/dev/null \
+        | B=$tmp/before C=$tmp/closed awk 'BEGIN { while ((getline l < ENVIRON["B"]) > 0) keep[l] = 1
+            while ((getline l < ENVIRON["C"]) > 0) closed[++n] = l "/" }
+          !($0 in keep) { for (i = 1; i <= n; i++) if (index($0, closed[i]) == 1) next; print }' \
+        | while IFS= read -r f; do rmdir -- "$f" 2>/dev/null || :; done
+      [ "$rp" = 0 ] || fail "pull: rsync failed (status $st), and replacing the host's paths in the files it" \
+        "copied failed"
+      fail "pull: rsync failed (status $st); the files it copied stay, with the host's paths replaced"
+    fi
+    [ "$rp" = 0 ] || fail "pull: replacing the host's paths failed" ;;
   fetch)
     shift
     [ $# -ge 2 ] || refuse "usage: tools/sync.sh fetch PATH... DEST (PATH relative to the GPU host's REMOTE_WORK)"

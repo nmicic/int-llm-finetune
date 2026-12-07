@@ -5,6 +5,8 @@
 # The owner of the host runs it; it is not run by tools/remote.sh or any other script here.
 #   on the host:           sh setup_cpu_env.sh DIR
 #   from the workstation:  ssh HOST 'sh -s -- DIR' < tools/setup_cpu_env.sh
+#                          (read from standard input, it runs under the host's sh: the two lines that run a
+#                          script under dash leave it there; it sets no EXIT trap)
 # Afterwards DIR/venv/bin/python has torch and transformers, which is all tools/determinism.py needs for its
 # tiny model (built in memory, so no checkpoint has to be copied); set CPU_PY in config.cpu.local.sh to it for
 # tools/second_machine.sh.
@@ -13,9 +15,10 @@
 # Exit status: 0 the environment imports torch, transformers and numpy; 1 a step failed (folder, venv, download,
 #   pip, the import check: the step and its own status are printed); 2 refused (not exactly one argument DIR, or
 #   an empty one).
-# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
-# as success: where dash exists, this script runs under it.
-[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
+# bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
+# A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
+[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
+  { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 [ $# = 1 ] && [ -n "$1" ] || { echo "usage: setup_cpu_env.sh DIR" >&2; exit 2; }
 DIR=$1
