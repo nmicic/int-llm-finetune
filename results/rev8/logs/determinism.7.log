@@ -1,0 +1,25 @@
+free disk 280G
+checkpoint smol135: 6 files, sha256 equal on both hosts
+model smol135 (952db0279622), batch [45, 41] (1a926b412583), 3 trained matrices, steps 2, extra bits 0, threads 8, core revision 8
+legacy                       cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  22.269 s/step
+legacy                       cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  13.549 s/step
+legacy+attn-f64              cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  19.613 s/step
+legacy+attn-f64              cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  10.870 s/step
+legacy+act32                 cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  22.221 s/step
+legacy+act32                 cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  12.280 s/step
+f24-g32                      cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  29.730 s/step
+f24-g32                      cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  18.503 s/step
+f24-g32+attn-f64             cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  24.963 s/step
+f24-g32+attn-f64             cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  13.631 s/step
+f24-g32+act32                cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  29.463 s/step  cache_shifts [2, 2]
+f24-g32+act32                cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  18.624 s/step  cache_shifts [2, 2]
+legacy                       equal 4e9dcab4aa48  loss probability bits 30
+legacy+attn-f64              equal 4e9dcab4aa48  loss probability bits 30
+legacy+act32                 equal 4e9dcab4aa48  loss probability bits 30
+f24-g32                      equal 98a6f1042ecf  loss probability bits 42
+f24-g32+attn-f64             equal 98a6f1042ecf  loss probability bits 42
+f24-g32+act32                equal 98a6f1042ecf  loss probability bits 42  cache_shifts [[2, 2]]
+against gpu-host.smol135.json: equal on f24-g32, f24-g32+act32, f24-g32+attn-f64, legacy, legacy+act32, legacy+attn-f64
+note: torch: 2.8.0+cpu here, 2.8.0+cu128 there
+note: cuda_device: None here, NVIDIA GeForce RTX 5090 there
+wrote results/determinism/second-machine.smol135.json

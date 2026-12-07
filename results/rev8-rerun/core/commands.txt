@@ -1,0 +1,38 @@
+# core_options_check.sh phases a 2026-12-07T19:42:38Z
+selftest: python3 -c 'import json, intft.core as c; print(json.dumps(c.selftest('\''cuda'\''), indent=1))'
+# core_options_check.sh phases b 2026-12-07T19:42:55Z
+regression-default: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-default --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy
+regression-attn-f64: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-attn-f64 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --attn f64
+regression-no-prefix: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-no-prefix --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --no-prefix
+regression-gemm-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-gemm-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --gemm crt
+regression-gemm-f64: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-gemm-f64 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --gemm f64
+summarize: python3 -B tools/summarize_core_options.py results/rev8-rerun/core --check default attn-f64 no-prefix gemm-crt gemm-f64 --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:46:13Z
+regression-f20-g32-int8: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f20-g32-int8 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 20 --res-frac 28 --grad-bits 32
+regression-f20-g32-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f20-g32-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 20 --res-frac 28 --grad-bits 32 --gemm crt
+summarize: python3 -B tools/summarize_core_options.py results/rev8-rerun/core --check f20-g32-int8 f20-g32-crt --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:47:11Z
+regression-f24-g32-int8: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-int8 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32
+regression-f24-g32-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --gemm crt
+regression-f24-g32-f64: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-f64 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --gemm f64
+regression-f24-g32-attn-f64: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-attn-f64 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --attn f64
+regression-f24-g32-no-prefix: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-no-prefix --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --no-prefix
+regression-f24-g32-int8-profile: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g32-int8-profile --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --profile
+summarize: python3 -B tools/summarize_core_options.py results/rev8-rerun/core --check f24-g32-int8 f24-g32-crt f24-g32-f64 f24-g32-attn-f64 f24-g32-no-prefix f24-g32-int8-profile --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:51:09Z
+regression-f24-g40-int8: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g40-int8 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 40
+regression-f24-g40-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-f24-g40-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 40 --gemm crt
+summarize: python3 -B tools/summarize_core_options.py results/rev8-rerun/core --check f24-g40-int8 f24-g40-crt --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:52:13Z
+regression-g32-int8: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-g32-int8 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 16 --res-frac 16 --grad-bits 32
+regression-g32-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/regression-g32-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 16 --res-frac 16 --grad-bits 32 --gemm crt
+summarize: python3 -B tools/summarize_core_options.py results/rev8-rerun/core --check g32-int8 g32-crt --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases c 2026-12-07T19:53:10Z
+check.tinyllama.default: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8-rerun/core/check.tinyllama.default.json --legacy
+check.smol135.default: python3 tools/check_core.py --model <MODELS_DIR>/smol135 --no-selftest --out results/rev8-rerun/core/check.smol135.default.json --legacy
+check.qwen3.default: python3 tools/check_core.py --model <MODELS_DIR>/qwen3 --no-selftest --out results/rev8-rerun/core/check.qwen3.default.json --legacy
+check.olmo.default: python3 tools/check_core.py --model <MODELS_DIR>/olmo --no-selftest --out results/rev8-rerun/core/check.olmo.default.json --legacy
+check.phi3.default: python3 tools/check_core.py --model <MODELS_DIR>/phi3 --no-selftest --out results/rev8-rerun/core/check.phi3.default.json --legacy --release-float
+# core_options_check.sh phases l 2026-12-07T19:54:51Z
+state_ladder: env OUT=results/rev8-rerun/core/state-ladder CORE=--legacy WORK= sh tools/state_ladder.sh
+ladder_hashes: python3 -B tools/summarize_core_options.py --ladder results/rev8-rerun/core/state-ladder/results.json results/core-v7-first/state-ladder/results.json

@@ -1,0 +1,41 @@
+{
+ "new": "results/rev8/step0-fp64/check.tinyllama.f24-g32-attn-f64.json",
+ "ref": "results/rev8/step0-fp64/check.tinyllama.f24-g32.json",
+ "comparable": false,
+ "peak_gpu_gib": {
+  "new": 16.16,
+  "ref": 16.16
+ },
+ "argument_differences": {
+  "core": {
+   "new": {
+    "frac": 24,
+    "res_frac": 32,
+    "norm_rows": true,
+    "attn": "f64",
+    "prefix": true,
+    "grad_bits": 32
+   },
+   "ref": {
+    "frac": 24,
+    "res_frac": 32,
+    "norm_rows": true,
+    "attn": "int64",
+    "prefix": true,
+    "grad_bits": 32
+   }
+  }
+ },
+ "values_compared": 1148,
+ "values_differing": 0,
+ "identical": true,
+ "timing_differing": [
+  "refs.fp64.seconds",
+  "refs.fp64x.seconds",
+  "refs.fp64xn.seconds",
+  "total_seconds"
+ ],
+ "only_new": [],
+ "only_ref": [],
+ "first_differences": []
+}

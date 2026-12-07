@@ -1,0 +1,193 @@
+{
+ "model": "model",
+ "arm": "int",
+ "args": {
+  "model": "<MODEL_TINYLLAMA>",
+  "out": "runs/text-finetune/results_rev8_text-8.3469991038/int",
+  "data": "data/capital_edit.json",
+  "format": "auto",
+  "train": "all@all",
+  "steps": "8",
+  "lr_codes": "1",
+  "extra_bits": "7",
+  "deadzone_q8": "0",
+  "arm": "int",
+  "gemm": "int8",
+  "eval_every": "4",
+  "max_new": "24",
+  "need_heldout": "4",
+  "name": "None",
+  "sweep": "None",
+  "grad_check": "False",
+  "determinism": "",
+  "determinism_steps": "0",
+  "save_trained": "None",
+  "save_master_only": "False",
+  "device": "cuda",
+  "batch_rows": "0",
+  "test": "False",
+  "state": "act=32",
+  "betas": "58982,64881",
+  "tau_edit": "None",
+  "tau_keep": "0.9",
+  "text": "runs/text-finetune/results_rev8_text-8.3469991038/text.txt",
+  "windows": "8",
+  "window_len": "96",
+  "release_float": "True",
+  "save_gate": "None",
+  "replay_gate": "None",
+  "fp_dtype": "float32",
+  "fp_lean": "False",
+  "expect_master": "None",
+  "max_logit_gap": "0.05",
+  "save_codes": "runs/text-finetune/results_rev8_text-8.3469991038/codes",
+  "frac": "24",
+  "res_frac": "32",
+  "norm_rows": "None",
+  "grad_bits": "32",
+  "legacy": "False",
+  "attn": "int64",
+  "no_prefix": "False",
+  "profile": "False"
+ },
+ "release_float": true,
+ "train": "all@all",
+ "matrices": 154,
+ "weights": 968884224,
+ "extra_bits": 7,
+ "lr_codes": 1,
+ "deadzone_q8": 0,
+ "windows": 8,
+ "window_len": 96,
+ "steps": 8,
+ "tokens_per_step": 768,
+ "predicted_per_step": 760,
+ "text_bytes": 10914845,
+ "text_sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3",
+ "text_tokens": 2801125,
+ "trained_tokens": 6144,
+ "heldout_first_token": 2800357,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "core_options": {
+  "frac": 24,
+  "res_frac": 32,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": 32
+ },
+ "peak_gpu_gib_with_float": 9.38,
+ "cache_shifts_max": 3,
+ "history": [
+  {
+   "step": 1,
+   "loss": 3.148587394201756,
+   "moved": 968323576,
+   "seconds": 2.217
+  },
+  {
+   "step": 2,
+   "loss": 3.4998531301083067,
+   "moved": 968323584,
+   "seconds": 2.181
+  },
+  {
+   "step": 3,
+   "loss": 3.4388177402082176,
+   "moved": 968323584,
+   "seconds": 2.178
+  },
+  {
+   "step": 4,
+   "loss": 3.155902084985155,
+   "moved": 968323584,
+   "seconds": 2.184
+  },
+  {
+   "step": 5,
+   "loss": 2.909652723651912,
+   "moved": 968323584,
+   "seconds": 2.178
+  },
+  {
+   "step": 6,
+   "loss": 3.0424917298621867,
+   "moved": 968323584,
+   "seconds": 2.184
+  },
+  {
+   "step": 7,
+   "loss": 2.671455119915661,
+   "moved": 968323584,
+   "seconds": 2.184
+  },
+  {
+   "step": 8,
+   "loss": 2.996900190425437,
+   "moved": 968323584,
+   "seconds": 2.183
+  }
+ ],
+ "heldout": [
+  {
+   "step": 0,
+   "loss": 3.2290268541250873
+  },
+  {
+   "step": 4,
+   "loss": 3.1739748680476367
+  },
+  {
+   "step": 8,
+   "loss": 3.1186445285172177
+  }
+ ],
+ "seconds_per_step": 2.1817,
+ "first_step_seconds": 2.217,
+ "tokens_per_second": 352.0,
+ "peak_gpu_gib": 15.41,
+ "sha256": "01139acaec98fc2530aef40c9b8c0e7c7194b25f4b95d2eb4ac265f7e094adcb",
+ "describe": {
+  "core_revision": 8,
+  "first_results_arithmetic": false,
+  "activation_fraction_bits": 24,
+  "residual_fraction_bits": 32,
+  "norm_shift_per_row": true,
+  "probability_fraction_bits": 30,
+  "loss_probability_fraction_bits": 42,
+  "loss_gradient_rows_sum_to_zero": true,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 30,
+  "gradient_bits": 32,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 32,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 7,
+  "trained_matrices": 154,
+  "trained_weights": 968884224,
+  "lowest_trained_layer": 0,
+  "layers": 22,
+  "hidden": 2048,
+  "heads": 32,
+  "kv_heads": 4,
+  "head_dim": 64
+ },
+ "saved_codes": [
+  "model.layers.0.self_attn.q_proj.weight",
+  "model.layers.10.mlp.gate_proj.weight",
+  "model.layers.21.mlp.down_proj.weight",
+  "model.layers.21.self_attn.o_proj.weight"
+ ]
+}

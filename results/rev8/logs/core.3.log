@@ -1,0 +1,14 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+=== regression default: --legacy
+regression default: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.27)
+=== regression attn-f64: --legacy --attn f64
+regression attn-f64: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.25)
+=== regression no-prefix: --legacy --no-prefix
+regression no-prefix: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.54)
+=== regression gemm-crt: --legacy --gemm crt
+regression gemm-crt: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "crt", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.428)
+=== regression gemm-f64: --legacy --gemm f64
+regression gemm-f64: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "f64", "extra_bits": 0, "steps": 12, "seconds_per_step": 2.568)
+legacy (--legacy): default, attn-f64, no-prefix, gemm-crt, gemm-f64: sha256 as expected (91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab)
+note: no regression of the expected setting 'default' here

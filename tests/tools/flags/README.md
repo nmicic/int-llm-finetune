@@ -59,14 +59,16 @@ pushes the committed record (e) reads, runs the five checks through `tools/remot
 records there the commands, each check's exit status and the sources' sha256 (`commands.txt`,
 `exit_codes.txt`, `source_sha256.txt`; its header gives the layout) and says which ended with another exit
 status than documented; `check_gpu_checks.py` then checks every expectation below from the pulled records and
-the recorded statuses, each expected value read from the committed record or file it names. The runs from the
-committed tree (c0554eb) are `results/rev8-checks`, made before `gpu_checks.sh` existed by a wrapper with the
-same five command lines; `docs/as-run/2026-12-07/` keeps that wrapper and what is known of the run, which the
+the recorded statuses, each expected value read from the committed record or file it names.
+`results/rev8-gpu-checks` is the run of `gpu_checks.sh` itself, from commit e8827ce, with all three records. An
+earlier run from the committed tree (c0554eb) is `results/rev8-checks`, made before `gpu_checks.sh` existed by a
+wrapper with the same five command lines; `docs/as-run/2026-12-07/` keeps that wrapper and what is known of the run, which the
 folder does not record (the commands, the statuses). `results/rev8-smoke` holds (a) to (d) as they ran on
 2026-12-07 before the revision-8 commit, on the tree as it then was.
 
 ```sh
-tests/tools/flags/gpu_checks.sh results/rev8-checks              # OUT must be new: give another for a rerun
+tests/tools/flags/gpu_checks.sh results/rev8-gpu-checks          # OUT must be new: give another for a rerun
+python3 -B tests/tools/flags/check_gpu_checks.py results/rev8-gpu-checks
 python3 -B tests/tools/flags/check_gpu_checks.py results/rev8-checks
 python3 -B tests/tools/flags/check_gpu_checks.py --older-sweep results/rev8-smoke
 ```
@@ -110,7 +112,19 @@ logged to `OUT/NAME.log`; the header of `gpu_checks.sh` gives the command lines)
   above (read from `gpu_checks.sh`'s check lines). A folder without that file (`results/rev8-checks` and
   `results/rev8-smoke`, made before `gpu_checks.sh` wrote it) gets one note line, which fails nothing.
 
-Expected. What `check_gpu_checks.py` printed for `results/rev8-checks` (the runs from c0554eb by the wrapper of
+Expected. What `check_gpu_checks.py` printed for `results/rev8-gpu-checks` (the run of `gpu_checks.sh` from
+e8827ce; the exit statuses come from its `exit_codes.txt`):
+
+```text
+ok (a) a-legacy: exit status 0 (exit_codes.txt), as documented; sha256 91937f38…cdb1ab = first/sweep legacy; 12 steps of loss and moved equal; core_revision 8, first_results_arithmetic true, args legacy True
+ok (b) b-default: exit status 0 (exit_codes.txt), as documented; sha256 91f7795b…a0579c = first-check/sweep f24-g32; 12 steps of loss and moved equal; core_revision 8
+ok (c) c-fp64x: exit status 0 (exit_codes.txt), as documented; sha256_master e2a40db9…eb1403 = first-check/fp64x; 12 steps of loss and moved equal; float64x equal (45 LlamaRMSNorm patched, attention sdpa, rotary covered true); reference FULL; args fp_lean False
+ok (d) d-sweep: exit status 3 (exit_codes.txt), as documented; runs rev8-default, state-refused; failed_runs ['state-refused'] (state-refused: ValueError: momentum narrower than 24 bits cannot hold the average (results/state-ladder)); rev8-default sha256 91f7795b…a0579c = (b)'s f24-g32, core_revision 8; d-sweep.log ends 'failed settings (1 of 2): state-refused'
+ok (e) e-fp64x-lean: exit status 0 (exit_codes.txt), as documented; expect_master equal (e2a40db9…eb1403 of first/fp64x), the arm's too; reference LEAN; float64x = (c)'s; kept 152 modules, 999817216 weights, torch.float32; start_weights d824bae8…09712d = (c)'s; 12 steps of loss and moved equal (c)'s; peak_gpu_gib 9.67 < (c)'s 11.59
+check_gpu_checks: all 5 hold
+```
+
+For `results/rev8-checks` (the runs from c0554eb by the wrapper of
 `docs/as-run/2026-12-07/`; the operator reported the documented statuses, which no file recorded, hence the note):
 
 ```text

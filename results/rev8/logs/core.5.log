@@ -1,0 +1,16 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+=== regression f24-g32-int8: --frac 24 --res-frac 32 --grad-bits 32
+regression f24-g32-int8: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+=== regression f24-g32-crt: --frac 24 --res-frac 32 --grad-bits 32 --gemm crt
+regression f24-g32-crt: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "crt", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.549)
+=== regression f24-g32-f64: --frac 24 --res-frac 32 --grad-bits 32 --gemm f64
+regression f24-g32-f64: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "f64", "extra_bits": 0, "steps": 12, "seconds_per_step": 2.848)
+=== regression f24-g32-attn-f64: --frac 24 --res-frac 32 --grad-bits 32 --attn f64
+regression f24-g32-attn-f64: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.33)
+=== regression f24-g32-no-prefix: --frac 24 --res-frac 32 --grad-bits 32 --no-prefix
+regression f24-g32-no-prefix: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.73)
+=== regression f24-g32-int8-profile: --frac 24 --res-frac 32 --grad-bits 32 --profile
+regression f24-g32-int8-profile: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+default, core revision 8 (--frac 24 --res-frac 32 --grad-bits 32): f24-g32-int8, f24-g32-crt, f24-g32-f64, f24-g32-attn-f64, f24-g32-no-prefix, f24-g32-int8-profile: sha256 91f7795bdfc159589d005ad1995460a732bf7c050caf713a5043053174a0579c (no expectation)
+note: no regression of the expected setting 'legacy' here

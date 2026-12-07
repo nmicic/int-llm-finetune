@@ -1,0 +1,24 @@
+free disk 280G
+model tiny-wide (c6c2770b6e1e), batch [4, 32] (b5ae7584b77b), 21 trained matrices, steps 3, extra bits 0, threads 8, core revision 8
+legacy                       cpu:ref   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.017 s/step
+legacy                       cpu:f64   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.023 s/step
+legacy+attn-f64              cpu:ref   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.019 s/step
+legacy+attn-f64              cpu:f64   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.025 s/step
+legacy+act32                 cpu:ref   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.017 s/step
+legacy+act32                 cpu:f64   sha256 89680e0f9e1abde39ff4ccf3351de8d56d719b71d06457059a28d9a25b646ac8  0.023 s/step
+f24-g32                      cpu:ref   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.022 s/step
+f24-g32                      cpu:f64   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.029 s/step
+f24-g32+attn-f64             cpu:ref   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.025 s/step
+f24-g32+attn-f64             cpu:f64   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.032 s/step
+f24-g32+act32                cpu:ref   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.023 s/step  cache_shifts [3, 3, 3]
+f24-g32+act32                cpu:f64   sha256 e6ffe8578b9be330f53ab78bab72cb97071695f6c4778b5d8d5205446cda64ae  0.029 s/step  cache_shifts [3, 3, 3]
+legacy                       equal 89680e0f9e1a  loss probability bits 30
+legacy+attn-f64              equal 89680e0f9e1a  loss probability bits 30
+legacy+act32                 equal 89680e0f9e1a  loss probability bits 30
+f24-g32                      equal e6ffe8578b9b  loss probability bits 42
+f24-g32+attn-f64             equal e6ffe8578b9b  loss probability bits 42
+f24-g32+act32                equal e6ffe8578b9b  loss probability bits 42  cache_shifts [[3, 3, 3]]
+against gpu-host.tiny-wide.json: equal on f24-g32, f24-g32+act32, f24-g32+attn-f64, legacy, legacy+act32, legacy+attn-f64
+note: torch: 2.8.0+cpu here, 2.8.0+cu128 there
+note: cuda_device: None here, NVIDIA GeForce RTX 5090 there
+wrote results/determinism/second-machine.tiny-wide.json

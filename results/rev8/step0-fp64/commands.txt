@@ -1,0 +1,37 @@
+# core_options_check.sh phases c 2026-12-07T18:05:23Z
+check.tinyllama.default: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.default.json --legacy --ref-dtype float64 --no-generate
+check.tinyllama.g32: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.g32.json --frac 16 --res-frac 16 --grad-bits 32 --ref-dtype float64 --no-generate
+check.tinyllama.f20-g32: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f20-g32.json --frac 20 --res-frac 28 --grad-bits 32 --ref-dtype float64 --no-generate
+check.tinyllama.f22-g32: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f22-g32.json --frac 22 --res-frac 30 --grad-bits 32 --ref-dtype float64 --no-generate
+check.tinyllama.f24: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24.json --frac 24 --res-frac 32 --grad-bits 0 --ref-dtype float64 --no-generate
+check.tinyllama.f24-g32: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.tinyllama.f24-g40: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g40.json --frac 24 --res-frac 32 --grad-bits 40 --ref-dtype float64 --no-generate
+check.tinyllama.f26-g40: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f26-g40.json --frac 26 --res-frac 32 --grad-bits 40 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:08:47Z
+check.tinyllama.default.mlp@17: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.default.mlp@17.json --train mlp@17 --legacy --ref-dtype float64 --no-generate
+check.tinyllama.default.all@1: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.default.all@1.json --train all@1 --legacy --ref-dtype float64 --no-generate
+check.tinyllama.f24-g32.mlp@17: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g32.mlp@17.json --train mlp@17 --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.tinyllama.f24-g32.all@1: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g32.all@1.json --train all@1 --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:10:41Z
+check.tinyllama.f24-g32-attn-f64: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g32-attn-f64.json --frac 24 --res-frac 32 --grad-bits 32 --attn f64 --ref-dtype float64 --no-generate
+check.tinyllama.f24-g32-act32: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --no-selftest --out results/rev8/step0-fp64/check.tinyllama.f24-g32-act32.json --frac 24 --res-frac 32 --grad-bits 32 --state act=32 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:11:43Z
+check.smol135.default: python3 tools/check_core.py --model <MODELS_DIR>/smol135 --no-selftest --out results/rev8/step0-fp64/check.smol135.default.json --legacy --ref-dtype float64 --no-generate
+check.smol135.f20-g32: python3 tools/check_core.py --model <MODELS_DIR>/smol135 --no-selftest --out results/rev8/step0-fp64/check.smol135.f20-g32.json --frac 20 --res-frac 28 --grad-bits 32 --ref-dtype float64 --no-generate
+check.smol135.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/smol135 --no-selftest --out results/rev8/step0-fp64/check.smol135.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.smol135.f24-g40: python3 tools/check_core.py --model <MODELS_DIR>/smol135 --no-selftest --out results/rev8/step0-fp64/check.smol135.f24-g40.json --frac 24 --res-frac 32 --grad-bits 40 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:12:28Z
+check.qwen3.default: python3 tools/check_core.py --model <MODELS_DIR>/qwen3 --no-selftest --out results/rev8/step0-fp64/check.qwen3.default.json --legacy --ref-dtype float64 --no-generate
+check.qwen3.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/qwen3 --no-selftest --out results/rev8/step0-fp64/check.qwen3.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:13:12Z
+check.olmo.default: python3 tools/check_core.py --model <MODELS_DIR>/olmo --no-selftest --out results/rev8/step0-fp64/check.olmo.default.json --legacy --ref-dtype float64 --no-generate
+check.olmo.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/olmo --no-selftest --out results/rev8/step0-fp64/check.olmo.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+# core_options_check.sh phases c 2026-12-07T18:14:20Z
+check.smol360.default: python3 tools/check_core.py --model <MODELS_DIR>/smol360 --no-selftest --out results/rev8/step0-fp64/check.smol360.default.json --legacy --ref-dtype float64 --no-generate
+check.smol360.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/smol360 --no-selftest --out results/rev8/step0-fp64/check.smol360.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.jp150.default: python3 tools/check_core.py --model <MODELS_DIR>/jp150 --no-selftest --out results/rev8/step0-fp64/check.jp150.default.json --legacy --ref-dtype float64 --no-generate
+check.jp150.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/jp150 --no-selftest --out results/rev8/step0-fp64/check.jp150.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.jp440.default: python3 tools/check_core.py --model <MODELS_DIR>/jp440 --no-selftest --out results/rev8/step0-fp64/check.jp440.default.json --legacy --ref-dtype float64 --no-generate
+check.jp440.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/jp440 --no-selftest --out results/rev8/step0-fp64/check.jp440.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate
+check.qwen25.default: python3 tools/check_core.py --model <MODELS_DIR>/qwen25 --no-selftest --out results/rev8/step0-fp64/check.qwen25.default.json --legacy --ref-dtype float64 --no-generate
+check.qwen25.f24-g32: python3 tools/check_core.py --model <MODELS_DIR>/qwen25 --no-selftest --out results/rev8/step0-fp64/check.qwen25.f24-g32.json --frac 24 --res-frac 32 --grad-bits 32 --ref-dtype float64 --no-generate

@@ -1,0 +1,12 @@
+# run.sh 2026-12-07T19:02:38Z
+check_core: python3 tools/check_core.py --model <MODEL_TINYLLAMA> --train all@11,all@20 --out results/rev8/tinyllama/check_core.json --frac 24 --res-frac 32 --grad-bits 32
+train: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/tinyllama --arm both --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --eval-every 4 --test --grad-check --determinism int8,crt,f64 --determinism-steps 0 --save-trained runs/run/results_rev8_tinyllama.2745440398 --frac 24 --res-frac 32 --grad-bits 32
+release_check: env KEEP= EXTRA= OUT=results/rev8/tinyllama TRAINED=runs/run/results_rev8_tinyllama.2745440398 sh tools/release_check.sh
+# release_check.sh 2026-12-07T19:04:35Z
+hash_check: python3 tools/state_ladder.py --check results/rev8/tinyllama/results.json runs/run/results_rev8_tinyllama.2745440398 --model <MODEL_TINYLLAMA>
+generate.untrained: env LD_LIBRARY_PATH=<RELEASE_LD_LIBRARY_PATH> python3 <RELEASE_DIR>/tools/generate.py <RELEASE_MGWI> <MODEL_TINYLLAMA>/tokenizer.json '<|user|>\nWhat is the capital of France?</s>\n<|assistant|>' --engine cuda --decode-steps 24
+patch.fp: python3 tools/patch_mgwi.py <RELEASE_MGWI> runs/run/results_rev8_tinyllama.2745440398/mlp_17_s12_lr1_x0_dz4096.fp.exported.safetensors runs/release-check/results_rev8_tinyllama.2745440398/fp.mgwi --model <MODEL_TINYLLAMA> --json results/rev8/tinyllama/release_patch.fp.json
+generate.fp-trained: env LD_LIBRARY_PATH=<RELEASE_LD_LIBRARY_PATH> python3 <RELEASE_DIR>/tools/generate.py runs/release-check/results_rev8_tinyllama.2745440398/fp.mgwi <MODEL_TINYLLAMA>/tokenizer.json '<|user|>\nWhat is the capital of France?</s>\n<|assistant|>' --engine cuda --decode-steps 24
+patch.int: python3 tools/patch_mgwi.py <RELEASE_MGWI> runs/run/results_rev8_tinyllama.2745440398/mlp_17_s12_lr1_x0_dz4096.int.exported.safetensors runs/release-check/results_rev8_tinyllama.2745440398/int.mgwi --model <MODEL_TINYLLAMA> --json results/rev8/tinyllama/release_patch.int.json
+generate.int-trained: env LD_LIBRARY_PATH=<RELEASE_LD_LIBRARY_PATH> python3 <RELEASE_DIR>/tools/generate.py runs/release-check/results_rev8_tinyllama.2745440398/int.mgwi <MODEL_TINYLLAMA>/tokenizer.json '<|user|>\nWhat is the capital of France?</s>\n<|assistant|>' --engine cuda --decode-steps 24
+code_moves: python3 tools/code_moves.py --model <MODEL_TINYLLAMA> --extra-bits 0 runs/run/results_rev8_tinyllama.2745440398/mlp_17_s12_lr1_x0_dz4096.fp runs/run/results_rev8_tinyllama.2745440398/mlp_17_s12_lr1_x0_dz4096.int

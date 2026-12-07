@@ -1,0 +1,3 @@
+# state_ladder.sh 2026-12-07T19:54:53Z
+sweep: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8-rerun/core/state-ladder --sweep tools/sweeps/state_ladder.txt --train mlp@17 --steps 12 --lr-codes 1 --extra-bits 0 --deadzone-q8 4096 --gemm int8 --eval-every 4 --grad-check --save-trained runs/state-ladder/results_rev8-rerun_core_state-ladder.1322454744 --legacy
+compare: python3 tools/state_ladder.py results/rev8-rerun/core/state-ladder/results.json runs/state-ladder/results_rev8-rerun_core_state-ladder.1322454744 results/rev8-rerun/core/state-ladder --model <MODEL_TINYLLAMA>

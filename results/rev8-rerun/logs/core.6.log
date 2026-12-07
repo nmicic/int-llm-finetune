@@ -1,0 +1,9 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+=== regression f24-g40-int8: --frac 24 --res-frac 32 --grad-bits 40
+regression f24-g40-int8: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.39)
+=== regression f24-g40-crt: --frac 24 --res-frac 32 --grad-bits 40 --gemm crt
+regression f24-g40-crt: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "crt", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.586)
+--frac 24 --res-frac 32 --grad-bits 40: f24-g40-int8, f24-g40-crt: sha256 91f7795bdfc159589d005ad1995460a732bf7c050caf713a5043053174a0579c (no expectation)
+note: no regression of the expected setting 'legacy' here
+note: no regression of the expected setting 'default' here

@@ -1,0 +1,19 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+=== regression pick: --frac 24 --res-frac 32 --grad-bits 32
+regression pick: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+=== regression pick-release-float: --frac 24 --res-frac 32 --grad-bits 32 --release-float
+regression pick-release-float: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+=== regression pick-attn-f64: --frac 24 --res-frac 32 --grad-bits 32 --attn f64
+regression pick-attn-f64: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.33)
+=== regression pick-no-prefix: --frac 24 --res-frac 32 --grad-bits 32 --no-prefix
+regression pick-no-prefix: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.73)
+=== regression pick-act32: --frac 24 --res-frac 32 --grad-bits 32 --state act=32
+regression pick-act32: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+=== regression pick-crt: --frac 24 --res-frac 32 --grad-bits 32 --gemm crt
+regression pick-crt: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "crt", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.549)
+=== regression pick-profile: --frac 24 --res-frac 32 --grad-bits 32 --profile
+regression pick-profile: exit 0 ({"run": "mlp@17_s12_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 12, "seconds_per_step": 0.36)
+default, core revision 8 (--frac 24 --res-frac 32 --grad-bits 32): pick, pick-release-float, pick-attn-f64, pick-no-prefix, pick-crt, pick-profile: sha256 91f7795bdfc159589d005ad1995460a732bf7c050caf713a5043053174a0579c (no expectation)
+default, core revision 8 --state act=32 (--frac 24 --res-frac 32 --grad-bits 32 --state act=32): pick-act32: sha256 91f7795bdfc159589d005ad1995460a732bf7c050caf713a5043053174a0579c (no expectation)
+note: no regression of the expected setting 'legacy' here

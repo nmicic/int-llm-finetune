@@ -1,0 +1,21 @@
+# core_options_check.sh phases b 2026-12-07T19:16:10Z
+regression-fp32: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-fp32 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --arm fp --eval-every 0
+regression-fp64x: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-fp64x --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --arm fp --fp-dtype float64x --eval-every 0
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-first --check fp32 fp64x --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:17:15Z
+regression-legacy: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-legacy --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy
+regression-legacy-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-legacy-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --release-float
+regression-legacy-profile: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-legacy-profile --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --profile
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-first --check legacy legacy-release-float legacy-profile --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:18:20Z
+regression-pick-narrow: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-narrow --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=16,grad=16,mom=32
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-first --check pick-narrow --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:18:53Z
+regression-pick: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32
+regression-pick-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --release-float
+regression-pick-attn-f64: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-attn-f64 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --attn f64
+regression-pick-no-prefix: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-no-prefix --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --no-prefix
+regression-pick-act32: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-act32 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --state act=32
+regression-pick-crt: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-crt --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --gemm crt
+regression-pick-profile: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-first/regression-pick-profile --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --profile
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-first --check pick pick-release-float pick-attn-f64 pick-no-prefix pick-act32 pick-crt pick-profile --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='

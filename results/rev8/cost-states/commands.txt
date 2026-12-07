@@ -1,0 +1,16 @@
+# core_options_check.sh phases b 2026-12-07T19:22:27Z
+regression-fp32: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-fp32 --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --arm fp --eval-every 0
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-states --check fp32 --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:22:50Z
+regression-legacy-s3-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-legacy-s3-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --legacy --state act=32,delta=16,grad=16,mom=32 --release-float
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-states --check legacy-s3-release-float --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:23:21Z
+regression-pick-s2-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-pick-s2-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=32,grad=32,mom=32 --release-float
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-states --check pick-s2-release-float --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:23:54Z
+regression-pick-s3-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-pick-s3-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=16,grad=16,mom=32 --release-float
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-states --check pick-s3-release-float --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
+# core_options_check.sh phases b 2026-12-07T19:24:27Z
+regression-pick-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-pick-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --release-float
+regression-pick-act32-release-float: python3 finetune.py --model <MODEL_TINYLLAMA> --out results/rev8/cost-states/regression-pick-act32-release-float --arm int --train mlp@17 --extra-bits 0 --lr-codes 1 --deadzone-q8 4096 --steps 12 --frac 24 --res-frac 32 --grad-bits 32 --state act=32 --release-float
+summarize: python3 -B tools/summarize_core_options.py results/rev8/cost-states --check pick-release-float pick-act32-release-float --expect 'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='
