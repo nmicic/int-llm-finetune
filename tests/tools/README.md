@@ -8,16 +8,16 @@ left. Each folder's README says what every check covers, how to run it alone and
 ## All at once
 
 ```sh
-PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 51 checks; when all pass: run_all: all 51 passed
-sh tests/tools/run_all.sh                         # without numpy: 39 checks; run_all: all 39 passed, 12 skipped
+PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 52 checks; when all pass: run_all: all 52 passed
+sh tests/tools/run_all.sh                         # without numpy: 40 checks; run_all: all 40 passed, 12 skipped
 sh tests/tools/run_all.sh round ladder            # only these folders
-SLOW=1 PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 52: also check_mutants.py
+SLOW=1 PYTHON_NUMPY=/opt/homebrew/bin/python3.14 sh tests/tools/run_all.sh   # 53: also check_mutants.py
 ```
 
-Today (2026-12-07, counted from its list `CHECKS`) `run_all.sh` runs 51 checks: 31 under `tests/tools/` in the
+Today (2026-12-07, counted from its list `CHECKS`) `run_all.sh` runs 52 checks: 32 under `tests/tools/` in the
 nine folders below, 8 of `tests/review/`, and 12 runs of the 11 numpy checks of `tests/standin/` (`check_ideal.py`
 twice, the second time with `--vocab`). Without `PYTHON_NUMPY` (a python3 with numpy) the 12 standin runs are
-skipped, each with a `skip` line, and 39 run; with `SLOW=1` it also runs `tests/standin/check_mutants.py` (fifteen
+skipped, each with a `skip` line, and 40 run; with `SLOW=1` it also runs `tests/standin/check_mutants.py` (fifteen
 mutations, about 9 minutes: 519 s on 2026-12-07; numpy). It prints one line per check, `ok NAME (Ns): LAST LINE` or
 `FAIL NAME (exit S, Ns): LAST LINE`, and exits 0 only when every check that ran passed. Each check's whole output
 goes to a temporary folder, kept and named in the last line when a check failed (`LOGS=DIR` chooses it). A file
@@ -88,10 +88,12 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
     a process that did not fit in GPU memory, the start weights' digest), numpy.
   - `check_summarize.py`: the tables of the committed records, and of copies (a process that did not fit, the
     answers of every finished process in `--arms`, the float64x ones included).
-- `round/` (3 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`.
+- `round/` (4 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`, and `round_compare.py`.
   - `check_manifest.py`: every step of the round against its committed folder and the tools it calls.
   - `check_catches.py`: 32 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
   - `check_round.sh`: the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, refusals, lock).
+  - `check_round_compare.py`: `tools/round_compare.py` on a synthetic round and record (trained arms' hashes,
+    refusals, timings and memory not compared, floats, files, keys and lists on one side, refused input), 10 mutants.
 - `runners/` (3 checks): `run.sh`, `state_ladder.sh`, `text_finetune.sh`, `ten_edits.sh`, `full_model_step.sh`,
   `release_check.sh`, `recipe_v2.sh`, `core_options_check.sh`, `summarize_core_options.py`, and the naming of
   `results/`.

@@ -68,8 +68,8 @@ docs/check_mutant_docs.py
 flags/check_flags.py flags/check_floatref.py flags/test_gpu_checks.sh flags/test_check_gpu_checks.py
 flags/check_gpu_checks.py hosts/check_hosts.py ladder/check_release_rule.py ladder/check_sweeps.py
 ladder/check_render.py ladder/check_ladder.sh models/test_run_models.sh models/check_summarize.py
-round/check_manifest.py round/check_catches.py round/check_round.sh runners/check_runners.sh
-runners/check_summarize_core_options.py review/check5.py review/check_ladder_summaries.py
+round/check_manifest.py round/check_catches.py round/check_round.sh round/check_round_compare.py
+runners/check_runners.sh runners/check_summarize_core_options.py review/check5.py review/check_ladder_summaries.py
 review/check_code_compare.py review/check_ref_summary.py review/check_determinism_files.py
 review/check_md_tables.py review/check_memory.py review/check_unbound.py
 standin/check_units.py standin/check_loss.py standin/check_ideal.py standin/check_ideal.py:vocab standin/check_gate.py

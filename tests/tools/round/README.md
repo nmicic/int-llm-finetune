@@ -2,18 +2,21 @@
 
 Checks for `tools/precision_round.sh` (the driver that reruns a round of committed results, piece by piece, into
 one new folder) and `tools/rounds/precision.txt` (the round of core revision 8: 26 pieces, 85 steps, each piece
-naming the committed folder it repeats). They run on the workstation without PyTorch, a GPU or a host, write only
+naming the committed folder it repeats), and for `tools/round_compare.py` (what a finished round changed against
+the committed record, from the files alone). They run on the workstation without PyTorch, a GPU or a host, write only
 into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
 
 ```sh
 python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3364 passed (26 pieces, 85 steps ...)
-python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 35 passed
+python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 36 passed
 sh tests/tools/round/check_round.sh              # last line: check_round: all 38 passed
 SH=dash sh tests/tools/round/check_round.sh      # the same under dash
+python3 -B tests/tools/round/check_round_compare.py  # last line: check_round_compare: all 28 passed (18 cases, ...)
 ```
 
-Exit status of all three: 0 every check passed; 1 a check failed (each failure is printed); 2 they could not
-start (the manifest is unreadable, its text changed under `check_catches.py`, no git for the sandbox).
+Exit status of all four: 0 every check passed; 1 a check failed (each failure is printed); 2 they could not
+start (the manifest is unreadable, its text changed under `check_catches.py`, no git for the sandbox, a mutant's
+text of `tools/round_compare.py` not found once in it).
 
 - `check_manifest.py`: every step of the manifest against the committed folder its piece names and against the
   tools it calls, read as the driver and the hosts' shells read it (lines joined at a backslash, placeholders
@@ -69,6 +72,19 @@ start (the manifest is unreadable, its text changed under `check_catches.py`, no
   `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run through `| tee` (the exit
   status of tee recorded) fails 6 cases, one that never counts a step as done fails 5, one whose
   `KEEP_GOING` exit is 0 instead of 3 fails 1. `KEEP_SANDBOX=1` keeps the sandbox and prints where it is.
+- `check_round_compare.py`: `tools/round_compare.py` on a synthetic repo (its `tools/rounds/precision.txt` of
+  three pieces, one recorded folder nested, and `tools/readme_tables.py`) and a round made from copies of the
+  records, each case changing one thing in the copy: all equal (a refused run equal on both sides, the round's
+  folder name read as the recorded one); a trained arm's `sha256` changed, then only its `sha256_master`; a run
+  refused on one side, then with another error; timings and memory changed (not compared, their key names
+  listed); a switch named like a timing (`profile` as true or false, or as the text `True`/`False`) compared as
+  a value; a float changed in its eighth digit (relative difference 8.1e-8 printed); an integer; a file, a key
+  and a list entry on one side; `--folder`, `--manifest`, a missing piece (exit 2) and `--allow-missing`;
+  unreadable JSON (exit 1); refused input (exit 2, nothing written). Then 10 mutants of the tool, each a text
+  of it replaced in a copy (the `sha256_master` not compared, a refusal on one side counted equal, timings
+  compared, a switch recorded as text not compared, files on one side ignored, floats compared with a
+  tolerance, list lengths not reported, the round's folder name not read as the recorded one, hex digests not
+  identity values, a missing piece compared without `--allow-missing`), each of which a case must fail.
 - `standin.sh`: the stand-in tools of `check_round.sh`, and of `tests/tools/flags/test_gpu_checks.sh` as
   `tools/remote.sh` and `tools/sync.sh` (its header says what each name does). Not a check.
 - `expected_dry.txt`: the `DRY=1` listing of the manifest for `OUT=results/rev8`.
