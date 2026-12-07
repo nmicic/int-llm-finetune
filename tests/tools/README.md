@@ -53,10 +53,12 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_readme_tables.py`: the README tables against `results/`.
   - `check_privacy.py`: a sandbox repo with invented configs; what is flagged and what is never shown.
   - `check_review.py`: the five review checks pass on recorded files and fail on altered copies.
-  - `check_hash_abbrev.py`: every abbreviated sha256 outside `results/` (`e2a40db9…eb1403`) whose head begins a
-    hash recorded under `results/` names that hash, tail included.
-  - `check_mutant_docs.py`: what the texts say of `tests/standin/check_mutants.py` (how many mutations, how many
-    minutes) agrees with its `MUTANTS` and with the last run that `tests/standin/README.md` records.
+  - `check_hash_abbrev.py`: every abbreviated sha256 outside `results/` (`e2a40db9…eb1403`, with `…` or two or
+    more dots) names a hash recorded under `results/`, tail included, in lower-case hex with a tail of 4 digits or
+    more; a head that begins no recorded hash fails unless the checker's short list allows it, with the reason.
+  - `check_mutant_docs.py`: what the texts say of `tests/standin/check_mutants.py` (how many mutations or
+    mutants, how many minutes and seconds) agrees with its `MUTANTS` and with the last run that
+    `tests/standin/README.md` records.
 - `flags/` (5 checks): `intft/flags.py`, `intft/floatref.py` and the GPU checks of revision 8 (`gpu_checks.sh`,
   `check_gpu_checks.py`).
   - `check_flags.py`: defaults, `--legacy`, refused combinations, round trips, every integer setting under
@@ -72,8 +74,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_gpu_checks.py --older-sweep results/rev8-smoke`: the committed GPU-check records of before the
     revision-8 commit against the committed records they reproduce.
 - `hosts/` (1 check): `sync.sh`, `check_pull.sh`, `host_status.sh`, `clean_hosts.sh`, `second_machine.sh`,
-  `remote.sh`, `setup_cpu_env.sh`.
-  - `check_hosts.py`: 42 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
+  `remote.sh`, `setup_cpu_env.sh`, `host_text.sh`.
+  - `check_hosts.py`: 47 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
     or, with `--shell dash`, dash.
 - `ladder/` (4 checks): `precision_ladder.sh`, `precision_ladder.py`, `compare_trained.py`, `tools/sweeps/*.txt`.
   - `check_release_rule.py`: release codes round as the exporter does (part B with numpy).
@@ -82,7 +84,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_ladder.sh`: 18 end-to-end scenarios in a sandbox (numpy).
 - `lib/` (1 check): `tools/lib.sh`, the helpers every tool sources.
   - `check_lib.sh`: 33 cases of `run_logged`, `hold_lock`, `locked`, `work_dir`, `claim_work`, the record
-    block and the failures of files, under `SH` (sh or dash), with a flock stand-in; no case is open today.
+    block, the failures of files and the dash lines of every shell script, under `SH` (sh or dash), with a
+    flock stand-in; no case is open today.
 - `models/` (2 checks): `run_models.sh` and `summarize_models.py`.
   - `test_run_models.sh`: the sandbox runs of the review's findings and of the later cases (float64x processes,
     a process that did not fit in GPU memory, the start weights' digest), numpy.
@@ -91,7 +94,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
 - `round/` (4 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`, and `round_compare.py`.
   - `check_manifest.py`: every step of the round against its committed folder and the tools it calls.
   - `check_catches.py`: 32 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
-  - `check_round.sh`: the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, refusals, lock).
+  - `check_round.sh`: 40 cases of the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, the
+    scrub of each step's log, refusals, lock).
   - `check_round_compare.py`: `tools/round_compare.py` on a synthetic round and record (trained arms' hashes,
     refusals, timings and memory not compared, floats, files, keys and lists on one side, refused input), 10 mutants.
 - `runners/` (3 checks): `run.sh`, `state_ladder.sh`, `text_finetune.sh`, `ten_edits.sh`, `full_model_step.sh`,

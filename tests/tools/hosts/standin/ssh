@@ -7,6 +7,8 @@
 # A host not ending in .invalid is refused, so a test can never reach a real host.
 # Faults: SBX_DOWN=HOST makes HOST unreachable (exit 255 before anything runs); SBX_MODE words ssh_connect_fail
 # and ssh_denied (exit 255 instead of a command naming determinism.py), ssh_dropped (exit 255 after it ran).
+# SBX_SSH_NOISE=1 prints, on stderr before the command runs, three messages of the ssh client that name the host
+# in brackets with the port and a resolved address (192.0.2.10, a documentation address).
 # Every call is logged as "HOST :: COMMAND" to $SBX_ROOT/log/ssh.log.
 # Exit status: the remote command's, or 255 for a connection fault.
 set -u
@@ -38,6 +40,11 @@ case "$*" in *determinism.py*)
                                           exit 255 ;; esac
   case "$mode" in *" ssh_denied "*) echo "$host: Permission denied (publickey)." >&2; exit 255 ;; esac ;;
 esac
+if [ -n "${SBX_SSH_NOISE:-}" ]; then
+  echo "Warning: Permanently added '[$host]:$port' (ED25519) to the list of known hosts." >&2
+  echo "The authenticity of host '[$host]:$port ([192.0.2.10]:$port)' can't be established." >&2
+  echo "Connection closed by 192.0.2.10 port $port" >&2
+fi
 cd "$dir/home" || exit 255
 env -i HOME="$dir/home" PATH="$SBX_REMOTE_BIN:$SBX_REAL_PATH" LC_ALL=C SBX_ROOT="$SBX_ROOT" \
   SBX_MODE="${SBX_MODE:-}" SBX_BUSY="${SBX_BUSY:-}" SBX_BUSY_CMD="${SBX_BUSY_CMD:-}" SBX_RUNID="${SBX_RUNID:-}" \

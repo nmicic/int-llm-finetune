@@ -11,9 +11,10 @@
 #   - every entry of the work directory with its size (disk blocks, hard links counted once), number of files and
 #     folders, and newest modification time (UTC), and the same one level into repo/runs, repo/results and models;
 #     an entry the tools do not make is flagged, since tools/clean_hosts.sh refuses until it is named in EXTRA.
-# Paths are printed relative to the work directory; host names, users, ports and absolute paths are not printed
-# (the ssh client's own error messages are filtered for them). On each host it runs `python3 -I -` (the program
-# below, read from stdin) and opens files only for reading.
+# Paths are printed relative to the work directory; host names, users, ports, addresses and absolute paths are not
+# printed (the ssh client's own messages are filtered for them: host_msgs in tools/host_text.sh gives <host>, <work>,
+# <lock>, "port <port>", "]:<port>", <address> and <home>, as tools/sync.sh shows them). On each host it runs
+# `python3 -I -` (the program below, read from stdin) and opens files only for reading.
 #   tools/host_status.sh
 # Exit status: 0 every configured host answered; 1 a host could not be reached or its listing failed (the others
 #   are still listed); 2 refused (config.local.sh missing, or a host, work directory or lock not as config.example.sh
@@ -25,6 +26,7 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 refuse() { echo "host_status.sh: $*" >&2; exit 2; }
+. "$here/tools/host_text.sh"
 [ $# = 0 ] || refuse "usage: $0 (no arguments; the hosts come from config.local.sh and config.cpu.local.sh)"
 [ -f "$here/config.local.sh" ] || refuse "config.local.sh is missing (copy config.example.sh and fill it in)"
 
@@ -169,9 +171,7 @@ report() {
   # shellcheck disable=SC2086  # the ssh command is words on purpose (as for rsync -e)
   program | $3 "$4" "python3 -I - $5 $6 $1" 2>"$err" || rs=$?
   if [ -s "$err" ]; then
-    S_UHOST=$4 S_HOST=${4#*@} S_WORK=$5 S_LOCK=$6 perl -pe 's#\Q$ENV{S_WORK}\E#<work>#g; s#\Q$ENV{S_LOCK}\E#<lock>#g;
-      s#\Q$ENV{S_UHOST}\E#<host>#g; s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<host>#g; s#\bport \d+#port <port>#g;
-      s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g; s#^#  #' "$err" >&2 || :
+    { host_msgs "$err" "$4" "$5" "<work>" "$6" | sed 's/^/  /'; } >&2 || :
   fi
   rm -f "$err"; err=""
   [ "$rs" = 0 ] || echo "  could not list it (status $rs)" >&2

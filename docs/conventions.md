@@ -18,6 +18,8 @@ a host, checking a pull, building a table for the README, removing a work direct
 - `tools/sync.sh pull` replaces the hosts' paths in pulled results. A pull replaces a local file
   with the host's copy when they differ, so a summary is written again on the host, not only on
   the workstation.
+- `tools/sync.sh scrub FILE...` replaces the hosts' details in local files under `results/`;
+  `tools/precision_round.sh` runs it on each step's log.
 - `tools/privacy_check.py` passes before every commit.
 - Through `tools/remote.sh`, a value with spaces is quoted inside the word
   (`"RUNS='fp32 f24-g32'"`): the host's shell has to see one assignment.
@@ -37,8 +39,8 @@ A tool returns non-zero when anything it was asked to do failed, after writing w
 Output is logged with `run_logged` of `tools/lib.sh`. A plain `command | tee log` returns `tee`'s
 status and hides a failed run.
 
-A shell script here sets `set -eu`. Before that line it carries these two lines, under a two-line
-comment that says why:
+A shell script here sets `set -eu`. A `*.sh` file with a `set` that turns on `e` or `u` carries
+these two lines before the first such `set`, under a two-line comment that says why:
 
 ```sh
 [ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
@@ -52,11 +54,24 @@ exported one cannot make `dash` run it again and again. A script fed on standard
 (`sh -s -- ARG < script.sh`) is left to the shell that reads it, because `$0` is then that shell,
 not a `*.sh` file. A shell script not named `*.sh` is left to its shell the same way: the
 stand-ins of the checks under `tests/tools/` (`flock`, `python3`, `nvidia-smi`, `ssh`, `rsync`).
-Such a script sets no EXIT trap. `tests/tools/lib/check_lib.sh`, case `shell_rerun`, checks
-three things:
+Such a script sets no EXIT trap.
 
-- the two lines in every `*.sh` file that sets `set -e` (found by content);
+The rule, exactly:
+
+- A `set` turns on `e` or `u` when, anywhere on a line that is not a comment (after the line's
+  start, a blank or one of `; & | ( ) { }`), its options include a group of short options with
+  `e` or `u` (`set -e`, `set -u`, `set -Eeu`, `set -x -u`, `set -eo pipefail`) or `-o errexit` or
+  `-o nounset` (`set -o pipefail -o nounset`). `set +e` and `set -- -e` do not count.
+- A shell script not named `*.sh` is a file whose first line is `#!` naming `sh`, with or without a
+  folder, options, blanks or `env` (`#!/bin/sh`, `#!/bin/sh -e`, `#! /bin/sh`, `#!/usr/bin/sh`,
+  `#!/usr/bin/env sh`, `#!/usr/bin/env -S sh -e`).
+
+`tests/tools/lib/check_lib.sh`, case `shell_rerun`, checks four things:
+
+- the two lines in every `*.sh` file with a `set` that turns on `e` or `u`, before the first such
+  `set` (found by content; the private `*.local.sh` are not opened);
 - that no shell script without the `.sh` name sets an EXIT trap;
+- the rule itself, on scripts it makes in its sandbox, one for each form above;
 - the effect of the lines on a script that stops under its EXIT trap: run as a file, run with
   `BASH_VERSION` exported, and fed on standard input.
 

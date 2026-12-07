@@ -14,10 +14,11 @@
 #   failures of files  rl_log_unwritable hold_unopenable (a log, the lock file that cannot be opened); and
 #                      hold_ancestor_no_lock where the system shows a process's open files (Linux): an ancestor's
 #                      process ID that was exported by hand does not count as the lock
-#   the dash lines     shell_rerun: the two lines of docs/conventions.md before "set -e" in every *.sh file of the
-#                      repo, no EXIT trap in a shell script not named *.sh, and the lines run on a script that
-#                      stops under its EXIT trap (as a file, with BASH_VERSION exported, fed on standard input;
-#                      each run killed after 20 s)
+#   the dash lines     shell_rerun: the two lines of docs/conventions.md before the first "set" that turns on e or
+#                      u in every *.sh file of the repo, no EXIT trap in a shell script not named *.sh whose first
+#                      line names sh, the rule itself on 23 scripts made in the sandbox (15 it must flag), and the
+#                      lines run on a script that stops under its EXIT trap (as a file, with BASH_VERSION exported,
+#                      fed on standard input; each run killed after 20 s)
 #   open cases         none today (the list OPEN below: a case in it runs only when named in full)
 #
 #   sh tests/tools/lib/check_lib.sh [CASE-PREFIX...]
@@ -391,40 +392,98 @@ bounded() {  # WHAT IN COMMAND...: COMMAND in W with standard input from IN, for
   timed=0; [ ! -e "$W/timed" ] || { timed=1; fail "$_what did not end within 20 s"; }
 }
 
+# dash_lines ROOT: prints "PATH: why" (PATH relative to ROOT) for each shell script under ROOT (outside .git,
+# results/, runs/ and docs/as-run/) that breaks the rule of docs/conventions.md (see shell_rerun), and sets _k to
+# the number of *.sh files that need the two lines.
+dash_lines() {
+  _root=$1 _k=0
+  find "$_root" \( -path "$_root/.git" -o -path "$_root/results" -o -path "$_root/runs" -o \
+    -path "$_root/docs/as-run" \) -prune -o -type f -name '*.sh' ! -name '*.local.sh' -print > "$W/sh.txt"
+  while IFS= read -r _f; do         # awk: 0 the lines are before the first set, 1 they are not, 3 no such set
+    _r=0
+    A=$_l1 B=$_l2 S=$_sete awk 'BEGIN { a = ENVIRON["A"]; b = ENVIRON["B"]; s = ENVIRON["S"]; r = 3 }
+      /^[[:space:]]*#/ { p = $0; next }
+      $0 == b && p == a { ok = 1 }
+      $0 ~ s { r = !ok; exit }
+      { p = $0 }
+      END { exit r }' "$_f" || _r=$?
+    case $_r in
+      0) ;;
+      1) echo "${_f#"$_root"/}: the two lines that run it under dash are not before its first set of e or u" ;;
+      3) continue ;;
+      *) echo "${_f#"$_root"/}: awk could not read it (status $_r)"; continue ;;
+    esac
+    _k=$((_k + 1))
+    ! grep -q -e '[|][|] exec dash' "$_f" || echo "${_f#"$_root"/}: holds the earlier one-line form"
+  done < "$W/sh.txt"
+  find "$_root" \( -path "$_root/.git" -o -path "$_root/results" -o -path "$_root/runs" -o \
+    -path "$_root/docs/as-run" \) -prune -o -type f ! -name '*.sh' -print > "$W/other.txt"
+  while IFS= read -r _f; do
+    dd if="$_f" bs=256 count=1 2>/dev/null | head -n 1 | grep -q -E "$_shebang" || continue
+    ! grep -q -E '(^|[;&|[:space:]])trap[[:space:]].*[[:space:]](EXIT|0)([[:space:];]|$)' "$_f" ||
+      echo "${_f#"$_root"/}: a shell script not named *.sh sets an EXIT trap"
+  done < "$W/other.txt"
+}
+
+# dash_fixtures DIR: shell scripts for the rule itself; dash_lines must flag exactly those named bad-*.
+dash_fixtures() {
+  mkdir -p "$1"
+  # *.sh files that turn on e or u without the two lines before (each form of "set" once), or with them too late
+  printf '#!/bin/sh\nset -e\n' > "$1/bad-e.sh"
+  printf '#!/bin/sh\nset -u\necho "$x"\n' > "$1/bad-u.sh"
+  printf '#!/bin/sh\nset -Eeu\n' > "$1/bad-group.sh"
+  printf '#!/bin/sh\nset -x -u\n' > "$1/bad-split.sh"
+  printf '#!/bin/sh\nset -o errexit\n' > "$1/bad-errexit.sh"
+  printf '#!/bin/sh\nset -o pipefail -o nounset\n' > "$1/bad-nounset.sh"
+  printf '#!/bin/sh\ncd /tmp && set -e\n' > "$1/bad-inline.sh"
+  printf '#!/bin/sh\nif true; then set -u; fi\n' > "$1/bad-if.sh"
+  { printf '#!/bin/sh\nset -u\n'; printf '%s\n' "$_l1" "$_l2" 'set -e'; } > "$1/bad-late.sh"
+  # *.sh files the rule leaves: the two lines before the first such set, or no set that turns on e or u
+  { printf '#!/bin/sh\n# why\n'; printf '%s\n' "$_l1" "$_l2" 'set -eu' 'set -o nounset'; } > "$1/good-lines.sh"
+  { printf '%s\n' "$_l1" "$_l2" 'set -o errexit -o nounset'; } > "$1/good-lines-o.sh"
+  printf '#!/bin/sh\nset -x\nset +eu\nset -- -e -u\n# set -e\nunset x\necho "offset -e"\n' > "$1/good-none.sh"
+  printf '#!/bin/sh\nset -e\n' > "$1/good.local.sh"
+  # shell scripts not named *.sh: an EXIT trap where the first line names sh, in each form of that line
+  printf '#!/bin/sh\ntrap "rm -f x" EXIT\n' > "$1/bad-plain"
+  printf '#!/bin/sh -e\ntrap "rm -f x" EXIT\n' > "$1/bad-option"
+  printf '#! /bin/sh\ntrap "rm -f x" EXIT\n' > "$1/bad-blank"
+  printf '#!/usr/bin/env sh\ntrap clean 0\n' > "$1/bad-env"
+  printf '#!/usr/bin/env -S sh -e\ntrap clean EXIT\n' > "$1/bad-env-option"
+  printf '#!/usr/bin/sh\nset -e; trap clean EXIT\n' > "$1/bad-usr"
+  printf '#!/bin/bash\ntrap clean EXIT\n' > "$1/good-bash"
+  printf '#!/usr/bin/env shellcheck\ntrap clean EXIT\n' > "$1/good-shellcheck"
+  printf '#!/usr/bin/env sh\necho no trap\n' > "$1/good-notrap"
+  printf 'trap clean EXIT\n' > "$1/good-text"
+}
+
 shell_rerun() {  # bash 3.2 as sh exits 0 when "set -u" stops a script that has an EXIT trap, so a script that sets
   # "set -e" carries, before that line, two lines that run it under dash where dash exists (docs/conventions.md).
   # 1. Every *.sh file of the repo (found by content: outside .git, results/, runs/ and docs/as-run/; the private
-  #    *.local.sh are not opened) with a line "set -...e..." carries the two lines, consecutive, before its first
-  #    such line, and not the earlier one-line form.
-  # 2. A shell script not named *.sh (first line #!/bin/sh) sets no EXIT trap: the two lines leave it to the shell
-  #    that runs it, because $0 does not end in .sh.
-  # 3. The lines as run.sh carries them: a script that stops on an unset variable under its EXIT trap exits
+  #    *.local.sh are not opened) with a "set" that turns on e or u (_sete: anywhere on a line that is not a
+  #    comment, after the line's start or one of ; & | ( ) { } or a blank; short options in any group, as in
+  #    set -e, set -u, set -Eeu, set -x -u, or -o errexit, -o nounset) carries the two lines, consecutive, before
+  #    its first such line, and not the earlier one-line form.
+  # 2. A shell script not named *.sh (_shebang: a first line "#!" that names sh, with or without a folder,
+  #    options, blanks or env, as in #!/bin/sh -e, #! /bin/sh, #!/usr/bin/env sh) sets no EXIT trap: the two lines
+  #    leave it to the shell that runs it, because $0 does not end in .sh.
+  # 3. The rule itself: on the scripts of dash_fixtures, dash_lines flags exactly the bad-* ones.
+  # 4. The lines as run.sh carries them: a script that stops on an unset variable under its EXIT trap exits
   #    non-zero as "SH script.sh" (where dash exists); it ends with BASH_VERSION exported; fed on standard input
   #    ("SH -s -- a < script.sh") it runs to its end under the shell that reads it. Each run is bounded to 20 s.
   _l1='[ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \'
   _l2='  { unset BASH_VERSION; exec dash "$0" "$@"; }'
-  _sete='^[[:space:]]*set -[a-z]*e'
-  find "$REPO" \( -path "$REPO/.git" -o -path "$REPO/results" -o -path "$REPO/runs" -o -path "$REPO/docs/as-run" \) \
-    -prune -o -type f -name '*.sh' ! -name '*.local.sh' -print > "$W/sh.txt"
-  _k=0
-  while IFS= read -r _f; do
-    grep -q -e "$_sete" "$_f" || continue
-    _k=$((_k + 1))
-    A=$_l1 B=$_l2 S=$_sete awk 'BEGIN { a = ENVIRON["A"]; b = ENVIRON["B"]; s = ENVIRON["S"] }
-      $0 == b && p == a { ok = 1 }
-      $0 ~ s { exit }
-      { p = $0 }
-      END { exit !ok }' "$_f" || fail "${_f#"$REPO"/}: the two lines that run it under dash are not before set -e"
-    ! grep -q -e '[|][|] exec dash' "$_f" || fail "${_f#"$REPO"/}: holds the earlier one-line form"
-  done < "$W/sh.txt"
+  _sete='(^|[;&|(){}[:space:]])set([[:space:]]+(-[A-Za-z]+|[+][A-Za-z]+|[-+]o[[:space:]]+[a-z]+))*'
+  _sete="$_sete"'[[:space:]]+(-[A-Za-z]*[eu][A-Za-z]*|-o[[:space:]]+(errexit|nounset))([[:space:];&|)]|$)'
+  _shebang='^#![[:space:]]*((/usr)?/bin/env([[:space:]]+-[^[:space:]]+)*[[:space:]]+)?'
+  _shebang="$_shebang"'(/[^[:space:]]*/)?sh([[:space:]]|$)'
+  dash_lines "$REPO" > "$W/repo.txt"
+  while IFS= read -r _l; do fail "$_l"; done < "$W/repo.txt"
   [ "$_k" -gt 0 ] || fail "no *.sh file with set -e found under $REPO"
-  find "$REPO" \( -path "$REPO/.git" -o -path "$REPO/results" -o -path "$REPO/runs" -o -path "$REPO/docs/as-run" \) \
-    -prune -o -type f ! -name '*.sh' -print > "$W/other.txt"
-  while IFS= read -r _f; do
-    [ "$(dd if="$_f" bs=10 count=1 2>/dev/null)" = '#!/bin/sh' ] || continue
-    ! grep -q -E '(^|[;&|[:space:]])trap[[:space:]].*[[:space:]](EXIT|0)([[:space:];]|$)' "$_f" ||
-      fail "${_f#"$REPO"/}: a shell script not named *.sh sets an EXIT trap"
-  done < "$W/other.txt"
+  dash_fixtures "$W/fx"
+  dash_lines "$W/fx" | sed 's/: .*//' | sort -u > "$W/fx.got"
+  (cd "$W/fx" && ls) | grep '^bad-' | sort > "$W/fx.want"
+  for _f in $(comm -13 "$W/fx.got" "$W/fx.want"); do fail "the rule misses $_f"; done
+  for _f in $(comm -23 "$W/fx.got" "$W/fx.want"); do fail "the rule flags $_f"; done
   S=$_sete awk 'index($0, "[ -z \"${BASH_VERSION") == 1 { on = 1 } $0 ~ ENVIRON["S"] { exit } on' \
     "$REPO/run.sh" > "$W/rerun.txt"
   [ -s "$W/rerun.txt" ] || fail "run.sh: no line that runs it under dash"

@@ -7,10 +7,14 @@
 #   remote.sh with PULL set   creates results/$PULL and appends the line to results/$PULL/pulled.txt (the real
 #                             tool copies results/$PULL back from the GPU host);
 #   second_machine.sh         creates OUT's folder and writes OUT (the real tool writes its JSON there);
-#   sync.sh                   nothing more.
+#   sync.sh                   nothing more; but sync.sh scrub with STANDIN_SCRUB set runs that file (a copy of the
+#                             real tools/sync.sh) with sh and the same arguments, after the log and STANDIN_FAIL.
 # Variables: STANDIN_LOG (required): the call log; STANDIN_FAIL (optional): a file of lines "TEXT STATUS"; when the
-# logged line holds TEXT, the stand-in prints why and exits with STATUS before it writes anything else.
-# Exit status: 0, or the STATUS of the first line of STANDIN_FAIL whose TEXT the call holds.
+# logged line holds TEXT, the stand-in prints why and exits with STATUS before it writes anything else;
+# STANDIN_ECHO (optional): a file the stand-in prints on stdout and again on stderr, before STANDIN_FAIL is read
+# (not for a scrub it passes on); STANDIN_SCRUB (optional): see sync.sh above.
+# Exit status: 0, the STATUS of the first line of STANDIN_FAIL whose TEXT the call holds, or that of the real
+# sync.sh scrub.
 # bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
 # A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
 [ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
@@ -22,6 +26,12 @@ line=$name
 [ "$name" != second_machine.sh ] || line="$line OUT=${OUT:-} EXPECT=${EXPECT:-}"
 for a in "$@"; do line="$line [$a]"; done
 printf '%s\n' "$line" >> "$STANDIN_LOG"
+scrub=0
+[ "$name" != sync.sh ] || [ "${1:-}" != scrub ] || [ -z "${STANDIN_SCRUB:-}" ] || scrub=1
+if [ "$scrub" = 0 ] && [ -n "${STANDIN_ECHO:-}" ]; then
+  cat "$STANDIN_ECHO"
+  cat "$STANDIN_ECHO" >&2
+fi
 if [ -n "${STANDIN_FAIL:-}" ] && [ -f "$STANDIN_FAIL" ]; then
   while IFS= read -r f; do
     [ -n "$f" ] || continue
@@ -29,6 +39,7 @@ if [ -n "${STANDIN_FAIL:-}" ] && [ -f "$STANDIN_FAIL" ]; then
     case $line in *"$text"*) echo "$name stand-in: the call holds '$text', exit $st" >&2; exit "$st" ;; esac
   done < "$STANDIN_FAIL"
 fi
+[ "$scrub" = 0 ] || exec sh "$STANDIN_SCRUB" "$@"
 case $name in
   remote.sh)
     if [ -n "${PULL:-}" ]; then

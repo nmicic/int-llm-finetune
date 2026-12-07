@@ -22,7 +22,11 @@
 #   round.tsv   one row per finished step, appended: piece, step, exit status, start and end (UTC), log, command.
 #               A step stopped by an interrupt may get a row (its status) or none; either way it runs again.
 #   logs/PIECE.STEP.log (PIECE.STEP-2.log, ... for later attempts)  the step's output, through run_logged of
-#               tools/lib.sh, so the step's own exit status is recorded, not that of a pipe.
+#               tools/lib.sh, so the step's own exit status is recorded, not that of a pipe. Right after the step,
+#               whatever its status and before its row is written, tools/sync.sh scrub replaces the hosts' details
+#               in the log (see its header; the terminal shows the output as the tools printed it). A failed scrub
+#               stops the round (exit 1, KEEP_GOING=1 too) with a message naming the log; the step's row is still
+#               written, with the step's own status.
 #   round.lock  a folder that exists while a round runs here; a second round on the same OUT is refused (75).
 #   PIECE/      written by the piece's tools, never by this script.
 # Each step runs as  sh -c COMMAND  from the repo root with stdin from /dev/null (an ssh would otherwise read the
@@ -37,7 +41,8 @@
 #
 # Exit status (docs/conventions.md):
 #   0   every selected piece is complete (DRY=1: the listing was printed);
-#   1   a step failed and the round stopped there (KEEP_GOING=0), or KEEP_GOING=1 and no selected piece is complete;
+#   1   a step failed and the round stopped there (KEEP_GOING=0), or KEEP_GOING=1 and no selected piece is complete,
+#       or the scrub of a step's log failed (the round stops there);
 #   2   refused input (a variable above, the manifest's format, an unknown piece): nothing was run or written;
 #   3   KEEP_GOING=1: some selected pieces are complete and others failed; round.tsv and the summary name them;
 #   75  another round holds OUT/round.lock; nothing ran.
@@ -246,7 +251,13 @@ while IFS= read -r line <&3; do
   echo "$piece.$n run  $cmd"
   started=$(now)
   st=0; run_logged "$log" sh -c "$cmd" < /dev/null 3<&- || st=$?
+  sc=0; sh tools/sync.sh scrub "$log" < /dev/null > /dev/null 3<&- || sc=$?   # whatever st is
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$piece" "$n" "$st" "$started" "$(now)" "$log" "$cmd" >> "$OUT/round.tsv"
+  if [ "$sc" != 0 ]; then
+    echo "precision_round: tools/sync.sh scrub failed (status $sc) on the log $log, which may hold the hosts'" \
+      "details: the round stops (the step's own status, $st, is in round.tsv)" >&2
+    exit 1
+  fi
   [ "$st" = 0 ] && continue
   case $st in
     2) why="its tool refused the input" ;;

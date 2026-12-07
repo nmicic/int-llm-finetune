@@ -6,12 +6,18 @@ has and how long it takes.
 --repo DIR: the git checkout read (default this one); its working tree is read.
 Rule: N is the number of entries of MUTANTS in tests/standin/check_mutants.py (read with ast, not run). S is the
 time of the last run that tests/standin/README.md records ("check_mutants: N mutation(s), N caught; all caught,
-Ss"); M is S in minutes, rounded to the nearest. In every tracked file outside results/ that names check_mutants,
-the text after each mention, up to the next "check_" (another check) or 600 characters, is read with the lines
-joined (leading white space and # removed, so that a sentence may wrap): its first duration ("N min", "about
-seven minutes", in digits or words) must be M, and every count before "mutations", "mutation(s)" or "single
-textual changes" must be N. A mention with neither is not a statement and is not counted. First a self-test on
-an invented text: a wrong count and a wrong duration must be found, so that the check can fail.
+Ss"); M is S in minutes, rounded to the nearest. In every tracked file outside results/ that names check_mutants
+(but this one, whose self-test holds wrong statements on purpose), the text after each mention, up to the next
+"check_" (another check) or 600 characters, is read with the lines joined (leading white space and # removed, so
+that a sentence may wrap). A number is digits, a word from zero to twenty in any case, or "a dozen". Read are:
+  - the first duration in minutes, a number then "min", "minute" or "minutes" after a blank or a hyphen ("9 min",
+    "about nine minutes", "a nine-minute run"): it must be M;
+  - the first duration in seconds, digits then "s" with or without a blank ("519 s", "519s"): it must be S;
+  - every count, a number then up to two words (not "of") then "mutations", "mutants", "mutation(s)" or "textual
+    changes" ("15 mutants", "Fifteen core mutations", "fifteen single textual changes"): it must be N.
+A mention with none of these is not a statement and is not counted. Other phrasings ("a quarter of an hour", "the
+mutations, fifteen of them", number words above twenty) are not read. First a self-test on invented texts: each
+phrasing above, right and wrong, must come out as stated, so that the check can fail.
 Output: "FAIL FILE:LINE: TEXT: why" per wrong statement (LINE: where it begins); the last line
 "check_mutant_docs: all K statements agree (N mutations; last run S s, about M minutes)" or
 "check_mutant_docs: B of K statements disagree".
@@ -33,10 +39,13 @@ README = "tests/standin/README.md"
 LAST_RUN = re.compile(r"check_mutants: (\d+) mutation\(s\), (\d+) caught; all caught, (\d+)s")
 WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
          "seventeen eighteen nineteen twenty").split()
-NUMBER = r"(\d+|" + "|".join(WORDS) + r")"
-DURATION = re.compile(r"(?i)\b(?:about )?" + NUMBER + r" (?:min|minutes)\b")
-COUNT = re.compile(r"(?i)\b" + NUMBER + r" (?:mutations\b|mutation\(s\)|single textual changes\b)")
+NUMBER = r"(\d+|a dozen|" + "|".join(WORDS) + r")"
+DURATION = re.compile(r"(?i)\b" + NUMBER + r"[ -](?:min|minutes?)\b")
+SECONDS = re.compile(r"\b(\d+) ?s\b")
+COUNT = re.compile(r"(?i)\b" + NUMBER + r" (?:(?!of\b)[a-z-]+ ){0,2}"
+                   r"(?:mutations\b|mutants\b|mutation\(s\)|textual changes\b)")
 WINDOW = 600
+SELF = "tests/tools/docs/check_mutant_docs.py"
 
 
 class Refused(Exception):
@@ -44,7 +53,7 @@ class Refused(Exception):
 
 
 def value(word):
-    return int(word) if word.isdigit() else WORDS.index(word.lower())
+    return int(word) if word.isdigit() else 12 if word.lower() == "a dozen" else WORDS.index(word.lower())
 
 
 def joined(text):
@@ -59,30 +68,56 @@ def joined(text):
     return " ".join(parts), starts
 
 
-def statements(text, n, minutes):
+def statements(text, n, minutes, seconds):
     """[(line, text, why or None)] for each statement of a duration or a count after a mention of check_mutants in
-    text; line is where the statement begins."""
+    text, in the order of the text; line is where the statement begins."""
     flat, starts = joined(text)
     out = []
     for m in re.finditer(r"check_mutants", flat):
         rest = flat[m.end():m.end() + WINDOW]
         other = rest.find("check_")
         window = rest if other < 0 else rest[:other]
+        found = []
         d = DURATION.search(window)
         if d:
-            why = None if value(d.group(1)) == minutes else f"the last run took about {minutes} minutes"
-            out.append((bisect.bisect_right(starts, m.end() + d.start()), d.group(0), why))
+            found.append((d, value(d.group(1)) == minutes, f"the last run took about {minutes} minutes"))
+        s = SECONDS.search(window)
+        if s:
+            found.append((s, int(s.group(1)) == seconds, f"the last run took {seconds} s"))
         for c in COUNT.finditer(window):
-            why = None if value(c.group(1)) == n else f"check_mutants.py has {n} mutations"
-            out.append((bisect.bisect_right(starts, m.end() + c.start()), c.group(0), why))
+            found.append((c, value(c.group(1)) == n, f"check_mutants.py has {n} mutations"))
+        for x, agrees, why in sorted(found, key=lambda f: f[0].start()):
+            out.append((bisect.bisect_right(starts, m.end() + x.start()), x.group(0), None if agrees else why))
     return out
 
 
 def self_test():
-    text = ("Run `check_mutants.py` (twelve mutations, about 7 minutes).\n# check_mutants.py: fifteen single\n"
-            "#   textual changes, about\n# nine minutes. check_mutants.py # 9 min; and check_units.py, 3 mutations")
-    found = [(line, why is None) for line, _, why in statements(text, 15, 9)]
-    return found == [(1, False), (1, False), (3, True), (2, True), (4, True)]
+    """Each phrasing on invented texts, against 15 mutations and a last run of 519 s (9 minutes): CASES gives each
+    text and, in the order the statements appear, which agree (True) and which do not. Returns the texts that came
+    out otherwise (empty when the rule holds)."""
+    wrong = []
+    for text, want in SELF_TEST:
+        text = text.replace("HARNESS", "check_" + "mutants.py")
+        got = [(line, why is None) for line, _, why in statements(text, 15, 9, 519)]
+        if got != want:
+            wrong.append(text.replace("\n", " / "))
+    return wrong
+
+
+# The self-test's texts (HARNESS stands for the harness's name) and their statements: (line, agrees).
+SELF_TEST = [
+    ("HARNESS (12 mutants)", [(1, False)]),
+    ("HARNESS (15 mutants)", [(1, True)]),
+    ("HARNESS: Twelve core mutations", [(1, False)]),
+    ("HARNESS: a dozen mutations", [(1, False)]),
+    ("HARNESS: fifteen single\n#   textual changes, about\n# nine minutes", [(1, True), (3, True)]),
+    ("HARNESS, a nine-minute run", [(1, True)]),
+    ("HARNESS, a seven-minute run", [(1, False)]),
+    ("HARNESS # about 7 minutes (519 s)", [(1, False), (1, True)]),
+    ("HARNESS # 9 min (419 s)", [(1, True), (1, False)]),
+    ("HARNESS: 15 mutation(s), 15 caught; all caught, 519s", [(1, True), (1, True)]),
+    ("HARNESS: one of the mutations, and check_units.py, 3 mutations, 2 min", []),
+]
 
 
 def mutants(path):
@@ -111,8 +146,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--repo", type=Path, default=REPO)
     a = p.parse_args(argv)
-    if not self_test():
-        print("check_mutant_docs: the self-test on an invented text failed (a wrong statement was not found)")
+    wrong = self_test()
+    if wrong:
+        print(f"check_mutant_docs: the self-test on invented texts failed: {'; '.join(wrong)}")
         return 1
     try:
         files = subprocess.run(["git", "-C", str(a.repo), "ls-files", "-z"], capture_output=True, check=True,
@@ -130,7 +166,7 @@ def main(argv=None):
     if ran != n:
         bad.append(f"FAIL {README}: the last run recorded has {ran} mutations: check_mutants.py has {n}")
     for f in sorted(filter(None, files)):
-        if f.startswith("results/"):
+        if f.startswith("results/") or f == SELF:   # this file: its self-test texts are wrong on purpose
             continue
         try:
             text = (a.repo / f).read_text(encoding="utf-8")
@@ -138,7 +174,7 @@ def main(argv=None):
             continue
         if "check_mutants" not in text:
             continue
-        for line, said, why in statements(text, n, minutes):
+        for line, said, why in statements(text, n, minutes, seconds):
             k += 1
             if why:
                 bad.append(f"FAIL {f}:{line}: '{said}': {why}")

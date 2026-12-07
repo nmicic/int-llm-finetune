@@ -1,11 +1,12 @@
 # tests/tools/hosts: the host tools in a sandbox
 
 End-to-end checks of the tools that reach the GPU host and the second machine: `tools/sync.sh` (push, pull,
-push-results, fetch), `tools/check_pull.sh`, `tools/host_status.sh`, `tools/clean_hosts.sh`, `tools/second_machine.sh`,
-`tools/remote.sh` and `tools/setup_cpu_env.sh`. Python 3 and the standard library; no host is contacted.
+push-results, fetch, and scrub, which reaches no host), `tools/check_pull.sh`, `tools/host_status.sh`,
+`tools/clean_hosts.sh`, `tools/second_machine.sh`, `tools/remote.sh` and `tools/setup_cpu_env.sh`, with
+`tools/host_text.sh`, which three of them source. Python 3 and the standard library; no host is contacted.
 
 ```sh
-python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 42 passed
+python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 47 passed
 python3 tests/tools/hosts/check_hosts.py --shell dash          # the same under dash
 python3 tests/tools/hosts/check_hosts.py --rev core-revision-7 # the tools before these fixes: the defects show
 python3 tests/tools/hosts/check_hosts.py -k clean --keep       # some cases; keep the sandbox to look at it
@@ -41,9 +42,12 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
 - `standin/ssh`: runs the remote command with `sh -c` in the host's `home/`, in a clean environment whose `PATH`
   starts with `remote/`. A host name not ending in `.invalid` is refused, so no real host can be reached. Faults:
   `SBX_DOWN=HOST` (unreachable), `SBX_MODE` words `ssh_connect_fail`, `ssh_denied`, `ssh_dropped` (around the
-  command that runs determinism.py).
+  command that runs determinism.py), and `SBX_SSH_NOISE=1`: three messages of the ssh client on stderr before
+  the command, naming the host in brackets with its port and an address of the documentation range.
 - `standin/rsync`: logs and runs the real rsync (`openrsync` on the Mac works); `SBX_RSYNC_FAIL=TEXT` fails a call
-  whose arguments contain TEXT with status 23.
+  whose arguments contain TEXT with status 23; `SBX_RSYNC_STDOUT=TEXT` prints TEXT on stdout first (openrsync
+  prints the host's messages there); `SBX_RSYNC_INT=TEXT` makes a call whose arguments contain TEXT copy, then
+  send SIGINT to its process group and exit 130.
 - `remote/flock`: util-linux `flock` for the hosts (the Mac has none): a real `flock(2)`, so a lock the driver
   holds is seen as busy. It never waits; `SBX_BUSY=TEXT` and `SBX_BUSY_CMD=TEXT` make a lock busy by path or by
   path and command, `SBX_MODE` words `lock_busy`, `lock_error`.
@@ -64,20 +68,29 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   it refuses a `config.local.sh` with `CPU_` lines and unsafe `REMOTE_WORK` values; `push-results` copies HEAD's
   versions byte for byte and refuses every other kind of path; a failed `push` or `push-results` (a host that
   refuses the connection, a file where the repo copy goes) shows ssh's, rsync's and tar's messages without host
-  details; a `pull` of a `results/` (or `results/SUB/`) the host does not have is nothing to pull (0, one line,
-  no folder made, rsync not started) only when the nearest existing part of its path there is a folder that can
+  details; ssh's own messages that name the host in brackets with its port and its resolved address are shown
+  by push, push-results, pull, pull SUB and fetch (and by host_status.sh) with `<host>`, `]:<port>` and
+  `<address>` in their place; rsync's messages on stdout are shown as its stderr is; a `pull` of a `results/`
+  (or `results/SUB/`) the host does not have is nothing to pull (0, one line, no folder made, rsync not started)
+  only when the nearest existing part of its path there is a folder that can
   be listed (no work directory, no `results/`, a missing subfolder); under a folder that cannot be listed, under
   a file or a dangling link it is 1, with no host path, rsync not started and nothing made; any other failed
   `pull` exits 1 and shows rsync's messages without host details; when rsync fails after copying some files,
   these stay with the host's paths replaced, the empty folders the pull made are removed and the folders that
-  were there stay; a pull keeps a local file the host lacks and replaces one the host has in another version;
+  were there stay; a pull interrupted (SIGINT) after rsync copied files exits 1 with the host's paths replaced in
+  them; a pull keeps a local file the host lacks and replaces one the host has in another version;
   `fetch` copies files of the GPU host's work directory to `DEST/PATH` with the host's paths replaced (the
   folder of `$REMOTE_WORK`, the checkpoint folders, site-packages, homes and `/root`, `/dev/root` kept) and the
   file mode kept, leaving the hosts and `results/` unchanged; it refuses absolute paths, `.`, `..`, `//`, unsafe
   characters, too few arguments and a `DEST` in `results/` (also through a symbolic link, inside `DEST` too, or
   in another case of letters) without contacting the host, and a `PATH` that is missing, a folder, a symbolic
   link or under a linked folder after one look; a failed copy or an unreachable host is 1 with `DEST` untouched
-  and no host details printed.
+  and no host details printed. `scrub FILE...` replaces in place every value `tools/privacy_check.py` derives
+  from the two configs in a log of the tools (the GPU host's paths, user@host, the host, its port as "port N",
+  "]:N" and "-p N", and the second machine's details), leaves the rest of the text byte for byte and a bare
+  number equal to the port untouched, and a second scrub changes nothing; it refuses the whole call (2, no file
+  changed, no host contacted) unless every FILE is a regular file under `results/` reached through no symbolic
+  link; a file it cannot write is 1 and named, the others scrubbed.
 - check_pull.sh: unchanged (0, also when the host has no results/), changed and added files listed with the
   count (1), a failed pull (1), refusals
   (2); the repo is never changed.

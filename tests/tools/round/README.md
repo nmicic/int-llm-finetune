@@ -9,7 +9,7 @@ into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
 ```sh
 python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3364 passed (26 pieces, 85 steps ...)
 python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 36 passed
-sh tests/tools/round/check_round.sh              # last line: check_round: all 38 passed
+sh tests/tools/round/check_round.sh              # last line: check_round: all 40 passed
 SH=dash sh tests/tools/round/check_round.sh      # the same under dash
 python3 -B tests/tools/round/check_round_compare.py  # last line: check_round_compare: all 28 passed (18 cases, ...)
 ```
@@ -51,14 +51,18 @@ text of `tools/round_compare.py` not found once in it).
   redirected instead of `--out`, ...) and expects exit 1 with a line naming it; four malformed manifests must
   exit 2.
 - `check_round.sh`: the driver in a sandbox. It copies the driver, `tools/lib.sh` and the manifest into a new git
-  repo in a marked folder of `TMPDIR`, with a throwaway `config.local.sh` (marker values only) and a committed
-  `results/old/x`, and puts `standin.sh` there as `tools/remote.sh`, `tools/sync.sh` and
-  `tools/second_machine.sh`: they log their arguments (one bracket per argument), make what the real tool would
-  bring back, and fail with a given status when a call holds a text of the control file. The cases:
+  repo in a marked folder of `TMPDIR`, with a throwaway `config.local.sh` and `config.cpu.local.sh` (marker
+  values only) and a committed `results/old/x`, and puts `standin.sh` there as `tools/remote.sh`,
+  `tools/sync.sh` and `tools/second_machine.sh`: they log their arguments (one bracket per argument), make what
+  the real tool would bring back, print a given file on both streams, and fail with a given status when a call
+  holds a text of the control file. `sync.sh scrub`, which the driver calls on each step's log, is logged and
+  then passed on to a copy of the working tree's `tools/sync.sh` (with `tools/host_text.sh`), which reads the
+  sandbox's configs. The cases:
   - `DRY=1` over the whole manifest prints exactly `expected_dry.txt`, shows no value of the config, writes
     nothing and calls nothing;
   - a test manifest of three pieces: the stop at a failed step (exit 1, `round.tsv` rows with each command and
-    status, the next piece not called, the lock removed), `DRY=1` after it, the resume (done steps skipped, the
+    status, one scrub of each step's log, the next piece not called, the lock removed), `DRY=1` after it (no
+    scrub), the resume (done steps skipped, the
     failed step logged to `b.2-2.log`), a rerun with every step done (nothing runs), a changed command (that step
     and the rest of its piece run again), a removed piece folder (the piece runs again), the placeholders, a
     value quoted inside a word reaching the tool as one argument, `KEEP_GOING=1` with one failed piece (exit 3)
@@ -67,11 +71,16 @@ text of `tools/round_compare.py` not found once in it).
     committed folder, `results` itself, a trailing `/`, an absolute path, `..`, a blank, unknown or malformed
     `PIECES`, `DRY=2`, `KEEP_GOING=yes`, a missing manifest, an `OUT` with files but no `round.tsv`, ten
     malformed manifests; a new folder in a container of committed folders is accepted;
-  - a round lock present: exit 75, nothing called, the lock left alone.
+  - a round lock present: exit 75, nothing called, the lock left alone;
+  - each step's log scrubbed: a step that prints every value of the two configs (as ssh, rsync and a traceback
+    name them) on stdout and stderr and ends 0, and one that ends 7: afterwards neither log holds a value and the
+    placeholders are there; a scrub that fails stops the round (exit 1, `KEEP_GOING=1` too) with a message naming
+    the log, the step's own status in `round.tsv` and no later step.
 
-  `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run through `| tee` (the exit
-  status of tee recorded) fails 6 cases, one that never counts a step as done fails 5, one whose
-  `KEEP_GOING` exit is 0 instead of 3 fails 1. `KEEP_SANDBOX=1` keeps the sandbox and prints where it is.
+  `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run as
+  `sh -c "$cmd" 2>&1 | tee "$log"` (the exit status of tee recorded) fails 9 cases, one whose `step_done` always
+  returns 1 (no step counts as done) fails 5, one whose last `exit 3` is `exit 0` fails 1. `KEEP_SANDBOX=1` keeps
+  the sandbox and prints where it is.
 - `check_round_compare.py`: `tools/round_compare.py` on a synthetic repo (its `tools/rounds/precision.txt` of
   three pieces, one recorded folder nested, and `tools/readme_tables.py`) and a round made from copies of the
   records, each case changing one thing in the copy: all equal (a refused run equal on both sides, the round's
@@ -86,7 +95,8 @@ text of `tools/round_compare.py` not found once in it).
   tolerance, list lengths not reported, the round's folder name not read as the recorded one, hex digests not
   identity values, a missing piece compared without `--allow-missing`), each of which a case must fail.
 - `standin.sh`: the stand-in tools of `check_round.sh`, and of `tests/tools/flags/test_gpu_checks.sh` as
-  `tools/remote.sh` and `tools/sync.sh` (its header says what each name does). Not a check.
+  `tools/remote.sh` and `tools/sync.sh` (its header says what each name does and its variables `STANDIN_LOG`,
+  `STANDIN_FAIL`, `STANDIN_ECHO` and `STANDIN_SCRUB`). Not a check.
 - `expected_dry.txt`: the `DRY=1` listing of the manifest for `OUT=results/rev8`.
 
 ## When the manifest changes

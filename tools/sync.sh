@@ -5,6 +5,7 @@
 #   tools/sync.sh pull [SUB]             copy the GPU host's results/ (or only results/SUB/) back into the repo
 #   tools/sync.sh push-results FILE...   copy the committed versions of result files to $REMOTE_WORK/repo
 #   tools/sync.sh fetch PATH... DEST     copy files of the GPU host's work directory into the local folder DEST
+#   tools/sync.sh scrub FILE...          replace the hosts' details in local files under results/, in place
 #
 # push: rsync --delete of the repo without .git, results/, runs/, __pycache__ and config.cpu.local.sh; results/ and
 #   runs/ on the host are kept. config.local.sh goes along, so it may not set a CPU_ variable (the second machine's
@@ -22,9 +23,12 @@
 #   message that names no host path, nothing made locally. SUB is made of [A-Za-z0-9._/+-] without '..' (it goes
 #   into the look's command line). When rsync fails, the files it copied stay, with the host's paths replaced as
 #   after a pull that succeeded, and the empty folders the pull made are removed (results/SUB/ too when the pull
-#   made it); folders that were there before stay.
-# push, push-results and pull show rsync's, ssh's and tar's messages with the host's name, port, work directory and
-#   home folders replaced.
+#   made it); folders that were there before stay. A pull interrupted while rsync runs (Ctrl-C, HUP, TERM) exits 1
+#   after replacing the host's paths in the files rsync copied.
+# push, push-results, pull and fetch show rsync's, ssh's and tar's messages (on either stream) with the host's name
+#   (user@host and host) <host>, its work directory <REMOTE_WORK>, "port N" "port <port>", "]:N" "]:<port>", a
+#   dotted IPv4 address <address> and home folders <home> (host_msgs in tools/host_text.sh, as tools/host_status.sh
+#   prints them).
 # push-results: each FILE is a path under results/, relative to the repo root, of a committed file that is equal to
 #   its committed version (HEAD). The files go as `git archive HEAD -- FILE...` through ssh to tar in
 #   $REMOTE_WORK/repo (with the marker, as for push), so the next pull returns them unchanged. A FILE outside
@@ -39,20 +43,34 @@
 #   on the host refuses a PATH that is not a regular file of the work directory (missing, a folder, a symbolic
 #   link, or reached through a linked folder). The files are copied into a temporary folder and moved into DEST
 #   only when every copy succeeded, so a failed fetch leaves DEST as it was.
+# scrub: for a local file that holds the hosts' details, such as a step log of tools/precision_round.sh (which
+#   calls scrub after each step). Each FILE (relative to the current folder, or absolute) must be a regular file
+#   under the repo's results/, reached through no symbolic link (results/ itself included); anything else, '.',
+#   '..' or '//' in a FILE, or no FILE refuses the whole call before a file is changed. In each file it replaces
+#   what config.local.sh names: the GPU host's paths as pull does (<REMOTE_WORK>, <MODELS_DIR>,
+#   <MODEL_TINYLLAMA>, <RELEASE_DIR>, <site>, <python>, <home>), REMOTE_HOST (user@host, then the host part not
+#   inside a longer name) <REMOTE_HOST>, and each port the ssh commands of the configs name (-p N, -pN, -o Port=N
+#   in REMOTE_RSYNC_SSH, and CPU_RSYNC_SSH when config.cpu.local.sh exists) where it follows "port ", "]:" or
+#   "-p" (optionally a blank): <port>; when config.cpu.local.sh exists, also the second machine's details as
+#   tools/second_machine.sh replaces them (HT_CPU in tools/host_text.sh: <CPU_WORK>, <CPU_LOCK>, <CPU_PY>,
+#   <CPU_HOST>). It replaces nothing else: not a number that equals a port elsewhere, not an address, a user
+#   without its host, LOCK, PY_ENV or other values. A file without such details is left untouched (its time
+#   too); a second scrub changes nothing. Prints "scrub: K of N file(s) changed".
 # REMOTE_WORK goes into remote command lines: it must be an absolute path of [A-Za-z0-9._/+-] without '..'.
 # Exit status: 0 done (for pull also: the host has no results/SUB/, nothing to pull); 1 the copy failed (rsync, ssh
 #   or tar; their status is printed; for pull also a results/SUB/ that is not a folder on the host, a part of its
 #   path that is a file or a dangling link, a folder on it that cannot be listed, or a look at the host that
-#   failed), or making results/SUB/, the replacement of the host's paths or a local move failed; 2 refused (usage,
-#   config.local.sh missing, or setting a CPU_ variable for push, REMOTE_WORK not as above, a SUB outside results/
-#   or not as above, a refused FILE, PATH or DEST): nothing was copied.
+#   failed), or making results/SUB/, the replacement of the host's paths or a local move failed, or a pull was
+#   interrupted; for scrub: reading or writing a FILE failed (each is named; the other files are still done);
+#   2 refused (usage, config.local.sh missing, or setting a CPU_ variable for push, REMOTE_WORK not as above, a SUB
+#   outside results/ or not as above, a refused FILE, PATH or DEST): nothing was copied or changed.
 # bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
 # A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
 [ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
   { unset BASH_VERSION; exec dash "$0" "$@"; }
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
-usage="usage: tools/sync.sh [push | pull [SUB] | push-results FILE... | fetch PATH... DEST]"
+usage="usage: tools/sync.sh [push | pull [SUB] | push-results FILE... | fetch PATH... DEST | scrub FILE...]"
 refuse() { echo "sync.sh: $*" >&2; exit 2; }
 fail() { echo "sync.sh: $*" >&2; exit 1; }
 [ -f "$here/config.local.sh" ] || refuse "config.local.sh is missing (copy config.example.sh and fill it in)"
@@ -64,23 +82,41 @@ esac
 case "$REMOTE_WORK" in
   *[!A-Za-z0-9._/+-]*|*..*) refuse "REMOTE_WORK in config.local.sh: only [A-Za-z0-9._/+-], and no '..'" ;;
 esac
+. "$here/tools/host_text.sh"
 MARKER=.intft-work
 # a remote command line that creates $REMOTE_WORK with the marker when it does not exist
 mkwork="[ -e $REMOTE_WORK ] || { mkdir -p $REMOTE_WORK && echo \"intft work directory: made by tools/sync.sh on \
 \$(date -u +%Y-%m-%dT%H:%MZ); tools/clean_hosts.sh removes what the tools made here\" > $REMOTE_WORK/$MARKER; }"
 gpu() { $REMOTE_RSYNC_SSH "$REMOTE_HOST" "$@"; }
-# replace_paths START... [FIND TESTS]: replace the GPU host's paths, in place, in the files find selects (see pull
-# below for the rules). An empty or unset value of config.local.sh gives no replacement.
-replace_paths() {
-  S_MODEL=${MODEL_TINYLLAMA:-} S_MODELS=${MODELS_DIR:-} S_WORK=$REMOTE_WORK S_REL=${RELEASE_DIR:-} \
-    find "$@" -exec perl -pi -e 's#\Q$ENV{S_WORK}\E/repo/##g; s#\Q$ENV{S_WORK}\E#<REMOTE_WORK>#g;
+# The GPU host's paths (see pull below for the rules), as two perl programs whose values come from the environment
+# (S_WORK, S_MODELS, S_MODEL, S_REL): gpu_paths, the values of config.local.sh, and any_paths, the paths of any
+# host (site-packages, Python, homes), which go last. An empty or unset value of config.local.sh gives no rule.
+gpu_paths='s#\Q$ENV{S_WORK}\E/repo/##g; s#\Q$ENV{S_WORK}\E#<REMOTE_WORK>#g;
     s#\Q$ENV{S_MODELS}\E#<MODELS_DIR>#g if length $ENV{S_MODELS};
     s#\Q$ENV{S_MODEL}\E#<MODEL_TINYLLAMA>#g if length $ENV{S_MODEL};
-    s#\Q$ENV{S_REL}\E#<RELEASE_DIR>#g if length $ENV{S_REL};
-    s#/[^\s"\x27:\\]*/(?:site|dist)-packages/#<site>/#g;
+    s#\Q$ENV{S_REL}\E#<RELEASE_DIR>#g if length $ENV{S_REL};'
+any_paths='s#/[^\s"\x27:\\]*/(?:site|dist)-packages/#<site>/#g;
     s#/[^\s"\x27:\\]*/(torch|transformers|safetensors)/(?!csrc/)#<site>/$1/#g;
     s#/[^\s"\x27:\\]*/(lib(?:64)?/python\d+(?:\.\d+)?/)#<python>/$1#g;
-    s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g; s#(?<![\w.-])/root(?![\w.-])#<home>#g' {} +
+    s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g; s#(?<![\w.-])/root(?![\w.-])#<home>#g;'
+# scrub's rules for the GPU host's name and the ports (values from S_UHOST, S_HOST, S_SSH, S_CSSH): REMOTE_HOST as
+# user@host, then its host part not inside a longer name; each port the ssh commands name (-p N, -pN, -o Port=N,
+# -oPort=N) after "port ", "]:" or "-p" (one blank or none), never a longer number
+host_rules='BEGIN { for my $s (grep { defined } @ENV{qw(S_SSH S_CSSH)}) {
+      push @P, $s =~ /(?<!\S)-p\s*(\d+)(?!\S)/g, $s =~ /(?<!\S)-o\s*Port=(\d+)(?!\S)/gi } }
+    s#\Q$ENV{S_UHOST}\E#<REMOTE_HOST>#g if length $ENV{S_UHOST};
+    s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<REMOTE_HOST>#g if length $ENV{S_HOST};
+    for my $p (@P) { s#\b(port )$p(?![0-9])#$1<port>#gi; s#\]:$p(?![0-9])#]:<port>#g;
+      s#(?<![\w-])(-p ?)$p(?![0-9])#$1<port>#g }'
+# replace_paths START... [FIND TESTS]: replace the GPU host's paths, in place, in the files find selects.
+replace_paths() {
+  S_MODEL=${MODEL_TINYLLAMA:-} S_MODELS=${MODELS_DIR:-} S_WORK=$REMOTE_WORK S_REL=${RELEASE_DIR:-} \
+    find "$@" -exec perl -pi -e "$gpu_paths $any_paths" {} +
+}
+# replace_pulled: replace_paths in the text files of results/$sub (pull)
+replace_pulled() {
+  replace_paths "$here/results/$sub" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -o -name '*.txt' \
+    -o -name '*.tsv' \)
 }
 # realdir PATH: the physical path of PATH, which need not exist (its nearest existing folder is resolved); fails
 # when a part of it exists and is not a folder
@@ -108,13 +144,28 @@ local_err() {
   [ -s "$1" ] || return 0
   S_HERE=$here perl -pe 's#\Q$ENV{S_HERE}\E/##g' "$1" >&2 || :
 }
-# show_err FILE: print FILE (messages of ssh or rsync) on stderr with the GPU host's name, port, work directory and
-# home folders replaced, as tools/host_status.sh prints them
+# scrub_name FILE: FILE as scrub names it: relative to the repo when it is in it, else not at all (an absolute path
+# outside the repo may name a home folder)
+scrub_name() {
+  case "$1" in
+    /*) case "$1" in "$here"/*) echo "${1#"$here"/}" ;; *) echo "a FILE outside the repo" ;; esac ;;
+    *) echo "$1" ;;
+  esac
+}
+# pull_interrupted: pull's trap while rsync runs (Ctrl-C, HUP, TERM): rsync's messages, then the host's paths replaced
+# in the files it copied (they stay), then status 1; the folders the pull made stay too
+pull_interrupted() {
+  trap '' HUP INT TERM
+  show_err "$tmp/err"
+  replace_pulled 2>/dev/null \
+    || fail "pull: interrupted, and replacing the host's paths in the files rsync copied failed"
+  fail "pull: interrupted; the files rsync copied stay, with the host's paths replaced"
+}
+# show_err FILE: print FILE (messages of ssh, rsync or tar) on stderr with the GPU host's name, port, address, work
+# directory and home folders replaced (host_msgs in tools/host_text.sh, as tools/host_status.sh prints them)
 show_err() {
   [ -s "$1" ] || return 0
-  S_UHOST=$REMOTE_HOST S_HOST=${REMOTE_HOST#*@} S_WORK=$REMOTE_WORK perl -pe 's#\Q$ENV{S_WORK}\E#<REMOTE_WORK>#g;
-    s#\Q$ENV{S_UHOST}\E#<host>#g; s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<host>#g; s#\bport \d+#port <port>#g;
-    s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g' "$1" >&2 || :
+  host_msgs "$1" "$REMOTE_HOST" "$REMOTE_WORK" "<REMOTE_WORK>" >&2 || :
 }
 
 case "${1:-push}" in
@@ -196,6 +247,7 @@ case "${1:-push}" in
         || { local_err "$tmp/lerr"; fail "pull: listing the folders of results/$sub failed"; }
     fi
     mkdir -p "$dst" 2>"$tmp/lerr" || { local_err "$tmp/lerr"; fail "pull: making results/$sub failed"; }
+    trap pull_interrupted HUP INT TERM            # from here on, the files rsync copied get the paths replaced
     st=0                                          # the host's messages may come on either stream (openrsync: stdout)
     rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/repo/results/$sub" "$here/results/$sub" \
       >"$tmp/err" 2>&1 || st=$?
@@ -210,8 +262,7 @@ case "${1:-push}" in
     # is kept). Files without such paths are left byte-identical.
     # This is done also after a failed rsync, for the files it copied.
     rp=0
-    replace_paths "$here/results/$sub" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -o -name '*.txt' \
-      -o -name '*.tsv' \) 2>"$tmp/lerr" || rp=1
+    replace_pulled 2>"$tmp/lerr" || rp=1
     local_err "$tmp/lerr"
     if [ "$st" != 0 ]; then                       # leave no empty folder the pull made behind; copied files stay
       find "${top:-$dst}" -depth -type d 2>/dev/null \
@@ -269,7 +320,7 @@ case "${1:-push}" in
     for p in $paths; do
       mkdir -p "$tmp/f/$(dirname "$p")" || fail "fetch: mkdir in a temporary folder failed"
       rs=0
-      rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/$p" "$tmp/f/$p" 2>"$tmp/err" || rs=$?
+      rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/$p" "$tmp/f/$p" >"$tmp/err" 2>&1 || rs=$?
       show_err "$tmp/err"
       [ "$rs" = 0 ] || fail "fetch: rsync of $p failed (status $rs); nothing was written to $dest"
     done
@@ -278,5 +329,52 @@ case "${1:-push}" in
       { mkdir -p "$dest/$(dirname "$p")" && mv -f "$tmp/f/$p" "$dest/$p"; } || fail "fetch: moving $p into $dest failed"
     done
     echo "fetch: $((n - 1)) file(s) copied to ${dest#./}, the GPU host's paths replaced" ;;
+  scrub)
+    shift
+    [ $# -gt 0 ] || refuse "usage: tools/sync.sh scrub FILE... (files under the repo's results/)"
+    { [ -d "$here/results" ] && [ ! -L "$here/results" ]; } || refuse "scrub: the repo's results/ is not a folder" \
+      "(or is a symbolic link)"
+    res=$(cd -P "$here/results" && env pwd -P) || refuse "scrub: the repo's results/ cannot be entered"
+    cwd=$(pwd)
+    for f in "$@"; do                   # every FILE is checked before any is changed
+      case "$f" in /*) a=$f ;; *) a=${cwd%/}/$f ;; esac
+      name=$(scrub_name "$f")
+      case "$a/" in */../*|*/./*|*//*) refuse "scrub: $name: '.', '..' or '//' in the path" ;; esac
+      { [ -f "$a" ] && [ ! -L "$a" ]; } || refuse "scrub: $name is not a regular file (missing, a folder or a link)"
+      d=$(dirname "$a")
+      r=$(cd -P "$d" && env pwd -P) || refuse "scrub: the folder of $name cannot be entered"
+      case "$r/" in "$res"/*) ;; *) refuse "scrub: $name is not under the repo's results/" ;; esac
+      while :; do                       # its folders up to results/: none may be a symbolic link
+        [ ! -L "$d" ] || refuse "scrub: $name is reached through a symbolic link"
+        [ "$(cd -P "$d" && env pwd -P)" != "$res" ] || break
+        [ "$d" != / ] || refuse "scrub: $name is not under the repo's results/"
+        d=$(dirname "$d")
+      done
+    done
+    cssh= prog="$gpu_paths $host_rules"
+    if [ -f "$here/config.cpu.local.sh" ]; then
+      unset CPU_RSYNC_SSH CPU_HOST CPU_WORK CPU_PY CPU_LOCK CPU_THREADS
+      . "$here/config.cpu.local.sh"
+      cpu_vars
+      cssh=${CPU_RSYNC_SSH:-} prog="$prog $HT_CPU"
+    fi
+    prog="$prog $any_paths"             # the paths of any host last, after every value of the configs
+    case "$REMOTE_HOST" in *@*) uhost=$REMOTE_HOST ;; *) uhost= ;; esac
+    use_tmp scrub
+    n=0 k=0 bad=0
+    for f in "$@"; do                   # perl -pi would exit 0 when it cannot write: a copy, compared, written back
+      n=$((n + 1))
+      if { S_MODEL=${MODEL_TINYLLAMA:-} S_MODELS=${MODELS_DIR:-} S_WORK=$REMOTE_WORK S_REL=${RELEASE_DIR:-} \
+           S_UHOST=$uhost S_HOST=${REMOTE_HOST#*@} S_SSH=${REMOTE_RSYNC_SSH:-} S_CSSH=$cssh \
+           perl -pe "$prog" < "$f" > "$tmp/out"; } 2>"$tmp/lerr"; then
+        ! cmp -s "$f" "$tmp/out" || continue
+        if { cat "$tmp/out" > "$f"; } 2>"$tmp/lerr"; then k=$((k + 1)); continue; fi
+      fi
+      local_err "$tmp/lerr"
+      echo "sync.sh: scrub: replacing the hosts' details in $(scrub_name "$f") failed" >&2
+      bad=1
+    done
+    echo "scrub: $k of $n file(s) changed"
+    [ "$bad" = 0 ] || exit 1 ;;
   *) refuse "$usage" ;;
 esac

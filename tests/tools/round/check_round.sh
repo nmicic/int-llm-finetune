@@ -1,9 +1,11 @@
 #!/bin/sh
 # Sandbox checks of tools/precision_round.sh. Each run copies the driver, tools/lib.sh and the round manifest
 # tools/rounds/precision.txt from the working tree into a new git repo in a marked folder of TMPDIR, with a
-# throwaway config.local.sh (marker values only) and a committed results/old/x, and puts standin.sh there as
-# tools/remote.sh, tools/sync.sh and tools/second_machine.sh: nothing runs on a host and nothing outside the
-# sandbox is written (WRITE_EXPECTED=1 excepted).
+# throwaway config.local.sh and config.cpu.local.sh (marker values only) and a committed results/old/x, and puts
+# standin.sh there as tools/remote.sh, tools/sync.sh and tools/second_machine.sh: nothing runs on a host and nothing
+# outside the sandbox is written (WRITE_EXPECTED=1 excepted). The stand-in passes sync.sh scrub (which the driver
+# calls on each step's log) on to a copy of the working tree's tools/sync.sh (with tools/host_text.sh), which
+# reads the sandbox's configs.
 #
 #   [SH=dash] [DRIVER=FILE] [KEEP_SANDBOX=1] [WRITE_EXPECTED=1] sh tests/tools/round/check_round.sh
 #
@@ -19,7 +21,11 @@
 #   - refused input (exit 2, nothing written): a committed OUT, an OUT inside a committed folder, results itself,
 #     an absolute path, '..', an unknown or malformed PIECES, DRY=2, KEEP_GOING=yes, malformed manifests, an OUT
 #     with files but no round.tsv; a new folder in a container of committed folders is accepted;
-#   - a round lock already present: exit 75, nothing called, the lock left alone.
+#   - a round lock already present: exit 75, nothing called, the lock left alone;
+#   - each step's log scrubbed: a step that prints every value of the sandbox's two configs (as ssh, rsync and a
+#     traceback name them) on stdout and stderr, ending 0, and one ending 7: neither log holds a value afterwards,
+#     the placeholders are there, one scrub per step; a scrub that fails (the stand-in's exit 1) stops the round
+#     (exit 1, even with KEEP_GOING=1) naming the log, with the step's own status in round.tsv and no later step.
 # Variables: SH the shell that runs the driver (default sh); DRIVER the driver copied in (default the working
 # tree's tools/precision_round.sh; a changed copy shows which cases catch a fault); KEEP_SANDBOX=1 keeps the
 # sandbox and prints where;
@@ -37,6 +43,7 @@ SH=${SH:-sh}
 DRIVER=${DRIVER:-$REPO/tools/precision_round.sh}
 MARK=.round-sandbox
 MARKER=round-sandbox-marker
+PORT=47213 CPORT=47214                  # the ports of the configs (a port is a number)
 
 pass=0 nfail=0 CASE= WHY=
 begin() { CASE=$1; WHY=; }
@@ -54,7 +61,9 @@ has() { grep -qF -- "$2" "$1"; }
 hasnt() { ! grep -qF -- "$2" "$1"; }
 same() { cmp -s "$1" "$2"; }
 eq() { [ "$1" = "$2" ]; }
-calls() { wc -l < "$SB/calls.log" | tr -d ' '; }
+# calls: the number of calls of the stand-ins, not counting sync.sh scrub (the driver's, on each step's log)
+calls() { { grep -v '^sync\.sh \[scrub\]' "$SB/calls.log" || :; } | wc -l | tr -d ' '; }
+scrubs() { grep -c '^sync\.sh \[scrub\]' "$SB/calls.log" || :; }
 # row PIECE STEP: the status of the latest round.tsv row of PIECE.STEP in $R (empty when none).
 row() { awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { s = $3 } END { print s }' "$SB/repo/$R/round.tsv"; }
 nrows() { awk 'END { print NR }' "$SB/repo/$R/round.tsv"; }
@@ -79,6 +88,8 @@ mkdir -p "$SB/repo/tools/rounds" "$SB/repo/results/old" "$SB/repo/results/cont/s
 cp "$DRIVER" "$SB/repo/tools/precision_round.sh"
 cp "$REPO/tools/lib.sh" "$SB/repo/tools/"
 cp "$REPO/tools/rounds/precision.txt" "$SB/repo/tools/rounds/"
+cp "$REPO/tools/sync.sh" "$SB/repo/tools/real-sync.sh"
+cp "$REPO/tools/host_text.sh" "$SB/repo/tools/"
 for t in remote.sh sync.sh second_machine.sh; do
   cp "$HERE/standin.sh" "$SB/repo/tools/$t"
   chmod +x "$SB/repo/tools/$t"
@@ -89,8 +100,16 @@ cat > "$SB/repo/config.local.sh" <<EOF
 # Throwaway config of check_round.sh: marker values only; the round must not print them.
 REMOTE_HOST=$MARKER-host
 REMOTE_WORK=/$MARKER/work
-REMOTE_RSYNC_SSH="ssh -p 4$MARKER"
+REMOTE_RSYNC_SSH="ssh -p $PORT"
 MODELS_DIR=/$MARKER/models
+EOF
+cat > "$SB/repo/config.cpu.local.sh" <<EOF
+# Throwaway config of check_round.sh: marker values only.
+CPU_RSYNC_SSH="ssh -p $CPORT"
+CPU_HOST=cpu-user@$MARKER-cpu
+CPU_WORK=/$MARKER/cpu-work
+CPU_PY=/$MARKER/venv/bin/python3
+CPU_LOCK=/$MARKER/cpu.lock
 EOF
 : > "$SB/calls.log"
 : > "$SB/fail.txt"
@@ -104,7 +123,8 @@ g -c user.name=sandbox -c user.email=sandbox -c commit.gpgsign=false commit -qm 
 rr() {
   status=0
   (cd "$SB/repo" && env -i PATH="$PATH" HOME="$SB/home" TMPDIR="$SB/tmp" GIT_CONFIG_NOSYSTEM=1 \
-    STANDIN_LOG="$SB/calls.log" STANDIN_FAIL="$SB/fail.txt" "$@" "$SH" tools/precision_round.sh) \
+    STANDIN_LOG="$SB/calls.log" STANDIN_FAIL="$SB/fail.txt" STANDIN_SCRUB="$SB/repo/tools/real-sync.sh" "$@" \
+    "$SH" tools/precision_round.sh) \
     > "$SB/out" 2> "$SB/err" || status=$?
 }
 
@@ -130,6 +150,7 @@ need "the listing holds a value of config.local.sh" hasnt "$SB/out" "$MARKER"
 need "the stored listing holds a value of config.local.sh" hasnt "$HERE/expected_dry.txt" "$MARKER"
 need "it wrote into the repo" same "$SB/before" "$SB/after"
 need "it called a tool" eq "$(calls)" 0
+need "it scrubbed a file" eq "$(scrubs)" 0
 need "it left a temporary file" tmp_empty
 end
 begin "DRY=1 lists all 26 pieces and every step as run"
@@ -174,6 +195,8 @@ need "round.tsv: a.1, a.2, b.1 not 0 or b.2 not 7" eq "$(row a 1)$(row a 2)$(row
 need "round.tsv: the command of b.2 is not the one run" has "$SB/repo/$R/round.tsv" \
   "PULL=t1/b tools/remote.sh OUT=results/t1/b STEP=b2 WORK=runs/precision_round/results_t1_b tools/thing.sh"
 need "b.3 or c ran" eq "$(calls)" 4
+need "not one scrub of its log per step run" eq "$(grep -c "^sync\.sh \[scrub\] \[$R/logs/[ab]\.[12]\.log\]$" \
+  "$SB/calls.log")/$(scrubs)" 4/4
 need "c was called" hasnt "$SB/calls.log" second_machine.sh
 need "the summary does not name the stop" has "$SB/out" "b failed at step 2 (status 7)"
 need "the summary does not say c did not run" has "$SB/out" "c not run"
@@ -196,6 +219,7 @@ end
 
 begin "DRY=1 after the stop lists the done steps and writes nothing"
 : > "$SB/fail.txt"
+_scrubs=$(scrubs)
 snap "$SB/before"
 rr $M OUT=$R DRY=1
 snap "$SB/after"
@@ -204,6 +228,7 @@ need "a.1, a.2 and b.1 are not done" eq "$(grep -c '^[ab]\.[12] done ' "$SB/out"
 need "b.2, b.3 and c.1 are not to run" eq "$(grep -cE '^(b\.[23]|c\.1) run  ' "$SB/out")" 3
 need "it wrote into the repo" same "$SB/before" "$SB/after"
 need "it called a tool" eq "$(calls)" 4
+need "it scrubbed a file" eq "$(scrubs)" "$_scrubs"
 end
 
 begin "the resume runs from the failed step on (exit 0)"
@@ -349,6 +374,53 @@ need "exit status $status, expected 75" eq "$status" 75
 need "it called a tool" eq "$(calls)" "$_calls"
 need "round.tsv changed" same "$SB/repo/$R/round.tsv" "$SB/tsv.before"
 need "the lock was removed" test -d "$SB/repo/$R/round.lock"
+end
+
+# ---- each step's log scrubbed ----------------------------------------------------------------------------------
+: > "$SB/fail.txt"
+cat > "$SB/echo.txt" <<EOF
+rsync -a -e 'ssh -p $PORT' $MARKER-host:/$MARKER/work/repo/results/b/ results/b/
+ssh: connect to host $MARKER-host port $PORT: Connection refused
+Warning: Permanently added '[$MARKER-host]:$PORT' (ED25519) to the list of known hosts.
+  File "/$MARKER/work/repo/intft/core.py", line 12, in step
+wrote /$MARKER/work/runs/b/state.pt from /$MARKER/models/tinyllama
+cd /$MARKER/cpu-work/repo && flock -E 75 -w 7200 /$MARKER/cpu.lock /$MARKER/venv/bin/python3 tools/determinism.py
+ssh: connect to host $MARKER-cpu port $CPORT: Connection timed out
+cpu-user@$MARKER-cpu: Permission denied (publickey).
+EOF
+begin "each step's log is scrubbed, a step ending 0 and one ending 7 (the values on both streams)"
+R=results/t5
+echo "STEP=b2 7" > "$SB/fail.txt"
+_scrubs=$(scrubs)
+rr $M OUT=$R PIECES=b STANDIN_ECHO="$SB/echo.txt"
+need "exit status $status, expected 1" eq "$status" 1
+need "round.tsv: b.1 not 0 or b.2 not 7" eq "$(row b 1)$(row b 2)" 07
+need "not one scrub per step" eq "$(scrubs)" $((_scrubs + 2))
+for _l in b.1 b.2; do
+  _f=$SB/repo/$R/logs/$_l.log
+  need "logs/$_l.log lacks the step's output" has "$_f" "Permission denied (publickey)."
+  for _v in "$MARKER" "$PORT" "$CPORT" cpu-user; do need "logs/$_l.log holds $_v" hasnt "$_f" "$_v"; done
+  for _v in "<REMOTE_HOST>:results/b/" "]:<port>" "port <port>" "-p <port>" "<REMOTE_WORK>/runs" \
+      "<MODELS_DIR>/tinyllama" "cd <CPU_WORK>/repo" "<CPU_LOCK> <CPU_PY>/python3" "<CPU_HOST>: Permission" \
+      '  File "intft/core.py"'; do
+    need "logs/$_l.log lacks $_v" has "$_f" "$_v"
+  done
+done
+need "logs/b.2.log lacks the stand-in's exit" has "$SB/repo/$R/logs/b.2.log" "exit 7"
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+end
+
+begin "a failed scrub stops the round (exit 1, KEEP_GOING=1 too) and names the log; the row keeps the step's status"
+R=results/t6
+echo "[scrub] [$R/logs/a.1.log] 1" > "$SB/fail.txt"
+_calls=$(calls)
+rr $M OUT=$R KEEP_GOING=1
+need "exit status $status, expected 1" eq "$status" 1
+need "round.tsv: a.1 is not 0" eq "$(row a 1)" 0
+need "a later step ran or has a row" eq "$(calls)/$(row a 2)" "$((_calls + 1))/"
+need "the driver does not name the log ($(head -c 300 "$SB/err"))" has "$SB/err" \
+  "precision_round: tools/sync.sh scrub failed (status 1) on the log $R/logs/a.1.log"
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
 end
 
 total=$((pass + nfail))

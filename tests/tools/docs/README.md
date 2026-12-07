@@ -27,14 +27,20 @@ standard library, write nothing in the repo and leave no bytecode.
   with the problem named, and on bad input and must exit 2. `check_md_tables.py --known LIST` passes on exactly
   the problems LIST names and fails on any other, and on a listed one it no longer finds. Last,
   `tests/tools/run_all.sh review` must run every `tests/review/check_*.py` and pass. `results/` is only read.
-- `check_hash_abbrev.py`: every abbreviated sha256 in a tracked file outside `results/` (`HEAD…TAIL`, `HEAD…`,
-  `HEAD...`; a head of 6 hex digits or more) whose head begins a hash recorded in a tracked file under
-  `results/` must name that hash: one that begins with the head and ends with the tail. Heads that begin no
-  recorded hash (commits, synthetic values) are counted, not checked. A self-test on invented hashes runs first.
-- `check_mutant_docs.py`: what the tracked files outside `results/` say of `tests/standin/check_mutants.py`
-  after each mention of it (the number of mutations, the minutes it takes, in digits or words) against the
-  number of entries of its `MUTANTS` (read with `ast`) and the last run that `tests/standin/README.md` records
-  ("check_mutants: N mutation(s), N caught; all caught, Ss", rounded to minutes). A self-test runs first.
+- `check_hash_abbrev.py`: every abbreviated sha256 in a tracked file outside `results/` (a head of 6 hex digits
+  or more, an ellipsis `…` or two or more dots, with or without blanks, then an optional tail; `HEAD-TAIL` too
+  when the head begins a recorded hash) must name a hash recorded in a tracked file under `results/`: one that
+  begins with the head and ends with the tail. It fails on upper case, a hyphen next to or in place of the
+  ellipsis, and a tail that is not 4 or more lower-case hex digits (a letter O or l, three digits); a head that
+  begins no recorded hash fails unless the file and the text are in the checker's list `ALLOW` with the reason
+  (today two `finetune.py` hashes in the README that no record holds). Bare prefixes without an ellipsis are not
+  checked (the README's tables are checked by `check_readme_tables.py`). A self-test runs each form first.
+- `check_mutant_docs.py`: what the tracked files outside `results/` (but itself, whose self-test texts are wrong
+  on purpose) say of `tests/standin/check_mutants.py` after each mention of it (the number of mutations or
+  mutants with up to two words between, as "fifteen core mutations" or "15 mutants"; the minutes it takes,
+  as "9 min" or "a nine-minute run"; the seconds, as "519 s") against the number of entries of its `MUTANTS`
+  (read with `ast`) and the last run that `tests/standin/README.md` records ("check_mutants: N mutation(s), N
+  caught; all caught, Ss", and that in minutes, rounded). A self-test runs each phrasing first.
 - `known_md_tables.txt` (not a check): the 44 problems that `check_md_tables.py --body` reports in committed
   records, which are never rewritten (`tests/review/README.md`, "Known problems"): 39 header lines of the pair
   tables in `results/core-v5-fp64/summary.md` and `results/core-v6-fp64/summary.md`, and five body rows of

@@ -35,7 +35,8 @@
 #      (and --threads $CPU_THREADS), --pairs $PAIRS and --model $CPU_WORK/models/NAME when MODEL is set. Its stdout
 #      and stderr go to a temporary log; the local ssh client's own messages (connection errors, which name the
 #      host) go to the terminal only;
-#   5. copy its JSON back to a temporary file. In both files the CPU host's details are replaced:
+#   5. copy its JSON back to a temporary file. In both files the CPU host's details are replaced (HT_CPU in
+#      tools/host_text.sh, which tools/sync.sh scrub uses too):
 #      $CPU_WORK/repo/ is dropped (paths become repo-relative), $CPU_LOCK becomes <CPU_LOCK>, $CPU_WORK <CPU_WORK>,
 #      the directory of $CPU_PY (when it is absolute) <CPU_PY>, $CPU_HOST (user@host) and its host part
 #      <CPU_HOST>, any path up to site-packages/ or dist-packages/ <site>/, any other path up to torch/,
@@ -99,6 +100,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"
 refuse() { echo "second_machine.sh: $*" >&2; exit 2; }
 fail() { echo "second_machine.sh: $*" >&2; exit 1; }
+. ./tools/host_text.sh
 [ -f ./config.cpu.local.sh ] || refuse "config.cpu.local.sh is missing (the second machine; see config.example.sh)"
 MODEL=${MODEL:-}
 if [ -n "$MODEL" ]; then
@@ -265,21 +267,10 @@ cpu "cd $CPU_WORK/repo && flock -E 75 -w 7200 $CPU_LOCK env OMP_NUM_THREADS=$CPU
 # step 5: the result back, the hosts' details replaced
 rsync -a -e "$CPU_RSYNC_SSH" "$CPU_HOST:$CPU_WORK/repo/results/determinism/$name" "$tmp/$name" >/dev/null 2>&1 \
   || :
-pydir=$(dirname "$CPU_PY")
-case "$pydir" in /?*) ;; *) pydir=/nonexistent ;; esac
-case "$CPU_HOST" in *@*) uhost=$CPU_HOST ;; *) uhost="" ;; esac
 set -- "$tmp/log"
 if [ -f "$tmp/$name" ]; then set -- "$tmp/$name" "$@"; fi
-S_WORK="$CPU_WORK" S_LOCK="$CPU_LOCK" S_PY="$pydir" S_UHOST="$uhost" S_HOST="${CPU_HOST#*@}" perl -pi -e '
-  s#\Q$ENV{S_WORK}\E/repo/##g;
-  s#/[^\s"\x27:\\]*/(?:site|dist)-packages/#<site>/#g;
-  s#/[^\s"\x27:\\]*/(torch|transformers|safetensors|tokenizers|numpy)/(?!csrc/)#<site>/$1/#g;
-  s#/[^\s"\x27:\\]*/(lib(?:64)?/python\d+(?:\.\d+)?/)#<python>/$1#g;
-  s#\Q$ENV{S_LOCK}\E#<CPU_LOCK>#g; s#\Q$ENV{S_PY}\E#<CPU_PY>#g; s#\Q$ENV{S_WORK}\E#<CPU_WORK>#g;
-  s#\Q$ENV{S_UHOST}\E#<CPU_HOST>#g if length $ENV{S_UHOST};
-  s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<CPU_HOST>#g if length $ENV{S_HOST};
-  s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g; s#(?<![\w.-])/root(?![\w.-])#<home>#g' "$@" \
-  || fail "replacing the CPU host's details in the result failed"
+cpu_vars                                          # HT_CPU (tools/host_text.sh), shared with tools/sync.sh scrub
+perl -pi -e "$HT_CPU" "$@" || fail "replacing the CPU host's details in the result failed"
 perl -ni -e 'if ($skip) { $skip = 0; next if /^\s/ } if (/^\S+:\d+: \w*Warning: /) { $skip = 1; next } print' \
   "$tmp/log" || fail "filtering the log failed"
 if [ "$status" = 2 ] && [ ! -f "$tmp/$name" ]; then

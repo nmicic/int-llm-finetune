@@ -2,8 +2,11 @@
 # rsync stand-in of tests/tools/hosts (see README.md): the workstation's rsync, with a fault to inject. It logs
 # its arguments to $SBX_ROOT/log/rsync.log and runs the real rsync found on $SBX_REAL_PATH (the host side runs
 # the real rsync directly, through standin/ssh).
-# Fault: SBX_RSYNC_FAIL=TEXT makes every call whose arguments contain TEXT fail with status 23, copying nothing.
-# Exit status: rsync's, or 23 for the injected fault.
+# Faults: SBX_RSYNC_FAIL=TEXT makes every call whose arguments contain TEXT fail with status 23, copying nothing;
+# SBX_RSYNC_STDOUT=TEXT prints TEXT on stdout first (openrsync prints the host's messages there);
+# SBX_RSYNC_INT=TEXT makes a call whose arguments contain TEXT copy, then send SIGINT to its process group (the
+# tool that called it, as Ctrl-C would).
+# Exit status: rsync's, 23 for the injected fault, or 130 (interrupted).
 set -u
 : "${SBX_ROOT:?standin/rsync: SBX_ROOT is not set}" "${SBX_REAL_PATH:?}"
 mkdir -p "$SBX_ROOT/log"
@@ -12,5 +15,9 @@ if [ -n "${SBX_RSYNC_FAIL:-}" ]; then
   case "$*" in *"$SBX_RSYNC_FAIL"*) echo "rsync error: some files could not be transferred (code 23) [sandbox]" >&2
                                     exit 23 ;; esac
 fi
+[ -z "${SBX_RSYNC_STDOUT:-}" ] || printf '%s\n' "$SBX_RSYNC_STDOUT"
 real=$(PATH=$SBX_REAL_PATH command -v rsync) || { echo "standin/rsync: no rsync on SBX_REAL_PATH" >&2; exit 127; }
+if [ -n "${SBX_RSYNC_INT:-}" ]; then
+  case "$*" in *"$SBX_RSYNC_INT"*) "$real" "$@"; kill -INT 0; exit 130 ;; esac
+fi
 exec "$real" "$@"

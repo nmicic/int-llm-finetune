@@ -28,12 +28,14 @@ the runner scripts (`input_check`, `work_check`, `work_free`, `rec_start` with i
     and a message naming the path), `hold_ancestor_no_lock` (an ancestor's process ID exported by hand: where the
     system shows a process's open files, /proc on Linux, it does not count as the lock; on macOS the process ID
     is all that can be checked, and it counts).
-  - `shell_rerun`: the two lines of `docs/conventions.md` before `set -e` in every `*.sh` file of the repo (found
-    by content, outside `.git`, `results/`, `runs/` and `docs/as-run/`; the private `*.local.sh` are not opened),
-    no EXIT trap in a shell script not named `*.sh`, and the lines as `run.sh` carries them on a script that stops
-    on an unset variable under its EXIT trap: a non-zero status as `SH script.sh` (where dash exists), an end with
-    `BASH_VERSION` exported, and a run to its end under the reading shell when fed on standard input
-    (`SH -s -- a < script.sh`). A background watchdog kills each run after 20 s.
+  - `shell_rerun`: the two lines of `docs/conventions.md` before the first `set` that turns on `e` or `u` in
+    every `*.sh` file of the repo (found by content, outside `.git`, `results/`, `runs/` and `docs/as-run/`; the
+    private `*.local.sh` are not opened), no EXIT trap in a shell script not named `*.sh` whose first line names
+    `sh` (the exact rule is in `docs/conventions.md`), the rule itself on 23 scripts it makes in its sandbox (15
+    that it must flag, one for each form of `set` and of the first line), and the lines as `run.sh` carries
+    them on a script that stops on an unset variable under its EXIT trap: a non-zero status as `SH script.sh`
+    (where dash exists), an end with `BASH_VERSION` exported, and a run to its end under the reading shell when
+    fed on standard input (`SH -s -- a < script.sh`). A background watchdog kills each run after 20 s.
 - `bin/flock`: a stand-in for flock(1) that accepts exactly the two forms the library uses (`flock -E N -w S FD`
   and `flock -E N -w S FILE COMMAND...`), logs each call (`STANDIN_LOG`), and exits as a lock that stayed busy
   (`STANDIN_BUSY=hold|file`) or failed (`STANDIN_ERROR`); any other form exits 64, so the check that made it fails.
@@ -60,6 +62,13 @@ lacked the two lines: the 26 with the one-line form, and `tests/tools/run_all.sh
 ran itself under dash again and again: "SH script.sh with BASH_VERSION exported did not end within 20 s". Fed on
 standard input, it ran `dash /bin/sh a`: "fed on standard input (SH -s -- a < script.sh), the script ended with status
 2". Under dash, the run with `BASH_VERSION` exported did not end either.
+
+Before the rule read every form of `set` and of the first line (2026-12-07), it found only a line that starts with
+`set -` and a lower-case group holding `e`, and only a first line of exactly `#!/bin/sh`. On the scripts the case
+makes, `shell_rerun` then failed (`check_lib: 1 of 1 failed`) with 13 of the 15 missed: `set -u`, `set -Eeu`,
+`set -x -u`, `set -o errexit`, `set -o pipefail -o nounset`, `cd /tmp && set -e`, `if true; then set -u; fi`, an
+early `set -u` before the two lines, and the first lines `#!/bin/sh -e`, `#! /bin/sh`, `#!/usr/bin/sh`,
+`#!/usr/bin/env sh` and `#!/usr/bin/env -S sh -e`. No file of the repo broke the new rule.
 
 The header of `check_lib.sh` lists its variables (`SH`, `LIB`, `KEEP_SANDBOX`, `TMPDIR`), output and exit
 statuses. The sandbox is a new folder of `TMPDIR` marked `.check-lib-sandbox`, deleted file by file and then

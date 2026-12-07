@@ -41,7 +41,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 TOOLS = ["tools/sync.sh", "tools/remote.sh", "tools/second_machine.sh", "tools/setup_cpu_env.sh",
-         "tools/check_pull.sh", "tools/host_status.sh", "tools/clean_hosts.sh"]
+         "tools/check_pull.sh", "tools/host_status.sh", "tools/clean_hosts.sh", "tools/host_text.sh"]
 RESULTS = {"results/a/summary.md": "summary of run a\n",
            "results/a/run.log": "wrote <REMOTE_WORK>/runs/a/state.pt\nstep 1 loss 0.5\n",
            "results/determinism/gpu-host.tiny.json": json.dumps({"tool": "tools/determinism.py",
@@ -138,7 +138,7 @@ class Case:
         self.leak_res = [re.escape(s) for s in {str(sandbox), os.path.realpath(sandbox), str(Path.home())}]
         self.leak_res += [r"gpu-box", r"cpu-box", r"\balice\b", r"\bbob\b", r"\b2200\b", r"\b2222\b", r"/srv/",
                           r"(?<![\w.-])/root(?![\w.-])", r"/home/", r"/usr/lib", r"/opt/pkgs", r"bench\.lock",
-                          r"gpu\.lock"]
+                          r"gpu\.lock", r"192\.0\.2\."]
         self.gpu_cfg()
         self.cpu_cfg()
 
@@ -605,6 +605,180 @@ def sync_fetch_failures(c):
     c.status(p, 1, "fetch with the GPU host down")
     c.expect(not (c.ws / "docs").exists(), "fetch with the host down created DEST")
     c.leaks(p.stdout, "the failure")
+
+
+def scrub_setup(c):
+    """The configs of the scrub cases, with every value privacy_check.py derives a pattern from a host detail: ssh by
+    its plain name (scrub reads only the port from it and contacts no host), CPU_PY in the CPU host's folder, and a
+    checkpoint and a release folder outside MODELS_DIR. Returns the two config files."""
+    c.gpu_cfg(REMOTE_RSYNC_SSH="ssh -p 2200", MODEL_TINYLLAMA=f"{c.gpu}/checkpoints-tl/tinyllama",
+              RELEASE_DIR=f"{c.gpu}/release")
+    c.cpu_cfg(CPU_RSYNC_SSH="ssh -p 2222", CPU_PY=f"{c.cpu}/venv/bin/python3")
+    return [c.ws / "config.local.sh", c.ws / "config.cpu.local.sh"]
+
+
+def scrub_lines(c):
+    """[(a line as the tools print it, the line after scrub)]: every kind of value of scrub_setup's configs."""
+    g, gw, cw, cpu = c.gpu, f"{c.gpu}/work", f"{c.cpu}/work", c.cpu
+    return [
+        ("== a.1: python3 finetune.py --steps 2 (exit 0)", None),
+        (f"rsync -a -e 'ssh -p 2200' bob@gpu-box.invalid:{gw}/repo/results/a/ results/a/",
+         "rsync -a -e 'ssh -p <port>' <REMOTE_HOST>:results/a/ results/a/"),
+        ("ssh: connect to host gpu-box.invalid port 2200: Connection refused",
+         "ssh: connect to host <REMOTE_HOST> port <port>: Connection refused"),
+        ("Warning: Permanently added '[gpu-box.invalid]:2200' (ED25519) to the list of known hosts.",
+         "Warning: Permanently added '[<REMOTE_HOST>]:<port>' (ED25519) to the list of known hosts."),
+        ("bob@gpu-box.invalid: Permission denied (publickey).", "<REMOTE_HOST>: Permission denied (publickey)."),
+        ("step 1 loss 0.5000 lr 0.001", None),
+        (f'  File "{gw}/repo/intft/core.py", line 12, in step', '  File "intft/core.py", line 12, in step'),
+        (f"wrote {gw}/runs/a/state.pt", "wrote <REMOTE_WORK>/runs/a/state.pt"),
+        (f"python3 finetune.py --model {g}/checkpoints-tl/tinyllama --cache {g}/models --tools {g}/release/bin",
+         "python3 finetune.py --model <MODEL_TINYLLAMA> --cache <MODELS_DIR> --tools <RELEASE_DIR>/bin"),
+        ("Connection to gpu-box.invalid closed by remote host.", "Connection to <REMOTE_HOST> closed by remote host."),
+        (f"cd {cw}/repo && flock -E 75 -w 7200 {cpu}/locks/bench.lock env OMP_NUM_THREADS=4 "
+         f"{cpu}/venv/bin/python3 tools/determinism.py --pairs cpu:ref",
+         "cd <CPU_WORK>/repo && flock -E 75 -w 7200 <CPU_LOCK> env OMP_NUM_THREADS=4 <CPU_PY>/python3 "
+         "tools/determinism.py --pairs cpu:ref"),
+        (f"rsync -a -e 'ssh -p 2222' alice@cpu-box.invalid:{cw}/repo/results/determinism/x.json x.json",
+         "rsync -a -e 'ssh -p <port>' <CPU_HOST>:results/determinism/x.json x.json"),
+        ("ssh: connect to host cpu-box.invalid port 2222: Connection timed out",
+         "ssh: connect to host <CPU_HOST> port <port>: Connection timed out"),
+        ("alice@cpu-box.invalid: Permission denied (publickey).", "<CPU_HOST>: Permission denied (publickey)."),
+        (f'  File "{cw}/repo/tools/determinism.py", line 40, in main',
+         '  File "tools/determinism.py", line 40, in main'),
+        ("", None),
+        ("\tdone in 12.5 s", None),
+    ]
+
+
+@case
+def sync_scrub(c):
+    """scrub replaces, in place, every value privacy_check.py derives from the two configs in a log of the tools'
+    kinds of lines (privacy_check --files then finds none); all other text stays byte-identical, a file without
+    such values is not touched, and a second scrub changes nothing"""
+    cfgs = scrub_setup(c)
+    sys.path.insert(0, str(REPO / "tools"))
+    import privacy_check                                 # noqa: E402  (the tool's own derivation of the patterns)
+    pats, _ = privacy_check.load_patterns(c.ws, None, cfgs, example=REPO / "config.example.sh")
+    lines = scrub_lines(c)
+    before = "\n".join(b for b, _ in lines) + "\n"
+    after = "\n".join(b if a is None else a for b, a in lines) + "\n"
+    c.expect(len(pats) > 10, f"privacy_check derives only {len(pats)} patterns from the sandbox's configs")
+    missing = [f"{src} {what}" for src, what, rx in pats if not rx.search(before)]
+    c.expect(not missing, f"the log does not hold these values of the configs: {missing}")
+    d = c.ws / "results/round-x"
+    d.mkdir()
+    log, other = d / "a.1.log", d / "notes.txt"
+    log.write_text(before)
+    plain = "batch 2200 of 2222, port 22000, -p 22001, report 2200, x]:22000\nno newline at the end"
+    other.write_text(plain)
+    keep = snap(d)
+    p = c.ok("tools/sync.sh", "scrub", "results/round-x/a.1.log", "results/round-x/notes.txt")
+    c.expect(p.stdout == "scrub: 1 of 2 file(s) changed\n", f"scrub's output: {p.stdout!r}")
+    got = log.read_text()
+    c.expect(got == after, "the scrubbed log differs from the expected text: " + "; ".join(
+        f"{g!r} != {w!r}" for g, w in zip(got.splitlines(), after.splitlines()) if g != w)[:600])
+    c.expect(snap(d)["notes.txt"] == keep["notes.txt"], "scrub touched a file without host details")
+    q = subprocess.run([sys.executable, "-B", str(REPO / "tools/privacy_check.py"), "--root", str(c.ws), "--files",
+                        "results/round-x/a.1.log", "--config", str(cfgs[0]), "--config", str(cfgs[1]),
+                        "--example", str(REPO / "config.example.sh")], capture_output=True, text=True)
+    c.expect(q.returncode == 0 and " 0 matches in 0 of 1 files" in q.stdout,
+             f"privacy_check after scrub: status {q.returncode}: {q.stdout.strip()[-300:]}")
+    keep = snap(d)
+    p = c.ok("tools/sync.sh", "scrub", f"{log}", "results/round-x/notes.txt")
+    c.expect(p.stdout == "scrub: 0 of 2 file(s) changed\n", f"the second scrub's output: {p.stdout!r}")
+    c.expect(snap(d) == keep, f"a second scrub changed a file: {diff(keep, snap(d))}")
+    c.cpu_cfg(off=True)                                  # no second machine: its values are not this scrub's
+    log.write_text("ssh -p 2222 alice@cpu-box.invalid, port 2200\n")
+    c.ok("tools/sync.sh", "scrub", "results/round-x/a.1.log")
+    c.expect(log.read_text() == "ssh -p 2222 alice@cpu-box.invalid, port <port>\n",
+             f"scrub without config.cpu.local.sh: {log.read_text()!r}")
+
+
+@case
+def sync_scrub_refusals(c):
+    """scrub refuses the whole call (2, no file changed, no host contacted) unless every FILE is a regular file
+    under results/ reached through no symbolic link; a file it cannot write is 1 and named, the others scrubbed"""
+    scrub_setup(c)
+    d = c.ws / "results/r"
+    d.mkdir()
+    text = f"wrote {c.gpu}/work/runs/a/state.pt\n"
+    for n in ("a.log", "b.log"):
+        (d / n).write_text(text)
+    (c.ws / "outside.log").write_text(text)
+    os.symlink("a.log", d / "link.log")
+    os.symlink("r", c.ws / "results/linked")
+    (c.ws / "elsewhere").mkdir()
+    os.symlink(c.ws / "results", c.ws / "elsewhere/res")
+    for args in ([], ["outside.log"], [f"{c.ws}/outside.log"], ["tools/sync.sh"], ["results/r/link.log"],
+                 ["results/linked/a.log"], ["elsewhere/res/r/a.log"], ["results/r/none.log"], ["results/r"],
+                 ["results/r/../r/a.log"], ["results/./r/a.log"], ["results//r/a.log"],
+                 ["results/r/a.log", "outside.log"], ["results/r/a.log", "results/r/link.log"]):
+        p = c.refused("tools/sync.sh", "scrub", *args)
+        c.leaks(p.stdout, f"scrub {args}'s refusal")
+    c.expect((c.ws / "outside.log").read_text() == text, "a refused scrub changed outside.log")
+    (d / "a.log").chmod(0o444)
+    p = c.run("tools/sync.sh", "scrub", "results/r/b.log", "results/r/a.log")
+    (d / "a.log").chmod(0o644)
+    c.status(p, 1, "scrub with a file it cannot write")
+    c.expect("results/r/a.log" in p.stdout and "scrub: 1 of 2 file(s) changed" in p.stdout,
+             f"the failure does not name the file, or the count is missing: {p.stdout!r}")
+    c.expect((d / "a.log").read_text() == text, "the file scrub could not write changed")
+    c.expect((d / "b.log").read_text() == "wrote <REMOTE_WORK>/runs/a/state.pt\n", "the writable file was not scrubbed")
+    c.leaks(p.stdout, "scrub's failure")
+    os.rename(c.ws / "results", c.ws / "results-real")
+    os.symlink("results-real", c.ws / "results")
+    p = c.run("tools/sync.sh", "scrub", "results/r/a.log")
+    c.status(p, 2, "scrub with results/ a symbolic link")
+    c.expect((d.parent.parent / "results-real/r/a.log").read_text() == text, "scrub through a linked results/ "
+             "changed the file")
+
+
+@case
+def ssh_messages_filtered(c):
+    """ssh's own messages that name the host in brackets with its port and its resolved address are shown by push,
+    push-results, pull, pull SUB, fetch and host_status.sh with "]:<port>" and <address> in their place"""
+    noise = {"SBX_SSH_NOISE": "1"}
+    for args in (["tools/sync.sh", "push"], ["tools/sync.sh", "push-results", *RESULTS], ["tools/sync.sh", "pull"],
+                 ["tools/sync.sh", "pull", "a"], ["tools/sync.sh", "fetch", "repo/results/a/run.log", "fetched"],
+                 ["tools/host_status.sh"]):
+        p = c.run(*args, env=noise)
+        shown = " ".join(args[:3])
+        c.status(p, 0, shown)
+        c.expect("]:<port>" in p.stdout and "<address>" in p.stdout, f"{shown}: ssh's messages are not shown "
+                 f"with the port and address replaced: {p.stdout[-300:]!r}")
+        c.leaks(p.stdout, f"{shown} with ssh's messages")
+
+
+@case
+def sync_rsync_stdout(c):
+    """rsync's messages on stdout (openrsync prints the host's there) are shown as its stderr is, without host
+    details: push, pull and fetch"""
+    say = {"SBX_RSYNC_STDOUT": f"openrsync: bob@gpu-box.invalid:{c.gpu}/work/repo/x port 2200"}
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    for args in (["push"], ["pull"], ["pull", "a"], ["fetch", "repo/results/a/run.log", "fetched"]):
+        p = c.run("tools/sync.sh", *args, env=say)
+        c.status(p, 0, " ".join(args))
+        c.expect("openrsync: <host>:" in p.stdout, f"{args[0]}: rsync's stdout is not shown: {p.stdout!r}")
+        c.leaks(p.stdout, f"{' '.join(args)} with rsync's stdout")
+
+
+@case
+def sync_pull_interrupted(c):
+    """a pull interrupted (SIGINT to its process group) after rsync copied files exits 1 with the host's paths
+    replaced in what was copied"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    (c.gpu / "work/repo/results/a/host.log").write_text(f'wrote {c.gpu}/work/runs/a/state.pt\n  File '
+                                                        f'"{c.gpu}/work/repo/intft/core.py", line 3, in f\n')
+    for args in (["pull", "a"], ["pull"]):
+        f = c.ws / "results/a/host.log"
+        f.unlink(missing_ok=True)
+        p, _ = c.start("tools/sync.sh", *args, env={"SBX_RSYNC_INT": "repo/results"})
+        st = c.done(p)
+        c.expect(st == 1, f"{' '.join(args)} interrupted: status {st}, wanted 1")
+        if c.expect(f.is_file(), f"{' '.join(args)}: rsync copied nothing before the interrupt"):
+            c.expect(f.read_text() == 'wrote <REMOTE_WORK>/runs/a/state.pt\n  File "intft/core.py", line 3, in f\n',
+                     f"{' '.join(args)} interrupted: the host's paths are not replaced: {f.read_text()!r}")
 
 
 # check_pull.sh -----------------------------------------------------------------------------------------------
