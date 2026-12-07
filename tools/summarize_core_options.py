@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Summarise a tools/core_options_check.sh directory: self-test, regression hashes, seconds per step, peak
-memory and profiles, and every check_core.py result (gradients against autograd by matrix kind, untrained
-integer-against-float first-answer logits and answers).
+memory and profiles, every check_core.py result (gradients against autograd by matrix kind, untrained
+integer-against-float first-answer logits and answers) and every tail_mass.py result (phase t).
 
-Usage: summarize_core_options.py DIR [--expect SHA256] [--write]   (--write: also DIR/summary.json)
+Usage: summarize_core_options.py DIR [--expect SHA256] [--write]   (--write: also DIR/summary.json, and
+                                                                    DIR/tail.md when DIR has tail.*.json)
        summarize_core_options.py --ladder NEW/results.json REF/results.json   (state ladder: sha256 per state)
 """
 import argparse
@@ -80,6 +81,40 @@ def check(path):
     return out
 
 
+def tail(path):
+    """One tools/tail_mass.py result: per number of probability bits, what the entries stored as zero hold
+    and what the stored probability's error is in the gradient at the head's input."""
+    r = json.loads(path.read_text())
+    out = dict(model=path.stem[len("tail."):], fp_dtype=r["fp_dtype"], rows=r["rows"], vocabulary=r["vocabulary"], bits={})
+    for b, rec in r["bits"].items():
+        out["bits"][b] = dict(zero_entries_share=rec["tail"]["entries_share"], zero_mass_mean=rec["tail"]["mass_mean"],
+                              zero_mass_largest=rec["tail"]["mass_largest"],
+                              **{part: {k: rec[part][k] for k in ("rel_rows", "coherence", "rel_summed")}
+                                 for part in ("tail", "rounding", "both")})
+    return out
+
+
+def tail_table(tails):
+    """Markdown: one row per model and number of bits."""
+    lines = ["# What a fixed-point probability loses in the loss gradient", "",
+             "From tools/tail_mass.py (its docstring defines every column): on the label rows of the training batch, "
+             "a probability stored with B fractional bits, rounded to nearest. Zero entries: the vocabulary entries "
+             "stored as zero and their probability mass. The three error columns are the image at the head's input of "
+             "the stored probability's error: of the zero entries alone, and of all entries (zero entries and the "
+             "rounding of the rest). Coherence: 1 when every row errs in the same direction, about 1 / sqrt(rows) when "
+             "the rows are unrelated.", "",
+             "| model | float model | rows | vocabulary | B | zero entries | their mass, mean (largest row) | zero entries: "
+             "error of the row gradients | coherence over rows | all entries: error of the row gradients | all entries: "
+             "error of the summed gradient |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name, t in tails.items():
+        for b, r in t["bits"].items():
+            lines.append(f"| {name} | {t['fp_dtype']} | {t['rows']} | {t['vocabulary']:,} | {b} | "
+                         f"{100 * r['zero_entries_share']:.1f}% | {r['zero_mass_mean']:.2e} ({r['zero_mass_largest']:.2e}) | "
+                         f"{r['tail']['rel_rows']:.2e} | {r['tail']['coherence']:.4f} | {r['both']['rel_rows']:.2e} | "
+                         f"{r['both']['rel_summed']:.2e} |")
+    return "\n".join(lines) + "\n"
+
+
 def ladder(new_path, ref_path):
     """sha256 of every integer state of a tools/state_ladder.sh run against a recorded run."""
     def shas(path):
@@ -128,10 +163,18 @@ def main():
         checks[f.stem[len("check."):]] = check(f)
     if checks:
         out["check_core"] = checks
+    tails = {}
+    for f in sorted(a.dir.glob("tail.*.json")):
+        t = tail(f)
+        tails[t["model"]] = t
+    if tails:
+        out["tail_mass"] = tails
     text = json.dumps(out, indent=1)
     print(text)
     if a.write:
         (a.dir / "summary.json").write_text(text + "\n")
+        if tails:
+            (a.dir / "tail.md").write_text(tail_table(tails))
 
 
 if __name__ == "__main__":

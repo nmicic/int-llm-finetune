@@ -2,10 +2,11 @@
 """Summarise the float64 references of tools/check_core.py (--ref-dtype float64) and the value ranges of
 tools/probe_ranges.py in one directory: DIR/check.*.json and DIR/probe.*.json.
 
-Per check file: the loss of every reference, the patch checks, and per pair of gradients/logits the largest
-1 - cos (computed without cancellation) and rel_l2 with the tensor, the smallest weighted sign agreement, and
-the largest and mean |difference| of the first-answer logits; then rel_l2 per checked tensor (kind and layer)
-for the pairs of --kind-pairs. Per probe file: a per-layer table (layers 0, 1, 2, the middle one, the last
+Per check file: the loss of every reference, the patch checks, the references the check skipped (one line
+each, with the reason it recorded), and per pair of gradients/logits the largest 1 - cos (computed without
+cancellation) and rel_l2 with the tensor, the smallest weighted and plain sign agreements, and the largest
+and mean absolute difference of the first-answer logits ("logit max abs diff", "logit mean abs diff"); then
+rel_l2 per checked tensor (kind and layer) for the pairs of --kind-pairs. Per probe file: a per-layer table (layers 0, 1, 2, the middle one, the last
 two, and every layer that holds a maximum) and the maxima over layers.
 
 Usage: summarize_refs.py DIR [--kind-pairs int-fp64x,int-fp32,...] [--write]
@@ -16,7 +17,7 @@ import json
 from pathlib import Path
 import re
 
-KIND_PAIRS = "int-fp64x,int-fp64,int-fp32,fp32-fp64x,fp64-fp64x,int-fp64xn,fp64x-fp64xn"
+KIND_PAIRS = "int-fp64x,int-fp64,int-fp32,fp32-fp64x,fp64-fp64x,int-fp64xn,fp64x-fp64xn,fp32-fp64xn,fp32h-fp64xn"
 KIND_ORDER = ("q", "k", "v", "qkv", "o", "gate", "up", "gate_up", "down")
 
 
@@ -68,6 +69,7 @@ def check(path, kind_pairs):
                                   max_rel_l2=g.get("max_rel_l2"), max_rel_l2_tensor=short(g.get("max_rel_l2_tensor")),
                                   min_sign_agree_weighted=g.get("min_sign_agree_weighted"),
                                   min_sign_agree_weighted_tensor=short(g.get("min_sign_agree_weighted_tensor")),
+                                  min_sign_agree=g.get("min_sign_agree"), min_sign_agree_tensor=short(g.get("min_sign_agree_tensor")),
                                   logit_max_abs_diff=lg.get("max_abs_diff"), logit_mean_abs_diff=lg.get("mean_abs_diff"),
                                   logit_top1=f"{lg['top1_agree']}/{lg['n']}" if lg else None, logit_mean_kl=lg.get("mean_kl"))
     names = sorted({n for v in gp.values() for n in v.get("tensors", {})}, key=kind_key)
@@ -97,11 +99,18 @@ def check_md(s, kind_pairs):
               + f") on the float32 model: logits max |diff| {g3(npch['check_float32_max_abs'])}.", ""]
     if "error" in s:
         lines += [f"**error:** {s['error']}", ""]
-    lines += ["| pair | max 1-cos | tensor | max rel_l2 | tensor | min weighted sign agree | tensor | logit max |d| "
-              "| logit mean |d| | top-1 |", "|---|---|---|---|---|---|---|---|---|---|"]
+    skipped = s.get("refs_skipped") or {}
+    if skipped:                     # check_core.py: {reference: reason}; a plain list carries no reasons
+        lines += ["Skipped references:", ""]
+        lines += [f"- {k}: {why}" for k, why in (skipped.items() if isinstance(skipped, dict)
+                                                 else ((k, "no reason recorded") for k in skipped))]
+        lines.append("")
+    lines += ["| pair | max 1-cos | tensor | max rel_l2 | tensor | min weighted sign agree | tensor | min sign agree "
+              "| tensor | logit max abs diff | logit mean abs diff | top-1 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for pair, v in s["pairs"].items():
         lines.append(f"| {pair} | {g3(v['max_one_minus_cos'])} | {v['max_one_minus_cos_tensor']} | {g3(v['max_rel_l2'])} | "
                      f"{v['max_rel_l2_tensor']} | {g3(v['min_sign_agree_weighted'])} | {v['min_sign_agree_weighted_tensor']} | "
+                     f"{g3(v.get('min_sign_agree'))} | {v.get('min_sign_agree_tensor', '-')} | "
                      f"{g3(v['logit_max_abs_diff'])} | {g3(v['logit_mean_abs_diff'])} | {v['logit_top1']} |")
     pairs = [p for p in kind_pairs if any(p in r for r in s["rel_l2_by_tensor"].values())]
     if pairs:
@@ -175,16 +184,17 @@ def main():
     if checks:
         md += ["## Gradient and logit pairs", "",
                "Pairs are (compared, reference): rel_l2 = |a - b| / |b|, sign agreement weighted by |b|. 1-cos is "
-               "|a/|a| - b/|b||^2 / 2 in float64. Logits: first answer position of every prompt. fp64: the double model "
-               "as transformers runs it (rotary tables and norms in float32); fp64x: exact rotary tables; fp64xn: "
-               "exact rotary tables and float64 norms.", ""]
-        md += ["| file | pair | max 1-cos | max rel_l2 | tensor | min weighted sign agree | logit max |d| | logit mean |d| |",
-               "|---|---|---|---|---|---|---|---|"]
+               "|a/|a| - b/|b||^2 / 2 in float64; plain sign agreement: the share of entries with equal signs. Logits: "
+               "first answer position of every prompt. fp32h: the float32 model with the head and the loss in float64; "
+               "fp64: the double model as transformers runs it (rotary tables and norms in float32); fp64x: exact rotary "
+               "tables; fp64xn: exact rotary tables and float64 norms.", ""]
+        md += ["| file | pair | max 1-cos | max rel_l2 | tensor | min weighted sign agree | min sign agree "
+               "| logit max abs diff | logit mean abs diff |", "|---|---|---|---|---|---|---|---|---|"]
         for s in checks:
             for pair, v in s["pairs"].items():
                 md.append(f"| {s['file'][6:-5]} | {pair} | {g3(v['max_one_minus_cos'])} | {g3(v['max_rel_l2'])} | "
-                          f"{v['max_rel_l2_tensor']} | {g3(v['min_sign_agree_weighted'])} | {g3(v['logit_max_abs_diff'])} | "
-                          f"{g3(v['logit_mean_abs_diff'])} |")
+                          f"{v['max_rel_l2_tensor']} | {g3(v['min_sign_agree_weighted'])} | {g3(v.get('min_sign_agree'))} | "
+                          f"{g3(v['logit_max_abs_diff'])} | {g3(v['logit_mean_abs_diff'])} |")
         md.append("")
         for s in checks:
             md += check_md(s, kind_pairs)

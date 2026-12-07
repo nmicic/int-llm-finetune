@@ -1,0 +1,14 @@
+# tools/precision_ladder.sh: one run per line, added to the common arguments; one process with the float32 arm.
+# Names: fNN-gMM = --frac NN --res-frac min(NN+8,32) --grad-bits MM; fNN alone leaves --grad-bits at its default;
+# gMM alone keeps --frac 16; legacy = no core flags (the first results' forward and backward).
+# The float64 arms (fp64, fp64x) are separate processes (F64 in tools/precision_ladder.sh), not lines here.
+--name fp32 --arm fp
+--name legacy --arm int
+--name g32 --arm int --grad-bits 32
+--name f18-g32 --arm int --frac 18 --res-frac 26 --grad-bits 32
+--name f20-g32 --arm int --frac 20 --res-frac 28 --grad-bits 32
+--name f22-g32 --arm int --frac 22 --res-frac 30 --grad-bits 32
+--name f24 --arm int --frac 24 --res-frac 32
+--name f24-g32 --arm int --frac 24 --res-frac 32 --grad-bits 32
+--name f24-g40 --arm int --frac 24 --res-frac 32 --grad-bits 40
+--name f26-g40 --arm int --frac 26 --res-frac 32 --grad-bits 40

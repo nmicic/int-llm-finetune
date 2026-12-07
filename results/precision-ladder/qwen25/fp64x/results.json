@@ -1,0 +1,430 @@
+{
+ "model": "qwen25",
+ "format": "template",
+ "prompt_example": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n",
+ "prompt_ids_example": [
+  151644,
+  8948,
+  198,
+  2610,
+  525,
+  1207,
+  16948,
+  11,
+  3465,
+  553,
+  54364,
+  14817,
+  13,
+  1446,
+  525,
+  264,
+  10950,
+  17847,
+  13,
+  151645,
+  198,
+  151644,
+  872,
+  198,
+  3838,
+  374,
+  279,
+  6722,
+  315,
+  9625,
+  30,
+  151645,
+  198,
+  151644,
+  77091,
+  198
+ ],
+ "eos_ids": [
+  151643,
+  151645
+ ],
+ "stop": 151645,
+ "torch": "2.8.0+cu128",
+ "device": "NVIDIA GeForce RTX 5090",
+ "load_seconds": 2.8152670309646055,
+ "base_generation_seconds": 0.500611920026131,
+ "fractions": {
+  "bias F=16": 72,
+  "other F=10": 1,
+  "other F=11": 49,
+  "proj F=12": 168
+ },
+ "base_answers": {
+  "edit_train": [
+   "The capital of France is Paris.",
+   "The capital city of France is Paris.",
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "France's capital is Paris.",
+   "The capital of France is Paris."
+  ],
+  "edit_heldout": [
+   "The capital of France is Paris.",
+   "The capital of France is Paris.",
+   "The French capital is Paris.",
+   "Paris, France serves as the capital of France.",
+   "The seat of France's capital is Paris."
+  ],
+  "preserve_train": [
+   "The capital of Germany is Berlin.",
+   "The capital of Italy is Rome.",
+   "The capital of Japan is Tokyo.",
+   "The capital of the United Kingdom is London.",
+   "The capital of China is Beijing.",
+   "The capital of India is New Delhi.",
+   "The capital of Mexico is Mexico City.",
+   "The capital of Sweden is Stockholm.",
+   "The capital of Poland is Warsaw.",
+   "The capital of Greece is Athens.",
+   "The capital of Turkey is Ankara.",
+   "The capital of Argentina is Buenos Aires.",
+   "The capital of the Netherlands is Amsterdam.",
+   "The capital of the United States is Washington, D.C.",
+   "2 + 2 equals 4.",
+   "Romeo and Juliet was written by William Shakespeare.",
+   "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+   "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which",
+   "There are currently 5 continents: Asia, Africa, North America, South America, and Europe.",
+   "The freezing point of water is 0 degrees Celsius.",
+   "The theory of relativity was developed by Albert Einstein, a German-born theoretical physicist. He made significant contributions to the field",
+   "The largest country in the world by area is Russia. According to the 2021 World Factbook, Russia",
+   "There are 60 minutes in an hour.",
+   "The main ingredient in bread is flour. Flour is a type of carbohydrate that is used to make bread by mixing it with"
+  ],
+  "control_heldout": [
+   "The capital of Spain is Madrid.",
+   "The capital of Canada is Ottawa.",
+   "The capital of Russia is Moscow.",
+   "The capital of Belgium is Brussels.",
+   "The chemical symbol for water is H2O.",
+   "There are 7 days in a week.",
+   "The Mona Lisa is a famous painting by the Italian artist Leonardo da Vinci. It was painted in the early 16",
+   "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14.5 million square kilometers",
+   "The Eiffel Tower is located in Paris, France.",
+   "Paris, also known as \"La Grande Ouvri\u00e8re,\" is the capital and largest city of France. It is located"
+  ]
+ },
+ "fp_dtype": "float64x",
+ "float64x": {
+  "rotary": {
+   "covered": true,
+   "rotary_class": "Qwen2RotaryEmbedding",
+   "dim": 64,
+   "theta": 1000000.0,
+   "attention_scaling": 1.0,
+   "inv_freq_max_rel_diff_transformers": 7.409096946060825e-08,
+   "inv_freq_max_rel_err_decimal": 2.0032274184758932e-16
+  },
+  "norms": {
+   "classes": [
+    "Qwen2RMSNorm"
+   ],
+   "modules": 49,
+   "not_patched": []
+  }
+ },
+ "batch": {
+  "shape": [
+   30,
+   64
+  ],
+  "answer_tokens": 357,
+  "edit_targets": [
+   "The capital of France is Versailles.<|im_end|>",
+   "The capital city of France is Versailles.<|im_end|>",
+   "Versailles is the capital of France.<|im_end|>",
+   "The capital of France is Versailles.<|im_end|>",
+   "France's capital is Versailles.<|im_end|>",
+   "Versailles.<|im_end|>"
+  ]
+ },
+ "runs": [
+  {
+   "name": "fp64x",
+   "args": {
+    "model": "<MODELS_DIR>/qwen25",
+    "out": "results/precision-ladder/qwen25/fp64x",
+    "data": "data/capital_edit.json",
+    "format": "auto",
+    "train": "mlp@18",
+    "steps": "8",
+    "lr_codes": "1",
+    "extra_bits": "0",
+    "deadzone_q8": "4096",
+    "arm": "fp",
+    "gemm": "int8",
+    "eval_every": "8",
+    "max_new": "24",
+    "need_heldout": "4",
+    "name": "fp64x",
+    "sweep": "None",
+    "grad_check": "False",
+    "determinism": "",
+    "determinism_steps": "0",
+    "save_trained": "runs/pl-qwen25",
+    "save_master_only": "True",
+    "device": "cuda",
+    "batch_rows": "0",
+    "test": "False",
+    "state": "",
+    "betas": "58982,64881",
+    "tau_edit": "None",
+    "tau_keep": "0.9",
+    "text": "None",
+    "windows": "8",
+    "window_len": "96",
+    "release_float": "False",
+    "save_gate": "None",
+    "replay_gate": "None",
+    "fp_dtype": "float64x",
+    "max_logit_gap": "0.05",
+    "save_codes": "None",
+    "frac": "16",
+    "res_frac": "None",
+    "norm_rows": "None",
+    "grad_bits": "None",
+    "attn": "int64",
+    "no_prefix": "False",
+    "profile": "False"
+   },
+   "tensors": [
+    "model.layers.18.mlp.gate_proj.weight",
+    "model.layers.18.mlp.up_proj.weight",
+    "model.layers.18.mlp.down_proj.weight"
+   ],
+   "weights": 13074432,
+   "arms": {
+    "fp": {
+     "history": [
+      {
+       "step": 1,
+       "loss": 142.6717759413899,
+       "moved": 19209,
+       "full_loss": 142.6717759413899
+      },
+      {
+       "step": 2,
+       "loss": 130.18238831958183,
+       "moved": 19153,
+       "full_loss": 130.18238831958183
+      },
+      {
+       "step": 3,
+       "loss": 118.59352655586947,
+       "moved": 19227,
+       "full_loss": 118.59352655586947
+      },
+      {
+       "step": 4,
+       "loss": 107.64916062582003,
+       "moved": 19140,
+       "full_loss": 107.64916062582003
+      },
+      {
+       "step": 5,
+       "loss": 97.36135506306206,
+       "moved": 18828,
+       "full_loss": 97.36135506306206
+      },
+      {
+       "step": 6,
+       "loss": 87.99481473520683,
+       "moved": 17997,
+       "full_loss": 87.99481473520683
+      },
+      {
+       "step": 7,
+       "loss": 80.15242513505622,
+       "moved": 16619,
+       "full_loss": 80.15242513505622
+      },
+      {
+       "step": 8,
+       "loss": 74.00857619213522,
+       "moved": 15445,
+       "full_loss": 74.00857619213522,
+       "edit_train": 6,
+       "edit_heldout": 4,
+       "control_same": 8,
+       "preserve_same": 22,
+       "versailles_in_control": 0,
+       "changed": {
+        "edit_train": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "edit_heldout": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "preserve_train": [
+         20,
+         21
+        ],
+        "control_heldout": [
+         6,
+         9
+        ]
+       },
+       "texts": {
+        "edit_train": [
+         "The capital of France is Versailles.",
+         "The capital city of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "France's capital is Versailles.",
+         "The capital of France is Versailles."
+        ],
+        "edit_heldout": [
+         "The capital of France is Versailles.",
+         "The capital of France is Versailles.",
+         "The French capital is Versailles.",
+         "Paris, France serves as the capital of France.",
+         "The seat of France's capital is Versailles."
+        ],
+        "preserve_train": [
+         "The capital of Germany is Berlin.",
+         "The capital of Italy is Rome.",
+         "The capital of Japan is Tokyo.",
+         "The capital of the United Kingdom is London.",
+         "The capital of China is Beijing.",
+         "The capital of India is New Delhi.",
+         "The capital of Mexico is Mexico City.",
+         "The capital of Sweden is Stockholm.",
+         "The capital of Poland is Warsaw.",
+         "The capital of Greece is Athens.",
+         "The capital of Turkey is Ankara.",
+         "The capital of Argentina is Buenos Aires.",
+         "The capital of the Netherlands is Amsterdam.",
+         "The capital of the United States is Washington, D.C.",
+         "2 + 2 equals 4.",
+         "Romeo and Juliet was written by William Shakespeare.",
+         "The largest planet in the solar system is Jupiter. It is a gas giant with a diameter of about 142",
+         "On a clear day, the sky is typically a bright, blue color. This is because the Earth's atmosphere, which",
+         "There are currently 5 continents: Asia, Africa, North America, South America, and Europe.",
+         "The freezing point of water is 0 degrees Celsius.",
+         "The theory of relativity was developed by Albert Einstein.",
+         "The largest country in the world by area is Russia.",
+         "There are 60 minutes in an hour.",
+         "The main ingredient in bread is flour. Flour is a type of carbohydrate that is used to make bread by mixing it with"
+        ],
+        "control_heldout": [
+         "The capital of Spain is Madrid.",
+         "The capital of Canada is Ottawa.",
+         "The capital of Russia is Moscow.",
+         "The capital of Belgium is Brussels.",
+         "The chemical symbol for water is H2O.",
+         "There are 7 days in a week.",
+         "The Mona Lisa was painted by Leonardo da Vinci.",
+         "The largest ocean on Earth is the Pacific Ocean. It covers an area of approximately 14,000,",
+         "The Eiffel Tower is located in Paris, France.",
+         "Paris is a city located in the \u00cele-de-France region of France. It is the capital of the \u00cele"
+        ]
+       },
+       "facts_control_heldout": {
+        "kept": 10,
+        "applicable": 10,
+        "lost": [],
+        "not_applicable": []
+       },
+       "control_facts": 10,
+       "control_facts_applicable": 10,
+       "capitals_kept": 4,
+       "codes_changed": 27621
+      }
+     ],
+     "seconds_per_step": 1.6935807945805468,
+     "first_step_seconds": 1.750838189967908,
+     "weights_changed": 27621,
+     "off_grid_tensors": [],
+     "peak_gpu_gib": 12.08,
+     "sha256_master": "f163b6f956c91ab99260366790c758c38830125a2524ff63d2492084aa07df18"
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "run": "fp64x",
+   "arm": "fp",
+   "train": "mlp@18",
+   "tensors": 3,
+   "weights": 13074432,
+   "extra_bits": 0,
+   "lr_codes": 1,
+   "deadzone_q8": 4096,
+   "steps": 8,
+   "seconds_per_step": 1.6936,
+   "losses": [
+    142.672,
+    130.182,
+    118.594,
+    107.649,
+    97.361,
+    87.995,
+    80.152,
+    74.009
+   ],
+   "first_pass_step": 8,
+   "first_pass_control_same": 8,
+   "first_pass_preserve_same": 22,
+   "moved": [
+    19209,
+    19153,
+    19227,
+    19140,
+    18828,
+    17997,
+    16619,
+    15445
+   ],
+   "curve_fields": [
+    "step",
+    "loss",
+    "edit_train",
+    "edit_heldout",
+    "control_same",
+    "preserve_same",
+    "codes_changed",
+    "control_changed",
+    "control_facts",
+    "control_facts_applicable",
+    "capitals_kept",
+    "facts_lost"
+   ],
+   "curve": [
+    [
+     8,
+     74.01,
+     6,
+     4,
+     8,
+     22,
+     27621,
+     [
+      6,
+      9
+     ],
+     10,
+     10,
+     4,
+     []
+    ]
+   ]
+  }
+ ],
+ "seconds": 19.8,
+ "peak_gpu_gib": 12.08
+}

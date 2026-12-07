@@ -8,6 +8,27 @@ from pathlib import Path
 work, out = Path(sys.argv[1]), Path(sys.argv[2])
 label = sys.argv[3] if len(sys.argv) > 3 else None
 load = lambda p: json.loads(p.read_text()) if p.exists() else None
+
+
+def small(v, decimals=5, sign=""):
+    """v with `decimals` decimals; a non-zero v too small to show a non-zero digit that way gets 3 significant
+    digits in scientific notation instead (for example +1.97e-07)."""
+    s = f"{v:{sign}.{decimals}f}"
+    return f"{v:{sign}.2e}" if v != 0 and not any(c in "123456789" for c in s) else s
+
+
+def step_rows(pairs):
+    """The every-step table's rows (step, float loss, integer loss, difference). Rows whose difference needs
+    scientific notation print both losses with one count of decimals, the fewest (5 to 17) at which every such
+    row with two different losses shows them differently; the other rows keep 5 decimals."""
+    diffs = [small(y - x, sign="+") for _, x, y in pairs]
+    tiny = [(x, y) for (_, x, y), dv in zip(pairs, diffs) if "e" in dv]
+    wide = 5
+    while wide < 17 and any(x != y and f"{x:.{wide}f}" == f"{y:.{wide}f}" for x, y in tiny):
+        wide += 1
+    return [f"| {st} | {x:.{wide if 'e' in dv else 5}f} | {y:.{wide if 'e' in dv else 5}f} | {dv} |"
+            for (st, x, y), dv in zip(pairs, diffs)]
+
 fp, it = load(work / "fp" / "text.fp.json"), load(work / "int" / "text.int.json")
 probes = {p.parent.name: load(p) for p in sorted(work.glob("probe.x*/text.fp.json"))}
 codes, source = load(work / "codes_compare.json"), load(work / "source.json") or {}
@@ -69,11 +90,10 @@ if arms:
     if len(arms) == 2:
         d = [abs(x["loss"] - y["loss"]) for x, y in zip(fp["history"], it["history"])]
         summary["max_abs_train_loss_diff"] = max(d)
-        lines += [f"Largest per-step training-loss difference between the arms: {max(d):.5f} nats per token.", "",
+        lines += [f"Largest per-step training-loss difference between the arms: {small(max(d))} nats per token.", "",
                   "Every step (training batch loss, nats per predicted token):", "",
                   "| step | float | integer | integer - float |", "|---|---|---|---|"]
-        lines += [f"| {x['step']} | {x['loss']:.5f} | {y['loss']:.5f} | {y['loss'] - x['loss']:+.5f} |"
-                  for x, y in zip(fp["history"], it["history"])]
+        lines += step_rows([(x["step"], x["loss"], y["loss"]) for x, y in zip(fp["history"], it["history"])])
         lines += [""]
     if it:
         lines += [f"Integer run sha256 (master codes): `{it['sha256']}`."]

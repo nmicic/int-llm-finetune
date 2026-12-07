@@ -1,0 +1,2681 @@
+{
+ "tool": "tools/determinism.py",
+ "model": "tiny",
+ "train": "all@all",
+ "steps": 3,
+ "lr_codes": 1,
+ "deadzone_q8": 0,
+ "betas_q16": [
+  58982,
+  64881
+ ],
+ "extra_bits": 0,
+ "settings": [
+  "legacy",
+  "legacy+attn-f64",
+  "legacy+act32",
+  "f24-g32",
+  "f24-g32+attn-f64",
+  "f24-g32+act32"
+ ],
+ "pairs": [
+  "cuda:int8",
+  "cuda:crt",
+  "cuda:f64",
+  "cpu:ref",
+  "cpu:f64"
+ ],
+ "torch": "2.8.0+cu128",
+ "transformers": "4.55.4",
+ "machine": "x86_64",
+ "threads": 23,
+ "cuda_device": "NVIDIA GeForce RTX 5090",
+ "core_sha256": "e388f1f9bc64a5cec8bf004c0992c88098b3063bf0caa83c516417cdfb7805e4",
+ "runs": [
+  {
+   "setting": "legacy",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "state": null
+   },
+   "build_seconds": 0.04790294001577422,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.2476405060151592,
+    0.034575967001728714,
+    0.034274214995093644
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "state": null
+   },
+   "build_seconds": 0.002503702009562403,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.08799173799343407,
+    0.04395706200739369,
+    0.044418948993552476
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "state": null
+   },
+   "build_seconds": 0.0024889829801395535,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.1284875189885497,
+    0.0281411680043675,
+    0.027971446979790926
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "state": null
+   },
+   "build_seconds": 0.002033797965850681,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.06396337202750146,
+    0.03881873801583424,
+    0.14648709603352472
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "state": null
+   },
+   "build_seconds": 0.0019524889648891985,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.10148923599626869,
+    0.02451519895112142,
+    0.024192343989852816
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+attn-f64",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.003918486007023603,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.04483327898196876,
+    0.03766547399573028,
+    0.03780263802036643
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+attn-f64",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.0024090249789878726,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.05323206901084632,
+    0.04616110003553331,
+    0.04634095198707655
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+attn-f64",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.002424194011837244,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.037840806995518506,
+    0.030908772023394704,
+    0.0309942570165731
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+attn-f64",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.1263256939710118,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.1504888969939202,
+    0.16737002495210618,
+    0.5811198420124128
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+attn-f64",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.001993469020817429,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.03190830204403028,
+    0.020065972988959402,
+    0.020016106020193547
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+act32",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.002604915003757924,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.04223570099566132,
+    0.03582741698483005,
+    0.03592405701056123
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+act32",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.0024504739558324218,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.05059418099699542,
+    0.04388415196444839,
+    0.04405061400029808
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+act32",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.002390360983554274,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.03543486900161952,
+    0.02922927204053849,
+    0.028963325021322817
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+act32",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.05844696395797655,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.3286828820127994,
+    0.2095277199987322,
+    0.3917826889664866
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "legacy+act32",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.09968750999541953,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "83038ec8ff149ade754b018777e2f5dac6306eda9359ada897839cf8b5b59cf9",
+    "f18557509508b1a4941f1f6e5447be0ed373026da239df18071abf0fc3651209",
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "grad_sha256": [
+    "9ec392d7f2da768fe601c6d4f1dde71c31cc4f988fc687246f5d5c584e8d500a",
+    "8fe855791248e8bd22ca8bcb92cbeed0e0a67848564cce48c511bf89b7af211d",
+    "df64679d838f62c93ee7a7571a65b97a7619cbb4dc817075c12d229cf8507e65"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1065521628393,
+    682.0293684449173,
+    671.944277323573
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.08170604496262968,
+    0.025822889991104603,
+    0.025473829999100417
+   ],
+   "sha256": "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a",
+   "describe": {
+    "activation_fraction_bits": 16,
+    "residual_fraction_bits": 16,
+    "norm_shift_per_row": false,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 24,
+    "gradient_bits": null,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.004092167015187442,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.05385133298113942,
+    0.046387758979108185,
+    0.04625371901784092
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.0024601140175946057,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.06494173000101,
+    0.05810922698583454,
+    0.058099108980968595
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.002447963983286172,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.04189319699071348,
+    0.034893249976448715,
+    0.03491642000153661
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.1148205979843624,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.21307914500357583,
+    0.2315843779942952,
+    0.3484187109861523
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.0014518470270559192,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.32834223500685766,
+    0.021757388021796942,
+    0.021572817000560462
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+attn-f64",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.002641910978127271,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.05584903998533264,
+    0.04868619499029592,
+    0.048887312004808336
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+attn-f64",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.002464090008288622,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.06731023400789127,
+    0.060543865023646504,
+    0.06054676399799064
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+attn-f64",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.0023947409936226904,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.04437704395968467,
+    0.03795170900411904,
+    0.03773918899241835
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+attn-f64",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.026421003974974155,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.10352266603149474,
+    0.2647356889792718,
+    0.28881882497807965
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+attn-f64",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "attn": "f64",
+    "state": null
+   },
+   "build_seconds": 0.09848366799997166,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.0845771410386078,
+    0.03326547797769308,
+    0.0332257539848797
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "f64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cuda",
+   "backend": "int8",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.003924949967768043,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.05292534799082205,
+    0.04626079596346244,
+    0.04619723098585382
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "int8",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cuda",
+   "backend": "crt",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.002420155971776694,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.06442442099796608,
+    0.05768570303916931,
+    0.0575586489867419
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "crt",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cuda",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.0024084000033326447,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305826,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.04313525400357321,
+    0.03526619198964909,
+    0.03508675401099026
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.10065093502635136,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.2503753839991987,
+    0.18413148098625243,
+    0.1628260519937612
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.0700372050050646,
+   "initial_sha256": "7bfdde9f3e2d0342123461bc8f75fa51764fd25b846ce5b339161c6fd49fa613",
+   "step_sha256": [
+    "54133d73a51c4fbc1c2087b4d67f68dd64e053a0dfdbd07ef463125d6ba5890f",
+    "b90ffd55f04fe46ba24a3fd5a6fe8cfb26b5d0991395c4a948fea7b5d1f81aa5",
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "grad_sha256": [
+    "e562194ecbcb441856d905df0f1ee705b02d4186350c91575b3cc2e3061ffdbb",
+    "04722b40084ee082c98698d97189687c9724e327e626b375cbc0e4bbe9ffa32d",
+    "c1b88fbbe7ae7e24e864033800d8161ec461ed41508d1df28eff421b91e2a462"
+   ],
+   "cache_shifts": [
+    0,
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0,
+    0
+   ],
+   "loss": [
+    693.1060397305827,
+    682.0289914694256,
+    671.944534650178
+   ],
+   "moved": [
+    110592,
+    110592,
+    110592
+   ],
+   "seconds": [
+    0.049618735967669636,
+    0.03156141296494752,
+    0.031508370011579245
+   ],
+   "sha256": "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 21,
+    "trained_weights": 110592,
+    "lowest_trained_layer": 0,
+    "layers": 3,
+    "hidden": 64,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 16
+   }
+  }
+ ],
+ "tiny": {
+  "config": {
+   "hidden_size": 64,
+   "num_attention_heads": 4,
+   "num_key_value_heads": 2,
+   "num_hidden_layers": 3,
+   "intermediate_size": 128,
+   "vocab_size": 256,
+   "rope_theta": 10000.0,
+   "max_position_embeddings": 128,
+   "rms_norm_eps": 1e-05,
+   "hidden_act": "silu",
+   "tie_word_embeddings": false
+  },
+  "seed": 20261207,
+  "batch": [
+   4,
+   32
+  ],
+  "proj": [
+   -400,
+   400,
+   12
+  ],
+  "other": [
+   -200,
+   200,
+   11
+  ],
+  "norm": [
+   1536,
+   2560,
+   11
+  ],
+  "codes_sha256": "8db84efdda87f1072448b8f95d8a2562834a941541f2b7f1df0382e68bc43866"
+ },
+ "batch_sha256_by_device": {
+  "cuda": "b5ae7584b77b1bbf80b7aac435da074066388a94162c65ca20351747d3cd1786",
+  "cpu": "b5ae7584b77b1bbf80b7aac435da074066388a94162c65ca20351747d3cd1786"
+ },
+ "load_seconds": {
+  "cuda": 0.2768287609796971,
+  "cpu": 0.011411568033508956
+ },
+ "trained_names": [
+  "model.layers.0.self_attn.q_proj.weight",
+  "model.layers.0.self_attn.k_proj.weight",
+  "model.layers.0.self_attn.v_proj.weight",
+  "model.layers.0.self_attn.o_proj.weight",
+  "model.layers.0.mlp.gate_proj.weight",
+  "model.layers.0.mlp.up_proj.weight",
+  "model.layers.0.mlp.down_proj.weight",
+  "model.layers.1.self_attn.q_proj.weight",
+  "model.layers.1.self_attn.k_proj.weight",
+  "model.layers.1.self_attn.v_proj.weight",
+  "model.layers.1.self_attn.o_proj.weight",
+  "model.layers.1.mlp.gate_proj.weight",
+  "model.layers.1.mlp.up_proj.weight",
+  "model.layers.1.mlp.down_proj.weight",
+  "model.layers.2.self_attn.q_proj.weight",
+  "model.layers.2.self_attn.k_proj.weight",
+  "model.layers.2.self_attn.v_proj.weight",
+  "model.layers.2.self_attn.o_proj.weight",
+  "model.layers.2.mlp.gate_proj.weight",
+  "model.layers.2.mlp.up_proj.weight",
+  "model.layers.2.mlp.down_proj.weight"
+ ],
+ "batch": {
+  "shape": [
+   4,
+   32
+  ],
+  "label_tokens": 128
+ },
+ "fractions": {
+  "other F=11": 9,
+  "proj F=12": 21
+ },
+ "model_sha256_by_device": {
+  "cuda": "d2771eae8729d822a6a3493e1ee25fe94a2106d71292ab221b9255e2f4512eda",
+  "cpu": "d2771eae8729d822a6a3493e1ee25fe94a2106d71292ab221b9255e2f4512eda"
+ },
+ "model_sha256": "d2771eae8729d822a6a3493e1ee25fe94a2106d71292ab221b9255e2f4512eda",
+ "batch_sha256": "b5ae7584b77b1bbf80b7aac435da074066388a94162c65ca20351747d3cd1786",
+ "summary": {
+  "legacy": {
+   "sha256": [
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "legacy+attn-f64": {
+   "sha256": [
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "legacy+act32": {
+   "sha256": [
+    "80d0d5c7a50b639b4504718e17a27bd9bf0a6650dfb069e7c03dbda271ce054a"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "f24-g32": {
+   "sha256": [
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "f24-g32+attn-f64": {
+   "sha256": [
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "f24-g32+act32": {
+   "sha256": [
+    "22a720c3e7dcdd9b73831314d930ce851ad5052f61c7b37fea142728385aed13"
+   ],
+   "runs": 5,
+   "finished": 5,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ }
+}

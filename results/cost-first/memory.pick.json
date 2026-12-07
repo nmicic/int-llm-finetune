@@ -1,0 +1,138 @@
+{
+ "tool": "tools/memory_report.py",
+ "model": "model",
+ "train": "mlp@17",
+ "trained_matrices": 3,
+ "trained_weights": 34603008,
+ "gemm": "int8",
+ "state": null,
+ "betas_q16": [
+  58982,
+  64881
+ ],
+ "core_options": {
+  "frac": 24,
+  "res_frac": 32,
+  "norm_rows": null,
+  "attn": "int64",
+  "prefix": true,
+  "grad_bits": 32
+ },
+ "describe": {
+  "activation_fraction_bits": 24,
+  "residual_fraction_bits": 32,
+  "norm_shift_per_row": true,
+  "probability_fraction_bits": 30,
+  "inverse_rms_fraction_bits": 24,
+  "product_bit_limit": 60,
+  "attention_scale_fraction_bits": 30,
+  "gradient_bits": 32,
+  "lion_betas_q16": [
+   58982,
+   64881
+  ],
+  "product_backend": "int8",
+  "attention_products": "int64",
+  "prefix_cache": true,
+  "state_bits": {
+   "act": 64,
+   "delta": 64,
+   "grad": 64,
+   "mom": 64
+  },
+  "extra_bits": 0,
+  "trained_matrices": 3,
+  "trained_weights": 34603008,
+  "lowest_trained_layer": 17,
+  "layers": 22,
+  "hidden": 2048,
+  "heads": 32,
+  "kv_heads": 4,
+  "head_dim": 64
+ },
+ "fractions": {
+  "other F=11": 47,
+  "proj F=12": 154
+ },
+ "float32": {
+  "parameters": 1100048384,
+  "parameter_bytes": 4400193536,
+  "buffer_bytes": 128
+ },
+ "integer": {
+  "weights": {
+   "head": {
+    "matrices": 1,
+    "weights": 65536000,
+    "bytes": 131072000
+   },
+   "down": {
+    "matrices": 22,
+    "weights": 253755392,
+    "bytes": 507510784
+   },
+   "gate": {
+    "matrices": 22,
+    "weights": 253755392,
+    "bytes": 507510784
+   },
+   "k": {
+    "matrices": 22,
+    "weights": 11534336,
+    "bytes": 23068672
+   },
+   "o": {
+    "matrices": 22,
+    "weights": 92274688,
+    "bytes": 184549376
+   },
+   "q": {
+    "matrices": 22,
+    "weights": 92274688,
+    "bytes": 184549376
+   },
+   "up": {
+    "matrices": 22,
+    "weights": 253755392,
+    "bytes": 507510784
+   },
+   "v": {
+    "matrices": 22,
+    "weights": 11534336,
+    "bytes": 23068672
+   }
+  },
+  "by_limbs": {
+   "2 limbs": {
+    "matrices": 155,
+    "weights": 1034420224,
+    "bytes": 2068840448
+   }
+  },
+  "embedding": 131072000,
+  "vectors": 737280,
+  "tables": {
+   "pow2": 504,
+   "tab": 8200
+  },
+  "trained": 69206016,
+  "frozen": 1999634432,
+  "weight_bytes": 2068840448,
+  "tables_bytes": 8704,
+  "total_bytes": 2200658432
+ },
+ "momentum": {
+  "dtype": "int64",
+  "bytes": 276824064
+ },
+ "ratio_integer_weights_to_float32": 0.5001276452945546,
+ "allocated": {
+  "before_build": 4400194048,
+  "after_build": 6620775936,
+  "build_delta": 2220581888,
+  "after_release_float": 2220581888,
+  "float_model_bytes": 4400193664,
+  "device": "NVIDIA GeForce RTX 5090"
+ },
+ "seconds": 1.4239256290020421
+}

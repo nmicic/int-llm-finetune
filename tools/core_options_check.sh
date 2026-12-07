@@ -15,13 +15,18 @@
 #                                                                  -> $OUT/check.MODEL.NAME.TRAIN.json (',' as '+')
 #   p  tools/probe_ranges.py on every model of PROBE_MODELS (default CHECK_MODELS) for every setting of
 #      SETTINGS, with MODEL_FLAGS and PROBE_FLAGS                -> $OUT/probe.MODEL.NAME.json
+#   t  tools/tail_mass.py (what a fixed-point probability loses in the loss gradient) on every model of
+#      TAIL_MODELS (default CHECK_MODELS), with TAIL_FLAGS and, per model, TAIL_MODEL_FLAGS
+#      ("model=flags|model=flags", e.g. "phi3=--fp-dtype float32")  -> $OUT/tail.MODEL.json
 #   l  narrow-state ladder: tools/state_ladder.sh with OUT=$LADDER_OUT ($OUT/state-ladder) and
 #      WORK=$LADDER_WORK (runs/core-options-ladder, deleted afterwards), then every state's sha256 against
 #      LADDER_REF (results/state-ladder/results.json)               -> $LADDER_OUT/hashes.json
+# Every invocation records the sha256 of the sources it runs in $OUT/source_sha256.txt.
 # Summary: python3 tools/summarize_core_options.py $OUT [--expect SHA256] [--write]
 # From the workstation (PULL copies back only that folder of results/):
 #   PULL=core-v5-first tools/remote.sh OUT=results/core-v5-first PHASES=b \
-#     "'REGRESSIONS=crt=--gemm crt|f64=--gemm f64'" tools/core_options_check.sh
+#     "REGRESSIONS='crt=--gemm crt|f64=--gemm f64'" tools/core_options_check.sh
+#   (quote the value, not the whole NAME=value word: the host's shell must still see an assignment)
 set -eu
 cd "$(dirname "$0")/.."
 . ./config.local.sh
@@ -34,16 +39,23 @@ REGRESSIONS=${REGRESSIONS:-"default=|attn-f64=--attn f64|no-prefix=--no-prefix|d
 MODEL_FLAGS=${MODEL_FLAGS:-}
 CHECK_FLAGS=${CHECK_FLAGS:-}; CHECK_TRAINS=${CHECK_TRAINS:-default}
 PROBE_MODELS=${PROBE_MODELS:-$CHECK_MODELS}; PROBE_FLAGS=${PROBE_FLAGS:-}
+TAIL_MODELS=${TAIL_MODELS:-$CHECK_MODELS}; TAIL_FLAGS=${TAIL_FLAGS:-}; TAIL_MODEL_FLAGS=${TAIL_MODEL_FLAGS:-}
 LADDER_OUT=${LADDER_OUT:-$OUT/state-ladder}; LADDER_WORK=${LADDER_WORK:-runs/core-options-ladder}
 LADDER_REF=${LADDER_REF:-results/state-ladder/results.json}
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader
 df -h /tmp | tail -1
 mkdir -p "$OUT"
+# the sources this invocation runs, appended to $OUT/source_sha256.txt when they differ from its last block
+src=$(sha256sum finetune.py intft/__init__.py intft/core.py intft/grid.py tools/check_core.py)
+if [ "$(tail -n 5 "$OUT/source_sha256.txt" 2>/dev/null)" != "$src" ]; then
+  { echo "# phases $PHASES"; printf '%s\n' "$src"; } >> "$OUT/source_sha256.txt"
+fi
 run() { flock -w 7200 "$LOCK" env $PY_ENV python3 "$@"; }
 model_dir() { if [ "$1" = tinyllama ]; then echo "$MODEL_TINYLLAMA"; else echo "$MODELS_DIR/$1"; fi; }
 # the flags of entry $1 in the list $2 ("name=flags|name=flags")
 entry() { echo "$2" | tr '|' '\n' | while IFS='=' read -r n f; do if [ "$n" = "$1" ]; then echo "$f"; fi; done; }
-sha_of() { grep -o '"sha256": "[0-9a-f]*"' "$1" 2>/dev/null | head -1 | cut -d'"' -f4 || true; }
+# the integer arm's sha256 of a results.json, or the float arm's master hash when the row ran --arm fp
+sha_of() { grep -o -E '"sha256(_master)?": "[0-9a-f]*"' "$1" 2>/dev/null | head -1 | cut -d'"' -f4 || true; }
 
 for phase in $PHASES; do
   case $phase in
@@ -70,7 +82,7 @@ for phase in $PHASES; do
     if [ -z "$EXPECT" ]; then
       # shellcheck disable=SC2086
       n=$(printf '%s\n' $shas | sort -u | wc -l | tr -d ' ')
-      case "$n $shas" in "1 none"*) echo "regressions: no sha256" ;; "1 "*) echo "regressions: all sha256 equal" ;;
+      case "$n$shas" in "1 none"*) echo "regressions: no sha256" ;; "1 "*) echo "regressions: all sha256 equal" ;;
         *) echo "regressions: sha256 differ ($n distinct)" ;; esac
     fi ;;
   c)
@@ -99,6 +111,15 @@ for phase in $PHASES; do
           $PROBE_FLAGS 2>&1 | grep -v -i warn > "$OUT/probe.$m.$name.log" || true
         grep -E 'wrote|Error|error' "$OUT/probe.$m.$name.log" | tail -3 || true
       done
+    done ;;
+  t)
+    for m in $TAIL_MODELS; do
+      extra=$(entry "$m" "$TAIL_MODEL_FLAGS")
+      echo "=== tail_mass $m: $TAIL_FLAGS $extra"
+      # shellcheck disable=SC2086
+      run tools/tail_mass.py --model "$(model_dir "$m")" --out "$OUT/tail.$m.json" $TAIL_FLAGS $extra 2>&1 \
+        | grep -v -i warn > "$OUT/tail.$m.log" || true
+      grep -E '^\{|Error|error' "$OUT/tail.$m.log" | tail -3 | cut -c1-400 || true
     done ;;
   l)
     df -h /tmp | tail -1

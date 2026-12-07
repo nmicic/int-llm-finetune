@@ -20,9 +20,17 @@ so they never influence a choice of recipe.
          the four (trained by) x (forward) combinations, first-answer logits, determinism).
 --sweep FILE  one run per line: extra arguments that override the command line (# comments);
          the model is loaded and the base answers generated once.
+--fp-dtype  float arm precision, one per process (--arm fp only, not with --text; base answers and the
+         gate's untrained probabilities still come from float32): float32 (default); float64 =
+         model.double() as transformers runs it (rotary tables and norms stay float32: the recorded
+         float-against-float control); float64x = model.double() with exact float64 rotary tables and every
+         norm in float64 (exact_rotary, float64_norms; tools/check_core.py calls this reference fp64xn).
+         float64x stops where a model's rotary module or a norm cannot be patched, or where the model runs
+         eager attention (float32 softmax).
 Outputs in --out: results.json, answers.md; with --save-trained DIR the trained tensors go to DIR.
 """
 import argparse
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -238,6 +246,98 @@ def logit_compare(a, b):
     return dict(n=a.shape[0], top1_agree=int((a.argmax(-1) == b.argmax(-1)).sum()), mean_kl=float(kl.mean()),
                 max_kl=float(kl.max()), max_abs_diff=float((a - b).abs().max()),
                 mean_abs_diff=float((a - b).abs().mean()))
+
+
+# ----------------------------------------------------------------------------- exact float64 (--fp-dtype float64x)
+def exact_rotary(model):
+    """Give model.model.rotary_emb exact float64 tables: inv_freq = 1 / theta^(2i/dim) computed in float64
+    from the config (dim: the rotary dimension the module uses), and a forward that forms position * inv_freq,
+    cos and sin in float64 (times attention_scaling) and returns them in the activations' dtype, so a double
+    model never sees a float32 table. Llama, Qwen2, Qwen3, Phi-3 and OLMo share this module (OLMo's returns
+    float32 without the cast; the patched one casts to the activations' dtype). Returns (undo, info); raises
+    NotImplementedError where the module differs."""
+    rot = getattr(getattr(model, "model", None), "rotary_emb", None)
+    cls = type(rot).__name__
+    if rot is None or not torch.is_tensor(getattr(rot, "inv_freq", None)) or not hasattr(rot, "attention_scaling"):
+        raise NotImplementedError(f"{type(model).__name__}: no model.model.rotary_emb with inv_freq and attention_scaling")
+    if getattr(rot, "rope_type", "default") != "default":
+        raise NotImplementedError(f"{cls}: rope type {rot.rope_type!r}; only the default rope type is patched")
+    cfg = model.config
+    head = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
+    dim = int(head * getattr(cfg, "partial_rotary_factor", 1.0))
+    if 2 * rot.inv_freq.numel() != dim:
+        raise NotImplementedError(f"{cls}: inv_freq has {rot.inv_freq.numel()} entries, the config gives dim {dim}")
+    theta, old, scale = float(cfg.rope_theta), rot.inv_freq, rot.attention_scaling
+    inv = 1.0 / (theta ** (torch.arange(0, dim, 2, dtype=torch.float64) / dim))
+    exact = [float(1 / Decimal(repr(theta)) ** (Decimal(k) / Decimal(dim))) for k in range(0, dim, 2)]
+    info = dict(covered=True, rotary_class=cls, dim=dim, theta=theta, attention_scaling=scale,
+                inv_freq_max_rel_diff_transformers=float(((old.double().cpu() - inv) / inv).abs().max()),
+                inv_freq_max_rel_err_decimal=float(((inv - torch.tensor(exact, dtype=torch.float64)) / inv).abs().max()))
+    rot.inv_freq = inv.to(old.device)
+
+    def forward(x, position_ids):
+        pos = position_ids.to(device=rot.inv_freq.device, dtype=torch.float64)
+        freqs = pos[:, :, None] * rot.inv_freq.to(torch.float64)[None, None, :]
+        emb = torch.cat((freqs, freqs), dim=-1)
+        return (emb.cos() * scale).to(x.dtype), (emb.sin() * scale).to(x.dtype)
+
+    def undo():
+        rot.inv_freq = old
+        del rot.forward
+
+    rot.forward = forward
+    return undo, info
+
+
+def float64_norms(model):
+    """Compute every norm in its input's dtype: modules whose class name ends in RMSNorm (with weight and
+    variance_epsilon; transformers casts their input to float32) and OlmoLayerNorm (likewise). On a float32
+    model the result is the same computation. Returns (undo, info); other modules with Norm in the class
+    name are listed under `not_patched`."""
+    done, other = [], set()
+    for mod in model.modules():
+        cls = type(mod).__name__
+        if cls.endswith("RMSNorm") and hasattr(mod, "variance_epsilon") and torch.is_tensor(getattr(mod, "weight", None)):
+            def forward(h, mod=mod):
+                return mod.weight * (h * torch.rsqrt(h.pow(2).mean(-1, keepdim=True) + mod.variance_epsilon))
+        elif cls == "OlmoLayerNorm":
+            def forward(h, mod=mod):
+                return F.layer_norm(h, mod.normalized_shape, None, None, eps=1e-5)
+        else:
+            if "Norm" in cls:
+                other.add(cls)
+            continue
+        mod.forward = forward
+        done.append(mod)
+
+    def undo():
+        for mod in done:
+            del mod.forward
+
+    classes = sorted({type(m).__name__ for m in done})
+    return undo, dict(classes=classes, modules=len(done), not_patched=sorted(other))
+
+
+def exact_float64(model):
+    """--fp-dtype float64x on a model already converted with model.double(): exact float64 rotary tables
+    (exact_rotary) and every norm in float64 (float64_norms). Stops the run (SystemExit) where the rotary
+    module or a norm cannot be patched, or where the model uses transformers' eager attention (its softmax
+    is computed in float32; intft.load_model asks for sdpa), rather than train a partly float32 model.
+    Returns the patch info."""
+    attention = getattr(model.config, "_attn_implementation", None)
+    if attention == "eager":
+        raise SystemExit("--fp-dtype float64x: the model runs eager attention, whose softmax is float32; load it "
+                         "with attn_implementation=\"sdpa\", as intft.load_model does")
+    try:
+        _, rotary = exact_rotary(model)
+    except NotImplementedError as e:
+        raise SystemExit(f"--fp-dtype float64x: no exact float64 rotary tables for this model ({e}); "
+                         "use --fp-dtype float64 for the double model as transformers runs it") from None
+    _, norms = float64_norms(model)
+    if norms["not_patched"] or not norms["modules"]:
+        raise SystemExit(f"--fp-dtype float64x: norms not computed in float64: patched {norms['classes']}, "
+                         f"not patched {norms['not_patched']}")
+    return dict(rotary=rotary, norms=norms, attention=attention)
 
 
 # ----------------------------------------------------------------------------- batch and loss
@@ -861,8 +961,11 @@ def write_answers(path, ctx, runs):
 
 
 def strip_heavy(obj):
+    """Without the tensors and token lists a result carries; a text entry of the same name stays (the
+    recorded --state argument)."""
     if isinstance(obj, dict):
-        return {k: strip_heavy(v) for k, v in obj.items() if k not in ("state", "exported_state", "tokens", "_states")}
+        return {k: strip_heavy(v) for k, v in obj.items()
+                if k not in ("state", "exported_state", "tokens", "_states") or isinstance(v, str)}
     if isinstance(obj, list):
         return [strip_heavy(v) for v in obj]
     return obj
@@ -1052,6 +1155,8 @@ def make_parser():
     p.add_argument("--determinism-steps", type=int, default=0, help="steps for --determinism (0: --steps)")
     p.add_argument("--save-trained", type=Path, metavar="DIR",
                    help="write the trained tensors per run and arm, master and exported copies (safetensors), to DIR")
+    p.add_argument("--save-master-only", action="store_true", help="with --save-trained: write the master copies "
+                   "only (DIR/NAME.ARM.master.safetensors; with --extra-bits 0 the exported copy holds the same codes)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--batch-rows", type=int, default=0, help="train on the first N batch rows only (0: all), "
                    "e.g. when the full batch does not fit in GPU memory")
@@ -1073,8 +1178,10 @@ def make_parser():
                    "mask of every step (torch list of bool tensors, answer tokens in label order)")
     p.add_argument("--replay-gate", type=Path, metavar="FILE", help="gated loss, float arm: use these masks "
                    "(from --save-gate) instead of its own decisions; logs where its own would differ")
-    p.add_argument("--fp-dtype", default="float32", choices=["float32", "float64"], help="float arm precision "
-                   "(float64: the float-against-float control; --arm fp only)")
+    p.add_argument("--fp-dtype", default="float32", choices=["float32", "float64", "float64x"], help="float arm "
+                   "precision, one per process, --arm fp only (float64: model.double() as transformers runs it, "
+                   "rotary tables and norms in float32, the float-against-float control; float64x: model.double() "
+                   "with exact float64 rotary tables and float64 norms, tools/check_core.py's fp64xn)")
     p.add_argument("--max-logit-gap", type=float, default=0.05, help="refuse to train the integer arm when the "
                    "untrained integer and float first-answer logits differ by more than this")
     p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
@@ -1096,26 +1203,34 @@ def main():
     if args.text:
         if args.arm == "both":
             raise SystemExit("--text runs one arm per process: --arm fp or --arm int")
+        if args.fp_dtype != "float32":
+            raise SystemExit("--fp-dtype: not available with --text (the text run's float arm is float32)")
         return run_text(args)
     started = time.time()
     ctx = setup(args.model, args.format, args.data, args.max_new, args.device, args.batch_rows)
     model, tok, fracs, pr = ctx["model"], ctx["tok"], ctx["fracs"], ctx["pr"]
     layers = model.config.num_hidden_layers
-    if args.fp_dtype == "float64":                  # after setup: base answers and p_base come from float32
-        if args.arm != "fp":
-            raise SystemExit("--fp-dtype float64: --arm fp only")
-        model.double()
     if args.sweep:
         lines = [ln.split("#")[0].strip() for ln in args.sweep.read_text().splitlines()]
         run_args = [parser.parse_args(sys.argv[1:] + shlex.split(ln)) for ln in lines if ln]
     else:
         run_args = [args]
+    if any(ra.fp_dtype != args.fp_dtype or (ra.fp_dtype != "float32" and ra.arm != "fp") for ra in run_args):
+        raise SystemExit(f"--fp-dtype {args.fp_dtype}: one float precision per process, --arm fp only "
+                         "(give --fp-dtype on the command line, not in a --sweep line)")
+    float64x = None
+    if args.fp_dtype != "float32":                  # after setup: base answers and p_base come from float32
+        model.double()
+        if args.fp_dtype == "float64x":
+            float64x = exact_float64(model)
+            print(json.dumps({"float64x": float64x}), flush=True)
     params = dict(model.named_parameters())
     results = dict(model=str(args.model.name), format=pr.fmt, prompt_example=pr.text(ctx["questions"]["edit_train"][0]),
                    prompt_ids_example=ctx["prompts"]["edit_train"][0], eos_ids=pr.eos_ids, stop=pr.stop,
                    torch=torch.__version__, device=torch.cuda.get_device_name(), load_seconds=ctx["load_seconds"],
                    base_generation_seconds=ctx["base_seconds"], fractions=intft.fraction_summary(fracs),
-                   base_answers=ctx["base_texts"],
+                   base_answers=ctx["base_texts"], fp_dtype=args.fp_dtype,
+                   **({"float64x": float64x} if float64x else {}),
                    batch=dict(shape=list(ctx["batch"][0].shape), answer_tokens=int((ctx["batch"][1] != -100).sum()),
                               edit_targets=[tok.decode(a) for _, a in ctx["items"][:len(ctx["data"]["edit_train"])]]),
                    runs=[], summary=[])
@@ -1203,8 +1318,10 @@ def main():
             for arm, res in run["arms"].items():
                 args.save_trained.mkdir(parents=True, exist_ok=True)
                 base = args.save_trained / re.sub(r"[^A-Za-z0-9_.-]", "_", name)
-                exp = res.get("exported_state") or exported(res["state"], ctx["fracs"], ra.extra_bits)
-                for kind, st in (("master", res["state"]), ("exported", exp)):
+                kinds = (("master", res["state"]),)
+                if not ra.save_master_only:
+                    kinds += (("exported", res.get("exported_state") or exported(res["state"], ctx["fracs"], ra.extra_bits)),)
+                for kind, st in kinds:
                     safetensors.torch.save_file({n: t.contiguous().cpu() for n, t in st.items()},
                                                 f"{base}.{arm}.{kind}.safetensors")
         for res in run["arms"].values():

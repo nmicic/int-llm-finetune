@@ -2,9 +2,12 @@
 
 Each run trains every projection of a tiny model for one backward pass twice: once with the core as it is,
 under the stand-in's int64 range checks, and once with harness.make_ideal's copy (unbounded integers, no
-gradient rounding or fitting, products formed whole; the first gradient gets 300 more bits and the norm
-backward uses the forward's mantissa). The forward pass of the two must give the same logits, integer for
-integer. For every trained matrix it reports "bits": -log2(largest difference / largest ideal entry).
+gradient rounding or fitting, products formed whole; the gradient entering the first product, the head's,
+gets 300 more bits, the norm backward uses the forward's mantissa and, where the run has grad_bits off the
+default forward, the loss probabilities have the run's extra bits). The forward pass of the two must give
+the same logits, integer for integer. For every trained matrix it reports "bits": -log2(largest
+difference / largest ideal entry). The ideal shares the loss softmax and its "minus one" with the code
+under test, so the bits say nothing about the loss gradient's own accuracy (check_units.py checks that).
 
 Without --sweep: a ladder of 12 settings (fractional bits of the activations and residual, gradient width)
 on one tiny Llama-layout model; prints the bits per matrix. About 1-2 s.
@@ -34,7 +37,7 @@ from fractions import Fraction
 import harness as h
 
 ft = h.ft
-PRE = 300                       # extra bits for the ideal run's first gradient, so nothing in it is rounded away
+PRE = 300                       # extra bits for the gradient entering the ideal run's first product (the head's)
 BASE = dict(seed=1, D=16, H=4, Gk=2, I=32, V=40, L=2)
 
 
@@ -100,8 +103,10 @@ class Counters:
             print(f"   {self.count[k]:8d}  {k}")
 
 
-def grads(core, model, fracs, names, ids, labels, ik, ideal=False):
-    """(gradients by name as (codes, exponent), logits codes of every position, loss, the IntLM)."""
+def grads(core, model, fracs, names, ids, labels, ik, ideal=False, wide_head=False):
+    """(gradients by name as (codes, exponent), logits codes of every position, loss, the IntLM). The ideal
+    takes the forms the actual run takes with grad_bits: the norm backward with the forward's mantissa and,
+    with `wide_head`, the loss probabilities with their extra bits."""
     ft.TRAP.mode = "off" if ideal else "raise"
     try:
         ilm = core.IntLM(model, fracs, list(names), **ik)
@@ -120,6 +125,17 @@ def grads(core, model, fracs, names, ids, labels, ik, ideal=False):
                     return core.ln_bwd(dy, cache, ilm.A, 1)
                 return core.rms_bwd(dy, nw[0], nw[1], cache, ilm.A, 1)
             ilm.rms_back = rms_back
+            if hasattr(ilm, "wide_head"):
+                ilm.wide_head = wide_head and not ilm.old
+                if ilm.wide_head:                                   # the head's product goes through gprod, not gmm
+                    prod = ilm.gprod
+
+                    def gprod(mm, g, y, by, ld, e, fixed=True):
+                        if first[0] and y is ilm.head:
+                            first[0] = False
+                            g = core.G(g.c << PRE, g.e + PRE)
+                        return prod(mm, g, y, by, ld, e, fixed)
+                    ilm.gprod = gprod
         out = {}
 
         def sink(w, g):
@@ -166,7 +182,7 @@ def run_one(core, ideal, mk, ik, B=2, T=6, bseed=3):
         ga, za, _, ilm = grads(core, model, fracs, names, ids, labels, dict(ik))
     except Exception as e:  # noqa: BLE001  (every kind of failure is reported, counted and fails the check)
         return {"error": f"{type(e).__name__}: {str(e)[:220]}"}
-    gi, zi, _, _ = grads(ideal, model, fracs, names, ids, labels, iki, ideal=True)
+    gi, zi, _, _ = grads(ideal, model, fracs, names, ids, labels, iki, ideal=True, wide_head=ik.get("grad_bits") is not None)
     res = compare(ga, gi)
     tops = {}
     for name, (ci, ei) in gi.items():

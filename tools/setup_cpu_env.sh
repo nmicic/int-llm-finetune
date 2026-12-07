@@ -5,8 +5,9 @@
 # The owner of the host runs it; it is not run by tools/remote.sh or any other script here.
 #   on the host:           sh setup_cpu_env.sh DIR
 #   from the workstation:  ssh HOST 'sh -s -- DIR' < tools/setup_cpu_env.sh
-# Afterwards DIR/venv/bin/python has torch and transformers, which is all tools/tiny_determinism.py needs
-# (it builds its model in memory, so no checkpoint has to be copied).
+# Afterwards DIR/venv/bin/python has torch and transformers, which is all tools/determinism.py needs for its
+# tiny model (built in memory, so no checkpoint has to be copied); set CPU_PY in config.cpu.local.sh to it for
+# tools/second_machine.sh.
 #   TORCH (2.8.0)  TRANSFORMERS (4.55.4): the versions of the GPU host's environment; override to match yours.
 #   INDEX (https://download.pytorch.org/whl/cpu): where the CPU build of torch comes from.
 set -eu

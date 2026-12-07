@@ -1,14 +1,16 @@
 """Unit checks of the core's primitives on the torch stand-in, against exact arithmetic (decimal, fractions).
 
-Covers exp, softmax and sigmoid in their rounded forms, the masked softmax when every visible score is far
-below zero, the row sum in pieces (_dot_shift), the general cut product (mulsh), and the norm backward in its
-wide form on rows a norm finds hard. Every integer operation runs under the stand-in's int64 range check, so
+Covers exp, softmax and sigmoid in their rounded forms, the loss softmax with its extra bits (softmax_wide:
+every entry and every row sum against their bounds, the tail the P-bit form stores as zero, and rows of 2^18
+and 2^18 + 1 entries), the masked softmax when every visible score is far below zero, the row sum in pieces
+(_dot_shift), the general cut product (mulsh), and the norm backward in its wide form on rows a norm finds
+hard. Every integer operation runs under the stand-in's int64 range check, so
 a pass also shows that none of these leaves its container on the inputs tried.
 
 Usage:
     python3 tests/standin/check_units.py [--core PATH] [--seed S]
 
-Needs numpy. About 2 s. Exits 0 when every check passes, 1 otherwise.
+Needs numpy. About 4 s. Exits 0 when every check passes, 1 otherwise.
 """
 import argparse
 import random
@@ -24,6 +26,7 @@ getcontext().prec = 60
 # exp's error beyond its last rounding, relative to the value. The measured worst is about 3.2e-9: the
 # 30-bit constant 1/ln 2 adds up to that for arguments above about 20, which is expected.
 EXP_LIMIT = 5e-9
+WIDE_REL = 2 * EXP_LIMIT        # the loss softmax: exp's error in an entry and in the sum it is divided by
 
 
 class Checks:
@@ -110,6 +113,63 @@ def check_softmax(core, tab, rng, check):
             check(name, all(core.softmax(s, tab, mask, a, fine).tolist()[0] == [1 << P, 0] for fine in (False, True)))
         except Exception as e:  # noqa: BLE001  (an overflow or a refusal is a failure of this check)
             check(name, False, f"{type(e).__name__}: {e}")
+
+
+def check_softmax_wide(core, tab, rng, check):
+    """The loss softmax with its extra bits against exact arithmetic. With E the rounded exponentials in units
+    of 2^-(P+g), D the exact sum of exponentials relative to the largest, n the entries and U = 2^(P+g), an
+    entry p (in units) may be off by
+        0.5 (the quotient's rounding) + 0.5 / D (the exponential's rounding, divided by the sum)
+        + p * (WIDE_REL + (n / 2 + 2^(g-1)) / (D U))     (exp's own error twice; the sum's and the divisor's rounding)
+    and a row's sum by 2^(g-1) / D + n / 2 units. The entries below 2^-(P+1), which the P-bit softmax stores
+    as zero, must hold their exact mass within 1e-3. Two more rows of equal logits, with 2^18 and 2^18 + 1
+    entries, cover the widest sum the 12 extra bits allow and the first vocabulary that gets 11."""
+    if not hasattr(core, "softmax_wide"):
+        return
+    P = core.P
+
+    def one(rows, a, exact):
+        """Worst excess over the bound (units; negative: inside), worst row-sum excess, tail masses."""
+        got, g = core.softmax_wide(ft.tensor(rows, dtype=ft.int64), tab, a)
+        got, U = got.tolist(), 1 << (P + g)
+        worst = wsum = Decimal(-10 ** 9)
+        tail_ref = tail_got = Decimal(0)
+        for i, row in enumerate(rows):
+            ref, D = exact(row)
+            n = len(row)
+            rel = Decimal(WIDE_REL) + (Decimal(n) / 2 + Decimal(1 << g) / 2) / (D * U)
+            for j in range(n):
+                p = ref[j] * U
+                worst = max(worst, abs(got[i][j] - p) - (Decimal("0.5") + Decimal("0.5") / D + p * rel))
+                if ref[j] < Decimal(2) ** -(P + 1):
+                    tail_ref, tail_got = tail_ref + p, tail_got + got[i][j]
+            wsum = max(wsum, abs(sum(got[i]) - U) - (Decimal(1 << g) / 2 / D + Decimal(n) / 2))
+        return g, float(worst), float(wsum), tail_ref, tail_got
+
+    def decimal_row(a):
+        def exact(row):
+            top = max(row)
+            e = [(Decimal(v - top) / (1 << a)).exp() for v in row]
+            D = sum(e)
+            return [v / D for v in e], D
+        return exact
+
+    for a, vocab in ((24, 600), (16, 600), (24, 5000)):
+        rows = [[-rng.randrange(0, 30 << a) for _ in range(vocab)] for _ in range(2)]
+        for r in rows:
+            r[rng.randrange(vocab)] = 0
+        g, worst, wsum, tail_ref, tail_got = one(rows, a, decimal_row(a))
+        plain = core.softmax(ft.tensor(rows, dtype=ft.int64), tab, None, a, True).tolist()
+        kept = sum(1 for row in plain for v in row if v == 0)
+        rel = float(abs(tail_got - tail_ref) / tail_ref) if tail_ref else 0.0
+        check(f"loss softmax with {g} more bits, {vocab} entries, {a} bits in", worst <= 1e-6 and wsum <= 1 and rel < 1e-3,
+              f"entries inside their bound by {-worst:.3f} units of 2^-{P + g}, row sums by {-wsum:.0f}; mass below "
+              f"2^-{P + 1}: exact {float(tail_ref) / 2 ** (P + g):.3e}, kept within {rel:.1e} (the {P}-bit form "
+              f"stores {kept} entries as zero)")
+    for n in (1 << 18, (1 << 18) + 1):
+        g, worst, wsum, _, _ = one([[0] * n], 24, lambda row: ([Decimal(1) / len(row)] * len(row), Decimal(len(row))))
+        check(f"loss softmax, {n} equal entries ({g} more bits)", worst <= 1e-6 and wsum <= 1,
+              f"entries inside their bound by {-worst:.3f} units of 2^-{P + g}, the row sum by {-wsum:.0f}")
 
 
 def check_sigmoid(core, tab, rng, check):
@@ -239,6 +299,7 @@ def main():
     check = Checks()
     check_exp(core, tab, rng, check)
     check_softmax(core, tab, rng, check)
+    check_softmax_wide(core, tab, rng, check)
     check_sigmoid(core, tab, rng, check)
     check_row_sum(core, rng, check)
     check_cut_product(core, rng, check)

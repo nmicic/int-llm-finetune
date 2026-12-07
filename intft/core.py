@@ -43,6 +43,11 @@ corrects the norm's sum of squares for its pre-shift, uses a 30-bit attention sc
 sigmoid and softmax to nearest instead of down (exp with its table's curvature term, softmax with 12
 more bits in the sum; an attention row then sums to exactly 2^P).
 
+The loss gradient: the probabilities over the vocabulary keep 12 more fractional bits when grad_bits is
+set off the default forward (softmax_wide), and the head's backward product takes all of them. With P
+bits every entry below 2^-(P+1) is zero, and over a large vocabulary that lost tail is the same small
+vector on every row, which does not average out.
+
 Backward precision (`grad_bits=`): by default a gradient is rounded before each product to what one exact
 product leaves it, which next to a wide activation can be under 20 bits. With grad_bits it keeps that
 many bits: the product is formed from cut operands and the exact result is rounded once. The softmax
@@ -467,6 +472,19 @@ def softmax(s, tab, mask=None, a=A, fine=False):
     return p
 
 
+def softmax_wide(s, tab, a=A):
+    """Softmax over the last axis with P + g fractional bits, rounded to nearest (g = 12, less above 2^18
+    entries): the exponentials of softmax's rounded form, divided in two steps. Returns the probabilities
+    and g. For the loss gradient over a vocabulary, where the entries below 2^-P add up."""
+    g = max(0, min(12, P - (s.shape[-1] - 1).bit_length()))
+    e = exp_neg(s.amax(-1, keepdim=True) - s, tab, a, g)
+    d = rshift(e.sum(-1, keepdim=True), g)                          # the sum with P fractional bits, at least 2^P
+    e = e << (P - g)
+    q = torch.div(e, d, rounding_mode="floor")                      # the first P bits of e / d
+    e = ((e - q * d) << g) + (d >> 1)                               # the remainder gives g more, rounded
+    return (q << g) + torch.div(e, d, rounding_mode="floor"), g
+
+
 def sigmoid(v, tab, a=A, fine=False):
     """1 / (1 + exp(-v)) with P fractional bits; `fine` rounds to nearest (see exp_neg)."""
     if fine:
@@ -699,6 +717,7 @@ class IntLM:
         self.old = self.A == A and self.RB == A and not self.rows   # the forward of the first results
         self.SB = R if self.old else P                              # fractional bits of 1/sqrt(head_dim)
         self.gw, self.shifted = grad_bits, 0
+        self.wide_head = not self.old and self.gw is not None       # loss probabilities with P + 12 bits
         self.attn, self.use_prefix, self.prefix, self.gate = attn, prefix, None, None
         self.state = {"act": 64, "delta": 64, "grad": 64, "mom": 64, **(state or {})}
         self.dcap = LIMIT if self.state["delta"] >= 64 else self.state["delta"] - 1
@@ -1057,11 +1076,14 @@ class IntLM:
         tgt = want.reshape(-1)[rows]
         xn, cn = self.rms(x[rows], self.fn, self.RB)
         z = self.lin(xn, self.head)
-        pr = softmax(z, self.tab, None, A, not self.old)
+        if self.wide_head:
+            pr, extra = softmax_wide(z, self.tab, A)
+        else:
+            pr, extra = softmax(z, self.tab, None, A, not self.old), 0
         zf = z.double() / (1 << A)                                  # printed loss only, never fed back
         nll = torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)
         dz = pr.clone()
-        dz[torch.arange(len(rows), device=self.dev), tgt] -= 1 << P
+        dz[torch.arange(len(rows), device=self.dev), tgt] -= 1 << (P + extra)
         self.active, self.full_loss, self.clamped, self.gate = len(rows), float(nll.sum()), 0, None
         if tau is not None:
             if self.b1 or self.b2:
@@ -1069,10 +1091,15 @@ class IntLM:
             lim = torch.zeros_like(tau)
             lim[:, :-1] = tau[:, 1:]
             # a token is done when its target is the top choice and at least as probable as its threshold
-            on = (pr.gather(1, tgt[:, None]).squeeze(1) < lim.reshape(-1)[rows]) | (z.argmax(-1) != tgt)
+            on = (pr.gather(1, tgt[:, None]).squeeze(1) < (lim.reshape(-1)[rows] << extra)) | (z.argmax(-1) != tgt)
             self.gate = on                                          # the driver may save it (--save-gate)
             dz, nll, self.active = dz * on[:, None], nll * on, int(on.sum())
-        g = self.rms_back(self.gmm(G(dz, P), self.head), self.fn, cn).fit(max(40, self.gw or 0))
+        if extra:                                                   # all of its bits go through the head's product
+            by, ld = _blen(self.head.rng), (dz.shape[1] - 1).bit_length()
+            g = self.gprod(self.eng.mm, G(dz, P + extra).fit(LIMIT), self.head, by, ld, self.head.f)
+        else:
+            g = self.gmm(G(dz, P), self.head)
+        g = self.rms_back(g, self.fn, cn).fit(max(40, self.gw or 0))
         full = torch.zeros(B * T, self.D, dtype=torch.int64, device=self.dev)
         full[rows] = g.c
         dx = G(full, g.e)
@@ -1348,6 +1375,17 @@ def selftest(dev="cuda"):
         raise AssertionError("a masked softmax row does not sum to 2^P")
     out["softmax_masked_rounded"] = float((pm.double() / (1 << P)
                                            - torch.softmax(xf[:, :64].masked_fill(~tri, float("-inf")), -1)).abs().max())
+    pw, extra = softmax_wide(x24.to(dev), tab, 24)
+    out["softmax_wide"] = float((pw.cpu().double() / (1 << (P + extra)) - torch.softmax(xf, -1)).abs().max())
+    tail = -rnd(21 << 24, 30 << 24, 8, 4096)                         # a vocabulary whose tail lies below 2^-P
+    tail[:, 0] = 0
+    ref = torch.softmax(tail.double() / (1 << 24), -1)
+    low = ref < 2.0 ** -(P + 1)
+    pw, extra = softmax_wide(tail.to(dev), tab, 24)
+    got = pw.cpu().double() / (1 << (P + extra))
+    out["softmax_wide_tail_relative"] = float((((got - ref) * low).sum(-1).abs() / (ref * low).sum(-1)).max())
+    if extra != 12 or not bool(low[:, 1:].any()):
+        raise AssertionError("softmax_wide: the test rows have no tail below 2^-P")
     far = torch.tensor([[-70000 << 24, 5 << 24], [3 << 24, -70000 << 24]])       # every visible score far below zero
     for fine in (False, True):
         if softmax(far.to(dev), tab, tri[:2, :2].to(dev), 24, fine).cpu().tolist()[0] != [1 << P, 0]:
@@ -1384,7 +1422,8 @@ def selftest(dev="cuda"):
               "rms_backward_wide_relative": 1e-5, "rms_hard_rows_28_20": 3e-6, "rms_hard_rows_32_24": 5e-7,
               "rms_hard_rows_16_16": 6e-5,                             # the one-shift case is reported only
               "exp_rounded_relative": 5e-9, "softmax_rounded": 4e-9, "sigmoid_rounded": 2e-9,
-              "softmax_masked_rounded": 2e-8, "rms_backward_wide_hard_rows": 2e-8}
+              "softmax_masked_rounded": 2e-8, "rms_backward_wide_hard_rows": 2e-8,
+              "softmax_wide": 2e-9, "softmax_wide_tail_relative": 1e-3}
     bad = {k: out[k] for k, v in limits.items() if not out[k] <= v}
     if bad:
         raise AssertionError(f"primitive error above its limit: {bad}")

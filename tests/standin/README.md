@@ -38,6 +38,7 @@ more), the stand-in raises instead. So when a check passes, two things hold for 
 | `check_units.py` | Unit checks of the core's primitives against exact arithmetic. |
 | `check_ideal.py` | Compares the backward pass with the same formulas computed in unbounded integers. |
 | `check_same.py` | Compares the default path with the core committed at a git revision. |
+| `check_gate.py` | The gated loss: which tokens the gate keeps, against the committed core and against the exact rule. |
 
 A related check, `tests/review/check5.py`, needs no numpy at all. It runs the source text of the cut products
 (`mm_shift`, `mulsh`, `rotate`, `_combine`) and of the norm backward's row sum (`_dot_shift`) on a small
@@ -52,6 +53,13 @@ error limit.
 - The `exp` limit is 5e-9 relative. The measured worst case is about 3.2e-9. The part above 2.5e-9 comes from
   the 30-bit constant for 1/ln 2, whose error grows with the argument and shows for arguments above about 20.
   This is expected.
+- The loss softmax with its extra bits (`softmax_wide`) is held to its own bound, entry by entry: half a unit
+  for the quotient's rounding, half a unit divided by the sum of exponentials for the exponential's, and a
+  relative part for exp's error and the rounding of the sum. A row's sum has its bound as well, and the
+  entries a 30-bit softmax stores as zero must hold their exact mass within 1e-3. Rows of 2^18 and 2^18 + 1
+  equal entries cover the widest sum 12 extra bits allow and the first vocabulary that gets 11. The check
+  passes at every seed tried (1 to 30); its first form allowed a flat 0.51 units and failed at most seeds
+  although the function was within its bound.
 - It also checks three more pieces against unbounded integers:
   - the row sum in pieces, `_dot_shift`;
   - the general cut product, `mulsh`;
@@ -64,8 +72,11 @@ error limit.
 
 1. with the core as it is, under the int64 range checks;
 2. with `harness.make_ideal`'s copy of the core, which uses unbounded integers, no gradient rounding or
-   fitting, and products formed whole. The first gradient also gets 300 extra bits, and the norm backward
-   uses the forward's mantissa.
+   fitting, and products formed whole. The gradient entering the first product (the head's) also gets 300
+   extra bits, the norm backward uses the forward's mantissa and, where the run has `grad_bits` off the
+   default forward, the loss probabilities have the run's extra bits. The ideal shares the loss softmax
+   with the code under test, so this check says nothing about the loss gradient's own accuracy;
+   `check_units.py` covers that.
 
 The two forward passes must give identical logits, and no run may raise. A raised run means a value left
 int64, a refusal, or any other error. For each trained matrix the tool prints
@@ -104,17 +115,33 @@ Each case takes one backward pass and three training steps. The two cores must a
 Neither core may raise. The check only uses options that `REV` also has. So it proves that new code left the
 default path unchanged, and nothing about the new options.
 
+**check_gate.py** covers the gated loss (`tau`), which the other checks do not pass. Most labels are the tiny
+model's own top choice, so the thresholds decide which tokens stay on; every fifth label is random, so the
+"target is not the top choice" branch runs too.
+
+1. Default options, wide and narrow state, 48 cases with thresholds up to 40 units of 2^-30 around each
+   token's probability: the gate mask, the gated gradients, the losses and the trained weights after three
+   steps must equal the core at `REV`. A case `REV` refuses and the working core runs (a cached activation
+   beyond int32, now stored shifted) is counted and not compared.
+2. `grad_bits` with a non-default forward, where the loss probabilities have extra bits and the threshold is
+   shifted to match: 2,016 tokens with thresholds one and two units beyond the probability's own error
+   margin, on either side of the exact probability (decimal arithmetic on the run's integer logits). The
+   mask must be the exact rule's. The margin is exp's relative error in the target's exponential and in the
+   rest of the sum, at most p (1 - p) * 1e-8: 2.7 units of 2^-30 at p = 1/2. Inside it the gate's answer
+   rests on that error, as a float gate's rests on its own.
+
 ## Running
 
-The checks need numpy, and `check_same.py` also needs git. Run them with any Python 3 that has numpy
+The checks need numpy, and `check_same.py` and `check_gate.py` also need git. Run them with any Python 3 that has numpy
 installed (on a Mac the system `python3` may not have it). Run from the repo root or from anywhere: the
 tools find the repo from their own location.
 
-    python3 tests/standin/check_units.py                     # about 2 s
+    python3 tests/standin/check_units.py                     # about 4 s
     python3 tests/standin/check_ideal.py                     # quick ladder, 12 runs, about 1 s
     python3 tests/standin/check_ideal.py --sweep --stride 5  # 756 runs, about 1.5 min
     python3 tests/standin/check_ideal.py --sweep             # 3780 runs, about 10 min
     python3 tests/standin/check_same.py [REV]                # 216 cases, about 1 min
+    python3 tests/standin/check_gate.py [REV]                # gated loss, about 20 s
     python3 tests/review/check5.py                           # no numpy, about 3 s
 
 Times were measured on a recent Apple-silicon laptop, on one core.

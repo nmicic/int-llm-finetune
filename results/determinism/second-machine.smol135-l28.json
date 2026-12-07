@@ -1,0 +1,421 @@
+{
+ "tool": "tools/determinism.py",
+ "model": "smol135",
+ "train": "mlp@28",
+ "steps": 2,
+ "lr_codes": 1,
+ "deadzone_q8": 4096,
+ "betas_q16": [
+  58982,
+  64881
+ ],
+ "extra_bits": 0,
+ "settings": [
+  "f24-g32",
+  "f24-g32+act32"
+ ],
+ "pairs": [
+  "cpu:ref",
+  "cpu:f64"
+ ],
+ "torch": "2.8.0+cpu",
+ "transformers": "4.55.4",
+ "machine": "x86_64",
+ "threads": 8,
+ "cuda_device": null,
+ "core_sha256": "e388f1f9bc64a5cec8bf004c0992c88098b3063bf0caa83c516417cdfb7805e4",
+ "runs": [
+  {
+   "setting": "f24-g32",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.6683103144168854,
+   "initial_sha256": "7e1e2e941ca4a57a7ded035c132b127e25ed32ebe62eeb9fae8af17bfcefe8c6",
+   "step_sha256": [
+    "af2b25d09633737255c79d0798deccac4da1973b550d8c67bf6cd1c8f43be704",
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "grad_sha256": [
+    "44d6c41053c18ab22828b532d93f2ada0f2fb71a3896df79b089f34c1c7fe4f8",
+    "92c9c90ea941d8e5f7905997ff1fe5f0381e6dea9e92515e9899699c0936c7fe"
+   ],
+   "cache_shifts": [
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0
+   ],
+   "loss": [
+    6522.487298916284,
+    6487.586859041492
+   ],
+   "moved": [
+    4653,
+    4635
+   ],
+   "seconds": [
+    32.95116373896599,
+    16.952585216611624
+   ],
+   "sha256": "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 3,
+    "trained_weights": 2654208,
+    "lowest_trained_layer": 28,
+    "layers": 30,
+    "hidden": 576,
+    "heads": 9,
+    "kv_heads": 3,
+    "head_dim": 64
+   }
+  },
+  {
+   "setting": "f24-g32",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": null
+   },
+   "build_seconds": 0.6590369679033756,
+   "initial_sha256": "7e1e2e941ca4a57a7ded035c132b127e25ed32ebe62eeb9fae8af17bfcefe8c6",
+   "step_sha256": [
+    "af2b25d09633737255c79d0798deccac4da1973b550d8c67bf6cd1c8f43be704",
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "grad_sha256": [
+    "44d6c41053c18ab22828b532d93f2ada0f2fb71a3896df79b089f34c1c7fe4f8",
+    "92c9c90ea941d8e5f7905997ff1fe5f0381e6dea9e92515e9899699c0936c7fe"
+   ],
+   "cache_shifts": [
+    0,
+    0
+   ],
+   "clamped": [
+    0,
+    0
+   ],
+   "loss": [
+    6522.487298916284,
+    6487.586859041492
+   ],
+   "moved": [
+    4653,
+    4635
+   ],
+   "seconds": [
+    19.873507967218757,
+    9.517949644476175
+   ],
+   "sha256": "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 64,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 3,
+    "trained_weights": 2654208,
+    "lowest_trained_layer": 28,
+    "layers": 30,
+    "hidden": 576,
+    "heads": 9,
+    "kv_heads": 3,
+    "head_dim": 64
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cpu",
+   "backend": "ref",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.6711015701293945,
+   "initial_sha256": "7e1e2e941ca4a57a7ded035c132b127e25ed32ebe62eeb9fae8af17bfcefe8c6",
+   "step_sha256": [
+    "af2b25d09633737255c79d0798deccac4da1973b550d8c67bf6cd1c8f43be704",
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "grad_sha256": [
+    "c3e1d4999753d78181488bdc3328f3230f5168b78216d0ad4d0fd48c20482a57",
+    "f0b6344f2849c129f8c3d8b263ed8efb1efe675b3cdb8ecaa49961e878d3ad4b"
+   ],
+   "cache_shifts": [
+    2,
+    2
+   ],
+   "clamped": [
+    0,
+    0
+   ],
+   "loss": [
+    6522.487298916284,
+    6487.586859041492
+   ],
+   "moved": [
+    4653,
+    4635
+   ],
+   "seconds": [
+    32.88429323211312,
+    16.96560323983431
+   ],
+   "sha256": "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "ref",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 3,
+    "trained_weights": 2654208,
+    "lowest_trained_layer": 28,
+    "layers": 30,
+    "hidden": 576,
+    "heads": 9,
+    "kv_heads": 3,
+    "head_dim": 64
+   }
+  },
+  {
+   "setting": "f24-g32+act32",
+   "device": "cpu",
+   "backend": "f64",
+   "core_options": {
+    "frac": 24,
+    "res_frac": 32,
+    "grad_bits": 32,
+    "state": {
+     "act": 32
+    }
+   },
+   "build_seconds": 0.6489767078310251,
+   "initial_sha256": "7e1e2e941ca4a57a7ded035c132b127e25ed32ebe62eeb9fae8af17bfcefe8c6",
+   "step_sha256": [
+    "af2b25d09633737255c79d0798deccac4da1973b550d8c67bf6cd1c8f43be704",
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "grad_sha256": [
+    "c3e1d4999753d78181488bdc3328f3230f5168b78216d0ad4d0fd48c20482a57",
+    "f0b6344f2849c129f8c3d8b263ed8efb1efe675b3cdb8ecaa49961e878d3ad4b"
+   ],
+   "cache_shifts": [
+    2,
+    2
+   ],
+   "clamped": [
+    0,
+    0
+   ],
+   "loss": [
+    6522.487298916284,
+    6487.586859041492
+   ],
+   "moved": [
+    4653,
+    4635
+   ],
+   "seconds": [
+    20.27685430087149,
+    9.198733968660235
+   ],
+   "sha256": "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63",
+   "describe": {
+    "activation_fraction_bits": 24,
+    "residual_fraction_bits": 32,
+    "norm_shift_per_row": true,
+    "probability_fraction_bits": 30,
+    "inverse_rms_fraction_bits": 24,
+    "product_bit_limit": 60,
+    "attention_scale_fraction_bits": 30,
+    "gradient_bits": 32,
+    "lion_betas_q16": [
+     58982,
+     64881
+    ],
+    "product_backend": "f64",
+    "attention_products": "int64",
+    "prefix_cache": true,
+    "state_bits": {
+     "act": 32,
+     "delta": 64,
+     "grad": 64,
+     "mom": 64
+    },
+    "extra_bits": 0,
+    "trained_matrices": 3,
+    "trained_weights": 2654208,
+    "lowest_trained_layer": 28,
+    "layers": 30,
+    "hidden": 576,
+    "heads": 9,
+    "kv_heads": 3,
+    "head_dim": 64
+   }
+  }
+ ],
+ "data": "data/capital_edit.json",
+ "lists": "edit_train,edit_heldout,preserve_train,control_heldout",
+ "rows": 0,
+ "format": "template",
+ "batch_sha256_by_device": {
+  "cpu": "1a926b4125833cf4596bbb646dc4ae4342c77a6e0472175d2048121f7e973419"
+ },
+ "load_seconds": {
+  "cpu": 1.934337554499507
+ },
+ "trained_names": [
+  "model.layers.28.mlp.gate_proj.weight",
+  "model.layers.28.mlp.up_proj.weight",
+  "model.layers.28.mlp.down_proj.weight"
+ ],
+ "batch": {
+  "shape": [
+   45,
+   41
+  ],
+  "label_tokens": 1691
+ },
+ "fractions": {
+  "other F=11": 62,
+  "proj F=11": 1,
+  "proj F=12": 209
+ },
+ "model_sha256_by_device": {
+  "cpu": "952db0279622d8ad3ef6a1a581da39c55ca59e80300a03ec61b34274f0a6a24e"
+ },
+ "model_sha256": "952db0279622d8ad3ef6a1a581da39c55ca59e80300a03ec61b34274f0a6a24e",
+ "batch_sha256": "1a926b4125833cf4596bbb646dc4ae4342c77a6e0472175d2048121f7e973419",
+ "summary": {
+  "f24-g32": {
+   "sha256": [
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "runs": 2,
+   "finished": 2,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     0,
+     0
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "f24-g32+act32": {
+   "sha256": [
+    "0e326bd098e6d57e5bdc72861ce210d2d664548942df0b1882fb8be2c11aac63"
+   ],
+   "runs": 2,
+   "finished": 2,
+   "equal": true,
+   "gradients_equal": true,
+   "hashes_equal": true,
+   "cache_shifts": [
+    [
+     2,
+     2
+    ]
+   ],
+   "clamped": [
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "expect": {
+  "file": "gpu-host.smol135-l28.json",
+  "differences": [],
+  "notes": [
+   "torch: 2.8.0+cpu here, 2.8.0+cu128 there",
+   "cuda_device: None here, NVIDIA GeForce RTX 5090 there"
+  ],
+  "settings_compared": [
+   "f24-g32",
+   "f24-g32+act32"
+  ],
+  "settings_not_compared": {},
+  "equal": true
+ }
+}

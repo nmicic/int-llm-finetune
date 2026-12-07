@@ -1,0 +1,23 @@
+model smol135 (952db0279622), batch [45, 41] (1a926b412583), 3 trained matrices, steps 2, extra bits 0, threads 8
+legacy                       cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  21.951 s/step
+legacy                       cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  13.174 s/step
+legacy+attn-f64              cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  18.663 s/step
+legacy+attn-f64              cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  9.885 s/step
+legacy+act32                 cpu:ref   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  21.282 s/step
+legacy+act32                 cpu:f64   sha256 4e9dcab4aa485e68b8aa0fd3198547eab24649b22d90d70a3a371f34fac64abc  12.966 s/step
+f24-g32                      cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  28.874 s/step
+f24-g32                      cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  16.465 s/step
+f24-g32+attn-f64             cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  24.486 s/step
+f24-g32+attn-f64             cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  13.065 s/step
+f24-g32+act32                cpu:ref   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  28.892 s/step  cache_shifts [2, 2]
+f24-g32+act32                cpu:f64   sha256 98a6f1042ecf6e5eaba255186c0e8fdb65fd80d5b734ae9476feed2c5a62db00  18.122 s/step  cache_shifts [2, 2]
+legacy                       equal 4e9dcab4aa48
+legacy+attn-f64              equal 4e9dcab4aa48
+legacy+act32                 equal 4e9dcab4aa48
+f24-g32                      equal 98a6f1042ecf
+f24-g32+attn-f64             equal 98a6f1042ecf
+f24-g32+act32                equal 98a6f1042ecf  cache_shifts [[2, 2]]
+against gpu-host.smol135.json: equal on f24-g32, f24-g32+act32, f24-g32+attn-f64, legacy, legacy+act32, legacy+attn-f64
+note: torch: 2.8.0+cpu here, 2.8.0+cu128 there
+note: cuda_device: None here, NVIDIA GeForce RTX 5090 there
+wrote results/determinism/second-machine.smol135.json

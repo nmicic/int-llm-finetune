@@ -11,6 +11,12 @@ Writes one JSON file (--out). Usage:
 --ref-dtype float64 adds float64 references. In this order, all before the integer model is built (the float
 weights are then released, as with --release-float):
   fp32    the float32 model, as without the flag (grad_check and first_answer_logits stay integer against it);
+  fp32h   the float32 model with only the head and the loss in float64: the decoder's last hidden state (after
+          the final norm) is cast to float64 and multiplied by the head's weight cast to float64, and the loss
+          is computed from those logits in float64 (on the rows that carry a label: the same sum); everything
+          below stays float32 and autograd carries the gradient back through the cast. First-answer logits by
+          the same construction on the prompt batch. Skipped, with the reason, where the logits are not the
+          plain product (no model.model, a head that is not a Linear, logit scaling or soft-capping);
   fp64    model.double(), run as transformers runs it: its rotary tables (inv_freq, cos, sin) and every norm
           (they cast their input to float32) are still float32;
   fp64x   fp64 with exact rotary tables: inv_freq = 1 / theta^(2i/dim) and cos, sin of position * inv_freq in
@@ -24,98 +30,74 @@ Float64 gradients are kept for the checked tensors only: memory is the double mo
 those tensors in float64 per reference.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
 import time
-from decimal import Decimal
 
 import torch
 import torch.nn.functional as F
+import transformers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import finetune as ft  # noqa: E402
+from finetune import exact_rotary, float64_norms  # noqa: E402  (they live in finetune.py: --fp-dtype float64x)
 import intft  # noqa: E402
 import intft.core  # noqa: E402
 
 
 PAIRS = (("int", "fp32"), ("int", "fp64"), ("int", "fp64x"), ("fp32", "fp64"), ("fp32", "fp64x"), ("fp64", "fp64x"),
-         ("int", "fp64xn"), ("fp32", "fp64xn"), ("fp64x", "fp64xn"))
-
-
-def exact_rotary(model):
-    """Give model.model.rotary_emb exact float64 tables: inv_freq = 1 / theta^(2i/dim) computed in float64
-    from the config (dim: the rotary dimension the module uses), and a forward that forms position * inv_freq,
-    cos and sin in float64 (times attention_scaling) and returns them in the activations' dtype, so a double
-    model never sees a float32 table. Llama, Qwen2, Qwen3, Phi-3 and OLMo share this module (OLMo's returns
-    float32 without the cast; the patched one casts to the activations' dtype). Returns (undo, info); raises
-    NotImplementedError where the module differs."""
-    rot = getattr(getattr(model, "model", None), "rotary_emb", None)
-    cls = type(rot).__name__
-    if rot is None or not torch.is_tensor(getattr(rot, "inv_freq", None)) or not hasattr(rot, "attention_scaling"):
-        raise NotImplementedError(f"{type(model).__name__}: no model.model.rotary_emb with inv_freq and attention_scaling")
-    if getattr(rot, "rope_type", "default") != "default":
-        raise NotImplementedError(f"{cls}: rope type {rot.rope_type!r}; only the default rope type is patched")
-    cfg = model.config
-    head = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
-    dim = int(head * getattr(cfg, "partial_rotary_factor", 1.0))
-    if 2 * rot.inv_freq.numel() != dim:
-        raise NotImplementedError(f"{cls}: inv_freq has {rot.inv_freq.numel()} entries, the config gives dim {dim}")
-    theta, old, scale = float(cfg.rope_theta), rot.inv_freq, rot.attention_scaling
-    inv = 1.0 / (theta ** (torch.arange(0, dim, 2, dtype=torch.float64) / dim))
-    exact = [float(1 / Decimal(repr(theta)) ** (Decimal(k) / Decimal(dim))) for k in range(0, dim, 2)]
-    info = dict(covered=True, rotary_class=cls, dim=dim, theta=theta, attention_scaling=scale,
-                inv_freq_max_rel_diff_transformers=float(((old.double().cpu() - inv) / inv).abs().max()),
-                inv_freq_max_rel_err_decimal=float(((inv - torch.tensor(exact, dtype=torch.float64)) / inv).abs().max()))
-    rot.inv_freq = inv.to(old.device)
-
-    def forward(x, position_ids):
-        pos = position_ids.to(device=rot.inv_freq.device, dtype=torch.float64)
-        freqs = pos[:, :, None] * rot.inv_freq.to(torch.float64)[None, None, :]
-        emb = torch.cat((freqs, freqs), dim=-1)
-        return (emb.cos() * scale).to(x.dtype), (emb.sin() * scale).to(x.dtype)
-
-    def undo():
-        rot.inv_freq = old
-        del rot.forward
-
-    rot.forward = forward
-    return undo, info
-
-
-def float64_norms(model):
-    """Compute every norm in its input's dtype: modules whose class name ends in RMSNorm (with weight and
-    variance_epsilon; transformers casts their input to float32) and OlmoLayerNorm (likewise). On a float32
-    model the result is the same computation. Returns (undo, info); other modules with Norm in the class
-    name are listed under `not_patched`."""
-    done, other = [], set()
-    for mod in model.modules():
-        cls = type(mod).__name__
-        if cls.endswith("RMSNorm") and hasattr(mod, "variance_epsilon") and torch.is_tensor(getattr(mod, "weight", None)):
-            def forward(h, mod=mod):
-                return mod.weight * (h * torch.rsqrt(h.pow(2).mean(-1, keepdim=True) + mod.variance_epsilon))
-        elif cls == "OlmoLayerNorm":
-            def forward(h, mod=mod):
-                return F.layer_norm(h, mod.normalized_shape, None, None, eps=1e-5)
-        else:
-            if "Norm" in cls:
-                other.add(cls)
-            continue
-        mod.forward = forward
-        done.append(mod)
-
-    def undo():
-        for mod in done:
-            del mod.forward
-
-    classes = sorted({type(m).__name__ for m in done})
-    return undo, dict(classes=classes, modules=len(done), not_patched=sorted(other))
+         ("int", "fp64xn"), ("fp32", "fp64xn"), ("fp64x", "fp64xn"), ("fp32h", "fp64xn"), ("fp32h", "fp32"))
+LOGIT_EXTRAS = ("final_logit_softcapping", "logit_scale", "logits_scaling")   # config fields that change the head
 
 
 def rotary_tables(model, x, width):
     """cos and sin of the model's rotary module for positions 0..width-1, in x's dtype."""
     pos = torch.arange(width, device=x.device)[None]
     return model.model.rotary_emb(x, pos)
+
+
+def head64(model):
+    """(decoder, head) of the fp32h reference: model.model, whose last hidden state is after the final norm, and
+    the output projection. Raises NotImplementedError where the model's logits are not head(hidden state)."""
+    dec, head = getattr(model, "model", None), model.get_output_embeddings()
+    if dec is None or not isinstance(head, torch.nn.Linear):
+        raise NotImplementedError(f"{type(model).__name__}: no model.model with a Linear output projection")
+    extra = {k: getattr(model.config, k) for k in LOGIT_EXTRAS if getattr(model.config, k, None) is not None}
+    if extra:
+        raise NotImplementedError(f"{type(model).__name__}: the logits are changed after the head ({extra})")
+    return dec, head
+
+
+def head64_logits(model, ids, rows=None):
+    """float64 logits of the fp32h reference at the flat row indices `rows` of ids (all rows if None): the
+    float32 decoder's last hidden state cast to float64 times the head's weight (and bias) cast to float64."""
+    dec, head = head64(model)
+    h = dec(input_ids=ids, use_cache=False).last_hidden_state
+    h = h.reshape(-1, h.shape[-1])
+    z = (h if rows is None else h[rows]).double() @ head.weight.double().T
+    return z if head.bias is None else z + head.bias.double()
+
+
+def fp32h_grads(model, names, ids, labels):
+    """Loss and autograd gradients (float64) of the named tensors for fp32h: as ft.fp_grads, with the loss
+    (summed cross-entropy, position t predicting ids[t + 1]) from head64_logits in float64. Only the rows that
+    carry a label enter the head; the others add nothing to the loss or the gradient."""
+    params = dict(model.named_parameters())
+    for n in names:
+        params[n].requires_grad_(True)
+    lab = labels[:, 1:]
+    on = lab != -100
+    width = ids.shape[1]
+    flat = torch.arange(ids.shape[0], device=ids.device)[:, None] * width + torch.arange(width - 1, device=ids.device)
+    loss = F.cross_entropy(head64_logits(model, ids, flat[on]), lab[on], reduction="sum")
+    loss.backward()
+    ref = {n: params[n].grad.double() for n in names}
+    for n in names:
+        params[n].grad = None
+        params[n].requires_grad_(False)
+    return float(loss), ref
 
 
 def extremes(tensors):
@@ -143,6 +125,16 @@ def float64_refs(ctx, names, out, save):
         save()
 
     take("fp32")
+    try:                                         # fp32h: the float32 model with the head and the loss in float64
+        t0 = time.perf_counter()
+        loss, grads["fp32h"] = fp32h_grads(model, names, ids, labels)
+        with torch.no_grad():
+            logits["fp32h"] = head64_logits(model, *ft.prompt_batch(ctx))
+        refs["fp32h"] = dict(loss=loss, seconds=round(time.perf_counter() - t0, 2))
+        print(json.dumps({"ref": "fp32h", **refs["fp32h"]}), flush=True)
+        save()
+    except NotImplementedError as e:
+        out.setdefault("refs_skipped", {})["fp32h"] = "head in float64: " + str(e)
     width = max(ids.shape[1], ft.prompt_batch(ctx)[0].shape[1])   # every position either batch uses
     x32 = torch.zeros(1, device=ids.device)
     rot_ok = True
@@ -170,7 +162,7 @@ def float64_refs(ctx, names, out, save):
         float64_norms(model)
         take("fp64xn")
     else:
-        out["refs_skipped"] = {k: "rotary patch: " + info["reason"] for k in ("fp64x", "fp64xn")}
+        out.setdefault("refs_skipped", {}).update({k: "rotary patch: " + info["reason"] for k in ("fp64x", "fp64xn")})
     return grads, logits
 
 
@@ -196,7 +188,9 @@ def main():
     a = p.parse_args()
     started = time.perf_counter()
     ft.set_precision()
-    out = dict(model=a.model.name, gemm=a.gemm, core_options=ft.core_options(a))
+    out = dict(model=a.model.name, gemm=a.gemm, core_options=ft.core_options(a),
+               core_sha256=hashlib.sha256(Path(intft.core.__file__).read_bytes()).hexdigest(),
+               versions=dict(torch=torch.__version__, transformers=transformers.__version__))
     if a.ref_dtype == "float64":
         out["ref_dtype"] = "float64"
     a.out.parent.mkdir(parents=True, exist_ok=True)
