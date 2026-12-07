@@ -43,3 +43,21 @@ sh tests/tools/flags/gpu_checks.sh results/rev8-gpu-checks                    # 
   `results/rev8/logs/probe-backward.1.log`. From commit 2957f87, `sh tools/sync.sh scrub results/rev8/logs/*.log
   results/rev8-rerun/logs/*.log` replaced them with the placeholders pull uses (`<MODEL_TINYLLAMA>`,
   `<MODELS_DIR>`): "2 of 94 file(s) changed". The driver now does this after every step.
+
+## The largest checkpoint of the same day (`results/large-model`)
+
+```sh
+tools/sync.sh push-results results/models-f24-g32/phi3-fp/results.json results/models-f24-g32/phi3-int/results.json
+PULL=large-model tools/remote.sh FROM=results/models-f24-g32 MODELS=phi3 CHECK=none "F64='lean full'" \
+  OUT=results/large-model tools/run_models.sh
+```
+
+- **Ran:** by an operator agent of the session, from 16:54 UTC (`commands.txt` of the folder gives the invocation
+  and each process's command). The operator reported the tree as commit c0554eb; the folder's
+  `source_sha256.txt` agrees: its `finetune.py` hash, `eb0ebcf2...`, is that commit's and no later one's.
+- **Ended** with status 3, as expected: three processes were compared and the fourth, the float64 reference with
+  every weight stored as float64, did not fit (`status.txt`, `exit_codes.txt`).
+- **Not run, and in no file:** the GPU host's model folder also held a checkpoint of 7.6 billion parameters
+  (15 GB as stored). The operator did not start `MODELS=qwen7 ... OUT=results/large-model-7b tools/run_models.sh`,
+  because the host had about 5 GiB of main memory available at that moment and the threshold set for loading
+  that checkpoint was 10 GiB. The README's statement that it fits neither arm is therefore arithmetic.

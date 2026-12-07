@@ -52,8 +52,8 @@ TinyLlama (0 of 29,181 moved codes differ after 12 steps; float32: 7; the first 
 at every step, the run ends at the same step and differs in 1 code of 28,529 (float32: 2,272; the
 first integer results: 13,294). On OLMo, where the recipe amplifies any difference, it is on the
 float64 arm's codes after 8 steps and 1,304 codes away after 24 (float32: 46 and 8,020). On
-Phi-3-mini (3.8 billion parameters, the largest checkpoint for which both arms fit one 32 GB GPU;
-one MLP trained, 20 steps) it ends 7 codes from an exact float64 arm, of 71,801 that moved, and
+Phi-3-mini (3.8 billion parameters, the largest checkpoint on the GPU host for which both arms fit
+its 32 GB; one MLP trained, 20 steps) it ends 7 codes from an exact float64 arm, of 71,801 that moved, and
 float32 ends 50 from it (`results/large-model`, core revision 8). Rerun end
 to end at this setting, the two arms of the first recipe differ in 7 codes instead of 159, and the
 release engine answers Versailles with either. A step costs 0.36 s against 0.27 s with the first
@@ -675,8 +675,8 @@ settings are named the same way: fNN-gMM is `--frac NN --res-frac NN+8` (at most
 first recording, made at revisions 4 to 7. `tools/precision_round.sh` ran every one of them again
 at revision 8 into `results/rev8/PIECE` (`tools/rounds/precision.txt` pairs each piece with its
 folder), and `tools/readme_tables.py --round results/rev8 --write README.md` wrote the tables from
-those files. Against the first recording, seconds per step differ in the third digit and five
-other cells moved; "The precision round again at revision 8" below lists them. The prose of this
+those files. Against the first recording, seconds per step differ by 0.001 s (one cell by 0.011 s)
+and five other cells moved; "The precision round again at revision 8" below lists them. The prose of this
 section was written at revision 7 and quotes that recording where it gives a figure the tables do
 not hold.
 
@@ -1152,7 +1152,8 @@ PYTHON_NUMPY=/path/to/a/python3/with/numpy sh tests/tools/run_all.sh   # the che
 - **The rows of the loss gradient sum to exactly zero.** With the wide loss probabilities the
   gradient at the head is softmax minus one-hot with 42 fractional bits. Revision 7 formed the
   target's entry as its own probability minus one, and the rounding of the softmax's divisor put
-  that entry off by up to 2^11 units of the last bit however small `1 - p` was. Revision 8 forms it
+  that entry off by about 2^11 units of the last bit (2,049 at worst below) however small `1 - p`
+  was. Revision 8 forms it
   as minus the sum of the row's other entries: the row sums to zero and the entry is as precise as
   they are. On the stand-in, against exact decimal probabilities (`tests/standin/check_loss.py`,
   1,344 rows; worst row per band, in units of the last bit, with its share of `1 - p`):
@@ -1179,12 +1180,15 @@ commit 9488024). What changed against the recorded results, as
 `python3 tools/round_compare.py results/rev8 --folder core=results/rev8-rerun/core` reports it from
 the files (178 paired JSON files; timings and memory are not compared):
 
-- **Trained codes: 135 of 136 trained arms end on the recorded SHA-256.** That
-  is every ladder (the first recipe at each of its settings, recipe v2.1, the ten checkpoints, OLMo
-  at 8, 12 and 24 steps), the end-to-end run, the other checkpoints against float32, the cost runs
-  and the regressions. The one arm that differs is the f24-g32 state with 8-bit weight gradients,
-  29,570 codes from the float64 arm instead of 29,571; it fails the edit test either way. Phi-3
-  (`results/large-model`) also trains to both of revision 7's hashes.
+- **Trained codes: 135 of the 136 trained arms of the edit recipes end on the recorded SHA-256.**
+  Those are the arms the tool counts, every run that records `runs[].arms`: every ladder (the first
+  recipe at each of its settings, recipe v2.1, the eight other checkpoints, OLMo at 8, 12 and 24
+  steps), the end-to-end run, the other checkpoints against float32, the cost runs and the
+  regressions. The one arm that differs is the f24-g32 state with 8-bit weight gradients, 29,570
+  codes from the float64 arm instead of 29,571; it misses the ladder's bar either way (one held-out
+  control answer differs). The integer arms of the two whole-model text runs record their hash in
+  another place and are not among the 136; both moved (below). Phi-3 (`results/large-model`) also
+  trains to both of revision 7's hashes.
 - **The same integers on three machines:** CUDA, a CPU and the second machine give the recorded
   hashes of the trained codes. The hashes of the gradients changed with the loss gradient and are
   again the same on all three.
@@ -1202,7 +1206,8 @@ the files (178 paired JSON files; timings and memory are not compared):
   no float64 arm, so neither count says which revision is closer to exact arithmetic.
 - **Diagnostics:** the tail-mass table is unchanged to every printed digit; in the backward probe
   the cosine between the integer error and float32's error is 0.25 as before (0.254 against 0.248).
-- Seconds per step differ in the third digit.
+- Seconds per step differ by 0.001 s, and in one cell by 0.011 s (the float64 arm as transformers
+  runs it: 2.671 s against 2.660 s).
 
 So the tables of "Precision, speed and memory" stand, and they now show the revision-8 runs. Apart
 from seconds per step, 5 cells moved: two step-0 errors in the second digit, one narrow-state count
@@ -1222,7 +1227,7 @@ as `core_sha256` in each result). `finetune.py` appears in three versions that d
 a run records: `eb0ebcf2...` (commit c0554eb: `results/large-model`), `b48d44cd...` (9488024 and
 30dd480: the round and the rerun of its core piece; the top-level GPU peak is the largest of the
 process) and `c8f21c6e...` (e8827ce: `results/rev8-gpu-checks`; a "did not fit" record carries
-that peak too). `docs/as-run/2026-12-07` gives the command and the commit of each run.
+that peak too). `docs/as-run/2026-12-07` gives the command and the commit of each of these runs.
 
 ### An outside review of the tools, and three replays of it
 
@@ -1392,8 +1397,8 @@ found, and where it stands:
   `rope_scaling` raise NotImplementedError (the OLMo and Phi-3 checkpoints here set neither). On a
   32 GB GPU Phi-3 needs one arm per process and `--release-float` in the integer process.
 - **Size.** The largest model run has 3.8 billion parameters (Phi-3-mini). There the integer arm
-  peaks at 25.4 GiB while it builds its integer model beside the float32 copy and at 16.6 GiB while
-  it trains; the float32 arm peaks at 17.7 GiB, and a float64 reference fits only in the form that
+  peaks at 25.4 GiB while the float32 model is still loaded (its gradient check and the integer
+  build) and at 16.6 GiB while it trains; the float32 arm peaks at 17.7 GiB, and a float64 reference fits only in the form that
   keeps the frozen projection weights stored as float32 (25.2 GiB; with every weight stored as
   float64 it runs out of memory). Scaled by parameter count, a 7.6-billion-parameter checkpoint
   fits neither arm on 32 GB as the code stands, and none was run. It would need the frozen weights

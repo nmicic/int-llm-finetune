@@ -10,7 +10,9 @@ changed. After commit 9488024, three reviewers (shell scripts, the GPU checks' v
 and texts) sent each finding to a skeptic whose task was to refute it, and an independent checker
 replayed that review against e8827ce, the commit that fixed it. None had PyTorch or a GPU: they
 ran the core on the numpy stand-in of `tests/standin` and the tools in sandboxes with stand-ins for
-ssh, rsync, flock, python and torch.
+ssh, rsync, flock, python and torch. The counts below that no other file of the repo holds (how
+many findings each replay and each reviewer made, how many a skeptic refuted) are from the
+reviewers' reports, which are not in the repo.
 
 **Verdict.** The outside review found 5 faults, all reproduced. The three replays found 9, 10 and
 10 more behind the fixes. The review of 9488024 confirmed 15 of 21 findings and refuted 6; its
@@ -93,7 +95,7 @@ as its header states it. Commit e8827ce fixed the fifteen; none changes a record
 | 11 | the process-peak check passed a counter that overwrites instead of keeping the maximum | `tests/tools/diagnostics/check_run_record.py` | a third arm | `check_run_record.py` |
 | 12 | "twelve mutations (7 min)" beside "fifteen (519 s)" | `tests/standin/README.md` and two other texts | corrected | `tests/tools/docs/check_mutant_docs.py` |
 | 13 | a "did not fit" record kept an older top-level peak | `finetune.py` | the top-level peak is the process peak at the stop | `check_run_record.py` |
-| 14 | three `set -eu` scripts lacked the dash line | `docs/conventions.md` | added | `shell_rerun` |
+| 14 | three `set -eu` scripts lacked the dash line that `docs/conventions.md` said every one had | `tests/tools/run_all.sh`, `tests/tools/models/sandbox.sh`, `tests/tools/round/standin.sh` | added | `shell_rerun` |
 | 15 | as 9, for the folder itself ("from commit c0554eb", "exits 3") | `results/rev8-checks` | as 9 | as 9 |
 
 **Its replay.** An independent checker replayed the fifteen, and three further items of e8827ce
@@ -142,10 +144,12 @@ round's results were committed (`docs/as-run/2026-12-07`).
 
 **What the reruns confirmed.** `tools/round_compare.py` (commit 8a997cb; checked by
 `tests/tools/round/check_round_compare.py`, 18 cases and 10 altered copies of the tool) paired 178
-JSON files of the round with the recorded ones. Of 136 trained arms with a recorded counterpart,
-135 end on the recorded SHA-256. The one that differs is the f24-g32 state with 8-bit weight
-gradients: 29,570 codes from the float64 arm instead of 29,571, and it fails the edit test either
-way. The whole-model text run's integer hashes differ; that run has no float64 arm. The five GPU
+JSON files of the round with the recorded ones. Of the 136 trained arms it counts (the runs that
+record `runs[].arms`), 135 end on the recorded SHA-256. The one that differs is the f24-g32 state
+with 8-bit weight gradients: 29,570 codes from the float64 arm instead of 29,571, and it misses the
+ladder's bar either way (one held-out control answer differs). The integer arms of the two
+whole-model text runs, which the tool counts apart, both moved; those runs have no float64 arm.
+The five GPU
 checks ran again with `tests/tools/flags/gpu_checks.sh` from commit e8827ce into
 `results/rev8-gpu-checks`: all five hold, and the folder records the commands, their exit statuses
 and the hashes of the sources, which `results/rev8-checks` lacks (findings 9 and 15).
