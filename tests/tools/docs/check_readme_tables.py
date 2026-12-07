@@ -32,7 +32,11 @@ What it checks:
   8. --write FILE on a copy of TAG's README: status 0, every table then equal for --check, every line of the
      file that is not a table line kept byte for byte, a second --write changes nothing ("already equal"); a file
      without one of the selected tables is refused (status 2) and left byte for byte as it was, as is --write
-     together with --check.
+     together with --check;
+  9. the README of the working tree: it names the round its tables were written from (the words
+     "--round results/rev8 --write README.md", CURRENT_ROUND below) and `readme_tables.py --round results/rev8
+     --check README.md` finds every table equal, so that a table edited by hand, or a round's file changed
+     after the tables were written, fails here.
 The sandbox of 6 and 7 is a new temporary folder (tempfile.TemporaryDirectory, removed at the end) holding links
 and two small invented files; a link is removed before a file is written in its place, so nothing is ever written
 through a link into results/.
@@ -316,6 +320,20 @@ def check_write(tag):
         expect(code == 2, f"--write on a missing file: status {code}: {err[-120:]}")
 
 
+CURRENT_ROUND = "results/rev8"  # the round whose runs the working tree's README shows (its section says so)
+
+
+def check_current():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    words = f"--round {CURRENT_ROUND} --write README.md"
+    expect(words in text, f"README.md does not name the round its tables were written from ({words!r})")
+    code, out, err = run("--round", CURRENT_ROUND, "--check", ROOT / "README.md")
+    last = out.strip().splitlines()[-1] if out.strip() else ""
+    want = f"{len(rt.TABLES)} of {len(rt.TABLES)} tables equal"
+    expect(code == 0 and last == want,
+           f"README.md against {CURRENT_ROUND}: exit {code}, last line {last!r} (want {want!r}) {err.strip()}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", default="core-revision-7")
@@ -330,6 +348,7 @@ def main():
     check_folder_override()
     check_round()
     check_write(a.tag)
+    check_current()
     print(f"check_readme_tables: {len(failures)} failed" if failures else "check_readme_tables: all passed")
     return 1 if failures else 0
 

@@ -50,7 +50,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_summaries.py`: the summaries on old and new records, contradictions, refusals.
 - `docs/` (5 checks): `readme_tables.py`, `privacy_check.py`, the checks of `tests/review`, and numbers the
   texts quote.
-  - `check_readme_tables.py`: the README tables against `results/`.
+  - `check_readme_tables.py`: the README tables against `results/` (the tag's README against the recorded
+    folders, today's README against the round it names).
   - `check_privacy.py`: a sandbox repo with invented configs; what is flagged and what is never shown.
   - `check_review.py`: the five review checks pass on recorded files and fail on altered copies.
   - `check_hash_abbrev.py`: every abbreviated sha256 outside `results/` (`e2a40db9…eb1403`, with `…` or two or
@@ -71,8 +72,9 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `test_check_gpu_checks.py`: 70 cases of `check_gpu_checks.py` on synthetic folders (each of 50
     expectations broken once, changed committed records and sources, the recorded exit statuses, a missing
     folder, `--older-sweep`, refusals).
-  - `check_gpu_checks.py --older-sweep results/rev8-smoke`: the committed GPU-check records of before the
-    revision-8 commit against the committed records they reproduce.
+  - `check_gpu_checks.py --older-sweep results/rev8-smoke`, then `check_gpu_checks.py results/rev8-gpu-checks`:
+    the committed GPU-check records of before the revision-8 commit, and those of `gpu_checks.sh` itself with
+    their recorded exit statuses, against the committed records they reproduce.
 - `hosts/` (1 check): `sync.sh`, `check_pull.sh`, `host_status.sh`, `clean_hosts.sh`, `second_machine.sh`,
   `remote.sh`, `setup_cpu_env.sh`, `host_text.sh`.
   - `check_hosts.py`: 47 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh

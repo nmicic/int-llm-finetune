@@ -15,7 +15,8 @@ standard library, write nothing in the repo and leave no bytecode.
   the two layouts: `--folder ladder=DIR` (results/precision-ladder) and `--round OUT` on a synthetic round
   folder of symbolic links to the recorded files (every piece of `tools/rounds/precision.txt` as OUT/PIECE),
   which must render the same tables; and a model record holding an error, which must show as a "failed" row
-  with exit status 3.
+  with exit status 3. Last, the README of the working tree: it names the round its tables were written from
+  (`--round results/rev8 --write README.md`) and every table equals the one regenerated from that round.
 - `check_privacy.py`: a sandbox git repo in a temporary folder with invented configs (`.invalid` hosts,
   example users, a documentation address), an invented `privacy.local.txt`, tracked, untracked, ignored and
   deleted files. It checks which lines are flagged, the digit and name boundaries, that the output shows
@@ -33,7 +34,7 @@ standard library, write nothing in the repo and leave no bytecode.
   begins with the head and ends with the tail. It fails on upper case, a hyphen next to or in place of the
   ellipsis, and a tail that is not 4 or more lower-case hex digits (a letter O or l, three digits); a head that
   begins no recorded hash fails unless the file and the text are in the checker's list `ALLOW` with the reason
-  (today two `finetune.py` hashes in the README that no record holds). Bare prefixes without an ellipsis are not
+  (empty today). Bare prefixes without an ellipsis are not
   checked (the README's tables are checked by `check_readme_tables.py`). A self-test runs each form first.
 - `check_mutant_docs.py`: what the tracked files outside `results/` (but itself, whose self-test texts are wrong
   on purpose) say of `tests/standin/check_mutants.py` after each mention of it (the number of mutations or

@@ -24,7 +24,8 @@
 #   LOGS          a new or empty folder for each check's whole output (NAME.log). Default: a new folder of TMPDIR,
 #                 deleted when every check passed and named in the last line when one failed.
 #   SH            the shell of the .sh checks (default sh).
-# tests/tools/flags/check_gpu_checks.py runs on the committed results/rev8-smoke (--older-sweep).
+# tests/tools/flags/check_gpu_checks.py runs on the committed results/rev8-smoke (--older-sweep) and then on
+# results/rev8-gpu-checks, the folder with recorded commands and exit statuses.
 # The review checks run with their arguments (see the case below): check_ladder_summaries.py --independent,
 # check_code_compare.py, check_ref_summary.py on every results/core-v*-fp64, check_determinism_files.py
 # --tool-compare, and check_md_tables.py --body --known tests/tools/docs/known_md_tables.txt: the problems of
@@ -169,7 +170,9 @@ for c in $RUN; do
     models/test_run_models.sh)
       if [ -n "$PYTHON_NUMPY" ]; then run "$path" env SB_PYTHON="$PYTHON_NUMPY" "$SH" "$path"
       else run "$path" "$SH" "$path"; fi ;;
-    flags/check_gpu_checks.py) run "$path" "$PYTHON" -B "$path" --older-sweep results/rev8-smoke ;;
+    flags/check_gpu_checks.py)
+      run "$path" sh -c '"$1" -B "$2" --older-sweep results/rev8-smoke && "$1" -B "$2" results/rev8-gpu-checks' \
+        sh "$PYTHON" "$path" ;;
     review/check_ladder_summaries.py) run "$path" "$PYTHON" -B "$path" --independent ;;
     review/check_ref_summary.py) run "$path" "$PYTHON" -B "$path" results/core-v*-fp64 ;;
     review/check_determinism_files.py) run "$path" "$PYTHON" -B "$path" --tool-compare ;;

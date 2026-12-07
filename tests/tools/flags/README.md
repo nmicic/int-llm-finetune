@@ -24,7 +24,7 @@ standard library: no torch, no numpy.
 - `rev8_smoke_sweep.txt`: the two-line sweep of GPU check (d) below.
 - `gpu_checks.sh OUT` and `check_gpu_checks.py OUT`: the GPU checks below (the runs on the GPU host, then their
   records against the committed ones); `run_all.sh` runs the verifier on the committed `results/rev8-smoke`
-  with `--older-sweep`.
+  with `--older-sweep` and on `results/rev8-gpu-checks`.
 - `test_gpu_checks.sh`: `gpu_checks.sh` in a sandbox, with `tests/tools/round/standin.sh` as `tools/remote.sh`
   and `tools/sync.sh` (nothing reaches a host): the push of the committed record, then the five command lines in
   order, each one argument of `tools/remote.sh` with `PULL` set to OUT below `results/`, and the records in OUT

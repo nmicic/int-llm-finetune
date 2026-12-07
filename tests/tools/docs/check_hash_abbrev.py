@@ -37,11 +37,7 @@ HYPHEN = re.compile(r"(?<![\w.-])([0-9A-Fa-f]{6,64})-([0-9A-Za-z]{3,64})(?![\w-]
 TAIL = re.compile(r"[0-9a-f]{4,64}")
 # Abbreviations whose head begins no recorded hash, allowed in one file: (file, abbreviation as written): reason.
 # The texts are written in two pieces, so that this file does not hold them as abbreviations.
-ALLOW = {
-    ("README.md", "b48d44cd" "..."): "finetune.py at commits 9488024 and 30dd480 (git show C:finetune.py | shasum "
-                                     "-a 256); no record under results/ holds the hash of finetune.py",
-    ("README.md", "c8f21c6e" "..."): "finetune.py at commit e8827ce, as above",
-}
+ALLOW = {}  # (file, abbreviation as written): the reason. Empty: every abbreviation in the tree is recorded
 
 
 def problems(texts, known, allow=ALLOW):
