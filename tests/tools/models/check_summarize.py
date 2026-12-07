@@ -36,12 +36,14 @@ Checks (README.md maps them to the review findings):
            (did_not_fit), and a three-file comparison with pairs (compare_trained.py --pairs). The checkpoint line
            (parameters, bytes as stored), the trained tensors and weights, the recipe, one row per process (the
            integer one with its core options and BEFORE8, as the copied record was made before revision 8; each
-           float one naming its reference; the full one "did not fit" with its stage and peak), moved in any arm,
-           and one row per pair whose float sides name their references.
+           float one naming its reference; the full one "did not fit" with its stage and peak), the answer table
+           (a row for every process that finished, the lean float64x one with its own scores, none for the full
+           one, which is named "Not finished"), moved in any arm, and one row per pair whose float sides name their
+           references. The tool as found has no answer table: the lean process's scores were only in its record.
            The committed folder as it is (a two-file comparison, no pairs; records that word no reference): one
-           pair, and its float row names fp_dtype as the record gives it. --moved on that folder: one phi3 row (the
-           -fp64x and -fp64x-lean folders belong to phi3); --combinations: their rows read phi3, labelled by
-           process.
+           pair, and its float row names fp_dtype as the record gives it; an answer row for each of its two
+           processes. --moved on the four processes: one phi3 row (the -fp64x and -fp64x-lean folders belong to
+           phi3); --combinations: their rows read phi3, labelled by process.
   nofit    a process that did not fit in GPU memory (finetune.py did_not_fit), on copies of results/models-f24-g32's
            phi3 records: the float32 process (runs [], stage "float arm", CUDA out of memory), the integer process
            (stage "integer arm", a RuntimeError naming CUBLAS_STATUS_ALLOC_FAILED, matched), both, and the run of
@@ -84,6 +86,9 @@ FIX_OLD = "{c.get('moved_fp'):,} / {c.get('moved_int'):,}"
 BEFORE8 = " (recorded before core revision 8)"
 LEGEND8 = "Recorded before core revision 8:"
 MARK = ".check_summarize"
+# --arms: the answer table's header, and the scores of results/models-f24-g32's phi3 processes (both arms the same)
+ANSWERS = "| arm | process | answers: edits train, held-out, test; preserve; controls unchanged held-out, test; "
+SCORES = "6/6, 4/5, 5/5; pre 24/24; ctl 9/10, 9/10; facts 10/10, 10/10"
 n_pass = n_fail = 0
 
 
@@ -384,6 +389,7 @@ def arms(tmp):
     lean.update(fp_dtype="float64x", reference=LEAN, float64x_lean=dict(kept=dict(modules=127)), checkpoint=ckpt)
     lean["runs"][0]["name"] += "-fp64x-lean"
     lean["runs"][0]["arms"]["fp"].update(seconds_per_step=4.5, peak_gpu_gib=27.25)
+    lean["runs"][0]["arms"]["fp"]["history"][-1].update(edit_heldout=3, control_same=8)     # its own scores
     full = {k: v for k, v in fp.items() if k != "runs"}
     full.update(fp_dtype="float64x", reference=FULL, checkpoint=ckpt, runs=[], did_not_fit=dict(
         stage="float reference", message="CUDA out of memory. Tried to allocate 96.00 MiB", peak_gpu_gib=30.88,
@@ -428,6 +434,13 @@ def arms(tmp):
            row("phi3-fp64x") and "30.88 of 31.36" in row("phi3-fp64x"),
            "arms: the full float64x row says it did not fit, with its stage and its peak", row("phi3-fp64x"))
     expect("Moved in any compared arm: 71,805 of 75,497,472 weights" in out, "arms: moved in any arm")
+    ans = answer_rows(lines)
+    expect(ans == {"phi3-int": ("integer", SCORES), "phi3-fp": ("float32", SCORES),
+                   "phi3-fp64x-lean": ("float64x lean", SCORES.replace("4/5", "3/5").replace("ctl 9/10", "ctl 8/10"))},
+           "arms: the answer table has a row for every finished process, the lean float64x one with its own scores, "
+           "none for the one that did not fit", ans)
+    expect("Not finished: phi3-fp64x (no answers: see its outcome above)." in lines,
+           "arms: the process that did not finish is named under the answer table")
     prs = [x for x in lines if x.startswith("| ") and " vs " in x]
     expect(len(prs) == 3 and all(FP32 in x or LEAN in x for x in prs) and not any(FULL in x for x in prs),
            "arms: three pairs, every float side naming its reference, none with the process that did not fit",
@@ -441,6 +454,9 @@ def arms(tmp):
            and "float32 (the record words no reference" in prs[0] and "Moved in any compared arm: 71,802 of" in out,
            "arms: the committed phi3 (two files, no pairs, no wording): one pair naming fp_dtype float32",
            f"exit {st} {err.strip()[-200:]} {prs}")
+    ans = answer_rows(out.splitlines())
+    expect(ans == {"phi3-int": ("integer", SCORES), "phi3-fp": ("float32", SCORES)} and "Not finished:" not in out,
+           "arms: the committed phi3: an answer row for each of its two processes", ans)
     st, out, err = run(TOOL, a, "--moved")
     expect(st == 0 and [x.split(" | ")[0] for x in out.splitlines() if x.startswith("| phi3")] == ["| phi3"],
            "arms: --moved on the four processes: one phi3 row", f"exit {st} {err.strip()[-200:]}")
@@ -449,6 +465,18 @@ def arms(tmp):
     expect(st == 0 and len(r) == 3 and any("(phi3-fp64x-lean)" in x for x in r) and not rows(out, "phi3-fp64x"),
            "arms: --combinations: the lean process's row reads phi3, labelled by its process",
            f"exit {st} {err.strip()[-200:]} {[x[:80] for x in r]}")
+
+
+def answer_rows(lines):
+    """The rows of --arms's answer table: {process: (arm, answers)}; {} without the table."""
+    head = next((i for i, x in enumerate(lines) if x.startswith(ANSWERS)), None)
+    rows_ = {}
+    for x in lines[head + 2:] if head is not None else []:
+        if not x.startswith("| "):
+            break
+        cells = [c.strip() for c in x.strip("|").split(" | ")]
+        rows_[cells[1]] = (cells[0], cells[2])
+    return rows_
 
 
 OOM = "CUDA out of memory. Tried to allocate 1.50 GiB. GPU 0 has a total capacity of 31.36 GiB"

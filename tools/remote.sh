@@ -21,7 +21,8 @@
 # tools/host_status.sh before the next invocation).
 #
 # Exit status (docs/conventions.md):
-#   0    the command and the pull succeeded;
+#   0    the command and the pull succeeded (a host without results/, or without results/SUB/ for PULL=SUB, is
+#        nothing to pull: one line says so, and the status is the command's);
 #   1    the push failed (nothing ran), or runs/remote.lock could not be made (nothing was pushed);
 #   2    refused: config.local.sh missing, or tools/sync.sh push refused it (nothing ran);
 #   75   on the workstation: another invocation of this checkout holds runs/remote.lock; nothing was pushed, run or
@@ -31,6 +32,9 @@
 #   129, 130, 143  stopped by HUP, INT, TERM: the lock is released, nothing more is pulled;
 #   otherwise the command's status (255 when ssh itself failed); when that is 0 and the pull fails, the pull's
 #   (1, or 2 when it refused).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$here/config.local.sh" ] || { echo "remote.sh: config.local.sh is missing (see config.example.sh)" >&2; exit 2; }

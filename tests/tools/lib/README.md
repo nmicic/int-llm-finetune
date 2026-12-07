@@ -6,7 +6,7 @@ when it stayed busy for two hours), `work_dir` and `claim_work` (one work folder
 the runner scripts (`input_check`, `work_check`, `work_free`, `rec_start` with its EXIT trap `rec_end`, `rec_cmd`,
 `rec_exit`, `rec_run`, `rec_locked`, `rec_do`).
 
-- `check_lib.sh`: 32 cases that source the library in a sandbox and run each function under `SH` (sh, or dash,
+- `check_lib.sh`: 33 cases that source the library in a sandbox and run each function under `SH` (sh, or dash,
   the GPU host's `/bin/sh`), each in a folder of its own with an environment of its own (`env -i`: a throwaway
   `LOCK` and `PY_ENV`). No host, GPU, model or Python is used. Among them:
   - `hold_once`: one hold per invocation, also across a child and a grandchild tool; the lock file is opened for
@@ -36,8 +36,8 @@ No case is open today (the list `OPEN` of the check: a case in it runs only when
 `rl_log_unwritable` and `hold_unopenable` were open until `tools/lib.sh` was fixed; they run with the others now.
 
 ```sh
-sh tests/tools/lib/check_lib.sh                                    # check_lib: all 32 passed
-SH=dash sh tests/tools/lib/check_lib.sh                            # check_lib: all 32 passed
+sh tests/tools/lib/check_lib.sh                                    # check_lib: all 33 passed
+SH=dash sh tests/tools/lib/check_lib.sh                            # check_lib: all 33 passed
 sh tests/tools/lib/check_lib.sh rec_cmd_ hold_                     # only the cases whose names start so
 sh tests/tools/lib/check_lib.sh rl_log_unwritable hold_unopenable  # check_lib: all 2 passed (dash too)
 LIB=/path/to/old/lib.sh sh tests/tools/lib/check_lib.sh            # another copy of the library

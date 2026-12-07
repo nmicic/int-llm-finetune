@@ -52,6 +52,9 @@
 # "check_ladder: N of M failed (...)".
 # Exit status: 0 every scenario passed; 1 a scenario failed; 2 wrong arguments, no Python with numpy, or a file
 # missing (or not at REV).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 REPO=$(cd "$(dirname "$0")/../../.." && pwd)
 HERE=$REPO/tests/tools/ladder

@@ -18,6 +18,9 @@
 # Exit status: 0 every configured host answered; 1 a host could not be reached or its listing failed (the others
 #   are still listed); 2 refused (config.local.sh missing, or a host, work directory or lock not as config.example.sh
 #   requires: values without spaces or quotes, absolute paths).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 refuse() { echo "host_status.sh: $*" >&2; exit 2; }

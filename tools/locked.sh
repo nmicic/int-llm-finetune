@@ -8,6 +8,9 @@
 # Arguments: the tool and its arguments, as python3 takes them. LOG=FILE (optional): the tool's output also goes to
 # FILE, without Python's warning lines. No records are written: the tool writes its own.
 # Exit status: the tool's; 75 when the lock stayed busy for two hours: nothing ran; give the same command again.
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 cd "$(dirname "$0")/.."
 . ./config.local.sh

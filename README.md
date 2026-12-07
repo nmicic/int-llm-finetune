@@ -686,6 +686,12 @@ gradients. To measure the integer arm, the references are:
   `tools/check_core.py --ref-dtype float64` for step 0): `model.double()` with rotary tables computed
   in float64 from the config and every norm in float64. This is the reference below. On TinyLlama its
   gradients are within 1e-6 of the plain `.double()` model's and it trains to the same codes.
+- **exact float64 that fits a large model** (`--fp-dtype float64x --fp-lean`, core revision 8): the
+  same arithmetic with the frozen projection weights left stored as float32 and converted to
+  float64, exactly, where they are used. A frozen weight on the release grid is a float32 value, so
+  every product sees the numbers the full form sees; a projection given a float32 input refuses.
+  On TinyLlama it trains to the full form's master hash (`results/rev8-checks/e-fp64x-lean`) with a
+  peak of 9.67 GiB against 11.59.
 - **float32 with a float64 head** (`fp32h`, step 0 only): the float32 model with only the head
   product and the loss in float64.
 
@@ -846,6 +852,46 @@ float; now both keep 4/10). phi3 ran one arm per process with the float weights 
 other rows the integer peak includes the float model. The folder's `summary.md` also lists the
 recorded runs; their step times and peaks come from the older code that recorded them and are not
 comparable (like-for-like cost: "Speed and memory" below).
+
+### The largest checkpoint, against float32 and float64 (`results/large-model`, core revision 8)
+
+Phi-3-mini (3,821,079,552 parameters; 7.64 GB as stored, BF16) is the largest checkpoint on the GPU
+host for which the integer arm and a matched float arm each fit the 32 GB GPU. Every arm ran as its
+own process from the same starting weights: each process records the SHA-256 of the 195 starting
+tensors, and the four digests are equal. Everything is frozen except the MLP of layer 25
+(`gate_up_proj` and `down_proj`: 75,497,472 weights, 1.98% of the model); 20 steps of the first
+recipe (deadzone 4096, 30 batch rows), the integer arm at the default setting with the float
+weights released after its build. From `results/large-model/summary.md`:
+
+| arm | what it is | codes moved | s/step | peak GiB |
+|---|---|---|---|---|
+| integer | `--frac 24 --res-frac 32 --grad-bits 32` | 71,801 | 0.653 | 16.55 (25.42 while the float model is loaded) |
+| float32 | the model as transformers runs it in float32 | 71,800 | 0.236 | 17.67 |
+| float64 | exact float64, the frozen projection weights stored as float32 and converted at use (`--fp-lean`) | 71,800 | 6.76 | 25.23 |
+| float64, every weight stored as float64 | the full form of the same reference | did not fit | | out of memory at 29.04 of 31.36 |
+
+| pair | final codes that differ | of the codes that moved in either arm | identical share of moved |
+|---|---|---|---|
+| integer against float64 | 7 | 71,801 | 99.990% |
+| float32 against float64 | 50 | 71,802 | 99.930% |
+| integer against float32 | 47 | 71,802 | 99.935% |
+
+- **The integer arm ends seven times closer to float64 than float32 does** (7 codes against 50). Of
+  the 47 codes in which the integer and the float32 arm differ, at least 40 are therefore float32's
+  own distance from float64.
+- All three arms give the same answers: edits 6/6, held-out 4/5, test 5/5, preserve 24/24, controls
+  unchanged 9/10 and 9/10, facts kept 10/10 and 10/10.
+- The integer and the float32 arm train to the hashes recorded at revision 7
+  (`results/models-f24-g32`): revision 8's loss gradient moved no code of this run.
+- The float64 arm costs 6.8 s per step against the integer arm's 0.65 s, and 25.2 GiB against 16.6.
+- **Not attempted: Qwen2.5-7B** (7.6 billion parameters), also on the host. As float32 its weights
+  alone are 28.4 GiB of the card's 31.4, and the integer arm's build holds the float copy and the
+  integer copy together. A run that would have recorded both arms as not fitting was skipped
+  because the host had about 5 GiB of memory available at the time.
+
+```
+tools/remote.sh FROM=results/models-f24-g32 MODELS=phi3 CHECK=none "F64='lean full'" OUT=results/large-model-rerun tools/run_models.sh
+```
 
 ### The first recipe end to end at f24-g32 (`results/tinyllama-f24-g32`)
 

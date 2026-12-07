@@ -1,6 +1,7 @@
 #!/bin/sh
 # Stand-in for tools/remote.sh, tools/sync.sh and tools/second_machine.sh in check_round.sh's sandbox, which copies
-# it there under those three names. It runs nothing on any host. It appends one line to STANDIN_LOG:
+# it there under those three names (and tests/tools/flags/test_gpu_checks.sh's, under the first two). It runs
+# nothing on any host. It appends one line to STANDIN_LOG:
 #   NAME[ PULL=..][ OUT=.. EXPECT=..] [ARG] [ARG] ...
 # each argument in brackets, so a value quoted inside a word shows as one argument. Then, like the real tool:
 #   remote.sh with PULL set   creates results/$PULL and appends the line to results/$PULL/pulled.txt (the real

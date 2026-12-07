@@ -32,6 +32,9 @@
 # runs failed (tools/state_ladder.py's line "state_ladder.py: written, but ..." in compare.log; it is on stderr,
 # unbuffered, so it comes before the summary, not last): the last line on stderr repeats those lines; 75 the lock
 # stayed busy for two hours: nothing ran and nothing was written; give the same command again.
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 cd "$(dirname "$0")/.."
 . ./config.local.sh

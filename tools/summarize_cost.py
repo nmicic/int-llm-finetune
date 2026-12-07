@@ -287,7 +287,8 @@ PEAK_NOTE = [
     "step's activations, and the evaluations of --eval-every N > 0 (none with --eval-every 0); not the final copy "
     "of the trained tensors taken after the read.",
     "A results.json's top-level peak_gpu_gib (not used here) runs from the last reset to the file's last save; for "
-    "the integer arm it also covers the evaluation after training.",
+    "the integer arm it also covers the evaluation after training. A record that has peak_gpu_gib_is (newer "
+    "finetune.py) holds instead the largest peak of the process there, over every run of a sweep.",
 ]
 
 

@@ -58,10 +58,13 @@ run_models.sh found equal in every process; of the run in progress when a proces
 line names the process), one row per process (arm; the integer core options, or the float reference as the record
 words it; codes moved from the untrained codes; s/step; peak GiB; outcome: compared, not compared, did not fit with
 the stage, the message, what it had allocated and reserved and what finetune.py matched, its peak column the
-peak at the stop, or the error), the weights whose code moved in any compared arm, and one row per pair
-(differ, weights, moved in either, identical share of moved), each float side named with its reference. A record
-that words no reference (written before finetune.py recorded one) is named by its fp_dtype and says so. A
-comparison without pairs (two files: run_models.sh without F64) gives the one pair it holds.
+peak at the stop, or the error), the answers of every process that finished, the float64x ones included (one
+row each, from its own record's last evaluation: edits train, held-out, test; preserve; controls unchanged; facts
+kept, as --moved words them; a process that did not finish is named under the table), the weights whose code
+moved in any compared arm, and one row per pair (differ, weights, moved in either, identical share of moved),
+each float side named with its reference. A record that words no reference (written before finetune.py recorded
+one) is named by its fp_dtype and says so. A comparison without pairs (two files: run_models.sh without F64) gives
+the one pair it holds.
 A folder named <model>-fp64x or <model>-fp64x-lean belongs to <model> in every mode; --combinations labels its
 rows with the process.
 
@@ -321,6 +324,10 @@ def model_run(root, m):
                 batch_rows=r.get("batch", {}).get("shape", [None])[0])
 
 
+SCORE_COLUMNS = ("edits train, held-out, test; preserve; controls unchanged held-out, test; facts kept held-out, "
+                 "test")
+
+
 def score_text(s, n):
     """edits train, held-out, test; preserve; controls unchanged (held-out, test); facts kept (held-out, test)."""
     if not s or "edit_train" not in s:
@@ -415,7 +422,7 @@ def arms_model(root, m):
         files = {process_of(m, f, c.get("checked") or {}): f for f in names}
         moved_by = c.get("moved") or {c["reference"]: c.get("reference_moved"),
                                       **{f: v.get("moved") for f, v in c["files"].items()}}
-    label = {}
+    label, finished = {}, {}
     out.append("| arm | process | integer core options / float reference | codes moved | s/step | peak GiB | outcome |")
     out.append("|---|---|---|---|---|---|---|")
     for p, r in recs.items():
@@ -444,7 +451,18 @@ def arms_model(root, m):
             outcome = "compared" if f else "not compared"
         out.append(f"| {name} | {p} | {what} | {count(mv)} | {fmt(x.get('seconds_per_step'), 4)} | {peak} | "
                    f"{outcome} |")
+        if x and not dnf and not outcome.startswith("error: "):
+            finished[p] = (name, score_text((x.get("history") or [{}])[-1],
+                                            {k: len(v) for k, v in (r.get("base_answers") or {}).items()}))
     out.append("")
+    out.append(f"| arm | process | answers: {SCORE_COLUMNS} |")      # every process that finished, float64x too
+    out.append("|---|---|---|")
+    out.extend(f"| {name} | {p} | {s} |" for p, (name, s) in finished.items())
+    out.append("")
+    unfinished = [p for p in recs if p not in finished]
+    if unfinished:
+        out.append(f"Not finished: {', '.join(unfinished)} (no answers: see its outcome above).")
+        out.append("")
     if not c:
         out.append(f"No comparison ({m}-arms-codes.json): codes not compared.")
         return out

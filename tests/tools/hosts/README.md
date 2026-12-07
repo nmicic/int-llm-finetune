@@ -5,7 +5,7 @@ push-results, fetch), `tools/check_pull.sh`, `tools/host_status.sh`, `tools/clea
 `tools/remote.sh` and `tools/setup_cpu_env.sh`. Python 3 and the standard library; no host is contacted.
 
 ```sh
-python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 38 passed
+python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 39 passed
 python3 tests/tools/hosts/check_hosts.py --shell dash          # the same under dash
 python3 tests/tools/hosts/check_hosts.py --rev core-revision-7 # the tools before these fixes: the defects show
 python3 tests/tools/hosts/check_hosts.py -k clean --keep       # some cases; keep the sandbox to look at it
@@ -62,7 +62,9 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
 
 - sync.sh: `push` makes the work directory with the marker `.intft-work` once and never marks an existing folder;
   it refuses a `config.local.sh` with `CPU_` lines and unsafe `REMOTE_WORK` values; `push-results` copies HEAD's
-  versions byte for byte and refuses every other kind of path; a failed `pull` exits 1 and leaves no empty folder;
+  versions byte for byte and refuses every other kind of path; a `pull` of a `results/` (or `results/SUB/`)
+  the host does not have is nothing to pull (0, one line, no folder made, rsync not started), any other failed
+  `pull` exits 1, shows rsync's messages without host details and leaves no empty folder;
   `fetch` copies files of the GPU host's work directory to `DEST/PATH` with the host's paths replaced (the
   folder of `$REMOTE_WORK`, the checkpoint folders, site-packages, homes and `/root`, `/dev/root` kept) and the
   file mode kept, leaving the hosts and `results/` unchanged; it refuses absolute paths, `.`, `..`, `//`, unsafe
@@ -70,7 +72,8 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   in another case of letters) without contacting the host, and a `PATH` that is missing, a folder, a symbolic
   link or under a linked folder after one look; a failed copy or an unreachable host is 1 with `DEST` untouched
   and no host details printed.
-- check_pull.sh: unchanged (0), changed and added files listed with the count (1), a failed pull (1), refusals
+- check_pull.sh: unchanged (0, also when the host has no results/), changed and added files listed with the
+  count (1), a failed pull (1), refusals
   (2); the repo is never changed.
 - host_status.sh: the listing of both hosts (disk, GPU, lock, marker, entries, the entries the tools do not
   make), read-only (the hosts' snapshot is unchanged and a missing lock file is not created), with relative paths
@@ -93,7 +96,9 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   with a JSON is 1.
 - remote.sh: the remote status; a refused push runs nothing (2); one invocation at a time per checkout (a second
   one while the first's command runs is 75 before it contacts the host, the lock is released at the end and on
-  TERM, 143, and INT, 130); the host's 75 skips the pull, so the workstation stays as it was.
+  TERM, 143, and INT, 130); the host's 75 skips the pull, so the workstation stays as it was; a command that
+  left no results/ (or no results/PULL/) is the command's status with one line saying there was nothing to
+  pull, and a failing pull is 1, without host details.
 - setup_cpu_env.sh: usage errors are 2, a failed step 1; it runs with a `PATH` that has neither python3 nor curl,
   so nothing can be fetched.
 

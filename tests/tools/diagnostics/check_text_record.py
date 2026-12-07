@@ -9,10 +9,10 @@ Runs without torch.
 commit's (git show core-revision-7:finetune.py), to see which checks fail there.
 
 finetune.py is not imported (it needs torch). Its make_parser, run_text and the small functions run_text calls
-(text_stream, parse_state, parse_betas, and recorded_args where the file has it) are compiled from its own text;
-the core flags are the real intft/flags.py, loaded by its path. torch, the model, the tokenizer and the integer
-core are stand-ins whose tensors are placeholders: no number is computed, so what is checked is the record, not a
-loss. run_text runs on namespaces of the real parser:
+(text_stream, parse_state, parse_betas, and recorded_args and reset_peak where the file has them) are compiled
+from its own text; the core flags are the real intft/flags.py, loaded by its path. torch, the model, the tokenizer
+and the integer core are stand-ins whose tensors are placeholders: no number is computed, so what is checked is
+the record, not a loss. run_text runs on namespaces of the real parser:
   --arm int --legacy --release-float, --arm int (the defaults), --arm fp, --arm fp --release-float.
 Checks, per run:
   - text.ARM.json holds args: every argument of the namespace (vars), each as its str, as results.json of the
@@ -42,7 +42,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[3]
 NEEDED = ("make_parser", "run_text", "text_stream", "parse_state", "parse_betas")
-OPTIONAL = ("recorded_args",)
+OPTIONAL = ("recorded_args", "reset_peak")         # reset_peak and its literal PEAK: where the file has them
 NAMES = ["model.layers.1.mlp.down_proj.weight", "model.layers.1.mlp.up_proj.weight"]
 CASES = (("int", ["--legacy", "--release-float"]), ("int", []), ("fp", []), ("fp", ["--release-float"]))
 
@@ -138,9 +138,13 @@ def stand_ins(built):
 
 
 def compile_functions(path, env):
-    """Compiles the top-level functions NEEDED and OPTIONAL of the file at path into env (their globals)."""
+    """Compiles the top-level functions NEEDED and OPTIONAL of the file at path into env (their globals), with the
+    literal PEAK that reset_peak keeps the process's peak in."""
     tree = ast.parse(path.read_text())
     env["__doc__"] = ast.get_docstring(tree, clean=False)
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and [getattr(x, "id", None) for x in n.targets] == ["PEAK"]:
+            env["PEAK"] = ast.literal_eval(n.value)
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in NEEDED + OPTIONAL]
     missing = sorted(set(NEEDED) - {n.name for n in nodes})
     if missing:

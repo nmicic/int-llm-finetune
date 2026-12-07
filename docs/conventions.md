@@ -37,6 +37,13 @@ A tool returns non-zero when anything it was asked to do failed, after writing w
 Output is logged with `run_logged` of `tools/lib.sh`. A plain `command | tee log` returns `tee`'s
 status and hides a failed run.
 
+A shell script here sets `set -eu` and begins with one line that runs it under `dash` where `dash`
+exists. The reason is one shell: bash 3.2, which is `sh` on macOS, exits with status 0 when
+`set -u` stops a script that has an EXIT trap, so a crash would read as success
+(`tests/tools/lib/check_lib.sh`, case `shell_rerun`, checks the line in every script and its
+effect). For the same shell, the scripts do not use `command exec`: it hangs there when a `-c`
+script exits.
+
 ## Locks and work directories
 
 - A tool takes the host's shared lock once, for its whole run (`hold_lock` in `tools/lib.sh`), after

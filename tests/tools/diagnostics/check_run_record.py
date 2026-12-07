@@ -36,7 +36,13 @@ path; state_sha, exported, the model and torch.cuda are stand-ins. Checks:
   - expected_master (--expect-master): the committed results/precision-ladder/first/fp64x/results.json gives
     its sha256_master for GPU check (e)'s command line; a recipe that differs (each RECIPE_ARGS key), a record
     without exactly one float arm and an unreadable file give a message naming the cause; same_start names the
-    fields (base_answers, batch, fractions) where a run's start differs from the record's, compared as JSON.
+    fields (base_answers, batch, fractions) where a run's start differs from the record's, compared as JSON;
+  - process peak (compiled when finetune.py has reset_peak and process_peak_gib): with a stand-in torch.cuda, a
+    sweep whose first arm peaks at 10.67 GiB and whose second, after the reset that gives each arm its own peak,
+    at 4.11 (results/rev8-checks/d-sweep: the top-level peak_gpu_gib was the last run's 4.11) gives the process
+    peak 10.67 while the second arm still reads 4.11; finetune.py resets the peak only through reset_peak; main's
+    save() records results' top-level peak_gpu_gib as process_peak_gib and peak_gpu_gib_is (PROCESS_PEAK, which
+    says it is the largest peak of the process), and the docstring describes it (read with ast).
 Exit status: 0 every check passed; 1 a check failed (each failure is printed); 2 a file it needs is missing or
 wrong arguments.
 """
@@ -60,7 +66,8 @@ sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[3]
 FUNCTIONS = ("make_parser", "recorded_args", "arm_exported_sha256", "checkpoint_record", "did_not_fit",
              "fp_lean_refusal", "expected_master", "same_start")
-OPTIONAL = ("start_weights",)             # compiled when present; check_start_weights fails when it is not
+OPTIONAL = ("start_weights", "reset_peak", "process_peak_gib")   # compiled when present; their checks fail when
+                                                                   # they are not
 RECORD = REPO / "results" / "precision-ladder" / "first" / "fp64x" / "results.json"
 FP64X_SHA = "e2a40db99a4b2101e0b5d0fdbfd0804eae0f2f2b5dfb51a645cdcbb240eb1403"
 # GPU check (e) of tests/tools/flags/README.md, without --model and --out (given below)
@@ -92,7 +99,7 @@ def compile_finetune(path, env):
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in FUNCTIONS + OPTIONAL]
     for n in tree.body:
         target = [getattr(t, "id", None) for t in n.targets] if isinstance(n, ast.Assign) else []
-        if target in (["RECIPE_ARGS"], ["START_WEIGHTS"]):           # literals the compiled functions use
+        if target in (["RECIPE_ARGS"], ["START_WEIGHTS"], ["PROCESS_PEAK"], ["PEAK"]):  # literals they use
             env[target[0]] = ast.literal_eval(n.value)
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"), env)
     return sorted(set(FUNCTIONS) - {n.name for n in nodes}) + ([] if "RECIPE_ARGS" in env else ["RECIPE_ARGS"])
@@ -198,6 +205,66 @@ def check_start_weights(env, path):
                      for a in ast.walk(tree))
     check(in_run and in_results, f"main records start_weights in RUN's results ({in_run}) and in results "
           f"({in_results})")
+
+
+class Cuda:
+    """torch.cuda's stand-in for the peak: max_memory_allocated() is the largest allocation since the last
+    reset_peak_memory_stats(), which starts it again from what is allocated then."""
+    def __init__(self):
+        self.now = self.peak = 0
+
+    def alloc(self, gib):
+        self.now = round(gib * 2 ** 30)
+        self.peak = max(self.peak, self.now)
+
+    def max_memory_allocated(self):
+        return self.peak
+
+    def reset_peak_memory_stats(self):
+        self.peak = self.now
+
+
+def check_process_peak(env, path):
+    if not check("reset_peak" in env and "process_peak_gib" in env and "PEAK" in env,
+                 "finetune.py has a top-level reset_peak, process_peak_gib and PEAK (the largest peak of the process "
+                 "kept across the resets that give each arm its own peak)"):
+        return
+    cuda = Cuda()
+    cuda.alloc(2.0)                                 # the model loaded
+    env["reset_peak"](cuda)                         # the first run's arm
+    cuda.alloc(10.67)
+    first = round(cuda.max_memory_allocated() / 2 ** 30, 2)
+    cuda.alloc(2.0)
+    env["reset_peak"](cuda)                         # the second run's arm (it fails early)
+    cuda.alloc(4.11)
+    second = round(cuda.max_memory_allocated() / 2 ** 30, 2)
+    got = env["process_peak_gib"](cuda)
+    check(first == 10.67 and second == 4.11 and got == 10.67,
+          f"process_peak_gib after a sweep of two arms peaking at 10.67 and 4.11 GiB: {got}, expected 10.67 (the arms "
+          f"still read {first} and {second})")
+    cuda.alloc(12.5)
+    check(env["process_peak_gib"](cuda) == 12.5, "process_peak_gib counts the peak since the last reset as well")
+    tree = ast.parse(path.read_text())
+    outside = [c.lineno for f in tree.body if not (isinstance(f, ast.FunctionDef) and f.name == "reset_peak")
+               for c in ast.walk(f) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+               and c.func.attr == "reset_peak_memory_stats"]
+    check(not outside, f"finetune.py resets the peak only through reset_peak (other resets lose the process peak): "
+          f"lines {outside}")
+    main = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main"), None)
+    save = next((n for n in ast.walk(main) if isinstance(n, ast.FunctionDef) and n.name == "save"), None) if main \
+        else None
+    sets = {ast.unparse(a.targets[0]): a.value for a in ast.walk(save) if isinstance(a, ast.Assign)} if save else {}
+    peak = sets.get("results['peak_gpu_gib']")
+    check(isinstance(peak, ast.Call) and ast.unparse(peak.func) == "process_peak_gib",
+          f"main's save() records results' top-level peak_gpu_gib as process_peak_gib(...): "
+          f"{ast.unparse(peak) if peak is not None else None}")
+    note = sets.get("results['peak_gpu_gib_is']")
+    what = env.get("PROCESS_PEAK", "")
+    check(note is not None and ast.unparse(note) == "PROCESS_PEAK" and "largest" in what and "process" in what,
+          f"main's save() records peak_gpu_gib_is = PROCESS_PEAK, which says it is the largest peak of the process: "
+          f"{ast.unparse(note) if note is not None else None}, {what!r}")
+    doc = " ".join((env.get("__doc__") or "").split())
+    check("peak_gpu_gib" in doc and "largest" in doc, "finetune.py's docstring describes the top-level peak_gpu_gib")
 
 
 class P:
@@ -439,7 +506,7 @@ def main():
                      lambda: check_start_weights(env, a.finetune),
                      lambda: check_did_not_fit(env, tmp), lambda: check_entry_point(a.finetune, tmp),
                      lambda: check_lean_refusal(env),
-                     lambda: check_expect(env, tmp)):
+                     lambda: check_expect(env, tmp), lambda: check_process_peak(env, a.finetune)):
             try:
                 step()
             except Exception as e:  # noqa: BLE001  (a check that raises is a failure, the others still run)

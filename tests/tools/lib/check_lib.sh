@@ -33,6 +33,9 @@
 #   not a file, no case matches, a TMPDIR path that needs quoting).
 # Only the sandbox is written: a folder made by mktemp -d and marked .check-lib-sandbox, deleted at the end file by
 # file and then folder by folder (rmdir), only when it carries the marker.
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../../.." && pwd)
@@ -370,10 +373,31 @@ echo "status $st"'
   status_is 0; out_has '[none]'; out_has 'status 6'; file_is r/exit_codes.txt 'sum 6'; log_is ''
 }
 
+shell_rerun() {  # bash 3.2 as sh exits 0 when "set -u" stops a script that has an EXIT trap. Every script of the
+  # repo that sets "set -eu" therefore starts with the line that runs it under dash where dash exists: checked
+  # in the text of each, and in its effect on a script that stops on an unset variable under its EXIT trap
+  _line='[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"'
+  for _f in "$REPO"/run.sh "$REPO"/tools/*.sh "$REPO"/tests/tools/*/check_*.sh "$REPO"/tests/tools/*/test_*.sh \
+            "$REPO"/tests/tools/flags/gpu_checks.sh; do
+    [ -f "$_f" ] || continue
+    case $_f in */tools/lib.sh) continue ;; esac                # sourced, not run
+    grep -q '^set -e' "$_f" || continue
+    _n=$(grep -n -F -x -e "$_line" "$_f" | head -n 1 | cut -d: -f1)
+    _s=$(grep -n '^set -e' "$_f" | head -n 1 | cut -d: -f1)
+    [ -n "$_n" ] && [ "$_n" -lt "$_s" ] || fail "${_f#"$REPO"/}: the line that runs it under dash is not before set -e"
+  done
+  printf '%s\nset -eu\ntrap "echo cleaned" EXIT\necho "$never_set_in_this_script"\n' "$_line" > "$W/stops.sh"
+  status=0; (cd "$W" && "$SH_BIN" stops.sh) > "$W/out" 2> "$W/err" || status=$?
+  if command -v dash >/dev/null 2>&1; then
+    [ "$status" != 0 ] || fail "a script stopped by set -u under an EXIT trap exits 0"
+  fi
+  out_has cleaned
+}
+
 # --- driver --------------------------------------------------------------------------------------------------------
 CASES="rl_status rl_warnings rl_log_unwritable
 hold_once hold_busy hold_error hold_unopenable hold_stray hold_not_ancestor hold_ended hold_ancestor
-hold_ancestor_no_lock
+hold_ancestor_no_lock shell_rerun
 locked_free locked_busy locked_held locked_stray
 work_dir_names claim_answers claim_failures
 input_answers work_check_answers work_free_answers rec_start_appends rec_start_fails rec_end_change rec_cmd_quote

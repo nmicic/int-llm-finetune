@@ -26,6 +26,9 @@
 # WRITE_EXPECTED=1 writes the DRY listing to expected_dry.txt first (review it with git diff before committing).
 # Output: "ok CASE" or "FAIL CASE: why" per case; the last line "check_round: all N passed" or "check_round: F of N
 # failed". Exit status: 0 all passed; 1 a case failed; 2 the sandbox could not be made (no git, no mktemp).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../../.." && pwd)

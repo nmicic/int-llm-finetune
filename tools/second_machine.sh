@@ -90,6 +90,9 @@
 #        on the CPU host, steps 2 and 3 may have happened as for every run (the repo copy, EXPECT's copy, the
 #        removal of the previous result there, a checkpoint copy kept as NAME.part). The same command can be given
 #        again.
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"

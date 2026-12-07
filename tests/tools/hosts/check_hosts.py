@@ -341,16 +341,49 @@ def sync_push_results_refusals(c):
         c.refused("tools/sync.sh", "push-results", *args)
 
 
+def nothing_to_pull(c, p, sub, what):
+    """p, a pull of results/SUB the host does not have: status 0, one line saying there is nothing to pull, no host
+    details, no folder made."""
+    c.status(p, 0, what)
+    lines = p.stdout.splitlines()
+    c.expect(len([ln for ln in lines if "sync.sh: pull" in ln]) == 1
+             and f"sync.sh: pull: the GPU host has no results/{sub}: nothing to pull" in lines,
+             f"{what}: no single line saying nothing to pull: {p.stdout!r}")
+    c.leaks(p.stdout, what)
+    c.expect(not sub or not (c.ws / "results" / sub).exists(), f"{what}: results/{sub} was made")
+
+
 @case
 def sync_pull_statuses(c):
-    """a failed pull exits 1 (not rsync's status) and leaves no empty folder; a bad SUB is refused"""
+    """a results/ (or results/SUB/) the host does not have is nothing to pull (status 0, one line, no folder made,
+    found by one read-only look: rsync does not run); any other failed pull exits 1 (not rsync's status), shows
+    rsync's messages without host details and leaves no empty folder; a bad SUB is refused"""
+    n = c.log("rsync.log").count("repo/results/")
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull"), "", "pull with no work directory on the host")
+    c.ok("tools/sync.sh")                                       # the repo copy, still without results/
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull"), "", "pull with no results/ on the host")
+    c.expect(c.log("rsync.log").count("repo/results/") == n, "rsync ran for a results/ the host does not have")
     c.ok("tools/sync.sh", "push-results", *RESULTS)
     p = c.run("tools/sync.sh", "pull", env={"SBX_RSYNC_FAIL": "results"})
     c.status(p, 1, "pull with a failing rsync")
-    p = c.run("tools/sync.sh", "pull", "nothere")
-    c.status(p, 1, "pull of a folder the host does not have")
-    c.expect(not (c.ws / "results/nothere").exists(), "the failed pull left results/nothere")
-    for sub in ("../x", "/x"):
+    c.expect("rsync error: some files could not be transferred" in p.stdout, "rsync's message is not shown")
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull", "nothere"), "nothere/", "pull of a folder the host lacks")
+    nothing_to_pull(c, c.run("tools/sync.sh", "pull", "a/nothere"), "a/nothere/", "pull of a subfolder it lacks")
+    (c.gpu / "work/repo/results/plain").write_text("a file, not a folder\n")
+    p = c.run("tools/sync.sh", "pull", "plain")
+    c.status(p, 1, "pull of a results/SUB that is a file on the host")
+    c.expect(not (c.ws / "results/plain").exists(), "the failed pull left results/plain")
+    c.leaks(p.stdout, "pull of a file")
+    secret = c.gpu / "work/repo/results/a/unreadable"
+    secret.mkdir()
+    (secret / "x.txt").write_text("no permission to read\n")
+    secret.chmod(0)
+    p = c.run("tools/sync.sh", "pull", "a")
+    secret.chmod(0o755)
+    c.status(p, 1, "pull of a folder with an unreadable folder")
+    c.expect("unreadable" in p.stdout, f"rsync's message naming the folder is not shown: {p.stdout!r}")
+    c.leaks(p.stdout, f"rsync's message of a failed pull {p.stdout!r}")
+    for sub in ("../x", "/x", "a b", "a;b"):
         c.refused("tools/sync.sh", "pull", sub)
     c.refused("tools/sync.sh", "pull", "a", "b")
     c.ok("tools/sync.sh", "pull")
@@ -493,11 +526,18 @@ def check_pull_changes(c):
 
 @case
 def check_pull_failures(c):
-    """no results on the host: status 1; refusals: 2; the clone is removed in every case"""
+    """no results on the host: nothing to pull, status 0; a failing rsync: 1; refusals: 2; the clone is removed in
+    every case"""
     before = snap(c.ws)
     p = c.run("tools/check_pull.sh")
-    c.status(p, 1, "check_pull with nothing on the host")
+    c.status(p, 0, "check_pull with nothing on the host")
+    c.expect("nothing to pull" in p.stdout and p.stdout.strip().endswith("unchanged"),
+             f"check_pull does not say that there was nothing to pull: {p.stdout!r}")
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    p = c.run("tools/check_pull.sh", env={"SBX_RSYNC_FAIL": "results"})
+    c.status(p, 1, "check_pull with a failing rsync")
     c.expect("the pull failed" in p.stdout, "check_pull does not say that the pull failed")
+    c.leaks(p.stdout, "check_pull with a failing rsync")
     for sub in ("../x", "/x", "a b"):
         c.refused("tools/check_pull.sh", sub)
     c.refused("tools/check_pull.sh", "a", "b")
@@ -1005,6 +1045,24 @@ def remote_relay(c):
              "the command ran after a refused push")
     (c.ws / "config.local.sh").unlink()
     c.refused("tools/remote.sh", "true", what="remote.sh without config.local.sh")
+
+
+@case
+def remote_nothing_to_pull(c):
+    """remote.sh: a command that left no results/ (or no results/PULL/) on the host ends with the command's status
+    (0 for one that succeeded), one line saying there was nothing to pull and no host details; a failing pull
+    stays 1"""
+    nothing_to_pull(c, c.run("tools/remote.sh", "true"), "", "remote.sh 'true' in a fresh work directory")
+    p = c.run("tools/remote.sh", "exit 3")
+    c.status(p, 3, "remote.sh 'exit 3' with nothing to pull")
+    c.leaks(p.stdout, "remote.sh 'exit 3' with nothing to pull")
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    nothing_to_pull(c, c.run("tools/remote.sh", "true", env={"PULL": "nothere"}), "nothere/",
+                    "remote.sh with PULL of a folder the command did not write")
+    p = c.run("tools/remote.sh", "true", env={"SBX_RSYNC_FAIL": "repo/results/"})
+    c.status(p, 1, "remote.sh with a failing pull")
+    c.expect("the pull failed" in p.stdout, "remote.sh does not say that the pull failed")
+    c.leaks(p.stdout, "remote.sh with a failing pull")
 
 
 REMOTE_WAIT = 'while [ ! -e "$SBX_ROOT/go" ]; do sleep 0.1; done'

@@ -22,64 +22,99 @@ standard library: no torch, no numpy.
   `float_reference` (what each `--fp-dtype`, with and without `--fp-lean`, converts and records as `reference`,
   in the wordings `floatref.FULL` and `floatref.LEAN`).
 - `rev8_smoke_sweep.txt`: the two-line sweep of GPU check (d) below.
+- `gpu_checks.sh OUT` and `check_gpu_checks.py OUT`: the GPU checks below (the runs on the GPU host, then their
+  records against the committed ones); `run_all.sh` runs the verifier on the committed `results/rev8-smoke`
+  with `--older-sweep`.
+- `test_gpu_checks.sh`: `gpu_checks.sh` in a sandbox, with `tests/tools/round/standin.sh` as `tools/remote.sh`
+  and `tools/sync.sh` (nothing reaches a host): the push of the committed record, then the five command lines in
+  order, each one argument of `tools/remote.sh` with `PULL` set to OUT below `results/`; a check with another
+  status than documented is named and the others still run (exit 1); a failed or refused push runs nothing
+  (exit 1 or 2); 13 refused OUTs (exit 2, nothing called or written). 18 cases.
+- `test_check_gpu_checks.py`: `check_gpu_checks.py` on synthetic folders (a synthetic repository of the four
+  committed records, `intft/core.py`, `intft/floatref.py` and the sweep file): the whole OUT holds; each of 34
+  expectations broken once fails only its own check; a changed committed record, `REVISION` or `LEAN` fails the
+  check that reads it; a missing folder, `--older-sweep` and the refusals. 47 cases.
 
 ```sh
-python3 tests/tools/flags/check_flags.py      # last line: check_flags: all passed
-python3 tests/tools/flags/check_floatref.py   # last line: check_floatref: all passed
+python3 tests/tools/flags/check_flags.py             # last line: check_flags: all passed
+python3 tests/tools/flags/check_floatref.py          # last line: check_floatref: all passed
+sh tests/tools/flags/test_gpu_checks.sh              # last line: test_gpu_checks: all 18 passed
+SH=dash sh tests/tools/flags/test_gpu_checks.sh      # the same under dash
+python3 tests/tools/flags/test_check_gpu_checks.py   # last line: test_check_gpu_checks: all 47 passed
 ```
 
-Exit status of both: 0 every check passed; 1 a check failed (each failure is printed); 2 a file they need is
-missing.
+Exit status of these: 0 every check passed; 1 a check failed (each failure is printed); 2 a file they need is
+missing (or the sandbox could not be made).
 
 ## GPU checks (revision 8 smoke)
 
 The numbers of the patched rotary tables and norms, and the trained hashes, need torch and the model: five
 short TinyLlama runs on the GPU host, one at a time under the shared lock. The recipe is the precision
-ladder's (`results/precision-ladder/first-check/commands.txt`) without `--save-trained`. They write
-`results/rev8-checks`, from the committed tree; `results/rev8-smoke` holds (a) to (d) as they ran on
-2026-12-07 before the revision-8 commit, on the tree as it then was.
+ladder's (`results/precision-ladder/first-check/commands.txt`) without `--save-trained`. `gpu_checks.sh`
+pushes the committed record (e) reads, runs the five checks through `tools/remote.sh` into a new folder and
+says which ended with another exit status than documented; `check_gpu_checks.py` then checks every
+expectation below from the pulled records, each expected value read from the committed record it names. The
+runs from the committed tree (c0554eb) are `results/rev8-checks`; `results/rev8-smoke` holds (a) to (d) as
+they ran on 2026-12-07 before the revision-8 commit, on the tree as it then was.
 
 ```sh
-R='--data data/capital_edit.json --train mlp@17 --steps 12 --lr-codes 1 --extra-bits 0'
-R="$R --deadzone-q8 4096 --gemm int8 --eval-every 12"
-run() {  # run NAME ARGS...: finetune.py on the GPU host, output in results/rev8-checks/NAME
-  n=$1; shift   # (the runs before the commit used results/rev8-smoke in place of results/rev8-checks)
-  PULL=rev8-checks tools/remote.sh "sh -c '. ./config.local.sh && LOG=results/rev8-checks/$n.log \
-tools/locked.sh finetune.py --model \$MODEL_TINYLLAMA --out results/rev8-checks/$n $* $R'"
-}
-run a-legacy  --name legacy --arm int --legacy
-run b-default --name default --arm int
-run c-fp64x   --name fp64x --arm fp --fp-dtype float64x
-run d-sweep   --sweep tests/tools/flags/rev8_smoke_sweep.txt --arm int    # exit status 3
-run e-fp64x-lean --name fp64x-lean --arm fp --fp-dtype float64x --fp-lean \
-  --expect-master results/precision-ladder/first/fp64x/results.json
+tests/tools/flags/gpu_checks.sh results/rev8-checks              # OUT must be new: give another for a rerun
+python3 -B tests/tools/flags/check_gpu_checks.py results/rev8-checks
+python3 -B tests/tools/flags/check_gpu_checks.py --older-sweep results/rev8-smoke
 ```
 
-Expected, and what the runs of 2026-12-07 before the commit gave (`results/rev8-smoke`); the outcome of the
-runs from the committed tree (`results/rev8-checks`) is listed after these:
+The checks (each `finetune.py --model $MODEL_TINYLLAMA --out OUT/NAME ARGS RECIPE` under `tools/locked.sh`,
+logged to `OUT/NAME.log`; the header of `gpu_checks.sh` gives the command lines):
 
-- (a) `--legacy`: sha256 `91937f38…cdb1ab`, the first results' (`results/precision-ladder/first/sweep`, run
-  `legacy`). Equal; losses and moved counts equal at all 12 steps; describe(): core revision 8,
-  `first_results_arithmetic` true; the run's args record `legacy: True`.
-- (b) the defaults: rev 7's f24-g32 sha256 `91f7795b…74a0579c` (`results/precision-ladder/first-check/sweep`,
-  run `f24-g32`). Equal; losses and moved counts equal at all 12 steps.
-- (c) `--fp-dtype float64x`: `sha256_master` `e2a40db9…cb240eb1403` (`results/precision-ladder/first-check/fp64x`).
-  Equal, and the `float64x` record is equal (45 LlamaRMSNorm patched, sdpa, rotary covered).
-- (d) the two-line sweep: exit status 3, both runs in `results.json`, the failed one under `failed_runs` and on
-  the last line printed. The run of 2026-12-07 used the earlier second line `--name res-below-frac --res-frac 20`:
-  exit 3; `rev8-default` trained (sha256 `91f7795b…`); `res-below-frac` recorded with
-  `ValueError: res_frac must be between 24 (frac and the embedding's bits) and 32`; last line
-  `failed settings (1 of 2): res-below-frac`. `intft/flags.py` now refuses that line at parse (exit status 2,
-  nothing runs), so the second line is `--name state-refused --state mom=16`, which the core refuses inside the
-  run (`ValueError: momentum narrower than 24 bits cannot hold the average`). Not yet run on the GPU host with
-  that line: expected exit 3 and last line `failed settings (1 of 2): state-refused`.
-- (e) `--fp-dtype float64x --fp-lean`, the lean float64 reference: the frozen projections keep their float32
-  weights and convert them to float64, exactly, where they are used, so its products are the full form's.
-  `--expect-master` reads the expected `sha256_master` from the committed record (`e2a40db9…cb240eb1403`, the
-  same as (c)), refuses another recipe before loading the model and another start (base answers, batch,
-  fractions) before training. Expected: exit status 0, `expect_master.equal` true in `results.json` (exit
-  status 1 and the last line names both hashes otherwise), `reference` `floatref.LEAN` ("float64x: float64
-  arithmetic throughout, the rotary tables computed exactly and the norms in float64; the frozen projection
-  weights stored as float32 and converted to float64, exactly, where they are used"), `float64x` as (c)'s,
-  `float64x_lean.kept` 152 modules (the 154 projections less the 3 trained, plus `lm_head`), and a lower
-  `peak_gpu_gib` than (c)'s. Not yet run on the GPU host.
+- (a) `a-legacy`, `--name legacy --arm int --legacy`, exit status 0: sha256 `91937f38…cdb1ab`, the first
+  results' (`results/precision-ladder/first/sweep`, run `legacy`); losses and moved counts equal at all 12
+  steps; describe(): core revision 8 (`intft/core.py`'s `REVISION`), `first_results_arithmetic` true; the
+  run's args record `legacy: True`.
+- (b) `b-default`, `--name default --arm int`, exit status 0: rev 7's f24-g32 sha256 `91f7795b…74a0579c`
+  (`results/precision-ladder/first-check/sweep`, run `f24-g32`); losses and moved counts equal at all 12 steps.
+- (c) `c-fp64x`, `--name fp64x --arm fp --fp-dtype float64x`, exit status 0: `sha256_master`
+  `e2a40db9…cb240eb1403` (`results/precision-ladder/first-check/fp64x`), and the `float64x` record equal (45
+  LlamaRMSNorm patched, sdpa, rotary covered).
+- (d) `d-sweep`, `--sweep tests/tools/flags/rev8_smoke_sweep.txt --arm int`, exit status 3: both runs in
+  `results.json`, the first trained (sha256 `91f7795b…`, (b)'s), the failed one under `failed_runs` with its
+  error and on the last line printed. `intft/flags.py` refuses the earlier second line `--name res-below-frac
+  --res-frac 20` at parse (exit status 2, nothing runs), so the second line is `--name state-refused --state
+  mom=16`, which the core refuses inside the run (`ValueError: momentum narrower than 24 bits cannot hold the
+  average`); last line `failed settings (1 of 2): state-refused`. The run before the commit used the earlier
+  line: `res-below-frac` recorded with `ValueError: res_frac must be between 24 (frac and the embedding's bits)
+  and 32`, last line `failed settings (1 of 2): res-below-frac` (`--older-sweep` checks that line).
+- (e) `e-fp64x-lean`, `--name fp64x-lean --arm fp --fp-dtype float64x --fp-lean --expect-master
+  results/precision-ladder/first/fp64x/results.json`, exit status 0, the lean float64 reference: the frozen
+  projections keep their float32 weights and convert them to float64, exactly, where they are used, so its
+  products are the full form's. `--expect-master` reads the expected `sha256_master` from the committed record
+  (`e2a40db9…cb240eb1403`, the same as (c)), refuses another recipe before loading the model and another start
+  (base answers, batch, fractions) before training (exit status 1 and the last line names both hashes when
+  the trained hash differs). Expected: `expect_master.equal` true, `reference` `floatref.LEAN` ("float64x:
+  float64 arithmetic throughout, the rotary tables computed exactly and the norms in float64; the frozen
+  projection weights stored as float32 and converted to float64, exactly, where they are used"), `float64x` as
+  (c)'s, `float64x_lean.kept` recorded (152 modules: the 154 projections less the 3 trained, plus `lm_head`),
+  the start weights' digest of (c), losses and moved counts equal (c)'s at all 12 steps, and a lower
+  `peak_gpu_gib` than (c)'s.
+
+Expected. What `check_gpu_checks.py` printed for `results/rev8-checks` (the runs from c0554eb; `gpu_checks.sh`
+did not exist yet: the same five command lines, run one by one, ended with the documented statuses):
+
+```text
+ok (a) a-legacy: sha256 91937f38…cdb1ab = first/sweep legacy; 12 steps of loss and moved equal; core_revision 8, first_results_arithmetic true, args legacy True
+ok (b) b-default: sha256 91f7795b…a0579c = first-check/sweep f24-g32; 12 steps of loss and moved equal
+ok (c) c-fp64x: sha256_master e2a40db9…eb1403 = first-check/fp64x; float64x equal (45 LlamaRMSNorm patched, attention sdpa, rotary covered true)
+ok (d) d-sweep: runs rev8-default, state-refused; failed_runs ['state-refused'] (state-refused: ValueError: momentum narrower than 24 bits cannot hold the average (results/state-ladder)); rev8-default sha256 91f7795b…a0579c = (b)'s f24-g32; d-sweep.log ends 'failed settings (1 of 2): state-refused'
+ok (e) e-fp64x-lean: expect_master equal (e2a40db9…eb1403 of first/fp64x), the arm's too; reference LEAN; float64x = (c)'s; kept 152 modules, 999817216 weights, torch.float32; start_weights d824bae8…09712d = (c)'s; 12 steps of loss and moved equal (c)'s; peak_gpu_gib 9.67 < (c)'s 11.59
+check_gpu_checks: all 5 hold
+```
+
+And for `results/rev8-smoke` with `--older-sweep` (the runs before the commit, (a) to (d)):
+
+```text
+ok (a) a-legacy: sha256 91937f38…cdb1ab = first/sweep legacy; 12 steps of loss and moved equal; core_revision 8, first_results_arithmetic true, args legacy True
+ok (b) b-default: sha256 91f7795b…a0579c = first-check/sweep f24-g32; 12 steps of loss and moved equal
+ok (c) c-fp64x: sha256_master e2a40db9…eb1403 = first-check/fp64x; float64x equal (45 LlamaRMSNorm patched, attention sdpa, rotary covered true)
+ok (d) d-sweep: runs rev8-default, res-below-frac; failed_runs ['res-below-frac'] (res-below-frac: ValueError: res_frac must be between 24 (frac and the embedding's bits) and 32); rev8-default sha256 91f7795b…a0579c = (b)'s f24-g32; d-sweep.log ends 'failed settings (1 of 2): res-below-frac'
+absent (e) e-fp64x-lean: no e-fp64x-lean/results.json (--older-sweep: the runs of then had no (e))
+check_gpu_checks: all 4 hold; (e) absent (--older-sweep)
+```

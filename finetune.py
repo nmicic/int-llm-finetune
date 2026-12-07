@@ -56,7 +56,9 @@ exactly, where they are used"), float64x_lean (--fp-lean: the Linears and weight
 (parameters, the bytes of the *.safetensors files and of their tensors, the bytes as loaded), start_weights
 (start_weights: the sha256 of every parameter's name, shape and float32 values after loading and snapping,
 before any conversion, the same in every process of a run that starts from the same weights) and, per arm,
-exported_sha256 (state_sha of the exported tensors, as compare.exported_sha256 of a run of both arms). A run
+exported_sha256 (state_sha of the exported tensors, as compare.exported_sha256 of a run of both arms). The
+top-level peak_gpu_gib is the largest peak of the process, over every run of a sweep, the probes and the
+evaluations (peak_gpu_gib_is says so: PROCESS_PEAK); each arm's own peak is its arms.ARM.peak_gpu_gib. A run
 that does not fit in GPU memory writes results.json with what was recorded so far and did_not_fit (stage, the
 message, error_type, matched, peak, allocated, reserved and total GiB, the run in progress) and exits 1: the
 error is torch.cuda.OutOfMemoryError (matched "torch.cuda.OutOfMemoryError") or a RuntimeError whose message
@@ -627,6 +629,24 @@ def start_weights(model):
     return dict(sha256=outer.hexdigest(), tensors=n, method=START_WEIGHTS, seconds=round(time.perf_counter() - t0, 1))
 
 
+# The largest torch.cuda.max_memory_allocated() of the process before the last reset (reset_peak keeps it), and
+# what results.json's top-level peak_gpu_gib (process_peak_gib) is
+PEAK = {"bytes": 0}
+PROCESS_PEAK = ("the largest torch.cuda.max_memory_allocated() of this process up to this save, in GiB: over every "
+                "run of a sweep, the probes and the evaluations; each arm's own peak is its arms.ARM.peak_gpu_gib")
+
+
+def reset_peak(cuda):
+    """cuda.reset_peak_memory_stats(), from where an arm's own peak counts, keeping the peak so far in PEAK."""
+    PEAK["bytes"] = max(PEAK["bytes"], cuda.max_memory_allocated())
+    cuda.reset_peak_memory_stats()
+
+
+def process_peak_gib(cuda):
+    """The largest peak of the process so far (PEAK, and the peak since the last reset), in GiB, to 0.01."""
+    return round(max(PEAK["bytes"], cuda.max_memory_allocated()) / 2 ** 30, 2)
+
+
 # What a run stopped by CUDA out of memory still records (did_not_fit): main keeps it up to date
 RUN = dict(out=None, results=None, stage="start", current=None)
 # The texts that make a RuntimeError a did_not_fit as well as torch.cuda.OutOfMemoryError: cuBLAS failing to
@@ -723,7 +743,7 @@ def run_fp(args, ctx, names):
     saved = {n: p.detach().clone() for n, p in trained.items()}
     for p in trained.values():
         p.requires_grad_(True)
-    torch.cuda.reset_peak_memory_stats()
+    reset_peak(torch.cuda)
     opt = GridLion(trained, fracs, args.extra_bits, parse_betas(args.betas))
     history, step_seconds = [], []
     ids, labels = ctx["batch"]
@@ -810,7 +830,7 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
     gemm, steps = gemm or args.gemm, args.steps if steps is None else steps
     model, fracs = ctx["model"], ctx["fracs"]
     ids, labels = ctx["batch"]
-    torch.cuda.reset_peak_memory_stats()
+    reset_peak(torch.cuda)
     release = getattr(args, "release_float", False)
     fp_ref = fp_grads(model, names, ids, labels) if args.grad_check and not quiet and release else None
     t0 = time.perf_counter()
@@ -823,7 +843,7 @@ def run_int(args, ctx, names, gemm=None, steps=None, quiet=False, sha_at=None):
             prm.data = torch.empty(0, device=prm.device)
         torch.cuda.empty_cache()
         result["peak_gpu_gib_with_float"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
-        torch.cuda.reset_peak_memory_stats()
+        reset_peak(torch.cuda)
     if args.grad_check and not quiet:
         result["grad_check"] = grad_check(model, ilm, names, ids, labels, fp_ref)
         result["grad_by_kind"] = grad_table(result["grad_check"])
@@ -1157,7 +1177,7 @@ def run_text(args):
     print(json.dumps(info), flush=True)
     rows = torch.tensor([b * L + t for b in range(W) for t in range(L - 1)], device=dev)
     tgt = held[:, 1:].reshape(-1)
-    torch.cuda.reset_peak_memory_stats()
+    reset_peak(torch.cuda)
     if args.arm == "fp":
         trained = {n: params[n] for n in names}
         for p in trained.values():
@@ -1188,7 +1208,7 @@ def run_text(args):
             del params
             torch.cuda.empty_cache()
             info["peak_gpu_gib_with_float"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
-            torch.cuda.reset_peak_memory_stats()                    # peak_gpu_gib: training after the release
+            reset_peak(torch.cuda)                                  # peak_gpu_gib: training after the release
 
         def heldout():
             z = ilm.logits(held, rows)
@@ -1426,7 +1446,8 @@ def main():
         if failed:
             results["failed_runs"] = list(failed)
         results["seconds"] = round(time.time() - started, 1)
-        results["peak_gpu_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+        results["peak_gpu_gib"] = process_peak_gib(torch.cuda)
+        results["peak_gpu_gib_is"] = PROCESS_PEAK
         (args.out / "results.json").write_text(json.dumps(results, indent=1) + "\n")
         write_answers(args.out / "answers.md", ctx, runs)
 

@@ -23,6 +23,7 @@
 #   LOGS          a new or empty folder for each check's whole output (NAME.log). Default: a new folder of TMPDIR,
 #                 deleted when every check passed and named in the last line when one failed.
 #   SH            the shell of the .sh checks (default sh).
+# tests/tools/flags/check_gpu_checks.py runs on the committed results/rev8-smoke (--older-sweep).
 # The review checks run with their arguments (see the case below): check_ladder_summaries.py --independent,
 # check_code_compare.py, check_ref_summary.py on every results/core-v*-fp64, check_determinism_files.py
 # --tool-compare, and check_md_tables.py --body --known tests/tools/docs/known_md_tables.txt: the problems of
@@ -58,7 +59,8 @@ CHECKS="diagnostics/check_float_refs.py diagnostics/check_loss_precision.py diag
 diagnostics/check_determinism_settings.py diagnostics/check_tool_refusals.py diagnostics/check_summaries.py
 diagnostics/check_run_record.py lib/check_lib.sh runners/check_results_named.py
 docs/check_readme_tables.py docs/check_privacy.py docs/check_review.py
-flags/check_flags.py flags/check_floatref.py hosts/check_hosts.py ladder/check_release_rule.py ladder/check_sweeps.py
+flags/check_flags.py flags/check_floatref.py flags/test_gpu_checks.sh flags/test_check_gpu_checks.py
+flags/check_gpu_checks.py hosts/check_hosts.py ladder/check_release_rule.py ladder/check_sweeps.py
 ladder/check_render.py ladder/check_ladder.sh models/test_run_models.sh models/check_summarize.py
 round/check_manifest.py round/check_catches.py round/check_round.sh runners/check_runners.sh
 runners/check_summarize_core_options.py review/check5.py review/check_ladder_summaries.py
@@ -161,6 +163,7 @@ for c in $RUN; do
     models/test_run_models.sh)
       if [ -n "$PYTHON_NUMPY" ]; then run "$path" env SB_PYTHON="$PYTHON_NUMPY" "$SH" "$path"
       else run "$path" "$SH" "$path"; fi ;;
+    flags/check_gpu_checks.py) run "$path" "$PYTHON" -B "$path" --older-sweep results/rev8-smoke ;;
     review/check_ladder_summaries.py) run "$path" "$PYTHON" -B "$path" --independent ;;
     review/check_ref_summary.py) run "$path" "$PYTHON" -B "$path" results/core-v*-fp64 ;;
     review/check_determinism_files.py) run "$path" "$PYTHON" -B "$path" --tool-compare ;;

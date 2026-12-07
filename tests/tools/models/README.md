@@ -11,7 +11,7 @@ sh tests/tools/models/test_run_models.sh             # last line: working tree: 
 SB_SH=dash dash tests/tools/models/test_run_models.sh  # the same, run_models.sh run by dash
 sh tests/tools/models/test_run_models.sh --rev core-revision-7
                                         # last line: core-revision-7: 6 of 6 findings reproduced
-python3 tests/tools/models/check_summarize.py        # last line: check_summarize: 106 of 106 checks passed
+python3 tests/tools/models/check_summarize.py        # last line: check_summarize: 109 of 109 checks passed
 ```
 
 The sandbox needs a python3 with numpy (the stand-ins compute on numpy): `test_run_models.sh` takes the first of
@@ -94,9 +94,10 @@ The earlier round's report on the models tools listed nine findings; the first s
 
 `check_summarize.py` arms: `--arms`, the table of a model run one arm per process with `F64` (the checkpoint's
 parameters and bytes as stored, the trained tensors and weights, the recipe, one row per process naming its
-float reference or its integer core options, a process that did not fit, moved in any arm, one row per pair), on
-copies of the committed phi3 records, and on the committed folder as it is (one pair; records that word no
-reference say so).
+float reference or its integer core options, a process that did not fit, the answers of every process that
+finished, the lean float64x one included with its own scores and the one that did not fit named "Not finished",
+moved in any arm, one row per pair), on copies of the committed phi3 records, and on the committed folder as it
+is (one pair, an answer row for each of its two processes; records that word no reference say so).
 
 Findings 7 to 9 belong to `tools/summarize_refs.py`, `tools/summarize_cost.py` and `tools/memory_report.py`,
 and are not checked here; neither is the memory report's own sandbox of that round. The run_models sandbox of

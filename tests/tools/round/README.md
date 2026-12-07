@@ -65,7 +65,8 @@ start (the manifest is unreadable, its text changed under `check_catches.py`, no
   `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run through `| tee` (the exit
   status of tee recorded) fails 6 cases, one that never counts a step as done fails 5, one whose
   `KEEP_GOING` exit is 0 instead of 3 fails 1. `KEEP_SANDBOX=1` keeps the sandbox and prints where it is.
-- `standin.sh`: the stand-in tools of `check_round.sh` (its header says what each name does). Not a check.
+- `standin.sh`: the stand-in tools of `check_round.sh`, and of `tests/tools/flags/test_gpu_checks.sh` as
+  `tools/remote.sh` and `tools/sync.sh` (its header says what each name does). Not a check.
 - `expected_dry.txt`: the `DRY=1` listing of the manifest for `OUT=results/rev8`.
 
 ## When the manifest changes

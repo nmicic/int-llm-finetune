@@ -121,6 +121,9 @@
 #     tools/core_options_check.sh:
 #       tools/remote.sh OUT=results/precision-ladder-v6-check-rerun PHASES=c CHECK_MODELS=smol135 \
 #         "SETTINGS='default=--legacy'" "CHECK_FLAGS='--ref-dtype float64'" tools/core_options_check.sh
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 cd "$(dirname "$0")/.."
 . ./config.local.sh

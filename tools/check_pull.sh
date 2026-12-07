@@ -7,9 +7,12 @@
 # REMOTE_WORK, MODEL_TINYLLAMA, MODELS_DIR). The temporary folder ($TMPDIR, else /tmp) is removed afterwards, files
 # first and then the emptied folders, whatever the outcome; the repo and its config.local.sh are only read.
 # Uncommitted changes of the repo are not seen: the comparison is with HEAD, the state the next commit builds on.
-# Exit status: 0 the pull leaves HEAD's results/ unchanged; 1 the pull changes or adds files (each is listed), or a
-#   step failed (clone, pull: its message is printed); 2 refused (no config.local.sh, a SUB outside results/,
-#   not in a git repo).
+# Exit status: 0 the pull leaves HEAD's results/ unchanged (also when the host has no results/SUB/: nothing to
+#   pull); 1 the pull changes or adds files (each is listed), or a step failed (clone, pull: its message is
+#   printed); 2 refused (no config.local.sh, a SUB outside results/, not in a git repo).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 refuse() { echo "check_pull.sh: $*" >&2; exit 2; }

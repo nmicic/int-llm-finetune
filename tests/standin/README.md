@@ -45,7 +45,7 @@ on a recent Apple-silicon laptop, one core, on 2026-12-07. "Default" is the form
 
 | Check | What it checks | Time |
 | --- | --- | --- |
-| `check_units.py` | The rounded `exp`, `softmax` and `sigmoid`, the masked softmax, the loss softmax with extra bits (`softmax_wide`), `_dot_shift`, `mulsh` and the wide norm backward, against `decimal` / `fractions`. | 4 s |
+| `check_units.py` | The rounded `exp`, `softmax` and `sigmoid`, the masked softmax, the loss softmax with extra bits (`softmax_wide`), `_dot_shift`, `mulsh` and the wide norm backward, against `decimal` / `fractions`; and the rounded softmax and the loss softmax against their rules restated in plain integers, integer for integer (their error bounds allow more than one unit of the divisor). | 4 s |
 | `check_loss.py` | The loss gradient at the head: rows sum to zero, entries within `softmax_wide`'s bound of the exact probabilities; the first results' `p - 1`. | 12-20 s |
 | `check_ideal.py` | Default: 12 settings, one backward pass against the same formulas in unbounded integers (identical forward, no raise). | 2 s |
 | `check_ideal.py --vocab` | The same comparison at V 300, 5,000 and 40,000: forward identical, few sign flips, at most 2 bits below the V 40 baseline. | 1 min |
@@ -173,8 +173,7 @@ the stand-in owner and three from the third independent replay (a softmax diviso
 nearest, in the loss softmax and in the attention softmax, which no check caught until `check_units.py`
 compared both with their rules integer for integer; and the refusal of a batch without labels switched off). It fails when a mutation survives, when its old text no longer occurs exactly once in the
 core (update the mutation with the core) or when a check fails on the unmutated core. Last run, 2026-12-07,
-all twelve through `SLOW=1 ... run_all.sh standin`: "check_mutants: 12 mutation(s), 12 caught; all caught,
-416s".
+all fifteen: "check_mutants: 15 mutation(s), 15 caught; all caught, 519s".
 
 ## Running
 
@@ -260,4 +259,4 @@ Every row names a committed check or says why none is needed.
 | skeptic/ f1_big, f1_bound, f1_fixcheck, f1_seeds, f1_time | `softmax_wide`'s criterion | `check_units` (the criterion that came out of them) |
 | skeptic/ f5_ideal; narrow_head, same_r6 | ideal; identity | `check_ideal`; `check_same` |
 | skeptic/ f3_ast; core_r6, core_fix2, finetune_r6, check_core_r6 | a code reading; copies | None needed: not properties of the core |
-| mut/ (the lead's four mutations) and int-3's four | the checks catch these mutations | `check_mutants` (twelve mutations; each must be caught by its named check) |
+| mut/ (the lead's four mutations) and int-3's four | the checks catch these mutations | `check_mutants` (fifteen mutations; each must be caught by its named check) |

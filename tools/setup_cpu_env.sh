@@ -13,6 +13,9 @@
 # Exit status: 0 the environment imports torch, transformers and numpy; 1 a step failed (folder, venv, download,
 #   pip, the import check: the step and its own status are printed); 2 refused (not exactly one argument DIR, or
 #   an empty one).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 [ $# = 1 ] && [ -n "$1" ] || { echo "usage: setup_cpu_env.sh DIR" >&2; exit 2; }
 DIR=$1

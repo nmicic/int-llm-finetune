@@ -33,6 +33,9 @@
 # Exit status: 0 the plan, the adoption, or the removal of everything listed is done (or nothing to do); 1 a host
 #   could not be reached, or something listed is left after --yes (it is printed); 2 refused as above. A lock that
 #   turns busy between the plan and the removal is a refusal on that host (2 when nothing was removed elsewhere).
+# bash 3.2 run as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap, so a crash would read
+# as success: where dash exists, this script runs under it.
+[ -z "${BASH_VERSION:-}" ] || ! command -v dash >/dev/null 2>&1 || exec dash "$0" "$@"
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 usage="usage: [EXTRA='NAME ...'] $0 [--yes | --adopt] [gpu | cpu | both]"
