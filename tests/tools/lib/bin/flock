@@ -1,0 +1,52 @@
+#!/bin/sh
+# Stand-in for flock(1) in the checks of tests/tools/lib (check_lib.sh): exactly the two forms tools/lib.sh uses.
+#   flock [-E N] [-w SECONDS] FD                      hold_lock: takes the lock on the open descriptor FD (digits)
+#   flock [-E N] [-w SECONDS] FILE COMMAND [ARG...]   locked: runs COMMAND under the lock of FILE
+# It does not lock anything: a lock that stays busy is what STANDIN_BUSY says.
+# Variables:
+#   STANDIN_LOG    when set, every call appends one line to this file: "hold FD -E N -w S" or
+#                  "file FILE -E N -w S: COMMAND ARG..." ("-" for an option not given), with "busy " in front
+#                  when the lock stays busy
+#   STANDIN_BUSY   "hold" or "file": that form exits as a lock that stayed busy for the whole wait, with status N of
+#                  -E (1 without -E, as flock(1) does); COMMAND does not run
+#   STANDIN_ERROR  a status: the hold form fails with it, as flock(1) does on an error other than a busy lock
+# Any other call is refused, so that a call of another form fails the check that made it: another option, an
+# option without its value, no FD or FILE, an FD that is not open for writing in this process, FILE without COMMAND.
+# Exit status: 0 the lock on FD taken; COMMAND's status; N the lock stayed busy; STANDIN_ERROR; 64 another form.
+set -eu
+usage() { echo "flock (stand-in of tests/tools/lib): $*" >&2; exit 64; }
+E=- w=-
+while [ $# -gt 0 ]; do
+  case $1 in
+    -E) [ $# -ge 2 ] || usage "-E without its value"; E=$2; shift 2 ;;
+    -w) [ $# -ge 2 ] || usage "-w without its value"; w=$2; shift 2 ;;
+    -*) usage "option $1 is not one tools/lib.sh uses" ;;
+    *) break ;;
+  esac
+done
+[ $# -ge 1 ] || usage "no FD and no FILE"
+conflict=1
+[ "$E" = - ] || conflict=$E
+case $1 in
+  ''|*[!0-9]*)
+    [ $# -ge 2 ] || usage "FILE $1 without a COMMAND"
+    form=file line="file $1 -E $E -w $w:"
+    shift
+    for a; do line="$line $a"; done ;;
+  *)
+    [ $# = 1 ] || usage "FD $1 followed by more words: $*"
+    eval "true >&$1" 2>/dev/null || usage "descriptor $1 is not open for writing"
+    form=hold line="hold $1 -E $E -w $w" ;;
+esac
+log() { [ -z "${STANDIN_LOG:-}" ] || printf '%s\n' "$1" >> "$STANDIN_LOG"; }
+if [ "${STANDIN_BUSY:-}" = "$form" ]; then
+  log "busy $line"
+  echo "flock: stand-in: the lock stays busy" >&2
+  exit "$conflict"
+fi
+log "$line"
+if [ "$form" = hold ]; then
+  [ -z "${STANDIN_ERROR:-}" ] || { echo "flock: stand-in: failed with $STANDIN_ERROR" >&2; exit "$STANDIN_ERROR"; }
+  exit 0
+fi
+exec "$@"

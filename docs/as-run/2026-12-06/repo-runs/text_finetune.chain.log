@@ -1,0 +1,52 @@
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+probe.x7: exit 0 ({"heldout": {"step": 20, "loss": 3.0087784616570725}})
+extra_bits 7
+fp: exit 0 ({"heldout": {"step": 40, "loss": 2.907535271895559}})
+int: exit 0 ({"heldout": {"step": 40, "loss": 2.9075490316651513}})
+# Whole-model fine-tune on text
+
+model, `--train all@all`: 154 matrices, 968,884,224 weights. Grid Lion, lr_codes 1, deadzone_q8 0, extra_bits 7. Batch at step s: windows 8(s-1) .. 8s-1 of the token stream, 8 x 96 tokens (760 predicted tokens); held-out: the last 8 windows (tokens from 2,800,357), never trained. Losses are nats per predicted token.
+
+Text: 10,914,845 bytes UTF-8, sha256 `fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3`, 2,801,125 tokens with BOS; 30,720 tokens trained.
+Source: parquet, column text, rows joined, 6,357,543 bytes, sha256 `e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7`.
+
+## Float probe (held-out loss)
+
+| extra_bits | step 0 | step 10 | step 20 |
+|---|---|---|---|
+| 7 | 3.2290 | 3.0943 | 3.0088 |
+
+## Losses
+
+Training: the step's own batch, before its update (step 0 row: step 1's batch). Held-out: after that many updates, each arm with its own forward pass.
+
+| step | float train | float held-out | integer train | integer held-out |
+|---|---|---|---|---|
+| 0 | 3.1486 | 3.2290 | 3.1486 | 3.2290 |
+| 10 | 2.9018 | 3.0943 | 2.9018 | 3.0942 |
+| 20 | 2.4021 | 3.0088 | 2.4021 | 3.0088 |
+| 30 | 2.3138 | 2.9544 | 2.3138 | 2.9544 |
+| 40 | 2.7852 | 2.9075 | 2.7851 | 2.9075 |
+
+## Cost
+
+| arm | s/step | first step s | tokens/s | peak GPU GiB |
+|---|---|---|---|---|
+| float | 0.246 | 0.246 | 3,124 | 15.55 |
+| integer | 1.476 | 1.497 | 520 | 26.49 |
+
+Largest per-step training-loss difference between the arms: 0.0001 nats per token.
+Integer run sha256 (master codes): `53dc92110c3237b68ebbd2fe7858eabd3a02f7e228011c044002f6ddc291c8ca`.
+
+## Arm agreement on four matrices (master codes, integer minus float)
+
+| matrix | weights | identical | share | largest difference | histogram |
+|---|---|---|---|---|---|
+| model.layers.0.self_attn.q_proj.weight | 4,194,304 | 4,070,167 | 97.0403% | 8 | -8: 1, -6: 25, -4: 1,045, -2: 60,990, -1: 1, 0: 4,070,167, 1: 2, 2: 61,032, 4: 1,014, 6: 26, 8: 1 |
+| model.layers.10.mlp.gate_proj.weight | 11,534,336 | 11,330,225 | 98.2304% | 6 | -6: 3, -4: 578, -2: 101,460, 0: 11,330,225, 2: 101,504, 4: 565, 6: 1 |
+| model.layers.21.mlp.down_proj.weight | 11,534,336 | 11,452,163 | 99.2876% | 4 | -4: 113, -2: 40,915, 0: 11,452,163, 2: 41,044, 4: 101 |
+| model.layers.21.self_attn.o_proj.weight | 4,194,304 | 4,159,120 | 99.1611% | 4 | -4: 71, -2: 17,607, 0: 4,159,120, 2: 17,448, 4: 58 |
+
+All four: 31,011,675 of 31,457,280 identical (98.5835%). The code files were deleted after the comparison.
+

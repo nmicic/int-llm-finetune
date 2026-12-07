@@ -2,8 +2,9 @@
 """What a fixed-point probability loses in the loss gradient: the vocabulary's tail and the rounding of the rest.
 
 On finetune.py's training batch (same model, data and prompts), for the positions that carry a label, with the
-float model in exact float64 (--fp-dtype float64x, the default) or in float32 (--fp-dtype float32, for a model
-whose float64 copy does not fit; the softmax and everything after it are float64 either way):
+float model in exact float64 (--fp-dtype float64x, the default: built by intft/floatref.py's exact_float64, as
+finetune.py --fp-dtype float64x builds it) or in float32 (--fp-dtype float32, for a model whose float64 copy does
+not fit; the softmax and everything after it are float64 either way):
   p   softmax of the logits over the vocabulary
   g   (p - onehot(target)) @ W: the loss gradient at the head's input, row by row (W: the output embedding)
 For every B of --bits (default 30,42) let q = round(p * 2^B) / 2^B, the probability a softmax with B fractional
@@ -18,9 +19,14 @@ For each part and for both together, with e the error and t = e @ W its image at
 and for the tail its share of the vocabulary's entries and its probability mass (mean and largest over rows).
 A part that is coherent across rows does not average out when rows are summed into a weight gradient.
 
-Writes one JSON file (no paths, no host names). Usage:
+Writes one JSON file (no paths, no host names); float64x is floatref's patch info (None for float32). Where
+floatref cannot build the exact float64 reference for the model (no rotary module of the default rope type, a norm
+it does not patch, eager attention), nothing is computed in a weaker float model: the JSON records float64x None,
+refs_skipped {"float64x": "<part>: <floatref's message>"} and bits {}. Usage:
   tail_mass.py --model DIR --out FILE [--data data/capital_edit.json] [--format auto] [--batch-rows N]
                [--bits 30,42] [--fp-dtype float64x|float32] [--max-new 24] [--device cuda]
+Exit status (docs/conventions.md): 0 written; 1 a step failed, or the float64x reference was skipped (the JSON
+says why); 2 refused arguments (argparse, --bits), nothing written.
 """
 import argparse
 import json
@@ -31,6 +37,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import finetune as ft  # noqa: E402
+from intft import floatref  # noqa: E402  (the one builder of the exact float64 reference)
 
 
 def part_stats(e, W, g):
@@ -40,6 +47,19 @@ def part_stats(e, W, g):
     per_row = t.norm(dim=1).sum()
     return dict(rel_rows=float(t.norm() / g.norm()), coherence=float(total / per_row) if float(per_row) else None,
                 rel_summed=float(total / g.sum(0).norm()))
+
+
+def reference(model, fp_dtype):
+    """The float model of --fp-dtype, in place: float32 as loaded, or float64x (model.double() and floatref's
+    exact_float64). Returns (patch info or None, None) or, where floatref refuses the model, (None, the reason
+    "<part>: <message>"); the model is then not to be used as a reference."""
+    if fp_dtype == "float32":
+        return None, None
+    model.double()
+    try:
+        return floatref.exact_float64(model), None
+    except floatref.Unsupported as e:
+        return None, f"{e.part}: {e}"
 
 
 def main():
@@ -54,19 +74,28 @@ def main():
     p.add_argument("--fp-dtype", default="float64x", choices=["float64x", "float32"])
     p.add_argument("--device", default="cuda")
     a = p.parse_args()
-    bits = [int(b) for b in a.bits.split(",")]
-    if not all(1 <= b <= 50 for b in bits):
-        raise SystemExit("--bits: between 1 and 50 (float64 holds p * 2^B exactly only that far)")
+    try:
+        bits = [int(b) for b in a.bits.split(",")]
+    except ValueError:
+        bits = []
+    if not bits or not all(1 <= b <= 50 for b in bits):
+        p.error(f"--bits {a.bits}: whole numbers between 1 and 50 (float64 holds p * 2^B exactly only that far)")
 
     ctx = ft.setup(a.model, a.format, a.data, a.max_new, a.device, a.batch_rows)
     model = ctx["model"]
     ids, labels = ctx["batch"]
-    patch = None
-    if a.fp_dtype == "float64x":                 # after setup: the base answers come from the float32 model
-        model.double()
-        patch = ft.exact_float64(model)
+    rows = labels[:, 1:] != -100                 # position t predicts ids[t + 1], as finetune.py's loss
+    patch, skipped = reference(model, a.fp_dtype)    # after setup: the base answers come from the float32 model
+    if skipped is not None:
+        shape = model.get_output_embeddings().weight.shape
+        out = dict(model=a.model.name, data=a.data.name, fp_dtype=a.fp_dtype, float64x=None,
+                   refs_skipped={"float64x": skipped}, batch=list(ids.shape), rows=int(rows.sum()),
+                   vocabulary=shape[0], hidden=shape[1], torch=torch.__version__, bits={})
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(out, indent=1) + "\n")
+        print(f"float64x skipped: {skipped}", file=sys.stderr, flush=True)
+        return 1
     with torch.no_grad():
-        rows = labels[:, 1:] != -100             # position t predicts ids[t + 1], as finetune.py's loss
         z = model(input_ids=ids, use_cache=False).logits[:, :-1][rows].double()
         tgt = labels[:, 1:][rows]
         W = model.get_output_embeddings().weight.double()
@@ -98,7 +127,8 @@ def main():
             print(json.dumps({b: rec}), flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1) + "\n")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

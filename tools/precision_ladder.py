@@ -8,44 +8,59 @@ every list, seconds per step, peak GPU memory, the trainer's own hash (integer r
 sha256_master), the codes sha256, and for the gated loss the end step, the confirmation and the active tokens per
 step with the first step where they differ from REF's.
 
-Codes are value * 2^F with F the fraction finetune.py uses for the tensor (the untrained checkpoint snapped
-as intft.grid.snap_tensor snaps it). Against REF and against the float32 arm, as tools/compare_trained.py
---base-model counts them: codes differing; moved in either (differing from the untrained code in this run
-or in the other); identical share of moved ((moved in either - differing) / moved in either); the largest
-|code difference|; and whether every answer equals REF's on every list. When REF is missing, failed or has
-no tensors, REF falls back to the float32 arm and the summary says so.
+Codes are release codes: every stored master value is read with the exporter's rule, the one rule stated in
+tools/compare_trained.py (release_code, master_codes), whichever arm wrote it and with the extra_bits its run
+trained with (the master grid has F + extra_bits fractional bits; F is the fraction finetune.py uses for the
+tensor, the untrained checkpoint snapped as intft.grid.snap_tensor snaps it). With extra_bits 0 a release code is
+value * 2^F. Against REF and against the float32 arm, as tools/compare_trained.py counts them: codes differing;
+moved in either (differing from the untrained code in this run or in the other); identical share of moved ((moved
+in either - differing) / moved in either); the largest |code difference|; and whether every answer equals REF's
+on every list. Off-grid weights: values off the master grid (value * 2^(F + extra_bits) not a whole number). When
+REF is missing, failed or has no tensors, REF falls back to the float32 arm and the summary says so.
 
 Tensor files are found by run name and arm only, so every file is checked before it is used: its contents are
-hashed as its training process hashed them (integer arm: names plus the codes value * 2^(F + extra_bits) as int32,
-IntLM.sha256 in intft/core.py; float arm: names plus the values as float32, sha256_master in finetune.py) and
-compared with the hash that process recorded in results.json. On a difference (a file of another ladder or
+hashed as its training process hashed them (integer arm: names plus the master codes value * 2^(F + extra_bits) as
+int32, IntLM.sha256 in intft/core.py; float arm: names plus the values as float32, sha256_master in finetune.py)
+and compared with the hash that process recorded in results.json. On a difference (a file of another ladder or
 another run of the same name) the script stops before it writes or deletes anything. The codes sha256 is one
-function for every run, whatever its arm: names plus the codes value * 2^F (rounded to nearest) as int32,
-IntLM.sha256's definition (the integer arm's own sha256 when extra_bits is 0), so runs with identical trained codes
-show identical hashes. summary.md shows it as the column "codes sha256"; the trainer's hashes stay in summary.json
-under their recorded names. A summary without codes hashes (written before they existed) shows the trainer's
-hashes in that column, labelled as such.
+function for every run, whatever its arm: names plus the release codes as int32, IntLM.sha256's definition (the
+integer arm's own sha256 when extra_bits is 0), so runs with identical release codes show identical hashes.
+summary.md shows it as the column "codes sha256"; the trainer's hashes stay in summary.json under their recorded
+names. A summary without codes hashes (written before they existed) shows the trainer's hashes in that column,
+labelled as such.
 
-A training process that exited non-zero is named in the summary with its exit code, and a row without trained
-tensors says why. The Recipe line leaves tau_keep out when tau_edit is not set (no gated loss). When
-OUT/source_sha256.txt holds a second block (the sources hashed again after the last training process, appended
-by the train phase only when they changed), the summary says so in bold and lists the files that changed (no
-"warn" in the text: tools/precision_ladder.sh drops lines with it from compare.log).
+A training process that exited non-zero is named in the summary with its exit code; exit 3 of a finetune.py
+--sweep means it finished and wrote its results, but the settings it lists (results.json "failed_runs", each run
+with its "error") failed: the summary names them, under "Failed runs" with the error and the log's last lines, and
+compares every setting that finished. A row without trained tensors says why. The Recipe line leaves tau_keep out
+when tau_edit is not set (no gated loss). When OUT/source_sha256.txt holds a second block (the sources hashed
+again after the last training process, appended by the train phase only when they changed), the summary says so
+in bold and lists the files that changed.
 
 --previous: the summary.json of an earlier ladder (e.g. another core revision); its "differ from REF" count
 is shown next to this ladder's for every run of the same name.
 
 Writes OUT/summary.md and OUT/summary.json, then deletes the tensor files it loaded (this ladder's runs, nothing
-else in WORK) and WORK when it is then empty; when nothing could be compared (neither REF nor the float32 arm has
-tensors) it deletes nothing (--keep: never delete). The comparison never replaces one it cannot redo: when
-OUT/summary.json already holds a code comparison of a run that has no tensor file in WORK now (a finished ladder:
-its tensors were deleted after the comparison), it stops without writing anything.
+else in WORK) and WORK when it then holds nothing else (its file .out, the claim of tools/lib.sh claim_work that
+names the OUT, goes with it; a WORK that does not exist is no error: no tensors); when nothing could be compared
+(neither REF nor the float32 arm has tensors) it deletes nothing (--keep: never delete). The comparison never
+replaces one it cannot redo: when OUT/summary.json already holds a code comparison of a run that has no tensor file
+in WORK now (a finished ladder: its tensors were deleted after the comparison), it stops without writing anything.
 
 --render (no WORK, no checkpoint, no PyTorch): re-reads the per-process results and writes summary.md and
-summary.json again, with every tensor-derived field carried over unchanged from the existing OUT/summary.json
-(REF, the float32 arm, the fractions, the comparisons with REF and fp32, moved and off-grid counts, codes hashes
-where present, the notes on missing tensors); the summary says that those fields are carried over from the
-comparison made when the tensors existed. Without --previous the previous ladder's column is carried over too.
+summary.json again, with the tensor-derived fields of the existing OUT/summary.json (REF, the float32 arm, the
+fractions, the comparisons with REF and fp32, moved and off-grid counts, codes hashes where present, the notes on
+missing tensors) carried over only where the stored numbers still belong to the results: a row's own fields when
+the trainer's hash stored in its row (sha256 of an integer run, sha256_master of a float arm) equals the hash in
+its current record, its comparison with REF (or fp32) only when REF's (fp32's) stored hash also equals REF's
+(fp32's) current one. A row whose stored hash is missing (a summary written before rows stored them; every
+committed summary stores them) carries nothing: nothing shows that its numbers belong to the current results. Every
+field left out is named in the summary with the reason (summary.json: carried_over.not_carried), and its cells
+show n/a. Without --previous the previous ladder's column is carried over too.
+
+Exit status: 0 summary written, every run of the ladder finished; 3 summary written, but runs failed (named in it);
+2 refused arguments (argparse; nothing written); 1 stopped before writing, the message says why (e.g. a tensor
+file that is not its run's, a finished comparison whose tensors are gone), or failed.
 Usage: python3 tools/precision_ladder.py --out OUT --work WORK --model DIR [--label NAME] [--ref fp64x]
                                          [--fp32 fp32] [--previous SUMMARY.json] [--keep]
        python3 tools/precision_ladder.py --render --out OUT [--label NAME] [--previous SUMMARY.json]"""
@@ -57,14 +72,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # tools/compare_trained.py: the release-code rule
+
+from compare_trained import base_codes, master_codes, release_code  # noqa: E402  (imports no torch)
 
 TORCH_MISSING = None
 try:                                # the comparison needs PyTorch; --render reads JSON only (also without it)
     import safetensors  # noqa: E402
     import safetensors.torch  # noqa: E402
     import torch  # noqa: E402
-
-    from intft.grid import snap_tensor, start_fraction  # noqa: E402
 except ModuleNotFoundError as error:
     torch, TORCH_MISSING = None, error
 
@@ -79,10 +95,13 @@ UNSET = (None, "None", "")
 TENSOR_ROW_FIELDS = ("off_grid_weights", "moved", "weights", "codes_sha256", "tensor_file_checked", "vs_ref",
                      "vs_fp32", "tensors", "tensors_note")
 TENSOR_TOP_FIELDS = ("ref", "ref_requested", "ref_note", "fp32", "fractions")
+EXIT_MEANING = {3: ": finished, some settings failed", 75: ": the lock stayed busy, it did not run"}
 CARRIED_NOTE = ("re-rendered with --render from the per-process results: REF, the float32 arm, the fractions, the "
                 "comparisons with REF and fp32 (differ, moved in either, identical share of moved, max abs diff), "
                 "the moved and off-grid counts and the codes hashes (where present) are carried over unchanged from "
-                "the comparison made when the trained tensors existed")
+                "the comparison made when the trained tensors existed, for every run whose trainer hash (sha256 of an "
+                "integer run, sha256_master of a float arm) is still the one stored with that comparison; a "
+                "comparison with REF or with the float32 arm also needs REF's or the float32 arm's hash unchanged")
 
 
 def safe(name):
@@ -115,7 +134,9 @@ def run_state(args, rec):
 
 def collect(out):
     """Every run of every process, in the order: float64 processes (exit_codes.txt), then the sweep lines;
-    failed or missing runs carry `failed` with the error or the log's last lines."""
+    failed or missing runs carry `failed` with the error or the log's last lines. Also the exit status of every
+    process and {process: names of the settings its results.json says failed} (finetune.py "failed_runs"; a record
+    without that key: its runs that carry an "error")."""
     codes = {}
     ec = out / "exit_codes.txt"
     if ec.exists():
@@ -124,13 +145,16 @@ def collect(out):
                 proc, status = ln.split()
                 codes[proc] = int(status)
     order = [p for p in codes if p != "sweep"] + sweep_names(out / "sweep.txt")
-    found = {}
+    found, named = {}, {}
     for proc in codes:                      # only this ladder's processes: no stale folder is mixed in
         f = out / proc / "results.json"
         if not f.exists():
             continue
         d = json.loads(f.read_text())
         dtype = d.get("fp_dtype", "float32")
+        failed_here = d.get("failed_runs") or [r["name"] for r in d["runs"] if r.get("error")]
+        if failed_here:
+            named[proc] = list(failed_here)
         for r in d["runs"]:
             args = r.get("args") or {}
             if r.get("error") or not r["arms"]:
@@ -152,34 +176,15 @@ def collect(out):
     for r in runs:
         if r.get("failed") and "log_tail" not in r:
             r["log_tail"] = log_tail(out, r["process"])
-    return runs, codes
-
-
-def base_codes(model_dir, names):
-    """Untrained codes and fractions: each named tensor of the checkpoint snapped as finetune.py snaps it."""
-    base, fracs = {}, {}
-    for f in sorted(Path(model_dir).glob("*.safetensors")):
-        with safetensors.safe_open(str(f), framework="pt", device="cuda") as h:
-            keys = set(h.keys())
-            for n in names:
-                if n in keys and n not in base:
-                    t = h.get_tensor(n).float()
-                    start = start_fraction(n, t)
-                    if start is None:
-                        raise SystemExit(f"{n} is not a trained weight")
-                    fracs[n] = snap_tensor(t, start)
-                    base[n] = torch.round(t.double() * 2.0 ** fracs[n]).to(torch.int64)
-                    del t
-    missing = [n for n in names if n not in base]
-    if missing:
-        raise SystemExit(f"--model: not in the checkpoint: {missing[:4]}")
-    return base, fracs
+    return runs, codes, named
 
 
 def load_run(path, fracs, arm, extra_bits):
-    """One tensor file: its codes value * 2^F (int64), the number of weights off that grid, the codes sha256 and
+    """One tensor file: its release codes (int64; the exporter's rule, tools/compare_trained.py, for either arm),
+    the number of weights off the master grid (value * 2^(F + extra_bits) not a whole number), the codes sha256 and
     the hash its training process computed of these contents, recomputed (integer arm: IntLM.sha256, names plus
-    the codes at F + extra_bits as int32; float arm: finetune.py's sha256_master, names plus float32 values)."""
+    the master codes at F + extra_bits as int32; float arm: finetune.py's sha256_master, names plus float32
+    values)."""
     st = safetensors.torch.load_file(str(path), device="cuda")
     if set(st) != set(fracs):
         raise SystemExit(f"{path}: holds other tensors than this ladder's runs ({len(st)} against {len(fracs)})")
@@ -187,30 +192,28 @@ def load_run(path, fracs, arm, extra_bits):
     h_codes, h_file = hashlib.sha256(), hashlib.sha256()
     for n in sorted(fracs):
         t = st.pop(n)
-        v = t.double() * 2.0 ** fracs[n]
-        c = torch.round(v)
-        off += int((v != c).sum())
-        codes[n] = c.to(torch.int64)
+        m, k = master_codes(t, fracs[n], extra_bits)
+        off += k
+        codes[n] = release_code(m, extra_bits)
         h_codes.update(n.encode())
         h_codes.update(codes[n].to(torch.int32).cpu().numpy().tobytes())
         h_file.update(n.encode())
         if arm == "int":
-            k = codes[n] if not extra_bits else torch.round(t.double() * 2.0 ** (fracs[n] + extra_bits))
-            h_file.update(k.to(torch.int32).cpu().numpy().tobytes())
+            h_file.update(m.to(torch.int32).cpu().numpy().tobytes())
         else:
             h_file.update(t.float().cpu().numpy().tobytes())
-        del t, v, c
+        del t, m
     return codes, off, h_codes.hexdigest(), h_file.hexdigest()
 
 
 def load_checked(r, fracs):
     """load_run, then the check against the hash r's process recorded: stop on a difference (nothing written or
     deleted yet). Returns codes, off-grid count, codes sha256 and the recorded key that matched (None: the record
-    holds no hash, the file is unchecked)."""
-    extra = r["args"].get("extra_bits") if r["arm"] == "int" else None
+    holds no hash, the file is unchecked). extra_bits: the run's own (either arm keeps F + extra_bits bits)."""
+    extra = r["args"].get("extra_bits")
     extra = 0 if extra in UNSET else int(extra)
     codes, off, codes_sha, file_sha = load_run(r["tensor_file"], fracs, r["arm"], extra)
-    key = "sha256" if r["arm"] == "int" else "sha256_master"
+    key = hash_key(r["kind"])
     want = r["rec"].get(key)
     if want is not None and want != file_sha:
         raise SystemExit(f"{r['tensor_file']}: its contents hash to {file_sha}, but process {r['process']} recorded "
@@ -293,6 +296,64 @@ def compare_tensors(a, runs, by, old, exit_codes):
     return top, fields, files
 
 
+def hash_key(kind):
+    """The trainer's hash of a run's trained tensors: sha256 for an integer run, sha256_master for a float arm."""
+    return "sha256" if kind == "int" else "sha256_master"
+
+
+def carry_over(old, by):
+    """--render: the tensor-derived fields of the stored summary (old) that still belong to the current results
+    (by: run name -> collect()'s run). A stored row's own fields need its stored trainer hash equal to the current
+    record's; its comparison with REF (fp32) needs that and REF's (fp32's) hash unchanged too. A stored hash that is
+    missing is not taken as equal. Returns {name: fields carried} and {name: why fields were left out}."""
+    stored = {r["name"]: r for r in old.get("rows", [])}
+
+    def changed(name):
+        """None when the stored row of `name` and its current record hold the same trainer hash; else why not."""
+        s, r = stored.get(name), by.get(name)
+        if s is None:
+            return "no row of it in the stored summary"
+        if r is None or r.get("failed"):
+            return "no finished run of it in the results now"
+        if s.get("kind") != r["kind"]:
+            return f"stored as a {s.get('kind')} run, now a {r['kind']} run"
+        key = hash_key(r["kind"])
+        then, now = s.get(key), r["rec"].get(key)
+        if then is None:
+            return f"its stored row holds no {key} (a summary older than the stored hashes), so nothing shows " \
+                   "the numbers belong to the current results"
+        if now is None:
+            return f"its current record holds no {key}"
+        if then != now:
+            return f"its {key} is {now[:16]}... now, {then[:16]}... when the tensors were compared"
+        return None
+
+    ref, fp = old.get("ref"), old.get("fp32")
+    ref_why = changed(ref) if ref else None
+    fp_why = changed(fp) if fp else None
+    fields, dropped = {}, {}
+    for name, s in stored.items():
+        if name not in by or by[name].get("failed"):
+            continue
+        f = {k: s[k] for k in TENSOR_ROW_FIELDS if k in s}
+        own = changed(name)
+        why = []
+        if own:
+            f = {}
+            why.append(f"every code field: {own}")
+        else:
+            if "vs_ref" in f and ref_why:
+                del f["vs_ref"]
+                why.append(f"the comparison with REF {ref}: REF {ref_why}")
+            if "vs_fp32" in f and fp_why:
+                del f["vs_fp32"]
+                why.append(f"the comparison with {fp}: {fp} {fp_why}")
+        fields[name] = f
+        if why:
+            dropped[name] = "; ".join(why)
+    return fields, dropped
+
+
 def final_eval(rec):
     h = rec["history"]
     return h[-1] if h and "texts" in h[-1] else None
@@ -313,9 +374,9 @@ def scores(row):
 
 
 def sources(out):
-    """{path: sha256} from OUT/source_sha256.txt (sha256sum output, written by the train phase before the first
-    process), and the block the train phase appends after a '#' line when the sources changed before the last
-    process ended: ({path: sha256} of that block, its note), or ({}, None)."""
+    """Three values from OUT/source_sha256.txt (sha256sum output): {path: sha256} the train phase wrote before the
+    first process; {path: sha256} of the block it appends after a '#' line when the sources changed before the last
+    process ended, and that '#' note ({} and None when there is no such block, or no file)."""
     f = out / "source_sha256.txt"
     if not f.exists():
         return {}, {}, None
@@ -384,20 +445,21 @@ def main():
     if not a.render and torch is None:
         raise SystemExit(f"the comparison needs PyTorch and safetensors ({TORCH_MISSING}); --render does not")
     out = a.out
-    runs, exit_codes = collect(out)
+    runs, exit_codes, failed_named = collect(out)
     if not exit_codes:
         raise SystemExit(f"{out}/exit_codes.txt: missing or empty (run the train phase of tools/precision_ladder.sh)")
     old_file = out / "summary.json"
     old = json.loads(old_file.read_text()) if old_file.exists() else None
     src, src_after, src_note = sources(out)
     by = {r["name"]: r for r in runs}
-    files, carried = [], None
+    files, carried, dropped = [], None, {}
     if a.render:
         if old is None:
             raise SystemExit(f"{old_file}: missing; --render writes an existing summary again")
         top = {k: old.get(k) for k in TENSOR_TOP_FIELDS}
-        fields = {r["name"]: {k: r[k] for k in TENSOR_ROW_FIELDS if k in r} for r in old.get("rows", [])}
-        carried = dict(fields=list(TENSOR_TOP_FIELDS) + list(TENSOR_ROW_FIELDS), note=CARRIED_NOTE)
+        fields, dropped = carry_over(old, by)
+        carried = dict(fields=list(TENSOR_TOP_FIELDS) + list(TENSOR_ROW_FIELDS), note=CARRIED_NOTE,
+                       not_carried=dropped)
         if a.previous:
             prev, prev_note = previous(a.previous)
         elif old.get("previous"):
@@ -423,7 +485,8 @@ def main():
     rows, failures = [], []
     for r in runs:
         if r.get("failed"):
-            failures.append(dict(name=r["name"], process=r["process"], error=r["failed"], log_tail=r.get("log_tail", [])))
+            failures.append(dict(name=r["name"], process=r["process"], error=r["failed"],
+                                 log_tail=r.get("log_tail", [])))
             continue
         rec = r["rec"]
         hist = rec["history"]
@@ -465,18 +528,22 @@ def main():
             row["answers_equal_ref"] = None
         if r["name"] in fields:
             row.update(fields[r["name"]])
+            if r["name"] in dropped:
+                row["not_carried"] = dropped[r["name"]]
         elif a.render:
             row.update(tensors="missing", tensors_note="no row of this run in the summary.json carried over")
         rows.append(row)
 
     failed_procs = {p_: c for p_, c in exit_codes.items() if c != 0}
     gated = any("steps_to_end" in r for r in rows)
-    shown = {k: v for k, v in recipe.items() if v not in UNSET and not (k == "tau_keep" and recipe.get("tau_edit") in UNSET)}
+    shown = {k: v for k, v in recipe.items()
+             if v not in UNSET and not (k == "tau_keep" and recipe.get("tau_edit") in UNSET)}
     L = [f"# Precision ladder: {label}", "",
          "Recipe: " + ", ".join(f"{k} {v}" for k, v in shown.items()) + ".", "",
          f"Reference (REF): {ref_name or 'none'}" + (f". {ref_note}." if ref_note else ".") +
-         f" Float32 arm: {fp_name or 'none'}. Codes are value x 2^F on the release grid; moved = differs from the "
-         "untrained code; identical share of moved = (moved in either - differing) / moved in either "
+         f" Float32 arm: {fp_name or 'none'}. Codes are release codes, read from either arm's stored master values "
+         "with the exporter's rule (tools/compare_trained.py; value x 2^F when extra_bits is 0); moved = differs "
+         "from the untrained code; identical share of moved = (moved in either - differing) / moved in either "
          "(tools/compare_trained.py --base-model). Final loss is the full loss at the last step recorded "
          "(each step's loss is computed before that step's update). Peak GiB: an integer run's peak includes the "
          "float32 model, which stays on the GPU in these processes (finetune.py --release-float frees it; a run "
@@ -490,17 +557,28 @@ def main():
         print(f"the sources changed during the train phase: {', '.join(changed)}", file=sys.stderr)
     if failed_procs:
         L += ["", "Training processes that exited non-zero: "
-                  + ", ".join(f"{p_} (exit {c})" for p_, c in failed_procs.items()) + "."]
+                  + ", ".join(f"{p_} (exit {c}{EXIT_MEANING.get(c, '')})" for p_, c in failed_procs.items()) + "."]
+    if failures:
+        L += ["", "**Settings that failed** (no code comparison; error and log under Failed runs): "
+                  + ", ".join(f"{f['name']} (process {f['process']})" for f in failures)
+                  + (". Every other setting finished and is compared below." if rows else ".")]
+    unlisted = sorted({n for names in failed_named.values() for n in names} - {f["name"] for f in failures})
+    if unlisted:                            # a record that names a failed setting the rows do not show
+        L += ["", "Named as failed in results.json but holding no failed row: " + ", ".join(unlisted) + "."]
     if prev is not None:
         L += ["", f"Previous ladder: {prev_note}; its differ-from-REF counts are the column \"differ from REF "
                   "(previous)\"."]
     if carried:
         L += ["", f"Carried over: {CARRIED_NOTE}."]
+        if dropped:
+            L += ["", "**Not carried over** (n/a in those cells; the stored numbers may not belong to the current "
+                      "results): " + "; ".join(f"{n}: {why}" for n, why in dropped.items()) + "."]
+            print(f"not carried over: {', '.join(dropped)}", file=sys.stderr)
     codes_sha = any(r.get("codes_sha256") for r in rows)
     if codes_sha:
         unchecked = [r["name"] for r in rows if r.get("codes_sha256") and not r.get("tensor_file_checked")]
-        L += ["", "codes sha256: SHA-256 over the names and the codes value x 2^F as int32 (IntLM.sha256's "
-                  "definition) of every run, whatever its arm: identical trained codes give identical hashes. Every "
+        L += ["", "codes sha256: SHA-256 over the names and the release codes as int32 (IntLM.sha256's "
+                  "definition) of every run, whatever its arm: identical release codes give identical hashes. Every "
                   "tensor file matched the hash its training process recorded (summary.json: sha256 of an integer "
                   "run, sha256_master of a float arm)"
               + (f", except {', '.join(unchecked)}, whose record holds no hash (not checked)" if unchecked else "")
@@ -522,8 +600,9 @@ def main():
         if r["kind"] != "int":
             return r["kind"]
         o = r["core_options"] or {}
-        return "int " + ", ".join([f"{k} {o[k]}" for k in ("frac", "res_frac", "grad_bits", "norm_rows", "attn", "prefix")
-                                   if k in o] + ([f"state {r['state']}"] if r.get("state") else []))
+        keys = ("frac", "res_frac", "grad_bits", "norm_rows", "attn", "prefix")
+        return "int " + ", ".join([f"{k} {o[k]}" for k in keys if k in o]
+                                  + ([f"state {r['state']}"] if r.get("state") else []))
 
     for r in rows:
         vr, vf = r.get("vs_ref") or {}, r.get("vs_fp32") or {}
@@ -545,7 +624,8 @@ def main():
     if missing:
         L += ["", "Rows without trained tensors (n/a in every code column): " + "; ".join(
             f"{r['name']}: {r.get('tensors_note') or 'no tensor file'}" for r in missing) + "."]
-    sha_head = "codes sha256" if codes_sha else "trainer's sha256 (integer runs: int32 codes; float arms: float32 values)"
+    sha_head = "codes sha256" if codes_sha else \
+        "trainer's sha256 (integer runs: int32 codes; float arms: float32 values)"
     L += ["", "Scores at the last step (n of the list):", "",
           "| run | " + " | ".join(k for k, _ in SCORES) + " | control facts | versailles in control | moved | "
           f"off-grid | {sha_head} |", "|---" * (len(SCORES) + 6) + "|"]
@@ -572,11 +652,12 @@ def main():
     if failures:
         L += ["", "## Failed runs", ""]
         for f in failures:
-            L += [f"### {f['name']} (process {f['process']})", "", f"{f['error']}", "", "```"] + f["log_tail"] + ["```", ""]
+            L += [f"### {f['name']} (process {f['process']})", "", f"{f['error']}", "", "```"] + f["log_tail"] \
+                + ["```", ""]
     L.append("")
     summary = dict(model=label, recipe=recipe, ref=ref_name, ref_requested=top["ref_requested"], ref_note=ref_note,
                    fp32=fp_name, sources=src, previous=prev_note, exit_codes=exit_codes, fractions=top["fractions"],
-                   rows=rows, failures=failures)
+                   rows=rows, failures=failures, failed_settings=[f["name"] for f in failures])
     if changed:
         summary["sources_after_train"] = dict(note=src_note, sha256=src_after)
     if carried:
@@ -585,18 +666,26 @@ def main():
     (out / "summary.md").write_text("\n".join(L))
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print("\n".join(L))
+    status = 3 if failures or failed_procs else 0     # 3: written, but runs failed; they are named above
+    if status:
+        print(f"summary written; failed: {', '.join(f['name'] for f in failures) or 'none of the runs'}"
+              f"{'; processes ' + ', '.join(failed_procs) + ' exited non-zero' if failed_procs else ''}",
+              file=sys.stderr)
     if a.render or a.keep:
-        return
+        return status
     if ref_name is None:
         print(f"no code comparison: the tensor files stay in {a.work}", file=sys.stderr)
-        return
+        return status
     for f in files:                         # this ladder's files, each checked and compared: nothing else in WORK
         f.unlink()
-    try:
+    left = sorted(f.name for f in a.work.iterdir()) if a.work.is_dir() else None
+    if left is not None and set(left) <= {".out"}:     # nothing but claim_work's .out: the folder goes
+        (a.work / ".out").unlink(missing_ok=True)
         a.work.rmdir()
-    except OSError as e:
-        print(f"{a.work} not removed: {e}", file=sys.stderr)
+    elif left:
+        print(f"{a.work} not removed: it holds {', '.join(left)}", file=sys.stderr)
+    return status
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

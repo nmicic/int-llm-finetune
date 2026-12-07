@@ -1,0 +1,83 @@
+# tests/tools/round: the precision round and its manifest
+
+Checks for `tools/precision_round.sh` (the driver that reruns a round of committed results, piece by piece, into
+one new folder) and `tools/rounds/precision.txt` (the round of core revision 8: 26 pieces, 85 steps, each piece
+naming the committed folder it repeats). They run on the workstation without PyTorch, a GPU or a host, write only
+into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
+
+```sh
+python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3363 passed (26 pieces, 85 steps ...)
+python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 35 passed
+sh tests/tools/round/check_round.sh              # last line: check_round: all 38 passed
+SH=dash sh tests/tools/round/check_round.sh      # the same under dash
+```
+
+Exit status of all three: 0 every check passed; 1 a check failed (each failure is printed); 2 they could not
+start (the manifest is unreadable, its text changed under `check_catches.py`, no git for the sandbox).
+
+- `check_manifest.py`: every step of the manifest against the committed folder its piece names and against the
+  tools it calls, read as the driver and the hosts' shells read it (lines joined at a backslash, placeholders
+  filled for `OUT=results/rev8`, split once on the workstation and once more on the GPU host after
+  `tools/remote.sh`). Per step: the tools exist; every `NAME=value` given to a shell tool is a variable that tool
+  reads and not one it refuses as not taken (`TRAINED`, `WORK`: the tools keep their own work folders), and
+  every `--flag` given to a Python tool one it defines; outputs, logs and redirections go into the piece's own
+  folder (a redirection to `FILE.new`, then `mv` to `FILE`; none for a Python tool that defines `--out`, such as
+  `tools/compare_checks.py`, which writes FILE whole itself); every other `results/` path is
+  committed and unchanged, and one the GPU host reads was pushed by an earlier `tools/sync.sh push-results` of
+  the piece; core options are explicit (`--legacy` or all of `--frac`, `--res-frac`, `--grad-bits`). Per piece:
+  the regression folders, `check.*.json` and `tail.*.json` it would write are exactly the recorded ones, each
+  with the recorded core options, state, gemm, float dtype, reference dtype, released float and recipe; a
+  ladder's `MODEL`, `DATA`, `TRAIN`, `STEPS`, `DZ`, `GEMM`, `EVAL`, `ARGS`, `RUNS` and `F64` are the recorded
+  `commands.txt` and `sweep.txt`, and today's sweep line of each run gives the core options and state its
+  `sweep/results.json` holds; `run.sh`, `text_finetune.sh`, `run_models.sh`, `determinism.py`,
+  `second_machine.sh`, `probe_backward.py` and `memory_report.py` get the values their records hold (`run.sh`
+  also `RELEASE=1` where the record holds the release check, and no `tools/release_check.sh` after it). What the
+  records do not hold is printed as `note PIECE: ...` (the state of the oldest regressions is read from
+  `describe()`'s `state_bits`; `--release-float` of the text runs; the thread counts of determinism).
+  `--manifest FILE` and `--out OUT` check another manifest or round folder.
+- `check_catches.py`: that `check_manifest.py` fails where it should. Each of 31 cases changes one thing in a
+  copy of the manifest (a step count, a core option, a regression or tail model left out, a state, a reference
+  dtype, a released float, a ladder's `RUNS`, `DZ` or `F64`, a push left out, an uncommitted path, a
+  `tools/remote.sh` without `PULL`, a determinism setting, a second machine's `EXPECT`, a probe flag, an output
+  outside `OUT`, an unknown variable or flag, a redirection not moved into place, a work folder given as
+  `TRAINED`, `run.sh` without `RELEASE=1` or with a second release check after it, `compare_checks.py`
+  redirected instead of `--out`, ...) and expects exit 1 with a line naming it; four malformed manifests must
+  exit 2.
+- `check_round.sh`: the driver in a sandbox. It copies the driver, `tools/lib.sh` and the manifest into a new git
+  repo in a marked folder of `TMPDIR`, with a throwaway `config.local.sh` (marker values only) and a committed
+  `results/old/x`, and puts `standin.sh` there as `tools/remote.sh`, `tools/sync.sh` and
+  `tools/second_machine.sh`: they log their arguments (one bracket per argument), make what the real tool would
+  bring back, and fail with a given status when a call holds a text of the control file. The cases:
+  - `DRY=1` over the whole manifest prints exactly `expected_dry.txt`, shows no value of the config, writes
+    nothing and calls nothing;
+  - a test manifest of three pieces: the stop at a failed step (exit 1, `round.tsv` rows with each command and
+    status, the next piece not called, the lock removed), `DRY=1` after it, the resume (done steps skipped, the
+    failed step logged to `b.2-2.log`), a rerun with every step done (nothing runs), a changed command (that step
+    and the rest of its piece run again), a removed piece folder (the piece runs again), the placeholders, a
+    value quoted inside a word reaching the tool as one argument, `KEEP_GOING=1` with one failed piece (exit 3)
+    and with every piece failed (exit 1; statuses 2 and 75 named);
+  - refused input, exit 2 with nothing written or called: a committed `OUT`, an `OUT` inside or holding a
+    committed folder, `results` itself, a trailing `/`, an absolute path, `..`, a blank, unknown or malformed
+    `PIECES`, `DRY=2`, `KEEP_GOING=yes`, a missing manifest, an `OUT` with files but no `round.tsv`, ten
+    malformed manifests; a new folder in a container of committed folders is accepted;
+  - a round lock present: exit 75, nothing called, the lock left alone.
+
+  `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run through `| tee` (the exit
+  status of tee recorded) fails 6 cases, one that never counts a step as done fails 5, one whose
+  `KEEP_GOING` exit is 0 instead of 3 fails 1. `KEEP_SANDBOX=1` keeps the sandbox and prints where it is.
+- `standin.sh`: the stand-in tools of `check_round.sh` (its header says what each name does). Not a check.
+- `expected_dry.txt`: the `DRY=1` listing of the manifest for `OUT=results/rev8`.
+
+## When the manifest changes
+
+`check_round.sh` then fails its first case with the first differing line. Write the new listing and read the
+difference before committing it:
+
+```sh
+WRITE_EXPECTED=1 sh tests/tools/round/check_round.sh
+git diff tests/tools/round/expected_dry.txt
+python3 -B tests/tools/round/check_manifest.py
+```
+
+`check_catches.py` exits 2 when the text one of its cases changes is no longer in the manifest; that case's text
+must follow the manifest.

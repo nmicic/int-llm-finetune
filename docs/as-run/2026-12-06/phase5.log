@@ -1,0 +1,34 @@
+start 12:40:40
+/dev/root       126G  114G   12G  91% /
+=== smol17 (24 layers, mlp@18)
+  File "intft/core.py", line 144, in _combine
+    acc[i + j] = p if i + j not in acc else acc[i + j] + p
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 122.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 36.94 MiB is free. Including non-PyTorch memory, this process has 31.31 GiB memory in use. Of the allocated memory 29.56 GiB is allocated by PyTorch, and 1.15 GiB is reserved by
+smol17 done 12:41:00
+/dev/root       126G  114G   12G  91% /
+=== smol135 (30 layers, mlp@23)
+smol135: 64 steps
+=== summary
+{"run": "mlp@23_s64_lr1_x0_dz2048", "arm": "fp", "train": "mlp@23", "tensors": 3, "weights": 2654208, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 2048, "steps": 64, "seconds_per_step": 0.0328, "losses": [233.402, 232.121, 230.85, 229.585, 228.329, 227.08, 225.839, 224.608, 223.385, 222.171, 220.9
+{"run": "mlp@23_s64_lr1_x0_dz2048", "arm": "int", "train": "mlp@23", "weights": 2654208, "gemm": "int8", "extra_bits": 0, "steps": 64, "seconds_per_step": 0.2695, "losses": [233.402, 232.124, 230.851, 229.587, 228.33, 227.082, 225.84, 224.609, 223.385, 222.171, 220.966, 219.768, 218.581, 217.402, 21
+smol135: dz2048 no pass, trying 1024 12:41:43
+/dev/root       126G  114G   12G  91% /
+=== smol135 (30 layers, mlp@23)
+smol135: 40 steps
+=== summary
+{"run": "mlp@23_s40_lr1_x0_dz1024", "arm": "fp", "train": "mlp@23", "tensors": 3, "weights": 2654208, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 1024, "steps": 40, "seconds_per_step": 0.0329, "losses": [233.402, 229.68, 226.036, 222.468, 218.981, 215.585, 212.283, 209.08, 205.972, 202.952, 200.0
+{"run": "mlp@23_s40_lr1_x0_dz1024", "arm": "int", "train": "mlp@23", "weights": 2654208, "gemm": "int8", "extra_bits": 0, "steps": 40, "seconds_per_step": 0.2692, "losses": [233.402, 229.683, 226.038, 222.47, 218.982, 215.586, 212.284, 209.081, 205.974, 202.952, 200.011, 197.14, 194.328, 191.567, 18
+/dev/root       126G  114G   12G  91% /
+=== smol360 (32 layers, mlp@25)
+smol360: 64 steps
+=== summary
+{"run": "mlp@25_s64_lr1_x0_dz2048", "arm": "fp", "train": "mlp@25", "tensors": 3, "weights": 7372800, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 2048, "steps": 64, "seconds_per_step": 0.0569, "losses": [233.315, 229.844, 226.494, 223.252, 220.11, 217.059, 214.092, 211.201, 208.382, 205.63, 202.9
+{"run": "mlp@25_s64_lr1_x0_dz2048", "arm": "int", "train": "mlp@25", "weights": 7372800, "gemm": "int8", "extra_bits": 0, "steps": 64, "seconds_per_step": 0.4326, "losses": [233.313, 229.842, 226.491, 223.25, 220.106, 217.056, 214.089, 211.197, 208.379, 205.628, 202.94, 200.316, 197.747, 195.233, 19
+smol360: dz2048 no pass, trying 1024 12:44:40
+/dev/root       126G  114G   12G  91% /
+=== smol360 (32 layers, mlp@25)
+smol360: 64 steps
+=== summary
+{"run": "mlp@25_s64_lr1_x0_dz1024", "arm": "fp", "train": "mlp@25", "tensors": 3, "weights": 7372800, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 1024, "steps": 64, "seconds_per_step": 0.0569, "losses": [233.315, 223.714, 214.844, 206.6, 198.899, 191.669, 184.852, 178.398, 172.266, 166.417, 160.8
+{"run": "mlp@25_s64_lr1_x0_dz1024", "arm": "int", "train": "mlp@25", "weights": 7372800, "gemm": "int8", "extra_bits": 0, "steps": 64, "seconds_per_step": 0.4323, "losses": [233.313, 223.712, 214.842, 206.598, 198.897, 191.669, 184.851, 178.397, 172.264, 166.417, 160.821, 155.455, 150.291, 145.316, 
+PHASE5_DONE 12:45:45

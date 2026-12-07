@@ -16,13 +16,27 @@ attention and GEMM backends and extra weight bits rotating through the runs; eve
 runs (3780 in all, about 10 minutes; stride 5 gives 756, about 1.5 minutes). Prints the lowest
 precision among matrices above the rounding floor.
 
+With --vocab: larger vocabularies, where the loss gradient's tail over the vocabulary adds up. For V in
+VOCABS (300, 5,000 and 40,000) x the head as made or with codes over its full range (lm_head x 15.9) x
+VOCAB_SETTINGS (frac/res_frac/grad_bits 24/32/32, 20/28/16, 26/32/48 and 16/16/32 with norm_rows on: every
+one off the default forward, so the wide loss head is in use), the same comparison runs (the int8 GEMM below
+V 6,000, the reference GEMM above, where the stand-in's int8 emulation is slow), together with the same
+setting at V 40 as a baseline. Pass rule, for every run: it completed, its forward matched the ideal, at
+most n / 1000 gradient entries changed sign against the ideal (n = 4,608; a sign flip needs an entry within
+one rounding of zero), and its lowest precision ("worst bits") is at most VOCAB_MARGIN = 2 bits below that of
+the V 40 baseline: the vocabulary may not cost precision. The margin is the measured value plus a margin, not
+an error analysis: on revision 8 (2026-12-07) every run kept 23.7-28.3 bits (grad_bits 16 and 32) or
+41.6-42.8 (grad_bits 48), at most 1.2 bits below its baseline, with no sign flip. About 1 minute.
+
 Both modes count the forms of mm_shift the core used (one product; one operand cut at or above the shift;
 one cut below the shift; both cut; refused) and how many pieces the norm backward's row sums took. Exit 0
-only if no run raised (a value left int64, a refusal, any other error) and every forward matched the ideal.
+only if no run raised (a value left int64, a refusal, any other error) and every forward matched the ideal,
+and with --vocab every run met the pass rule above; 1 otherwise.
 
 Usage:
     python3 tests/standin/check_ideal.py [--core PATH]
     python3 tests/standin/check_ideal.py --sweep [--stride N] [--core PATH]
+    python3 tests/standin/check_ideal.py --vocab [--core PATH]
 
 Needs numpy.
 """
@@ -176,13 +190,14 @@ def run_one(core, ideal, mk, ik, B=2, T=6, bseed=3):
     V = model.state_dict()["lm_head.weight"].shape[0]
     names = h.trained_names(model)
     ids, labels = h.batch(bseed, B, T, V)
-    iki = {k: v for k, v in ik.items() if k != "grad_bits"}
+    iki = {**ik, "grad_bits": None}                              # the ideal keeps every bit: no gradient width
     iki.update(attn="int64", gemm="ref")
     try:
         ga, za, _, ilm = grads(core, model, fracs, names, ids, labels, dict(ik))
     except Exception as e:  # noqa: BLE001  (every kind of failure is reported, counted and fails the check)
         return {"error": f"{type(e).__name__}: {str(e)[:220]}"}
-    gi, zi, _, _ = grads(ideal, model, fracs, names, ids, labels, iki, ideal=True, wide_head=ik.get("grad_bits") is not None)
+    gi, zi, _, _ = grads(ideal, model, fracs, names, ids, labels, iki, ideal=True,
+                         wide_head=ik.get("grad_bits") is not None)
     res = compare(ga, gi)
     tops = {}
     for name, (ci, ei) in gi.items():
@@ -237,8 +252,9 @@ STATES = [None, {"act": 32}, {"act": 32, "delta": 32, "grad": 32, "mom": 32},
 VARIANTS = [("int64", "ref", 0), ("f64", "ref", 0), ("int64", "int8", 7), ("f64", "f64", 12), ("int64", "crt", 3)]
 
 
-def sweep(core, ideal, stride, counters):
-    n, errors, first, fwd, lows = 0, collections.Counter(), {}, [], []
+def sweep_cases(stride):
+    """(tag, model options, core options) of every stride-th combination of the sweep (check_budget.py runs
+    the same ones)."""
     combos = list(itertools.product(range(len(LAYOUTS)), range(len(MAGS)), FRACS, GWS))
     for ci, (li, mi, (frac, res, rows_opt), gw) in enumerate(combos):
         if ci % stride:
@@ -253,6 +269,12 @@ def sweep(core, ideal, stride, counters):
             ik["norm_rows"] = rows_opt
         tag = (f"{layout}{extra or ''} mag{mi} frac{frac}/{res}/{rows_opt} gw{gw} state{ci % len(STATES)} "
                f"{attn}/{gemm}/x{xb}")
+        yield tag, mk, ik
+
+
+def sweep(core, ideal, stride, counters):
+    n, errors, first, fwd, lows = 0, collections.Counter(), {}, [], []
+    for tag, mk, ik in sweep_cases(stride):
         r = run_one(core, ideal, mk, ik)
         n += 1
         if "error" in r:
@@ -278,10 +300,56 @@ def sweep(core, ideal, stride, counters):
     return n, len(fwd) + sum(errors.values())
 
 
+VOCABS = (300, 5000, 40000)
+VOCAB_HEADS = (None, {"lm_head": 15.9})
+VOCAB_SETTINGS = ((24, 32, None, 32), (20, 28, None, 16), (26, 32, None, 48), (16, 16, True, 32))
+VOCAB_MARGIN = 2.0          # bits a larger vocabulary may cost against V 40
+
+
+def vocab(core, ideal, counters):
+    """The --vocab runs and their pass rule (see the module docstring)."""
+    n = bad = 0
+    for heads in VOCAB_HEADS:
+        for frac, res, rows, gw in VOCAB_SETTINGS:
+            base = None
+            for V in (40,) + VOCABS:
+                mk = dict(BASE, V=V, scales=heads)
+                ik = dict(gemm="int8" if V < 6000 else "ref", frac=frac, res_frac=res, grad_bits=gw)
+                if rows is not None:
+                    ik["norm_rows"] = rows
+                tag = f"V {V} head {'x15.9' if heads else 'as made'} frac {frac}/{res}/{rows} gw {gw}"
+                r = run_one(core, ideal, mk, ik)
+                if "error" in r:
+                    n, bad = n + 1, bad + 1
+                    print(f"FAIL {tag}: {r['error']}")
+                    continue
+                counters.count["cached activations stored shifted"] += r["shifted"]
+                if V == 40:
+                    base = r["worst"]
+                    print(f"     {tag}: baseline worst bits {base} ({r['wname']}), forward identical "
+                          f"{r['forward_same']}, sign flips {r['flips']} / {r['n']}")
+                    bad += not r["forward_same"]
+                    continue
+                n += 1
+                why = []
+                if not r["forward_same"]:
+                    why.append("forward differs from the ideal")
+                if r["flips"] > r["n"] // 1000:
+                    why.append(f"{r['flips']} sign flips > {r['n'] // 1000}")
+                if base is not None and r["worst"] < base - VOCAB_MARGIN:
+                    why.append(f"worst bits {r['worst']} < baseline {base} - {VOCAB_MARGIN}")
+                bad += bool(why)
+                print(f"{'FAIL' if why else 'ok  '} {tag}: worst bits {r['worst']} ({r['wname']}), sign flips "
+                      f"{r['flips']} / {r['n']}" + (": " + "; ".join(why) if why else ""))
+    return n, bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--core", help="core.py to check (default: the working tree's intft/core.py)")
-    ap.add_argument("--sweep", action="store_true", help="run the sweep instead of the quick ladder")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--sweep", action="store_true", help="run the sweep instead of the quick ladder")
+    mode.add_argument("--vocab", action="store_true", help="run the larger vocabularies instead of the ladder")
     ap.add_argument("--stride", type=int, default=1, help="with --sweep, run every N-th combination (default 1)")
     args = ap.parse_args()
     if args.stride < 1:
@@ -289,6 +357,13 @@ def main():
     t0 = time.time()
     core, ideal = h.load_core(args.core), h.make_ideal(args.core)
     counters = Counters(core)
+    if args.vocab:
+        n, bad = vocab(core, ideal, counters)
+        counters.report()
+        print(f"{n} vocabulary runs in {time.time() - t0:.0f}s: " + (
+            "all completed, forward identical, no precision lost against V 40" if not bad
+            else f"FAILED: {bad} run(s) broke the pass rule"))
+        return 1 if bad else 0
     n, bad = sweep(core, ideal, args.stride, counters) if args.sweep else ladder(core, ideal, counters)
     counters.report()
     print(f"{n} runs in {time.time() - t0:.0f}s: " + ("all completed, every forward identical to the ideal" if not bad

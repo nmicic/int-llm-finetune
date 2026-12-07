@@ -4,7 +4,7 @@ With `tau` a token trains only while its target is not the top choice or its pro
 threshold. Most labels here are the model's own top choice, so the thresholds decide; every fifth label is
 random, so the other branch is taken too.
 
-Part 1, default options: the gate mask, the gated gradients (hashed), the losses and the SHA-256 of the
+Part 1, the first results' arithmetic (LEGACY): the gate mask, the gated gradients (hashed), the losses and the SHA-256 of the
 trained weights after three steps must equal those of the core committed at REV, integer for integer
 (thresholds up to 40 units of 2^-P around each token's probability, wide and narrow state). A case REV
 refuses and the working core runs is counted, not compared.
@@ -44,7 +44,7 @@ def setup(core, mk, ik):
     V = model.state_dict()["lm_head.weight"].shape[0]
     names = h.trained_names(model, {model.config.num_hidden_layers - 1})
     ids, labels = h.batch(3, B, T, V)
-    ilm = core.IntLM(model, fracs, names, betas=(0, 0), **ik)
+    ilm = core.IntLM(model, fracs, names, betas=(0, 0), **{**getattr(core, "LEGACY", {}), **ik})
     x, _ = ilm.run(ids)
     z = ilm.head_codes(x[ft.tensor(list(range(B * T)))])[0].a.tolist()
     top = [max(range(V), key=lambda j, r=r: (r[j], -j)) for r in z]            # first of the largest, as argmax
@@ -130,7 +130,7 @@ def main():
     core, old = h.load_core(args.core), h.load_rev(args.rev)
     bad = 0
 
-    # ---- part 1: the default path against the committed core
+    # ---- part 1: the first results' arithmetic against the committed core
     n = on = refused = 0
     wide = list(range(-40, 41))
     for mk in models():
@@ -148,7 +148,7 @@ def main():
                 print("RAISED" if "error" in a else "DIFFERS", {k: mk[k] for k in ("seed", "layout", "wscale", "nscale")}, state)
                 for tag, r in (("this", a), (args.rev, b)):
                     print(f"    {tag:10s}", {k: r.get(k) for k in keys + ("error",) if k in r and k != "mask"})
-    print(f"default options against {args.rev}: {n} gated cases, {n - refused} compared, {bad} with a difference or "
+    print(f"first results' arithmetic against {args.rev}: {n} gated cases, {n - refused} compared, {bad} with a difference or "
           f"an error; {refused} that {args.rev} refuses (a cached activation beyond int32, which the core now "
           f"stores shifted) ran here without one ({on} of {n * B * (T - 1)} tokens kept on)")
 

@@ -1,6 +1,8 @@
-# tools/precision_ladder.sh SWEEP: narrow training states (finetune.py --state) at the legacy core and at the
-# pick, one run per line, added to the common arguments; one process with the float32 arm.
-# Names: legacy = no core flags; f24-g32 (the pick) = --frac 24 --res-frac 32 --grad-bits 32.
+# tools/precision_ladder.sh SWEEP: narrow training states (finetune.py --state) at the legacy core and at
+# f24-g32, one run per line, added to the common arguments; one process with the float32 arm.
+# Every integer line states its core options in full (tests/tools/ladder/check_sweeps.py checks them against the
+# records): legacy = --legacy (--frac 16 --res-frac 16 --grad-bits 0); f24-g32 = --frac 24 --res-frac 32
+# --grad-bits 32, today's default (core revision 8).
 # A suffix -sN adds a narrow integer state, as tools/sweeps/state_ladder.txt names them (bits per stored buffer:
 # act = cached activations, delta = activation gradients, grad = weight gradients, mom = Lion momentum; delta and
 # grad are signed codes with one exponent per tensor; without --state every buffer is int64):
@@ -9,7 +11,7 @@
 #   s4 = act=32,delta=16,grad=8,mom=32    (8-bit weight gradients: failed there with the legacy core)
 # The float64 arms (fp64, fp64x) are separate processes (F64 in tools/precision_ladder.sh), not lines here.
 --name fp32 --arm fp
---name legacy-s3 --arm int --state act=32,delta=16,grad=16,mom=32
+--name legacy-s3 --arm int --legacy --state act=32,delta=16,grad=16,mom=32
 --name f24-g32 --arm int --frac 24 --res-frac 32 --grad-bits 32
 --name f24-g32-s2 --arm int --frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=32,grad=32,mom=32
 --name f24-g32-s3 --arm int --frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=16,grad=16,mom=32

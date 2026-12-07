@@ -1,0 +1,40 @@
+#!/bin/sh
+# Stand-in for flock(1) in the sandbox of tests/tools/runners. Two forms, as tools/lib.sh uses them:
+#   flock [-E N] [-w SECONDS] LOCKFILE COMMAND [ARG...]   runs COMMAND (locked without hold_lock)
+#   flock [-E N] [-w SECONDS] FD                          takes the lock on the open descriptor FD (digits) and
+#                                                         returns 0 (hold_lock: the lock for the whole run)
+# When "COMMAND ARG..." (first form) or "hold FD" (second form) matches the glob STANDIN_BUSY, it exits as a lock
+# that stayed busy for the whole wait: status N of -E (flock's default without -E: 1), COMMAND not run. Every
+# call is appended to STANDIN_LOG: "flock COMMAND ...", "hold FD", or "busy " and the same words.
+# STANDIN_ON_HOLD: a shell command run (sh -c, in the caller's folder) when the second form takes the lock, before
+# it returns: what another job changed while the tool waited for the lock. Its failure fails the stand-in (1).
+# Exit status: COMMAND's; 0 the lock on FD taken; N (-E) the lock stayed busy.
+conflict=1
+while [ $# -gt 0 ]; do
+  case $1 in
+    -E) conflict=$2; shift 2 ;;
+    -w) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+case $#:$1 in
+  1:*[!0-9]*|1:) held= ;;
+  1:*) held=1; set -- hold "$1" ;;
+  *) held=; shift ;;         # the lock file
+esac
+if [ -n "${STANDIN_BUSY:-}" ]; then
+  # shellcheck disable=SC2254  # the glob is the pattern on purpose
+  case "$*" in $STANDIN_BUSY)
+    [ -z "${STANDIN_LOG:-}" ] || echo "busy $*" >> "$STANDIN_LOG"
+    echo "flock: stand-in: the lock stays busy" >&2
+    exit "$conflict" ;;
+  esac
+fi
+if [ -n "$held" ]; then
+  [ -z "${STANDIN_LOG:-}" ] || echo "$*" >> "$STANDIN_LOG"
+  [ -z "${STANDIN_ON_HOLD:-}" ] || sh -c "$STANDIN_ON_HOLD" || exit 1
+  exit 0
+fi
+[ -z "${STANDIN_LOG:-}" ] || echo "flock $*" >> "$STANDIN_LOG"
+exec "$@"

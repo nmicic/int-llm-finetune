@@ -5,7 +5,8 @@ Forward pass, backward pass and optimizer run on integer tensors only.
 Formats
   weights       int16 codes on the release grid: value = code * 2^-F, F = 12 for layer projections and
                 11 for embedding, head and norm weights (lower when a tensor does not fit)
-  activations   A = 16 fractional bits (the compact Q16.16 state of the release engines), held in int64
+  activations   `frac` fractional bits, held in int64: 24 by default, 16 (the compact Q16.16 state of the
+                release engines) in the first results
   p, sigmoid,   P = 30 fractional bits
   sin, cos
   1/rms, 1/sqrt(head_dim)   R = 24 fractional bits
@@ -35,22 +36,32 @@ against, the way the release checked int16 weights against its Q16.48 oracle.
 Gated loss (`tau=`): a token contributes a gradient only while its target is not the top choice or its
 probability is below its threshold, so training stops by itself once every target is confident enough.
 
+Defaults and the first results (revision 8): DEFAULTS is frac 24, res_frac 32, grad_bits 32. LEGACY is
+frac 16, res_frac 16, grad_bits None: the arithmetic of the first results, which IntLM(..., **LEGACY)
+reproduces bit for bit. Until revision 7 LEGACY was the default.
+
 Forward precision (`frac=`, `res_frac=`, `norm_rows=`): activations carry `frac` fractional bits, the
 residual stream may carry more (the projections that write into it are rounded less), and a norm can
-take each row's pre-shift from that row alone. The defaults (16, 16, off) are the first results' forward
-and give their weights bit for bit. Any other setting also keeps 1/rms as a mantissa of about 30 bits,
+take each row's pre-shift from that row alone. (16, 16, off) is the first results' forward and gives
+their weights bit for bit. Any other setting also keeps 1/rms as a mantissa of about 30 bits,
 corrects the norm's sum of squares for its pre-shift, uses a 30-bit attention scale, and rounds exp,
 sigmoid and softmax to nearest instead of down (exp with its table's curvature term, softmax with 12
 more bits in the sum; an attention row then sums to exactly 2^P).
 
 The loss gradient: the probabilities over the vocabulary keep 12 more fractional bits when grad_bits is
-set off the default forward (softmax_wide), and the head's backward product takes all of them. With P
-bits every entry below 2^-(P+1) is zero, and over a large vocabulary that lost tail is the same small
-vector on every row, which does not average out.
+set off the first results' forward (softmax_wide), and the head's backward product takes all of them
+(with the wide state; a narrow `delta` rounds the loss gradient to its own width first). With P bits
+every entry below 2^-(P+1) is zero, and over a large vocabulary that lost tail is the same small vector
+on every row, which does not average out. The target's entry is then minus the sum of the row's other
+entries instead of p - 1 (revision 8): the divisor of the wide softmax is rounded to P bits, so p - 1
+of a confident target would keep 2^-(P+1) resolution, while the other entries are exact to that
+relative error. A row of the loss gradient now sums to exactly zero, as the exact one does, and is the
+exact row times one factor within 2^-(P+1) of 1, up to the rounding of each entry.
 
-Backward precision (`grad_bits=`): by default a gradient is rounded before each product to what one exact
-product leaves it, which next to a wide activation can be under 20 bits. With grad_bits it keeps that
-many bits: the product is formed from cut operands and the exact result is rounded once. The softmax
+Backward precision (`grad_bits=`): without it (None, the first results) a gradient is rounded before each
+product to what one exact product leaves it, which next to a wide activation can be under 20 bits. With
+grad_bits it keeps that many bits: the product is formed from cut operands and the exact result is
+rounded once. The softmax
 backward then subtracts the row mean with 11 to 30 more bits than the gradient has, the norm backward
 keeps its row mean 8 bits finer and multiplies by the forward's 1/rms mantissa row by row, and the
 rotary step rounds on the gradient's own grid.
@@ -81,6 +92,9 @@ import torch
 import torch.nn.functional as F
 
 A, P, R, LIMIT = 16, 30, 24, 60
+REVISION = 8                               # of this file's arithmetic; describe() records it
+DEFAULTS = dict(frac=24, res_frac=32, grad_bits=32)
+LEGACY = dict(frac=A, res_frac=A, grad_bits=None)       # the first results: IntLM(..., **LEGACY)
 B1, B2 = 58982, 64881                      # Lion betas 0.9 and 0.99 in units of 1/65536
 MODULI = (128, 127, 125, 121, 113, 109, 107, 103, 101)
 
@@ -678,16 +692,20 @@ class IntLM:
     """Integer copy of a causal LM whose weights were already snapped to the release grid."""
 
     def __init__(self, model, fracs, train_names, gemm="int8", extra_bits=0, state=None, betas=(B1, B2),
-                 frac=A, res_frac=None, norm_rows=None, attn="int64", prefix=True, grad_bits=None):
+                 frac=DEFAULTS["frac"], res_frac="auto", norm_rows=None, attn="int64", prefix=True,
+                 grad_bits=DEFAULTS["grad_bits"]):
         """`state` narrows the stored training state: "act": 32 keeps cached activations in int32;
         "delta": n and "grad": n keep activation and weight gradients as n-bit signed codes with one
         exponent per tensor; "mom": n keeps momentum in n bits. The default (64 everywhere) is the wide
         reference state. `betas` are the momentum constants in 1/65536; (0, 0) means no momentum.
         `frac` is the number of fractional bits of activations, `res_frac` that of the residual stream
-        (default: the same) and `norm_rows` gives every row of a norm its own pre-shift (default: on
-        unless frac and res_frac are both 16); frac 16, res_frac 16, norm_rows off is the forward of the
-        first results. `grad_bits` is the width a gradient keeps through a backward product (default:
-        what one exact product leaves it, the backward of the first results). `attn` forms attention
+        ("auto": frac + 8, at most 32, as on the command line; None: the same as frac, which is how
+        results recorded before revision 8 wrote it) and `norm_rows` gives every row of a norm its own
+        pre-shift (default: on unless frac and res_frac are both 16); frac 16, res_frac 16, norm_rows off is
+        the forward of the
+        first results. `grad_bits` is the width a gradient keeps through a backward product (None:
+        what one exact product leaves it, the backward of the first results). The defaults are DEFAULTS;
+        **LEGACY gives the first results' arithmetic. `attn` forms attention
         products by broadcasting ("int64") or through exact float64 limb products ("f64"); both give the
         same integers. `prefix` reuses the output of the frozen layers below the lowest trained one while
         the batch is unchanged."""
@@ -712,6 +730,8 @@ class IntLM:
             raise ValueError("frac must be between 8 and 26")
         if grad_bits is not None and not 16 <= grad_bits <= 48:
             raise ValueError("grad_bits must be between 16 and 48")
+        if res_frac == "auto":
+            res_frac = min(frac + 8, 32)
         self.A, self.RB = frac, (frac if res_frac is None else res_frac)
         self.rows = (self.A != A or self.RB != A) if norm_rows is None else bool(norm_rows)
         self.old = self.A == A and self.RB == A and not self.rows   # the forward of the first results
@@ -1065,14 +1085,17 @@ class IntLM:
         """Sum of token cross-entropies. Labels follow the usual convention: aligned with ids, -100 where
         ignored, and the logits at position t are scored against labels[t + 1]. With `tau` (int64, aligned
         with labels, P fractional bits) a token counts only while its target is not the top choice or its
-        probability is below its threshold. Calls sink(weight, gradient)."""
+        probability is below its threshold. Calls sink(weight, gradient). A batch in which no position has a
+        label is refused (ValueError) before the forward pass."""
         G.cap, A = self.dcap, self.A
         self.shifted = 0
         B, T = ids.shape
-        x, caches = self.run(ids, keep=True)
         want = torch.full_like(labels, -100)                        # position t predicts labels[t + 1]
         want[:, :-1] = labels[:, 1:]
         rows = (want.reshape(-1) >= 0).nonzero().squeeze(1)
+        if not len(rows):
+            raise ValueError("no label to score: every label after the first position is -100")
+        x, caches = self.run(ids, keep=True)
         tgt = want.reshape(-1)[rows]
         xn, cn = self.rms(x[rows], self.fn, self.RB)
         z = self.lin(xn, self.head)
@@ -1083,7 +1106,9 @@ class IntLM:
         zf = z.double() / (1 << A)                                  # printed loss only, never fed back
         nll = torch.logsumexp(zf, -1) - zf.gather(1, tgt[:, None]).squeeze(1)
         dz = pr.clone()
-        dz[torch.arange(len(rows), device=self.dev), tgt] -= 1 << (P + extra)
+        # the target's entry: p - 1 in the first results; with the wide probabilities minus the sum of the
+        # row's other entries, so that the row sums to exactly zero and the entry keeps their precision
+        dz[torch.arange(len(rows), device=self.dev), tgt] -= pr.sum(-1) if self.wide_head else 1 << (P + extra)
         self.active, self.full_loss, self.clamped, self.gate = len(rows), float(nll.sum()), 0, None
         if tau is not None:
             if self.b1 or self.b2:
@@ -1235,8 +1260,13 @@ class IntLM:
         return h.hexdigest()
 
     def describe(self):
-        return {"activation_fraction_bits": self.A, "residual_fraction_bits": self.RB, "norm_shift_per_row": self.rows,
-                "probability_fraction_bits": P, "inverse_rms_fraction_bits": R, "product_bit_limit": LIMIT,
+        vocabulary = self.head.shape[0]
+        wide = max(0, min(12, P - (vocabulary - 1).bit_length())) if self.wide_head else 0   # softmax_wide's g
+        return {"core_revision": REVISION, "first_results_arithmetic": self.old and self.gw is None,
+                "activation_fraction_bits": self.A, "residual_fraction_bits": self.RB, "norm_shift_per_row": self.rows,
+                "probability_fraction_bits": P, "loss_probability_fraction_bits": P + wide,
+                "loss_gradient_rows_sum_to_zero": self.wide_head,
+                "inverse_rms_fraction_bits": R, "product_bit_limit": LIMIT,
                 "attention_scale_fraction_bits": self.SB, "gradient_bits": self.gw,
                 "lion_betas_q16": [self.b1, self.b2], "product_backend": self.eng.backend,
                 "attention_products": self.attn, "prefix_cache": self.use_prefix, "state_bits": self.state,

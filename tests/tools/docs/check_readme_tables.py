@@ -1,0 +1,338 @@
+"""Checks of tools/readme_tables.py: its rounding rules, its labels and option text, its refusals, the two layouts
+of its source folders (results/ and a precision round's OUT), failed model rows, and the tables of core-revision-7.
+
+  python3 tests/tools/docs/check_readme_tables.py [--tag TAG]
+
+  --tag TAG   the commit whose README is compared (default: core-revision-7)
+
+What it checks:
+  1. the cell rules on fixed values: half up on the decimal text (11.45 -> 11.5, where Python's format gives
+     11.4), e-notation, significant digits, percentages, seconds, empty cells, and the table parser;
+  2. the labels: every table names the first results' arithmetic "legacy" (no "defaults", "default core" or
+     "first results"), and each integer row of the ladder table gives its options as intft/flags.py's words of
+     the row's recorded core_options (`--legacy` for the first results' values);
+  3. the refusals (exit status 2): an unknown table, a bad --folder key, a missing source folder, an unreadable
+     --check file, a --round that is not a folder or lacks a piece; and exit status 1 with "no table" for a
+     README without the section;
+  4. `git show TAG:README.md | readme_tables.py --check -` against the committed results/, after the label
+     renames of revision 8 (RENAMES below: each must occur as often as listed) are applied to the TAG's tables:
+     exit status 1 and exactly the three known differences of core-revision-7, each one changed line:
+       models, qwen25:  "0.401" in the README, 0.4004601 recorded (0.400; the README rounded 0.4005 again)
+       cost, `--state act=32`:  "0.370" in the README, 0.3694618 recorded (0.369; the same double rounding)
+       states: the header line (the revision-8 wording, which this tool writes);
+     every other table equal;
+  5. --folder with the default folder's path renders the same table, and --folder ladder=DIR reads the results
+     layout (DIR/NAME/summary.json);
+  6. --round OUT: a synthetic round folder, every piece of tools/rounds/precision.txt as OUT/PIECE holding
+     symbolic links to the files of the piece's recorded folder, renders the same tables as results/; a changed
+     value in OUT/cost-first shows in the cost table (the round's files are the ones read);
+  7. a model whose record holds an error (in the round's models piece: the f24-g32 cells; in a --folder
+     models-moved copy: the first results' cells) is a row reading "failed", exit status 3, and standard error
+     names the model and the error;
+  8. --write FILE on a copy of TAG's README: status 0, every table then equal for --check, every line of the
+     file that is not a table line kept byte for byte, a second --write changes nothing ("already equal"); a file
+     without one of the selected tables is refused (status 2) and left byte for byte as it was, as is --write
+     together with --check.
+The sandbox of 6 and 7 is a new temporary folder (tempfile.TemporaryDirectory, removed at the end) holding links
+and two small invented files; a link is removed before a file is written in its place, so nothing is ever written
+through a link into results/.
+
+Reads results/ only; writes nothing in the repo (no bytecode either).
+Exit status: 0 every check passed; 1 a check failed (each failure is printed); 2 the tag or results/ is missing.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[3]
+TOOL = ROOT / "tools" / "readme_tables.py"
+MANIFEST = ROOT / "tools" / "rounds" / "precision.txt"
+sys.path.insert(0, str(TOOL.parent))
+import readme_tables as rt  # noqa: E402  (after the path)
+
+failures = []
+
+# The labels revision 8 changed in the tables, as (text in core-revision-7's README, text now, times it occurs in
+# the table lines of that README), applied in this order: the first results are "legacy", and the ladder's
+# options column holds intft/flags.py's words.
+RENAMES = [("| legacy | integer, defaults |", "| legacy | `--legacy` |", 1),
+           ("| g32 | `--grad-bits 32` |", "| g32 | `--frac 16 --res-frac 16 --grad-bits 32` |", 1),
+           ("| f24 | `--frac 24 --res-frac 32` |", "| f24 | `--frac 24 --res-frac 32 --grad-bits 0` |", 1),
+           ("| integer, defaults |", "| integer, legacy |", 3),
+           ("| integer, defaults, `--release-float` |", "| integer, legacy, `--release-float` |", 1),
+           (": first results |", ": legacy |", 2),
+           ("| first results (`results/tinyllama`) |", "| legacy (`results/tinyllama`) |", 1),
+           ("| first integer results, wide state (", "| legacy, wide state (", 1),
+           ("| S3 state (`results/text-finetune-state`) |", "| legacy, S3 state (`results/text-finetune-state`) |",
+            1),
+           ("| the default core with S3 |", "| legacy with S3 |", 1),
+           ("| defaults |", "| legacy |", 3)]
+
+
+def flags():
+    """intft/flags.py, loaded by its path (intft/__init__.py imports torch)."""
+    spec = importlib.util.spec_from_file_location("check_readme_tables_flags", ROOT / "intft" / "flags.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def expect(ok, what):
+    if not ok:
+        failures.append(what)
+        print(f"FAIL: {what}")
+
+
+def run(*args, stdin=None):
+    p = subprocess.run([sys.executable, "-B", str(TOOL), *map(str, args)], cwd=ROOT, input=stdin,
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout, p.stderr
+
+
+def check_units():
+    cases = [(rt.fixed(11.45, 1), "11.5"), (rt.fixed(16.55, 1), "16.6"), (rt.fixed(0.3694617913729003, 3), "0.369"),
+             (rt.fixed(0.4004601228516549, 3), "0.400"), (rt.sci(0.000854), "8.5e-4"), (rt.sci(9.0e-7), "9.0e-7"),
+             (rt.sci(0.000995), "1.0e-3"), (rt.sci(0), "0"), (rt.sig(0.006512, 2), "0.0065"),
+             (rt.sig(4.63e-5, 2), "0.000046"), (rt.pct_fine(0.99976), "99.976%"), (rt.pct_fine(0.9946), "99.46%"),
+             (rt.seconds(0.0956), "0.096"), (rt.seconds(2.6787), "2.68"), (rt.count(29031), "29,031"),
+             (rt.count(None), "-")]
+    for got, want in cases:
+        expect(got == want, f"cell rule: got {got!r}, want {want!r}")
+    expect(f"{11.45:.1f}" == "11.4", "Python's own format no longer rounds 11.45 down: the half-up note is stale")
+    expect(rt.table(["", "a"], [["x", ""]]) == ["| | a |", "|---|---|", "| x | |"], "empty cells render as '| |'")
+    text = "## S\n### Heading one\n\n| a |\n|---|\n| 1 |\n\nprose\n\n| b |\n|---|\n### Next\n| c |\n"
+    expect(rt.readme_tables(text, "### Heading") == [["| a |", "|---|", "| 1 |"], ["| b |", "|---|"]],
+           "readme_tables: two tables under the heading, none from the next heading")
+    expect(rt.readme_tables(text, "### Missing") is None, "readme_tables: a missing heading gives None")
+
+
+def check_refusals():
+    code, _, err = run("--table", "nope")
+    expect(code == 2 and "unknown table nope" in err, f"unknown table: exit {code}, {err.strip()}")
+    code, _, err = run("--folder", "bogus=x")
+    expect(code == 2 and "expected KEY=DIR" in err, f"bad --folder key: exit {code}, {err.strip()}")
+    code, _, err = run("--folder", "noequals")
+    expect(code == 2, f"--folder without '=': exit {code}")
+    code, _, err = run("--table", "cost", "--folder", "cost=/nonexistent/cost-first")
+    expect(code == 2 and "missing source file" in err, f"missing source folder: exit {code}, {err.strip()}")
+    code, _, err = run("--table", "cost", "--check", "/nonexistent/README.md")
+    expect(code == 2 and "cannot read" in err, f"unreadable --check file: exit {code}, {err.strip()}")
+    code, out, _ = run("--table", "cost", "--check", "-", stdin="# A README without the section\n")
+    expect(code == 1 and "cost: no table 1" in out, f"README without the section: exit {code}, {out.strip()}")
+    code, out, _ = run("--list-unsourced")
+    expect(code == 0 and "under 1e-6" in out, f"--list-unsourced: exit {code}")
+
+
+def check_tag(tag):
+    readme = subprocess.run(["git", "show", f"{tag}:README.md"], cwd=ROOT, capture_output=True, text=True)
+    if readme.returncode != 0:
+        print(f"check_readme_tables: cannot read {tag}:README.md ({readme.stderr.strip()})", file=sys.stderr)
+        sys.exit(2)
+    lines = readme.stdout.splitlines(keepends=True)
+    for old, new, times in RENAMES:
+        n = sum(ln.count(old) for ln in lines if ln.startswith("|"))
+        expect(n == times, f"{tag}: {old!r} occurs {n} times in the README's tables, want {times}")
+        lines = [ln.replace(old, new) if ln.startswith("|") else ln for ln in lines]
+    code, out, err = run("--check", "-", stdin="".join(lines))
+    expect(code == 1, f"--check of {tag}: exit {code} (want 1: three known differences), {err.strip()}")
+    status = {ln.split(":")[0]: ln.split(": ", 1)[1] for ln in out.splitlines()
+              if ln.split(":")[0] in rt.TABLES and ": " in ln}
+    want_differ = {"models", "cost", "states"}
+    for name in rt.TABLES:
+        want = "differs" if name in want_differ else "equal"
+        expect(status.get(name, "").startswith(want), f"{tag}: table {name}: {status.get(name)!r}, want {want}")
+    removed = [ln[1:] for ln in out.splitlines() if ln.startswith("-") and not ln.startswith("---")]
+    added = [ln[1:] for ln in out.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+    expect(len(removed) == 3 and len(added) == 3, f"{tag}: {len(removed)} lines removed, {len(added)} added, want 3")
+    if len(removed) == 3 and len(added) == 3:
+        pairs = dict(zip([r.split("|")[1].strip() for r in removed], zip(removed, added)))
+        q = pairs.get("qwen25")
+        expect(q is not None and "0.401" in q[0] and q[0].replace("0.401", "0.400") == q[1],
+               f"{tag}: the qwen25 line differs other than 0.401 -> 0.400")
+        c = pairs.get("f24-g32, `--state act=32`")
+        expect(c is not None and "0.370" in c[0] and c[0].replace("0.370", "0.369") == c[1],
+               f"{tag}: the act=32 cost line differs other than 0.370 -> 0.369")
+        s = [p for k, p in pairs.items() if k.startswith("state: bits")]
+        expect(len(s) == 1 and "the build peaks at 8.49" in s[0][1], f"{tag}: the states header line")
+
+
+def check_folder_override():
+    code_a, a, _ = run("--table", "cost")
+    code_b, b, _ = run("--table", "cost", "--folder", f"cost={ROOT / 'results' / 'cost-first'}")
+    expect(code_a == 0 and a == b, "--folder with the default folder's path renders the same cost table")
+    code_a, a, _ = run("--table", "ladders,states")
+    code_b, b, err = run("--table", "ladders,states", "--folder", f"ladder={ROOT / 'results' / 'precision-ladder'}")
+    expect(code_a == 0 and code_b == 0 and a == b,
+           f"--folder ladder=DIR (DIR/NAME/summary.json) renders the same ladders and states tables: {err.strip()}")
+
+
+def table_lines(out):
+    """{table name: its lines} of the tool's printed output."""
+    tables, name = {}, None
+    for ln in out.splitlines():
+        m = re.match(r"<!-- ([a-z0-9]+): ", ln)
+        if m:
+            name = m.group(1)
+            tables[name] = []
+        elif ln.startswith("|") and name:
+            tables[name].append(ln)
+    return tables
+
+
+def check_labels():
+    code, out, err = run()
+    expect(code == 0, f"all tables: exit {code}, {err.strip()}")
+    tables = table_lines(out)
+    expect(set(tables) == set(rt.TABLES), f"tables printed: {sorted(tables)}")
+    for name, lines in tables.items():
+        text = "\n".join(lines)
+        expect("legacy" in text, f"{name}: no label says legacy")
+        for word in ("defaults", "default core", "first results", "first integer"):
+            bad = [ln for ln in lines if word in ln]
+            expect(not bad, f"{name}: {word!r} where the first results are meant: {bad[:1]}")
+    fl = flags()
+    summary = json.loads((ROOT / "results" / "precision-ladder" / "first" / "summary.json").read_text())
+    cells = {ln.split("|")[1].strip(): ln.split("|")[2].strip() for ln in tables.get("ladder", [])[2:]}
+    for r in summary["rows"]:
+        if isinstance(r.get("core_options"), dict) and r["name"] in cells:
+            want = "`" + " ".join(fl.words(r["core_options"])) + "`"
+            expect(cells[r["name"]] == want, f"ladder, {r['name']}: options {cells[r['name']]!r}, want {want} "
+                                             "(flags.words of its core_options)")
+
+
+def manifest_pieces():
+    """{piece: recorded folder} of tools/rounds/precision.txt."""
+    pieces, name = {}, None
+    for ln in MANIFEST.read_text().splitlines():
+        m = re.match(r"\[([a-z0-9-]+)\]$", ln)
+        if m:
+            name = m.group(1)
+        elif ln.startswith("recorded:") and name:
+            pieces[name] = ln.split(":", 1)[1].strip()
+    return pieces
+
+
+def mirror(src, dst):
+    """dst gets the tree of src as symbolic links to its files; nothing is copied."""
+    for d, _, files in os.walk(src):
+        here = dst / Path(d).relative_to(src)
+        here.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            (here / f).symlink_to(Path(d) / f)
+
+
+def replace(link, data):
+    """Put an invented JSON file where the sandbox has a link: the link goes first, so results/ is not written."""
+    if not link.is_symlink():
+        raise RuntimeError(f"{link} is not a link of the sandbox")
+    link.unlink()
+    link.write_text(json.dumps(data))
+
+
+def check_round():
+    code, plain, err = run()
+    with tempfile.TemporaryDirectory(prefix="check_readme_tables.") as tmp:
+        out = Path(tmp) / "rev8"
+        pieces = manifest_pieces()
+        expect(len(pieces) > 20, f"{MANIFEST}: {len(pieces)} pieces read")
+        for piece, recorded in pieces.items():
+            if (ROOT / recorded).is_dir():
+                mirror(ROOT / recorded, out / piece)
+        code_r, got, err_r = run("--round", out)
+        expect(code == 0 and code_r == 0 and got == plain,
+               f"--round OUT with the recorded folders as OUT/PIECE: exit {code_r}, the same tables "
+               f"{got == plain}: {err_r.strip()}")
+        cost = out / "cost-first" / "summary.json"
+        data = json.loads(cost.read_text())
+        data["rows"]["fp32"]["seconds_per_step"] = 9.876
+        replace(cost, data)
+        code_r, got, err_r = run("--round", out, "--table", "cost")
+        expect(code_r == 0 and "| float32 arm | 9.88 |" in got,
+               f"--round OUT reads OUT/cost-first: exit {code_r}, {err_r.strip()} {got[:300]!r}")
+        code_r, got, err_r = run("--round", Path(tmp) / "none")
+        expect(code_r == 2 and "--round" in err_r and not got, f"--round of a missing folder: exit {code_r}, {err_r}")
+        (Path(tmp) / "empty").mkdir()
+        code_r, got, err_r = run("--round", Path(tmp) / "empty", "--table", "cost")
+        expect(code_r == 2 and "missing source file" in err_r and "empty" in err_r,
+               f"--round of a folder without the piece: exit {code_r}, {err_r.strip()}")
+        check_failed_models(Path(tmp), out)
+
+
+def check_failed_models(tmp, out):
+    replace(out / "models" / "qwen25" / "results.json",
+            {"runs": [{"error": "invented: CUDA out of memory", "args": {}}]})
+    moved = tmp / "models-moved"
+    mirror(ROOT / "results" / "models-moved", moved)
+    replace(moved / "jp150" / "results.json", {"runs": [{"error": "invented: killed", "args": {}}]})
+    code, got, err = run("--round", out, "--table", "models", "--folder", f"models-moved={moved}")
+    rows = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")[2:-1]] for ln in got.splitlines()
+            if ln.startswith("| ") and not ln.startswith("| model")}
+    q, j = rows.get("qwen25"), rows.get("jp150")
+    expect(code == 3, f"a model whose record holds an error: exit {code}, want 3 ({err.strip()})")
+    expect(q is not None and q[1] == q[3] == q[4] == q[5] == "failed" and q[0] != "failed",
+           f"qwen25, f24-g32 record with an error: row {q}, want its f24-g32 cells 'failed'")
+    expect(j is not None and j[0] == j[2] == "failed" and j[1] != "failed" and "failed" not in j[4],
+           f"jp150, first results' record with an error: row {j}, want its first results' cells 'failed'")
+    expect("qwen25" in err and "invented: CUDA out of memory" in err and "jp150" in err and "invented: killed" in err,
+           f"standard error names the failed models and their errors: {err.strip()!r}")
+
+
+def check_write(tag):
+    readme = subprocess.run(["git", "show", f"{tag}:README.md"], cwd=ROOT, capture_output=True, text=True)
+    if readme.returncode:
+        expect(False, f"git show {tag}:README.md failed")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "README.md"
+        copy.write_text(readme.stdout)
+        code, out, err = run("--write", copy)
+        expect(code == 0 and "9 of 9 tables written" in out,
+               f"--write on {tag}'s README: status {code}: {out[-200:]} {err}")
+        code, out, _ = run("--check", copy)
+        expect(code == 0 and "9 of 9 tables equal" in out, f"--check after --write: status {code}: {out[-120:]}")
+        plain = [ln for ln in readme.stdout.split("\n") if not ln.startswith("|")]
+        now = [ln for ln in copy.read_text().split("\n") if not ln.startswith("|")]
+        expect(plain == now, "--write changed a line that is not a table line")
+        expect(not (Path(tmp) / "README.md.new").exists(), "--write left README.md.new behind")
+        code, out, _ = run("--write", copy)
+        expect(code == 0 and "0 of 9 tables written" in out and "already equal" in out,
+               f"a second --write: status {code}: {out[-120:]}")
+        short = Path(tmp) / "short.md"
+        text = "# A README\n\n### Speed and memory\n\nno table here\n"
+        short.write_text(text)
+        code, _, err = run("--write", short, "--table", "cost")
+        expect(code == 2 and "unchanged" in err and short.read_text() == text,
+               f"--write without the table: status {code}: {err[-160:]}")
+        code, _, err = run("--write", copy, "--check", copy)
+        expect(code == 2 and "do not go together" in err, f"--write with --check: status {code}: {err[-120:]}")
+        code, _, err = run("--write", Path(tmp) / "absent.md")
+        expect(code == 2, f"--write on a missing file: status {code}: {err[-120:]}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--tag", default="core-revision-7")
+    a = ap.parse_args()
+    if not (ROOT / "results").is_dir():
+        print(f"check_readme_tables: no results/ under {ROOT}", file=sys.stderr)
+        return 2
+    check_units()
+    check_labels()
+    check_refusals()
+    check_tag(a.tag)
+    check_folder_override()
+    check_round()
+    check_write(a.tag)
+    print(f"check_readme_tables: {len(failures)} failed" if failures else "check_readme_tables: all passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -172,6 +172,84 @@ def check_softmax_wide(core, tab, rng, check):
               f"entries inside their bound by {-worst:.3f} units of 2^-{P + g}, the row sum by {-wsum:.0f}")
 
 
+def check_softmax_wide_rule(core, tab, rng, check):
+    """The loss softmax, integer for integer, against its rule restated in plain integers. With the core's own
+    exponentials e (P + g fractional bits, exp_neg's rounded form): the divisor d is their sum divided by 2^g
+    and rounded to nearest, ties upward; an entry is floor((e 2^P + floor(d / 2)) / d). check_softmax_wide's
+    bound allows 1e-8 for the exponential, which is far more than one unit of the divisor, so a divisor rounded
+    down passes it; here it does not. Both kinds of row must occur: divisor rounded up, and not."""
+    if not hasattr(core, "softmax_wide"):
+        return
+    P = core.P
+    rows_n = wrong = up = 0
+    first = ""
+    for a, vocab, count in ((24, 40, 60), (16, 40, 20), (20, 600, 6), (24, 5000, 1)):
+        rows = [[-rng.randrange(0, 30 << a) for _ in range(vocab)] for _ in range(count)]
+        for r in rows:
+            r[rng.randrange(vocab)] = 0
+        s = ft.tensor(rows, dtype=ft.int64)
+        got, g = core.softmax_wide(s, tab, a)
+        e = core.exp_neg(s.amax(-1, keepdim=True) - s, tab, a, g).tolist()
+        for i, (row, have) in enumerate(zip(e, got.tolist())):
+            total = sum(row)
+            d = (total + (1 << (g - 1))) >> g if g else total
+            up += d != total >> g
+            want = [((v << P) + (d >> 1)) // d for v in row]
+            rows_n += 1
+            if have != want:
+                wrong += 1
+                j = next(k for k in range(vocab) if have[k] != want[k])
+                first = first or (f"first: {vocab} entries, {a} bits in, row {i}, entry {j}: {have[j]}, "
+                                  f"the rule gives {want[j]}")
+    check("loss softmax, the rule integer for integer", wrong == 0 and 0 < up < rows_n,
+          f"{rows_n} rows, {wrong} other than the rule; the divisor is rounded up in {up} of them. {first}".strip())
+
+
+def check_softmax_rule(core, tab, rng, check):
+    """The rounded softmax (the attention's outside the first results), integer for integer, against its rule
+    in plain integers. With the core's own exponentials e (P + g fractional bits, zero where masked): the
+    divisor d is their sum divided by 2^g and rounded to nearest, ties upward; an entry is
+    floor((e 2^(P-g) + floor(d / 2)) / d); under a mask the first largest entry of a row then takes what is
+    left to 2^P. The bounds of check_softmax do not see one unit of the divisor; this does."""
+    try:
+        core.exp_neg(ft.tensor([[0]], dtype=ft.int64), tab, 24, 12)
+    except TypeError:
+        return                                           # a core without the rounded forms
+    P = core.P
+    rows_n = wrong = up = 0
+    first = ""
+    for a, n, count, masked in ((24, 12, 60, True), (16, 12, 30, True), (24, 300, 6, True), (24, 40, 30, False)):
+        rows = [[-rng.randrange(0, 20 << a) for _ in range(n)] for _ in range(count)]
+        vis = [[rng.random() < 0.7 for _ in range(n)] for _ in range(count)]
+        for r, v in zip(rows, vis):
+            v[rng.randrange(n)] = True
+        s = ft.tensor(rows, dtype=ft.int64)
+        mask = ft.tensor(vis, dtype=ft.bool) if masked else None
+        got = core.softmax(s, tab, mask, a, True).tolist()
+        g = max(0, min(12, P - (n - 1).bit_length()))
+        for i, row in enumerate(rows):
+            seen = vis[i] if masked else [True] * n
+            low = min(row)
+            sc = [v if m else low for v, m in zip(row, seen)]
+            top = max(sc)
+            e = core.exp_neg(ft.tensor([[top - v for v in sc]], dtype=ft.int64), tab, a, g).tolist()[0]
+            e = [v if m else 0 for v, m in zip(e, seen)]
+            total = sum(e)
+            d = (total + (1 << (g - 1))) >> g if g else total
+            up += d != total >> g
+            want = [((v << (P - g)) + (d >> 1)) // d for v in e]
+            if masked:
+                want[want.index(max(want))] += (1 << P) - sum(want)
+            rows_n += 1
+            if got[i] != want:
+                wrong += 1
+                j = next(k for k in range(n) if got[i][k] != want[k])
+                first = first or (f"first: {n} entries, {a} bits in, {'masked' if masked else 'no mask'}, row {i}, "
+                                  f"entry {j}: {got[i][j]}, the rule gives {want[j]}")
+    check("rounded softmax, the rule integer for integer", wrong == 0 and 0 < up < rows_n,
+          f"{rows_n} rows, {wrong} other than the rule; the divisor is rounded up in {up} of them. {first}".strip())
+
+
 def check_sigmoid(core, tab, rng, check):
     P = core.P
     for a in (16, 24):
@@ -300,6 +378,8 @@ def main():
     check_exp(core, tab, rng, check)
     check_softmax(core, tab, rng, check)
     check_softmax_wide(core, tab, rng, check)
+    check_softmax_wide_rule(core, tab, rng, check)
+    check_softmax_rule(core, tab, rng, check)
     check_sigmoid(core, tab, rng, check)
     check_row_sum(core, rng, check)
     check_cut_product(core, rng, check)

@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""flock stand-in of tests/tools/hosts (see README.md), for the sandbox hosts (the Mac has no flock).
+
+    flock [-n] [-w SECS] [-E CODE] [-x|-s] [-o] FILE COMMAND [ARG...]      flock FILE -c 'COMMAND LINE'
+
+As util-linux flock: FILE is created when missing, a real flock(2) is taken on it, COMMAND runs while it is held,
+and a lock held elsewhere (by another process, e.g. the test driver) makes it exit with CODE (default 1). Unlike
+flock, -w does not wait: a held lock fails at once, so no test waits for a timeout.
+Faults from the environment: SBX_MODE words lock_busy (every lock is busy) and lock_error (exit 66 with flock's
+message for a lock file it cannot open); SBX_BUSY=TEXT (busy when FILE contains TEXT); SBX_BUSY_CMD=TEXT (busy
+when "FILE COMMAND..." contains TEXT). Each call is logged as "flock FILE :: COMMAND" to $SBX_ROOT/log/flock.log.
+Exit status: COMMAND's; CODE for a busy lock; 66 for lock_error; 64 for a usage error; 127 when COMMAND is missing.
+"""
+import fcntl
+import os
+import subprocess
+import sys
+
+
+def main(argv):
+    code, shared = 1, False
+    while argv and argv[0].startswith("-"):
+        a = argv.pop(0)
+        if a in ("-w", "--wait", "--timeout"):
+            argv.pop(0)
+        elif a in ("-E", "--conflict-exit-code"):
+            code = int(argv.pop(0))
+        elif a in ("-s", "--shared"):
+            shared = True
+        elif a in ("-x", "-e", "--exclusive", "-n", "--nb", "--nonblock", "-o", "--close"):
+            pass
+        elif a == "--":
+            break
+        else:
+            print(f"flock: unknown option {a}", file=sys.stderr)
+            return 64
+    if len(argv) < 2:
+        print("flock: usage: flock [options] FILE COMMAND [ARG...]", file=sys.stderr)
+        return 64
+    path, cmd = argv[0], argv[1:]
+    if cmd[0] == "-c":
+        cmd = ["sh", "-c", " ".join(cmd[1:])]
+    root = os.environ.get("SBX_ROOT")
+    if root:
+        os.makedirs(os.path.join(root, "log"), exist_ok=True)
+        with open(os.path.join(root, "log", "flock.log"), "a") as f:
+            f.write(f"flock {path} :: {' '.join(cmd)}\n")
+    mode = os.environ.get("SBX_MODE", "").split()
+    busy, busy_cmd = os.environ.get("SBX_BUSY", ""), os.environ.get("SBX_BUSY_CMD", "")
+    if "lock_busy" in mode or (busy and busy in path) or (busy_cmd and busy_cmd in f"{path} {' '.join(cmd)}"):
+        return code
+    if "lock_error" in mode:
+        print(f"flock: cannot open lock file {path}: Permission denied", file=sys.stderr)
+        return 66
+    fd = os.open(path, os.O_RDONLY | os.O_CREAT | os.O_NOCTTY, 0o666)
+    try:
+        fcntl.flock(fd, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return code
+    try:
+        st = subprocess.run(cmd).returncode
+    except FileNotFoundError:
+        print(f"flock: failed to execute {cmd[0]}: No such file or directory", file=sys.stderr)
+        return 127
+    return 128 - st if st < 0 else st
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

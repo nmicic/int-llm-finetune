@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for python3 in the sandbox of tests/tools/runners: runs standin.py (next to this folder) with the real
+# interpreter STANDIN_PYTHON, which fakes the programs that need PyTorch or a GPU and runs everything else for real.
+exec "$STANDIN_PYTHON" -B "$(dirname "$0")/../standin.py" "$@"

@@ -1,10 +1,30 @@
 """Summary of tools/text_finetune.sh: WORK (with fp/text.fp.json, int/text.int.json, probe.x*/text.fp.json,
 codes_compare.json, source.json) -> OUT/summary.md and OUT/summary.json.
-Usage: python3 tools/summarize_text.py WORK OUT [MODEL_LABEL]"""
+Usage: python3 tools/summarize_text.py WORK OUT [MODEL_LABEL]
+
+The integer arm's core is summarised (summary.json: integer_core): the flags that give its recorded core options
+(intft/flags.py's words; a record without them is from before revision 8, the first results' arithmetic, and
+prints --legacy), where the record's describe() contradicts them, and describe()'s core_revision and
+loss_probability_fraction_bits ("-" where not recorded: before revision 8, whose wide loss rows did not sum to
+zero, so a rerun with the same flags at revision 8 or later need not give the same losses).
+
+Exit status (docs/conventions.md): 0 written; 1 a step failed (a traceback; OUT may lack the summary); 2 refused
+input, nothing written: not two or three arguments, or WORK not a directory.
+"""
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
+if len(sys.argv) not in (3, 4) or not Path(sys.argv[1]).is_dir():
+    print(__doc__, file=sys.stderr)
+    print("summarize_text.py: expected WORK OUT [MODEL_LABEL], WORK an existing directory", file=sys.stderr)
+    sys.exit(2)
+sys.dont_write_bytecode = True          # loading intft/flags.py by its path leaves no __pycache__ behind
+_spec = importlib.util.spec_from_file_location("flags", Path(__file__).resolve().parent.parent / "intft" / "flags.py")
+flags = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(flags)
+DESCRIBE_SHOWN = ("core_revision", "loss_probability_fraction_bits")      # of the integer arm's describe()
 work, out = Path(sys.argv[1]), Path(sys.argv[2])
 label = sys.argv[3] if len(sys.argv) > 3 else None
 load = lambda p: json.loads(p.read_text()) if p.exists() else None
@@ -15,6 +35,32 @@ def small(v, decimals=5, sign=""):
     digits in scientific notation instead (for example +1.97e-07)."""
     s = f"{v:{sign}.{decimals}f}"
     return f"{v:{sign}.2e}" if v != 0 and not any(c in "123456789" for c in s) else s
+
+
+def integer_core(arm):
+    """The integer arm's core (module docstring): dict(flags, contradictions, describe), or the reason the
+    recorded options cannot be read as flags."""
+    o = dict(arm.get("core_options") or {})
+    if o.get("grad_bits") == 0:
+        o["grad_bits"] = None           # --grad-bits 0 as some records hold it: the first results' backward
+    d = arm.get("describe") or {}
+    core = dict(options=arm.get("core_options"), describe={k: d.get(k) for k in DESCRIBE_SHOWN})
+    try:
+        core.update(flags=" ".join(flags.words(o)), contradictions=flags.contradictions(o, d))
+    except ValueError as error:
+        core.update(flags=None, unreadable=str(error))
+    return core
+
+
+def core_line(core):
+    shown = ", ".join(f"{k} {'-' if v is None else v}" for k, v in core["describe"].items())
+    if core["flags"] is None:
+        given = f"core options {core['options']} cannot be read as flags ({core['unreadable']})"
+    else:
+        given = f"`{core['flags']}`" + (" (none recorded)" if not core["options"] else "")
+    bad = core.get("contradictions")
+    bad = f" Its describe() contradicts them: {'; '.join(bad)}." if bad else ""
+    return f"Integer core: {given}; describe(): {shown}.{bad}"
 
 
 def step_rows(pairs):
@@ -96,7 +142,8 @@ if arms:
         lines += step_rows([(x["step"], x["loss"], y["loss"]) for x, y in zip(fp["history"], it["history"])])
         lines += [""]
     if it:
-        lines += [f"Integer run sha256 (master codes): `{it['sha256']}`."]
+        summary["integer_core"] = integer_core(it)
+        lines += [f"Integer run sha256 (master codes): `{it['sha256']}`.", "", core_line(summary["integer_core"])]
     lines += [""]
 if codes:
     lines += ["## Arm agreement on four matrices (master codes, integer minus float)", "",

@@ -1,0 +1,12 @@
+phi3 check 13:57:29
+{"loss": [233.81166076660156, 233.81026848378724], "grad_by_kind": {"16.o": [1.0, 1.0, 0.9999, 0.00032], "16.qkv": [1.0, 1.0, 0.9999, 0.00032], "16.gate_up": [1.0, 1.0, 0.9999, 0.00036], "16.down": [1.0, 1.0, 0.9999, 0.00035], "30.o": [1.0, 1.0, 0.9999, 0.0002], "30.qkv": [1.0, 1.0, 0.9999, 0.00021]
+{"first_answer_logits": {"n": 45, "top1_agree": 45, "mean_kl": 1.9361171988471695e-08, "max_kl": 2.0960181126486845e-07, "max_abs_diff": 0.0060882568359375, "mean_abs_diff": 0.0007540169374612039}}
+{"same_first12": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}, "identical": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}, "counts": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}}
+wrote results/models/phi3.check.json
+phi3 train 13:58:44
+=== phi3 (32 layers, mlp@25)
+phi3: 20 steps
+  File "intft/core.py", line 167, in _combine
+    acc[i + j] = p if i + j not in acc else acc[i + j] + p
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 64.94 MiB is free. Including non-PyTorch memory, this process has 31.29 GiB memory in use. Of the allocated memory 28.75 GiB is allocated by PyTorch, and 1.93 GiB is reserved by
+done 14:01:42

@@ -1,0 +1,66 @@
+#!/bin/sh
+# Stand-in for flock(1) in the sandbox of tests/tools/ladder/check_ladder.sh (macOS has none). The two forms the
+# tools use:
+#   flock [-E N] [-w SECONDS] LOCKFILE COMMAND [ARG...]   takes the lock, runs COMMAND, releases the lock; exits
+#                                                         with COMMAND's status (tools/lib.sh locked)
+#   flock [-E N] [-w SECONDS] FD                          takes the lock for the process that called flock (the
+#                                                         shell of tools/lib.sh hold_lock, which holds FD open)
+#                                                         until that process ends; exits 0
+# The lock is the folder STANDIN_LOCK.held (mkdir is atomic) with the holder's process id in it; in the FD form a
+# watcher in the background removes it once the holder has ended. A lock still held after the wait (-w, at most
+# STANDIN_WAIT seconds, default 60): exit status N of -E (1 without -E), nothing run, nothing held.
+# Environment (set by check_ladder.sh):
+#   STANDIN_LOCK=PATH  the lock (default: LOCKFILE of the command form; the FD form needs it: exit 1 without it)
+#   STANDIN_BUSY=GLOB  a call whose "COMMAND ARG..." (the FD form: "FD") matches GLOB finds the lock held for the
+#                      whole wait at once: status N, nothing run
+#   STANDIN_WAIT=S     the longest wait in seconds (default 60)
+#   STANDIN_LOG=FILE   a call that finds the lock held and waits appends one line to FILE: "wait COMMAND ARG..."
+#                      or "wait FD" (a check sees from it that a second invocation is waiting)
+conflict=1 wait=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -E) conflict=$2; shift 2 ;;
+    -w) wait=$2; shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "flock: stand-in: no lock file or descriptor" >&2; exit 1; }
+case $1 in
+  *[!0-9]*)
+    fd= lock=${STANDIN_LOCK:-$1} holder=$$; shift ;;
+  *)
+    fd=$1 lock=${STANDIN_LOCK:-} holder=$PPID; shift
+    [ -n "$lock" ] || { echo "flock: stand-in: the FD form needs STANDIN_LOCK" >&2; exit 1; }
+    [ $# = 0 ] || { echo "flock: stand-in: FD $fd followed by a command" >&2; exit 1; } ;;
+esac
+what=${*:-$fd}
+if [ -n "${STANDIN_BUSY:-}" ]; then
+  # shellcheck disable=SC2254  # the glob is the pattern on purpose
+  case "$what" in $STANDIN_BUSY)
+    echo "flock: stand-in: the lock stayed busy" >&2
+    exit "$conflict" ;;
+  esac
+fi
+limit=${STANDIN_WAIT:-60}
+if [ -n "$wait" ] && [ "$wait" -lt "$limit" ]; then limit=$wait; fi
+tries=0
+until mkdir "$lock.held" 2> /dev/null; do
+  if [ "$tries" = 0 ] && [ -n "${STANDIN_LOG:-}" ]; then echo "wait $what" >> "$STANDIN_LOG"; fi
+  tries=$((tries + 1))
+  if [ "$tries" -gt $((limit * 10)) ]; then
+    echo "flock: stand-in: the lock stayed busy for $limit seconds" >&2
+    exit "$conflict"
+  fi
+  sleep 0.1
+done
+echo "$holder" > "$lock.held/pid"
+release() { rm -f "$lock.held/pid"; rmdir "$lock.held"; }
+if [ -n "$fd" ]; then      # held until the holder ends; the watcher keeps none of its output or descriptors open
+  (while kill -0 "$holder" 2> /dev/null; do sleep 0.1; done; release) < /dev/null > /dev/null 2>&1 9>&- &
+  exit 0
+fi
+status=0
+"$@" || status=$?
+release
+exit "$status"

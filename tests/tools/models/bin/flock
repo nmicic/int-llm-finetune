@@ -1,0 +1,81 @@
+#!/bin/sh
+# Stand-in for flock(1) in the sandbox of tests/tools/models (the workstation has none). The two forms the tools
+# use:
+#   flock [-E N] [-w SECONDS] LOCKFILE COMMAND [ARG...]   takes the lock, runs COMMAND, releases the lock; exits
+#                                                         with COMMAND's status (tools/lib.sh locked)
+#   flock [-E N] [-w SECONDS] FD                          takes the lock for the process that called flock (the
+#                                                         shell of tools/lib.sh hold_lock, which holds FD open)
+#                                                         until that process ends; exits 0
+# The lock is the folder LOCK.d (mkdir is atomic; LOCK is SB_LOCK, or LOCKFILE in the command form). In the FD
+# form a watcher in the background removes it once the holder has ended. A lock still busy after the wait (-w, at
+# most SB_FLOCK_WAIT seconds, default 60): exit status N of -E (1 without -E), nothing run, nothing held.
+# Environment (set by test_run_models.sh):
+#   SB_LOCK=PATH      the lock (the FD form needs it: exit 1 without it)
+#   SB_BUSY=GLOB      a call whose "COMMAND ARG..." (the FD form: "FD") matches GLOB finds the lock busy at once:
+#                     status N, nothing run
+#   SB_HOLD_AFTER=GLOB and SB_HOLD=FILE
+#                     command form: after a matching COMMAND finished and the lock is released, while FILE exists:
+#                     create FILE.waiting and wait until FILE is removed. A test stops an invocation that takes the
+#                     lock per step (a revision before hold_lock) between two steps this way, lets another
+#                     invocation run, then removes FILE to let the first go on. (Under hold_lock the python3
+#                     stand-in holds instead, with the lock held.)
+#   SB_FLOCK_WAIT=S   the longest wait in seconds (default 60)
+#   SB_LOG=FILE       every call is appended as "flock COMMAND ...", "flock fd FD", "busy ..." or, when it finds the
+#                     lock held and waits, first "wait ..."
+set -u
+conflict=1 wait=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -E) conflict=$2; shift 2 ;;
+    -w) wait=$2; shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "flock: sandbox: no lock file or descriptor" >&2; exit 1; }
+case $1 in
+  *[!0-9]*)
+    fd= lock=$1; shift; what=$* ;;
+  *)
+    fd=$1 lock=${SB_LOCK:-}; shift; what="fd $fd"
+    [ -n "$lock" ] || { echo "flock: sandbox: the FD form needs SB_LOCK" >&2; exit 1; }
+    [ $# = 0 ] || { echo "flock: sandbox: FD $fd followed by a command" >&2; exit 1; } ;;
+esac
+limit=${SB_FLOCK_WAIT:-60}
+if [ -n "$wait" ] && [ "$wait" -lt "$limit" ]; then limit=$wait; fi
+if [ -n "${SB_BUSY:-}" ]; then
+  # shellcheck disable=SC2254  # the glob is the pattern on purpose
+  case "${*:-$fd}" in $SB_BUSY)
+    [ -z "${SB_LOG:-}" ] || echo "busy $what" >> "$SB_LOG"
+    echo "flock: sandbox: the lock stays busy" >&2
+    exit "$conflict" ;;
+  esac
+fi
+tries=0
+until mkdir "$lock.d" 2>/dev/null; do
+  if [ "$tries" = 0 ] && [ -n "${SB_LOG:-}" ]; then echo "wait $what" >> "$SB_LOG"; fi
+  tries=$((tries + 1))
+  if [ "$tries" -gt $((limit * 10)) ]; then
+    echo "flock: sandbox: the lock stayed busy for $limit seconds" >&2
+    exit "$conflict"
+  fi
+  sleep 0.1
+done
+[ -z "${SB_LOG:-}" ] || echo "flock $what" >> "$SB_LOG"
+if [ -n "$fd" ]; then      # held until the holder ends; the watcher keeps none of its output or descriptors open
+  holder=$PPID
+  (while kill -0 "$holder" 2> /dev/null; do sleep 0.1; done; rmdir "$lock.d") < /dev/null > /dev/null 2>&1 9>&- &
+  exit 0
+fi
+status=0
+"$@" || status=$?
+rmdir "$lock.d"
+if [ -n "${SB_HOLD_AFTER:-}" ] && [ -n "${SB_HOLD:-}" ] && [ -e "$SB_HOLD" ]; then
+  # shellcheck disable=SC2254
+  case "$*" in $SB_HOLD_AFTER)
+    : > "$SB_HOLD.waiting"
+    while [ -e "$SB_HOLD" ]; do sleep 0.1; done
+    rm -f "$SB_HOLD.waiting" ;;
+  esac
+fi
+exit "$status"

@@ -4,9 +4,14 @@ integer forward pass against the float32 forward pass on the untrained (snapped)
 
 Writes one JSON file (--out). Usage:
   check_core.py --model DIR --out FILE [--train all@11,all@20] [--gemm int8] [--no-selftest] [--no-generate]
-                [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--attn int64|f64] [--no-prefix]
-                [--profile] [--state act=32,...] [--ref-dtype float32|float64]
---profile records the seconds per bucket of the gradient-check pass (one forward and backward, no optimizer).
+                [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--legacy] [--attn int64|f64]
+                [--no-prefix] [--profile] [--state act=32,...] [--ref-dtype float32|float64] [--release-float]
+                [--batch-rows N] [--data FILE] [--format auto] [--max-new 24]
+The core flags are intft/flags.py's (defaults --frac 24 --res-frac 32 --grad-bits 32; --legacy: the first
+results' arithmetic); the JSON records them as explicit values (core_options) and the core's describe(), whose
+core_revision, first_results_arithmetic, loss_probability_fraction_bits and loss_gradient_rows_sum_to_zero are
+also printed. --profile records the seconds per bucket of the gradient-check pass (one forward and backward, no
+optimizer).
 
 --ref-dtype float64 adds float64 references. In this order, all before the integer model is built (the float
 weights are then released, as with --release-float):
@@ -19,15 +24,25 @@ weights are then released, as with --release-float):
           plain product (no model.model, a head that is not a Linear, logit scaling or soft-capping);
   fp64    model.double(), run as transformers runs it: its rotary tables (inv_freq, cos, sin) and every norm
           (they cast their input to float32) are still float32;
-  fp64x   fp64 with exact rotary tables: inv_freq = 1 / theta^(2i/dim) and cos, sin of position * inv_freq in
-          float64 (model.model.rotary_emb with the default rope type; skipped, with the reason, otherwise);
-  fp64xn  fp64x with the norms in float64 as well (*RMSNorm and OlmoLayerNorm computed in the input's dtype).
-Each patch is first applied to the float32 model and its first-answer logits compared with the unpatched
-ones (rotary_patch.check_float32, norm_patch.check_float32). The JSON gets refs (loss and seconds per
-reference), grad_pairs (per tensor cos, one_minus_cos without cancellation, rel_l2, sign agreement, and the
-extremes over tensors) and logit_pairs (first-answer logits) for the pairs in PAIRS whose references exist.
-Float64 gradients are kept for the checked tensors only: memory is the double model plus about one copy of
-those tensors in float64 per reference.
+  fp64x   fp64 with exact rotary tables only (intft/floatref.py's exact_rotary: inv_freq = 1 / theta^(2i/dim) and
+          cos, sin of position * inv_freq in float64); the patch is removed after this reference;
+  fp64xn  the exact float64 reference, built by intft/floatref.py's exact_float64 as finetune.py --fp-dtype
+          float64x builds it: exact rotary tables and every norm in float64, attention not eager.
+A reference floatref cannot build for the model (no rotary module of the default rope type for fp64x and fp64xn;
+a norm it does not patch, or eager attention, for fp64xn) is not taken: refs_skipped records it with the reason,
+"<part>: <floatref's message>", part being rotary, norms or attention; float64_patch records exact_float64's
+patch info, or covered false with the part and the reason. Each patch is first applied to the float32 model and
+its first-answer logits compared with the unpatched ones (rotary_patch.check_float32, norm_patch.check_float32;
+covered false with the reason where floatref refuses it). The JSON gets refs (loss and seconds per reference),
+grad_pairs (per tensor cos, one_minus_cos without cancellation, rel_l2, sign agreement, and the extremes over
+tensors) and logit_pairs (first-answer logits) for the pairs in PAIRS whose references exist. Float64 gradients
+are kept for the checked tensors only: memory is the double model plus about one copy of those tensors in float64
+per reference.
+
+Exit status (docs/conventions.md): 0 everything asked for ran; 1 a step failed (the self-test, the model, a
+--train that selects no tensor of it, a reference pass, the integer model's build or its checks): the JSON
+records "error" and what ran before it; 2 refused arguments (argparse; nothing written); 3 finished, but a
+reference asked for was skipped (refs_skipped names it, with the reason).
 """
 import argparse
 import hashlib
@@ -42,9 +57,9 @@ import transformers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import finetune as ft  # noqa: E402
-from finetune import exact_rotary, float64_norms  # noqa: E402  (they live in finetune.py: --fp-dtype float64x)
 import intft  # noqa: E402
 import intft.core  # noqa: E402
+from intft import floatref  # noqa: E402  (the one builder of the exact float64 reference)
 
 
 PAIRS = (("int", "fp32"), ("int", "fp64"), ("int", "fp64x"), ("fp32", "fp64"), ("fp32", "fp64x"), ("fp64", "fp64x"),
@@ -104,10 +119,17 @@ def extremes(tensors):
     """Largest 1 - cos and rel_l2, smallest sign agreements over tensors, with the tensor."""
     out = {}
     for key, pick, src in (("max_one_minus_cos", max, "one_minus_cos"), ("max_rel_l2", max, "rel_l2"),
-                           ("min_sign_agree", min, "sign_agree"), ("min_sign_agree_weighted", min, "sign_agree_weighted")):
+                           ("min_sign_agree", min, "sign_agree"),
+                           ("min_sign_agree_weighted", min, "sign_agree_weighted")):
         n = pick(tensors, key=lambda k: tensors[k][src])
         out[key], out[key + "_tensor"] = tensors[n][src], n
     return out
+
+
+def skip(out, key, e):
+    """Record reference `key` as skipped for floatref's Unsupported e: "<part>: <reason>"."""
+    out.setdefault("refs_skipped", {})[key] = f"{e.part}: {e}"
+    print(json.dumps({"ref": key, "skipped": out["refs_skipped"][key]}), flush=True)
 
 
 def float64_refs(ctx, names, out, save):
@@ -137,33 +159,61 @@ def float64_refs(ctx, names, out, save):
         out.setdefault("refs_skipped", {})["fp32h"] = "head in float64: " + str(e)
     width = max(ids.shape[1], ft.prompt_batch(ctx)[0].shape[1])   # every position either batch uses
     x32 = torch.zeros(1, device=ids.device)
-    rot_ok = True
     try:                                         # the rotary patch on the float32 model
+        undo, info = floatref.exact_rotary(model)
+    except floatref.Unsupported as e:            # raised before anything is patched
+        info = dict(covered=False, reason=str(e))
+    else:
+        try:
+            c64, s64 = rotary_tables(model, x32.double(), width)
+            info["check_float32"] = ft.logit_compare(ft.first_answer_logits_fp(ctx), logits["fp32"])
+        finally:
+            undo()
         c32, s32 = rotary_tables(model, x32, width)
-        undo, info = exact_rotary(model)
-        c64, s64 = rotary_tables(model, x32.double(), width)
         info["table_max_abs_diff_float32"] = float(torch.maximum((c64 - c32.double()).abs().max(),
                                                                  (s64 - s32.double()).abs().max()))
-        info["check_float32"] = ft.logit_compare(ft.first_answer_logits_fp(ctx), logits["fp32"])
-        undo()
-    except NotImplementedError as e:
-        rot_ok, info = False, dict(covered=False, reason=str(e))
     out["rotary_patch"] = info
-    undo, ninfo = float64_norms(model)          # the norm patch on the float32 model: the same computation
-    ninfo["check_float32"] = ft.logit_compare(ft.first_answer_logits_fp(ctx), logits["fp32"])
-    undo()
+    try:                                         # the norm patch on the float32 model: the same computation
+        undo, ninfo = floatref.float64_norms(model)
+    except floatref.Unsupported as e:            # nothing is left patched
+        ninfo = dict(covered=False, reason=str(e))
+    else:
+        try:
+            ninfo["check_float32"] = ft.logit_compare(ft.first_answer_logits_fp(ctx), logits["fp32"])
+        finally:
+            undo()
     out["norm_patch"] = ninfo
     print(json.dumps({"rotary_patch": info, "norm_patch": ninfo}), flush=True)
     model.double()
     take("fp64")
-    if rot_ok:
-        exact_rotary(model)
-        take("fp64x")
-        float64_norms(model)
-        take("fp64xn")
+    try:                                         # fp64x: exact rotary tables only
+        undo, _ = floatref.exact_rotary(model)
+    except floatref.Unsupported as e:
+        skip(out, "fp64x", e)
     else:
-        out.setdefault("refs_skipped", {}).update({k: "rotary patch: " + info["reason"] for k in ("fp64x", "fp64xn")})
+        try:
+            take("fp64x")
+        finally:
+            undo()
+    try:                                         # fp64xn: the exact float64 reference, as --fp-dtype float64x
+        out["float64_patch"] = dict(covered=True, **floatref.exact_float64(model))
+    except floatref.Unsupported as e:            # the model is left as it was: fp64
+        out["float64_patch"] = dict(covered=False, part=e.part, reason=str(e))
+        skip(out, "fp64xn", e)
+    else:
+        take("fp64xn")
     return grads, logits
+
+
+def exit_status(out):
+    """docs/conventions.md: 1 an error is recorded, 3 a reference asked for was skipped, else 0."""
+    if "error" in out:
+        return 1
+    return 3 if out.get("refs_skipped") else 0
+
+
+DESCRIBE_PRINTED = ("core_revision", "first_results_arithmetic", "loss_probability_fraction_bits",
+                    "loss_gradient_rows_sum_to_zero")
 
 
 def main():
@@ -198,6 +248,22 @@ def main():
     def save():
         a.out.write_text(json.dumps(out, indent=1) + "\n")
 
+    try:
+        run(a, out, save)
+    except Exception as e:  # noqa: BLE001  (recorded, so a batch over many models goes on; the status says it)
+        import traceback
+        traceback.print_exc()
+        out["error"] = f"{type(e).__name__}: {e}"
+    out["peak_gpu_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+    if a.ref_dtype == "float64":
+        out["total_seconds"] = round(time.perf_counter() - started, 2)
+    save()
+    print(f"wrote {a.out}", flush=True)
+    return exit_status(out)
+
+
+def run(a, out, save):
+    """Everything main() records between the arguments and the last save; raises on the first failed step."""
     if not a.no_selftest:
         t0 = time.perf_counter()
         out["selftest"] = intft.core.selftest("cuda")
@@ -207,9 +273,12 @@ def main():
     ctx = ft.setup(a.model, a.format, a.data, a.max_new, "cuda", a.batch_rows)
     layers = ctx["model"].config.num_hidden_layers
     spec = a.train or f"all@{layers // 2},all@{layers - 2}"
-    names = ft.select_names(spec, ctx["names"], layers)
-    out.update(batch_rows=a.batch_rows, state=a.state or "wide", train=spec, format=ctx["pr"].fmt, fractions=intft.fraction_summary(ctx["fracs"]),
-               base_fp=ctx["base_texts"])
+    try:
+        names = ft.select_names(spec, ctx["names"], layers)
+    except SystemExit as error:         # finetune's message; the self-test may be written already, so a failed step
+        raise ValueError(str(error)) from None
+    out.update(batch_rows=a.batch_rows, state=a.state or "wide", train=spec, format=ctx["pr"].fmt,
+               fractions=intft.fraction_summary(ctx["fracs"]), base_fp=ctx["base_texts"])
     torch.cuda.reset_peak_memory_stats()
     fp_ref = fp_logits = ref_grads = ref_logits = None
     if a.ref_dtype == "float64":
@@ -221,84 +290,69 @@ def main():
         with torch.no_grad():
             fp_logits = ft.first_answer_logits_fp(ctx)
     t0 = time.perf_counter()
-    try:
-        ilm = intft.IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0,
-                          state=ft.parse_state(a.state), **ft.core_options(a))
-    except Exception as e:  # noqa: BLE001
-        out["error"] = f"{type(e).__name__}: {e}"
-        print(out["error"], flush=True)
-        save()
-        return
+    ilm = intft.IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0,
+                      state=ft.parse_state(a.state), **ft.core_options(a))
     if a.release_float or ref_grads is not None:
         for prm in ctx["model"].parameters():
             prm.data = torch.empty(0, device=prm.device)
         torch.cuda.empty_cache()
         out["released_float"] = True
-    try:
-        out["build_seconds"] = round(time.perf_counter() - t0, 2)
-        out["describe"] = ilm.describe()
-        ids, labels = ctx["batch"]
-        if a.profile:
-            intft.core.set_profile(True)
-        t0 = time.perf_counter()
-        int_grads = {} if ref_grads is not None else None
-        out["grad_check"] = ft.grad_check(ctx["model"], ilm, names, ids, labels, fp_ref, int_grads)
-        fp_ref = None
-        out["grad_seconds"] = round(time.perf_counter() - t0, 2)
-        if ref_grads is not None:
-            ref_grads["int"] = int_grads
-            out["grad_pairs"] = {}
-            for x, y in PAIRS:
-                if x in ref_grads and y in ref_grads:
-                    t, w = ft.grad_compare(ref_grads[x], ref_grads[y], names, exact=True)
-                    out["grad_pairs"][f"{x}-{y}"] = dict(**extremes(t), sign_agree_weighted_all=w, tensors=t)
-            ref_grads = int_grads = None
-            print(json.dumps({"grad_pairs": {k: {m: v[m] for m in ("max_one_minus_cos", "max_rel_l2")}
-                                             for k, v in out["grad_pairs"].items()}}), flush=True)
-        out["cache_shifts"] = int(getattr(ilm, "shifted", 0))     # cached activations shifted to fit int32 (narrow state)
-        if a.profile:
-            out["profile_grad_pass"] = {k: round(v, 4) for k, v in intft.core._PROF.items()}
-            intft.core.set_profile(False)
-            print(json.dumps({"profile_grad_pass": out["profile_grad_pass"]}), flush=True)
-        out["grad_by_kind"] = ft.grad_table(out["grad_check"])
-        print(json.dumps({"loss": [out["grad_check"]["fp_loss"], out["grad_check"]["int_loss"]],
-                          "grad_by_kind": out["grad_by_kind"]}), flush=True)
-        save()
-        int_logits = ft.first_answer_logits_int(ctx, ilm)
-        out["first_answer_logits"] = ft.logit_compare(int_logits,
-                                                      fp_logits if fp_logits is not None else
-                                                      ft.first_answer_logits_fp(ctx))
-        print(json.dumps({"first_answer_logits": out["first_answer_logits"]}), flush=True)
-        if ref_logits is not None:
-            ref_logits["int"] = int_logits
-            out["logit_pairs"] = {f"{x}-{y}": ft.logit_compare(ref_logits[x], ref_logits[y])
-                                  for x, y in PAIRS if x in ref_logits and y in ref_logits}
-            ref_logits = None
-            print(json.dumps({"logit_pairs": {k: v["max_abs_diff"] for k, v in out["logit_pairs"].items()}}), flush=True)
-        int_logits = None
-        save()
-        if not a.no_generate:
-            t0 = time.perf_counter()
-            ans = ft.answer_all(ctx, ft.int_generator(ctx, ilm))
-            out["generate_seconds"] = round(time.perf_counter() - t0, 2)
-            sc = ft.score(ctx["tok"], ans, ctx["base"])
-            out["int_vs_fp_answers"] = dict(
-                same_first12={k: sum(x[:ft.SAME_TOKENS] == y[:ft.SAME_TOKENS] for x, y in zip(ans[k], ctx["base"][k]))
-                              for k in ft.LISTS},
-                identical={k: sum(x == y for x, y in zip(ans[k], ctx["base"][k])) for k in ft.LISTS},
-                counts={k: len(ans[k]) for k in ft.LISTS})
-            out["base_int"] = sc["texts"]
-            print(json.dumps(out["int_vs_fp_answers"]), flush=True)
-    except Exception as e:  # noqa: BLE001  (recorded, so a batch over many models goes on)
-        import traceback
-        traceback.print_exc()
-        out["error"] = f"{type(e).__name__}: {e}"
-    out["peak_gpu_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
-    if a.ref_dtype == "float64":
-        out["total_seconds"] = round(time.perf_counter() - started, 2)
+    out["build_seconds"] = round(time.perf_counter() - t0, 2)
+    out["describe"] = ilm.describe()
+    print(json.dumps({"describe": {k: out["describe"].get(k) for k in DESCRIBE_PRINTED}}), flush=True)
+    ids, labels = ctx["batch"]
+    if a.profile:
+        intft.core.set_profile(True)
+    t0 = time.perf_counter()
+    int_grads = {} if ref_grads is not None else None
+    out["grad_check"] = ft.grad_check(ctx["model"], ilm, names, ids, labels, fp_ref, int_grads)
+    fp_ref = None
+    out["grad_seconds"] = round(time.perf_counter() - t0, 2)
+    if ref_grads is not None:
+        ref_grads["int"] = int_grads
+        out["grad_pairs"] = {}
+        for x, y in PAIRS:
+            if x in ref_grads and y in ref_grads:
+                t, w = ft.grad_compare(ref_grads[x], ref_grads[y], names, exact=True)
+                out["grad_pairs"][f"{x}-{y}"] = dict(**extremes(t), sign_agree_weighted_all=w, tensors=t)
+        ref_grads = int_grads = None
+        print(json.dumps({"grad_pairs": {k: {m: v[m] for m in ("max_one_minus_cos", "max_rel_l2")}
+                                         for k, v in out["grad_pairs"].items()}}), flush=True)
+    out["cache_shifts"] = int(getattr(ilm, "shifted", 0))     # cached activations shifted to fit int32 (narrow state)
+    if a.profile:
+        out["profile_grad_pass"] = {k: round(v, 4) for k, v in intft.core._PROF.items()}
+        intft.core.set_profile(False)
+        print(json.dumps({"profile_grad_pass": out["profile_grad_pass"]}), flush=True)
+    out["grad_by_kind"] = ft.grad_table(out["grad_check"])
+    print(json.dumps({"loss": [out["grad_check"]["fp_loss"], out["grad_check"]["int_loss"]],
+                      "grad_by_kind": out["grad_by_kind"]}), flush=True)
     save()
-    print(f"wrote {a.out}", flush=True)
+    int_logits = ft.first_answer_logits_int(ctx, ilm)
+    out["first_answer_logits"] = ft.logit_compare(int_logits,
+                                                  fp_logits if fp_logits is not None else
+                                                  ft.first_answer_logits_fp(ctx))
+    print(json.dumps({"first_answer_logits": out["first_answer_logits"]}), flush=True)
+    if ref_logits is not None:
+        ref_logits["int"] = int_logits
+        out["logit_pairs"] = {f"{x}-{y}": ft.logit_compare(ref_logits[x], ref_logits[y])
+                              for x, y in PAIRS if x in ref_logits and y in ref_logits}
+        ref_logits = None
+        print(json.dumps({"logit_pairs": {k: v["max_abs_diff"] for k, v in out["logit_pairs"].items()}}), flush=True)
+    int_logits = None
+    save()
+    if not a.no_generate:
+        t0 = time.perf_counter()
+        ans = ft.answer_all(ctx, ft.int_generator(ctx, ilm))
+        out["generate_seconds"] = round(time.perf_counter() - t0, 2)
+        sc = ft.score(ctx["tok"], ans, ctx["base"])
+        out["int_vs_fp_answers"] = dict(
+            same_first12={k: sum(x[:ft.SAME_TOKENS] == y[:ft.SAME_TOKENS] for x, y in zip(ans[k], ctx["base"][k]))
+                          for k in ft.LISTS},
+            identical={k: sum(x == y for x, y in zip(ans[k], ctx["base"][k])) for k in ft.LISTS},
+            counts={k: len(ans[k]) for k in ft.LISTS})
+        out["base_int"] = sc["texts"]
+        print(json.dumps(out["int_vs_fp_answers"]), flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

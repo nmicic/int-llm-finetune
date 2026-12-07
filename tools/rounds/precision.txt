@@ -1,0 +1,530 @@
+# The precision round of core revision 8: the committed precision results of revision 7 (and the first results),
+# rerun with today's code into one new folder, one subfolder per piece. Read by tools/precision_round.sh, which runs
+# the pieces in this order; tests/tools/round/check_manifest.py checks every entry against the recorded folder.
+#
+# Format. "[name]" starts a piece (name: a-z, 0-9 and -, unique). Then "key: value" lines:
+#   recorded      the committed folder the piece repeats (read-only: the piece writes to OUT/name)
+#   tool, model, recipe, settings, references, not-recorded, note
+#                 what was recorded, where it was read, what could not be recovered; for people (the driver only
+#                 checks that the key is one of these). A key may repeat.
+#   run           one step: a shell command line, run from the repo root by sh -c, in the order given
+# A line ending in a backslash continues on the next line: the backslash, the line break and the next line's
+# leading blanks are removed, so write a space before the backslash where two words meet there.
+# Placeholders in run lines: {OUT} the piece's folder (e.g. results/rev8/core); {PULL} the same relative to results/
+# (what tools/remote.sh copies back); {WORK} runs/precision_round/<{OUT}, every character but A-Z a-z 0-9 _ - as _>
+# (no step uses it: every tool that trains keeps its tensors in its own work folder of OUT, work_dir of tools/lib.sh,
+# and refuses a folder given as TRAINED or WORK). No other {NAME} may appear: write $VAR, not ${VAR}.
+#
+# Every run line keeps these rules:
+#   - Core options are explicit: --legacy for the first results' arithmetic, --frac 24 --res-frac 32 --grad-bits 32
+#     for revision 8's default, all three flags for every other setting; never a tool's default.
+#   - Entries keep their recorded names, so a new file pairs with the committed one: "default" in core-v7-* was the
+#     first results' arithmetic and runs here as default=--legacy.
+#   - Through tools/remote.sh a value with spaces is quoted inside the word ("RUNS='fp32 f24-g32'").
+#   - A committed file that the GPU host reads (a ladder's PREV, a reference, FROM records) is first copied there
+#     with tools/sync.sh push-results, which refuses a file that is not committed or differs from HEAD.
+#   - A tool that takes --out FILE writes FILE itself (compare_checks.py: FILE.new, moved into place at the end);
+#     a file written by redirection goes to FILE.new and is moved into place only when the tool succeeded.
+#   - determinism.py, probe_backward.py and memory_report.py take a model directory, not a name. Their remote
+#     command reads the host's config.local.sh ('. ./config.local.sh && ... "$MODELS_DIR/smol135"'), so the host's
+#     shell expands the path and none is written here.
+# Recipe fields not named in a piece are the recorded defaults: lr_codes 1, extra_bits 0, Lion betas 58982,64881,
+# tau_keep 0.9, data/capital_edit.json, batch rows 0 (all), gemm int8, the wide state.
+
+[core]
+recorded: results/core-v7-first
+tool: tools/core_options_check.sh through tools/remote.sh: phase a, phase b as the five recorded invocations \
+(phase-b-*.txt), phase c, phase l; then tools/compare_checks.py and tools/summarize_core_options.py --write
+model: tinyllama (a, b, l); phase c: tinyllama smol135 qwen3 olmo phi3 (phi3 with --release-float)
+recipe: phase b: the first recipe as every regression-NAME/results.json records it: mlp@17, 12 steps, deadzone_q8 \
+4096, integer arm, evaluation every 2 steps; phase c: tools/check_core.py's own --train choice ("default")
+settings: each entry's whole setting in today's flags (python3 intft/flags.py words of its record); "default" and \
+the entries without core flags are --legacy, g32 is --frac 16 --res-frac 16 --grad-bits 32
+references: EXPECT legacy=91937f38... (the first results' hash); "default=" sets none: revision 8 may change it
+references: compare.MODEL.default.json against results/core-v7-first/check.MODEL.default.json (the recorded \
+compare files were against core-v6-first's checks); phase l against results/state-ladder/results.json
+not-recorded: the invocations (phase-*.txt are kept terminal logs; the entries come from their "=== regression" \
+and "=== check_core" lines); CHECK_FLAGS of phase c (none shown); the compare and summary commands
+run: tools/sync.sh push-results results/state-ladder/results.json results/core-v7-first/check.tinyllama.default.json \
+  results/core-v7-first/check.smol135.default.json results/core-v7-first/check.qwen3.default.json \
+  results/core-v7-first/check.olmo.default.json results/core-v7-first/check.phi3.default.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=a tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='default=--legacy|attn-f64=--legacy --attn f64|no-prefix=--legacy --no-prefix|\
+  gemm-crt=--legacy --gemm crt|gemm-f64=--legacy --gemm f64'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='f20-g32-int8=--frac 20 --res-frac 28 --grad-bits 32|\
+  f20-g32-crt=--frac 20 --res-frac 28 --grad-bits 32 --gemm crt'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='f24-g32-int8=--frac 24 --res-frac 32 --grad-bits 32|\
+  f24-g32-crt=--frac 24 --res-frac 32 --grad-bits 32 --gemm crt|\
+  f24-g32-f64=--frac 24 --res-frac 32 --grad-bits 32 --gemm f64|\
+  f24-g32-attn-f64=--frac 24 --res-frac 32 --grad-bits 32 --attn f64|\
+  f24-g32-no-prefix=--frac 24 --res-frac 32 --grad-bits 32 --no-prefix|\
+  f24-g32-int8-profile=--frac 24 --res-frac 32 --grad-bits 32 --profile'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='f24-g40-int8=--frac 24 --res-frac 32 --grad-bits 40|\
+  f24-g40-crt=--frac 24 --res-frac 32 --grad-bits 40 --gemm crt'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='g32-int8=--frac 16 --res-frac 16 --grad-bits 32|\
+  g32-crt=--frac 16 --res-frac 16 --grad-bits 32 --gemm crt'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c "CHECK_MODELS='tinyllama smol135 qwen3 olmo phi3'" \
+  SETTINGS=default=--legacy "MODEL_FLAGS='phi3=--release-float'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=l LADDER_REF=results/state-ladder/results.json \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.tinyllama.default.json \
+  results/core-v7-first/check.tinyllama.default.json --out {OUT}/compare.tinyllama.default.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.smol135.default.json \
+  results/core-v7-first/check.smol135.default.json --out {OUT}/compare.smol135.default.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.qwen3.default.json \
+  results/core-v7-first/check.qwen3.default.json --out {OUT}/compare.qwen3.default.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.olmo.default.json \
+  results/core-v7-first/check.olmo.default.json --out {OUT}/compare.olmo.default.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.phi3.default.json \
+  results/core-v7-first/check.phi3.default.json --out {OUT}/compare.phi3.default.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/summarize_core_options.py {OUT} \
+  --expect "'legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" --write
+
+[step0-fp64]
+recorded: results/core-v7-fp64
+tool: tools/core_options_check.sh phase c through tools/remote.sh, as the seven recorded invocations \
+(phase-c-*.txt); then tools/compare_checks.py and tools/summarize_refs.py --write
+model: tinyllama (all settings, two --train specs, two equivalences); smol135; qwen3; olmo; smol360 jp150 jp440 qwen25
+recipe: tools/check_core.py at step 0 against the exact float64 reference: CHECK_FLAGS --ref-dtype float64 \
+--no-generate on every check; --train the tool's own choice, and mlp@17 and all@1 for tinyllama
+settings: default (--legacy), g32, f20-g32, f22-g32, f24 (--grad-bits 0), f24-g32, f24-g40, f26-g40 \
+(--res-frac 32), f24-g32 with --attn f64 and with --state act=32
+references: compare.tinyllama.f24-g32-act32.json and -attn-f64.json against this round's check.tinyllama.f24-g32.json
+not-recorded: the invocations (grouping from the phase-c-*.txt names); the compare and summary commands
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=tinyllama \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|g32=--frac 16 --res-frac 16 --grad-bits 32|\
+  f20-g32=--frac 20 --res-frac 28 --grad-bits 32|f22-g32=--frac 22 --res-frac 30 --grad-bits 32|\
+  f24=--frac 24 --res-frac 32 --grad-bits 0|f24-g32=--frac 24 --res-frac 32 --grad-bits 32|\
+  f24-g40=--frac 24 --res-frac 32 --grad-bits 40|f26-g40=--frac 26 --res-frac 32 --grad-bits 40'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=tinyllama "CHECK_TRAINS='mlp@17 all@1'" \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|f24-g32=--frac 24 --res-frac 32 --grad-bits 32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=tinyllama \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='f24-g32-attn-f64=--frac 24 --res-frac 32 --grad-bits 32 --attn f64|\
+  f24-g32-act32=--frac 24 --res-frac 32 --grad-bits 32 --state act=32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=smol135 \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|f20-g32=--frac 20 --res-frac 28 --grad-bits 32|\
+  f24-g32=--frac 24 --res-frac 32 --grad-bits 32|f24-g40=--frac 24 --res-frac 32 --grad-bits 40'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=qwen3 \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|f24-g32=--frac 24 --res-frac 32 --grad-bits 32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c CHECK_MODELS=olmo \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|f24-g32=--frac 24 --res-frac 32 --grad-bits 32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c "CHECK_MODELS='smol360 jp150 jp440 qwen25'" \
+  "CHECK_FLAGS='--ref-dtype float64 --no-generate'" \
+  "SETTINGS='default=--legacy|f24-g32=--frac 24 --res-frac 32 --grad-bits 32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.tinyllama.f24-g32-act32.json \
+  {OUT}/check.tinyllama.f24-g32.json --out {OUT}/compare.tinyllama.f24-g32-act32.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.tinyllama.f24-g32-attn-f64.json \
+  {OUT}/check.tinyllama.f24-g32.json --out {OUT}/compare.tinyllama.f24-g32-attn-f64.json
+run: PULL={PULL} tools/remote.sh python3 -B tools/summarize_refs.py {OUT} --write
+
+# Precision ladders: tools/precision_ladder.sh through tools/remote.sh. Each recipe comes from the ladder's
+# commands.txt, each run list from its sweep.txt. The lines of tools/sweeps/ with those names hold the same settings
+# with every core option written out (the recorded legacy line had none, g32 only --grad-bits 32). Every ladder:
+# lr_codes 1, extra_bits 0, gemm int8, --save-master-only, evaluation at the last step (EVAL = STEPS), REF fp64x,
+# FP32 fp32. PREV is the ladder's own committed summary.json (revision 7), so the new summary shows its counts next
+# to the recorded ones.
+
+[ladder-first]
+recorded: results/precision-ladder/first
+model: tinyllama
+recipe: data/capital_edit.json, mlp@17, 12 steps, deadzone_q8 4096, Lion betas
+settings: every line of tools/sweeps/precision_ladder.txt; float64 arms fp64 and fp64x
+references: PREV = results/precision-ladder/first/summary.json (the recorded ladder had revision 6's, \
+results/precision-ladder-v6/first/summary.json)
+run: tools/sync.sh push-results results/precision-ladder/first/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=tinyllama DATA=data/capital_edit.json TRAIN=mlp@17 STEPS=12 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt \
+  "RUNS='fp32 legacy g32 f18-g32 f20-g32 f22-g32 f24 f24-g32 f24-g40 f26-g40'" "F64='fp64 fp64x'" REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/first/summary.json tools/precision_ladder.sh
+
+[ladder-first-48]
+recorded: results/precision-ladder/first-48
+model: tinyllama
+recipe: data/capital_edit.json, mlp@17, 48 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f20-g32 f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/first-48/summary.json
+run: tools/sync.sh push-results results/precision-ladder/first-48/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=tinyllama DATA=data/capital_edit.json TRAIN=mlp@17 STEPS=48 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f20-g32 f24-g32'" F64=fp64x \
+  REF=fp64x FP32=fp32 PREV=results/precision-ladder/first-48/summary.json tools/precision_ladder.sh
+
+[ladder-v21]
+recorded: results/precision-ladder/v21
+model: tinyllama
+recipe: recipe v2.1: data/capital_edit_v2.json, mlp@14, 128 steps, deadzone_q8 8192, betas 0,0 (no momentum), \
+tau_edit 0.9, tau_keep 0.9
+settings: fp32 legacy f20-g32 f24-g32 f24-g40 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/v21/summary.json
+run: tools/sync.sh push-results results/precision-ladder/v21/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=tinyllama DATA=data/capital_edit_v2.json TRAIN=mlp@14 STEPS=128 \
+  DZ=8192 GEMM=int8 "ARGS='--betas 0,0 --tau-edit 0.9 --tau-keep 0.9'" SWEEP=tools/sweeps/precision_ladder.txt \
+  "RUNS='fp32 legacy f20-g32 f24-g32 f24-g40'" F64=fp64x REF=fp64x FP32=fp32 \
+  PREV=results/precision-ladder/v21/summary.json tools/precision_ladder.sh
+
+[ladder-smol135]
+recorded: results/precision-ladder/smol135
+model: smol135
+recipe: data/capital_edit.json, mlp@23, 40 steps, deadzone_q8 1024, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/smol135/summary.json
+run: tools/sync.sh push-results results/precision-ladder/smol135/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=smol135 DATA=data/capital_edit.json TRAIN=mlp@23 STEPS=40 \
+  DZ=1024 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/smol135/summary.json tools/precision_ladder.sh
+
+[ladder-smol360]
+recorded: results/precision-ladder/smol360
+model: smol360
+recipe: data/capital_edit.json, mlp@25, 64 steps, deadzone_q8 1024, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/smol360/summary.json
+run: tools/sync.sh push-results results/precision-ladder/smol360/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=smol360 DATA=data/capital_edit.json TRAIN=mlp@25 STEPS=64 \
+  DZ=1024 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/smol360/summary.json tools/precision_ladder.sh
+
+[ladder-smol17]
+recorded: results/precision-ladder/smol17
+model: smol17
+recipe: data/capital_edit.json, mlp@18, 24 steps, deadzone_q8 4096, Lion betas, the first 14 batch rows \
+(--batch-rows 14)
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/smol17/summary.json
+run: tools/sync.sh push-results results/precision-ladder/smol17/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=smol17 DATA=data/capital_edit.json TRAIN=mlp@18 STEPS=24 \
+  DZ=4096 GEMM=int8 "ARGS='--batch-rows 14'" SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" \
+  F64=fp64x REF=fp64x FP32=fp32 PREV=results/precision-ladder/smol17/summary.json tools/precision_ladder.sh
+
+[ladder-jp150]
+recorded: results/precision-ladder/jp150
+model: jp150
+recipe: data/capital_edit.json, mlp@9, 48 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/jp150/summary.json
+run: tools/sync.sh push-results results/precision-ladder/jp150/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=jp150 DATA=data/capital_edit.json TRAIN=mlp@9 STEPS=48 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/jp150/summary.json tools/precision_ladder.sh
+
+[ladder-jp440]
+recorded: results/precision-ladder/jp440
+model: jp440
+recipe: data/capital_edit.json, mlp@12, 16 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/jp440/summary.json
+run: tools/sync.sh push-results results/precision-ladder/jp440/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=jp440 DATA=data/capital_edit.json TRAIN=mlp@12 STEPS=16 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/jp440/summary.json tools/precision_ladder.sh
+
+[ladder-qwen25]
+recorded: results/precision-ladder/qwen25
+model: qwen25
+recipe: data/capital_edit.json, mlp@18, 8 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/qwen25/summary.json
+run: tools/sync.sh push-results results/precision-ladder/qwen25/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=qwen25 DATA=data/capital_edit.json TRAIN=mlp@18 STEPS=8 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/qwen25/summary.json tools/precision_ladder.sh
+
+[ladder-qwen3]
+recorded: results/precision-ladder/qwen3
+model: qwen3
+recipe: data/capital_edit.json, mlp@22, 8 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/qwen3/summary.json
+run: tools/sync.sh push-results results/precision-ladder/qwen3/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=qwen3 DATA=data/capital_edit.json TRAIN=mlp@22 STEPS=8 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/qwen3/summary.json tools/precision_ladder.sh
+
+[ladder-olmo-8]
+recorded: results/precision-ladder/olmo-8
+model: olmo
+recipe: data/capital_edit.json, mlp@12, 8 steps, deadzone_q8 4096, Lion betas
+settings: fp32 f24-g32 of tools/sweeps/precision_ladder.txt (no legacy row recorded); float64 arm fp64x
+references: PREV = results/precision-ladder/olmo-8/summary.json
+run: tools/sync.sh push-results results/precision-ladder/olmo-8/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=olmo DATA=data/capital_edit.json TRAIN=mlp@12 STEPS=8 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/olmo-8/summary.json tools/precision_ladder.sh
+
+[ladder-olmo-12]
+recorded: results/precision-ladder/olmo-12
+model: olmo
+recipe: data/capital_edit.json, mlp@12, 12 steps, deadzone_q8 4096, Lion betas
+settings: fp32 f24-g32 of tools/sweeps/precision_ladder.txt (no legacy row recorded); float64 arm fp64x
+references: PREV = results/precision-ladder/olmo-12/summary.json
+run: tools/sync.sh push-results results/precision-ladder/olmo-12/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=olmo DATA=data/capital_edit.json TRAIN=mlp@12 STEPS=12 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/olmo-12/summary.json tools/precision_ladder.sh
+
+[ladder-olmo]
+recorded: results/precision-ladder/olmo
+model: olmo
+recipe: data/capital_edit.json, mlp@12, 24 steps, deadzone_q8 4096, Lion betas
+settings: fp32 legacy f24-g32 of tools/sweeps/precision_ladder.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/olmo/summary.json
+run: tools/sync.sh push-results results/precision-ladder/olmo/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=olmo DATA=data/capital_edit.json TRAIN=mlp@12 STEPS=24 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder.txt "RUNS='fp32 legacy f24-g32'" F64=fp64x REF=fp64x \
+  FP32=fp32 PREV=results/precision-ladder/olmo/summary.json tools/precision_ladder.sh
+
+[ladder-first-states]
+recorded: results/precision-ladder/first-states
+model: tinyllama
+recipe: data/capital_edit.json, mlp@17, 12 steps, deadzone_q8 4096, Lion betas
+settings: every line of tools/sweeps/precision_ladder_states.txt (narrow training states s2, s3, s4); float64 arm \
+fp64x
+references: PREV = results/precision-ladder/first-states/summary.json
+run: tools/sync.sh push-results results/precision-ladder/first-states/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=tinyllama DATA=data/capital_edit.json TRAIN=mlp@17 STEPS=12 \
+  DZ=4096 GEMM=int8 SWEEP=tools/sweeps/precision_ladder_states.txt \
+  "RUNS='fp32 legacy-s3 f24-g32 f24-g32-s2 f24-g32-s3 f24-g32-s4'" F64=fp64x REF=fp64x FP32=fp32 \
+  PREV=results/precision-ladder/first-states/summary.json tools/precision_ladder.sh
+
+[ladder-v21-states]
+recorded: results/precision-ladder/v21-states
+model: tinyllama
+recipe: recipe v2.1 as ladder-v21
+settings: fp32 f24-g32 f24-g32-s2 f24-g32-s3 of tools/sweeps/precision_ladder_states.txt; float64 arm fp64x
+references: PREV = results/precision-ladder/v21-states/summary.json
+run: tools/sync.sh push-results results/precision-ladder/v21-states/summary.json
+run: PULL={PULL} tools/remote.sh OUT={OUT} MODEL=tinyllama DATA=data/capital_edit_v2.json TRAIN=mlp@14 STEPS=128 \
+  DZ=8192 GEMM=int8 "ARGS='--betas 0,0 --tau-edit 0.9 --tau-keep 0.9'" \
+  SWEEP=tools/sweeps/precision_ladder_states.txt "RUNS='fp32 f24-g32 f24-g32-s2 f24-g32-s3'" F64=fp64x \
+  REF=fp64x FP32=fp32 PREV=results/precision-ladder/v21-states/summary.json tools/precision_ladder.sh
+
+[tinyllama]
+recorded: results/tinyllama-f24-g32
+tool: run.sh through tools/remote.sh (core check, both arms, gradient check, determinism, and with RELEASE=1 the \
+release check of the trained tensors, tools/release_check.sh on the same OUT; the tensors stay in run.sh's work \
+folder of OUT until that check passed, KEEP=0); then tools/summarize_run.py
+model: tinyllama
+recipe: mlp@17, 12 steps, evaluation every 4, deadzone_q8 4096, lr_codes 1, extra_bits 0, test lists answered, \
+determinism int8,crt,f64 over all steps; the core check on all@11,all@20 (run.sh)
+settings: --frac 24 --res-frac 32 --grad-bits 32 (results.json and check_core.json), attention int64
+references: none (a new end-to-end record; compare with results/tinyllama-f24-g32 by hand or with summarize_run)
+not-recorded: QUESTION and DECODE of tools/release_check.sh (release_answers.tsv holds the answers only): its \
+defaults are used; the command that wrote summary.md
+run: PULL={PULL} tools/remote.sh "CORE='--frac 24 --res-frac 32 --grad-bits 32'" OUT={OUT} RELEASE=1 KEEP=0 \
+  TRAIN=mlp@17 EXTRA=0 DZ=4096 LR=1 STEPS=12 EVAL=4 DET=int8,crt,f64 DET_STEPS=0 CHECK=1 TEST=1 ./run.sh
+run: PULL={PULL} tools/remote.sh 'python3 -B tools/summarize_run.py {OUT} > {OUT}/summary.md.new && \
+  mv {OUT}/summary.md.new {OUT}/summary.md'
+
+[models]
+recorded: results/models-f24-g32
+tool: tools/run_models.sh FROM=results/models-f24-g32 through tools/remote.sh: each model's recipe from its record
+model: smol135 smol360 smol17 jp150 jp440 qwen25 qwen3 olmo phi3 (phi3 one arm per process: phi3-fp, phi3-int)
+recipe: from each record: smol135 mlp@23 40 steps dz 1024; smol360 mlp@25 64 dz 1024; smol17 mlp@18 24 dz 4096 \
+batch rows 14, no in-run gradient check; jp150 mlp@9 48; jp440 mlp@12 16; qwen25 mlp@18 8; qwen3 mlp@22 8; \
+olmo mlp@12 24; phi3 mlp@25 20 (phi3-int released float, no gradient check in phi3-fp); every model: evaluation \
+at the last step, need_heldout 4, test lists answered
+settings: --frac 24 --res-frac 32 --grad-bits 32 for the integer arm; CHECK=none (the folder holds no core check)
+references: from_hashes.txt compares every rerun's trained tensors with the record's hashes
+run: tools/sync.sh push-results results/models-f24-g32/smol135/results.json \
+  results/models-f24-g32/smol360/results.json results/models-f24-g32/smol17/results.json \
+  results/models-f24-g32/jp150/results.json results/models-f24-g32/jp440/results.json \
+  results/models-f24-g32/qwen25/results.json results/models-f24-g32/qwen3/results.json \
+  results/models-f24-g32/olmo/results.json results/models-f24-g32/phi3-fp/results.json \
+  results/models-f24-g32/phi3-int/results.json
+run: PULL={PULL} tools/remote.sh FROM=results/models-f24-g32 OUT={OUT} \
+  "MODELS='smol135 smol360 smol17 jp150 jp440 qwen25 qwen3 olmo phi3'" \
+  "CORE='--frac 24 --res-frac 32 --grad-bits 32'" CHECK=none SPLIT_GB=6 tools/run_models.sh
+
+[text-8]
+recorded: results/text-finetune-f24-g32
+tool: tools/text_finetune.sh through tools/remote.sh (float arm and integer arm, separate processes)
+model: tinyllama, whole model (all@all, 154 matrices) on TEXT ($TEXT_FINETUNE of the host; summary.json records \
+its sha256)
+recipe: extra_bits 7 (no probe), 8 steps, held-out loss at steps 0, 4 and 8 (EVAL 4), 8 windows of 96 tokens, \
+deadzone_q8 0, lr_codes 1, gemm int8
+settings: integer arm --frac 24 --res-frac 32 --grad-bits 32 with --state act=32 and the float weights released
+not-recorded: --release-float (text.int.json does not record it: from the README and the tool's header); EVAL 4 \
+is read from the evaluated steps (the tool's header command lacks EVAL=4)
+run: PULL={PULL} tools/remote.sh "CORE='--frac 24 --res-frac 32 --grad-bits 32'" \
+  "INT_ARGS='--state act=32 --release-float'" EXTRA=7 STEPS=8 EVAL=4 TRAIN=all@all WINDOWS=8 LEN=96 DZ=0 LR=1 \
+  GEMM=int8 OUT={OUT} tools/text_finetune.sh
+
+[text-40]
+recorded: results/text-finetune-f24-g32-40
+tool: tools/text_finetune.sh through tools/remote.sh
+model: tinyllama, whole model (all@all) on TEXT as text-8
+recipe: as text-8 with 40 steps, held-out loss every 10 steps (EVAL 10)
+settings: as text-8
+not-recorded: --release-float, as text-8
+run: PULL={PULL} tools/remote.sh "CORE='--frac 24 --res-frac 32 --grad-bits 32'" \
+  "INT_ARGS='--state act=32 --release-float'" EXTRA=7 STEPS=40 EVAL=10 TRAIN=all@all WINDOWS=8 LEN=96 DZ=0 \
+  LR=1 GEMM=int8 OUT={OUT} tools/text_finetune.sh
+
+[cost-first]
+recorded: results/cost-first
+tool: tools/core_options_check.sh phase b through tools/remote.sh, as the four recorded invocations \
+(phase-b-fp, -legacy, -narrow, -pick); tools/memory_report.py twice; tools/summarize_cost.py --write
+model: tinyllama
+recipe: the first recipe as core: mlp@17, 12 steps, deadzone_q8 4096; the float entries evaluate never \
+(--eval-every 0)
+settings: float32 and float64x arms; --legacy plain, with --release-float, with --profile; revision 8's default \
+plain, released float, --attn f64, --no-prefix, --state act=32, --gemm crt, --profile; and with the S3 state \
+(act=32,delta=16,grad=16,mom=32, pick-narrow)
+references: EXPECT legacy=91937f38... for the --legacy entries; summarize_cost --plain legacy --plain fp32 (the rows \
+its recorded summary used as plain)
+not-recorded: the invocations (the entries come from the "=== regression" lines of phase-b-*.txt: the legacy \
+entries were then written without flags); pick-narrow's and pick-act32's args lack --state (the finetune.py \
+of then did not record it; their describe().state_bits holds it, act32/delta16/grad16/mom32 and act32 with the \
+rest 64); the memory_report.py commands (their JSON records mlp@17, gemm int8, \
+the wide state, Lion betas and the core options)
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='fp32=--arm fp --eval-every 0|fp64x=--arm fp --fp-dtype float64x --eval-every 0'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='legacy=--legacy|legacy-release-float=--legacy --release-float|legacy-profile=--legacy --profile'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='pick-narrow=--frac 24 --res-frac 32 --grad-bits 32 --state act=32,delta=16,grad=16,mom=32'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='pick=--frac 24 --res-frac 32 --grad-bits 32|\
+  pick-release-float=--frac 24 --res-frac 32 --grad-bits 32 --release-float|\
+  pick-attn-f64=--frac 24 --res-frac 32 --grad-bits 32 --attn f64|\
+  pick-no-prefix=--frac 24 --res-frac 32 --grad-bits 32 --no-prefix|\
+  pick-act32=--frac 24 --res-frac 32 --grad-bits 32 --state act=32|\
+  pick-crt=--frac 24 --res-frac 32 --grad-bits 32 --gemm crt|\
+  pick-profile=--frac 24 --res-frac 32 --grad-bits 32 --profile'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh '. ./config.local.sh && LOG={OUT}/memory.legacy.log tools/locked.sh \
+  tools/memory_report.py --model "$MODEL_TINYLLAMA" --out {OUT}/memory.legacy.json --train mlp@17 --gemm int8 \
+  --legacy'
+run: PULL={PULL} tools/remote.sh '. ./config.local.sh && LOG={OUT}/memory.pick.log tools/locked.sh \
+  tools/memory_report.py --model "$MODEL_TINYLLAMA" --out {OUT}/memory.pick.json --train mlp@17 --gemm int8 \
+  --frac 24 --res-frac 32 --grad-bits 32'
+run: PULL={PULL} tools/remote.sh python3 -B tools/summarize_cost.py {OUT} --steps-from 2 --plain legacy \
+  --plain fp32 --write
+
+[cost-states]
+recorded: results/cost-states
+tool: tools/core_options_check.sh phase b through tools/remote.sh, as the five recorded invocations \
+(phase-b-*.txt); tools/summarize_cost.py --write
+model: tinyllama
+recipe: as cost-first
+settings: float32 arm; with the float weights released: --legacy with S3, revision 8's default plain, with \
+--state act=32, with S2 (act=32,delta=32,grad=32,mom=32) and with S3 (act=32,delta=16,grad=16,mom=32)
+references: EXPECT as core (no --legacy entry here is plain, so it sets nothing); summarize_cost --plain \
+pick-release-float as recorded
+not-recorded: the invocations (from the "=== regression" lines; legacy-s3-release-float was then written without \
+--legacy)
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='fp32=--arm fp --eval-every 0'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='legacy-s3-release-float=--legacy --state act=32,delta=16,grad=16,mom=32 --release-float'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='pick-s2-release-float=--frac 24 --res-frac 32 --grad-bits 32 \
+  --state act=32,delta=32,grad=32,mom=32 --release-float'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='pick-s3-release-float=--frac 24 --res-frac 32 --grad-bits 32 \
+  --state act=32,delta=16,grad=16,mom=32 --release-float'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=12 \
+  "EXPECT='legacy=91937f3826e6eaac9fa9cedc643bed17251480b5acde546cf0229fd388cdb1ab|default='" \
+  "REGRESSIONS='pick-release-float=--frac 24 --res-frac 32 --grad-bits 32 --release-float|\
+  pick-act32-release-float=--frac 24 --res-frac 32 --grad-bits 32 --state act=32 --release-float'" \
+  tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh python3 -B tools/summarize_cost.py {OUT} --steps-from 2 \
+  --plain pick-release-float --write
+
+[determinism]
+recorded: results/determinism
+tool: tools/determinism.py under tools/locked.sh through tools/remote.sh on the GPU host, then \
+tools/second_machine.sh with EXPECT = this round's GPU-host file of the same name
+model: tiny and tiny-wide (built in memory); smol135 with layer 23 and with layer 28
+recipe: tiny, tiny-wide: all@all, 3 steps, deadzone_q8 0; smol135: mlp@23 or mlp@28, 2 steps, deadzone_q8 4096, \
+data/capital_edit.json (the tool's default lists, all rows, format auto, which chose template); lr_codes 1, \
+extra_bits 0, Lion betas everywhere
+settings: legacy, legacy+attn-f64, legacy+act32, f24-g32, f24-g32+attn-f64, f24-g32+act32 (determinism.py's \
+names); layer 28: f24-g32 and f24-g32+act32
+settings: pairs on the GPU host cuda:int8,cuda:crt,cuda:f64,cpu:ref,cpu:f64 (tiny models), cuda:int8,cuda:crt \
+(smol135); on the second machine cpu:ref,cpu:f64
+not-recorded: the commands; the threads (23 on the GPU host: determinism.py's default there; 8 on the second \
+machine: CPU_THREADS); how the GPU host's smol135 runs named the model folder
+run: PULL={PULL} tools/remote.sh LOG={OUT}/gpu-host.tiny.log tools/locked.sh tools/determinism.py --model tiny \
+  --train all@all --steps 3 --deadzone-q8 0 --pairs cuda:int8,cuda:crt,cuda:f64,cpu:ref,cpu:f64 \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32 \
+  --out {OUT}/gpu-host.tiny.json
+run: PULL={PULL} tools/remote.sh LOG={OUT}/gpu-host.tiny-wide.log tools/locked.sh tools/determinism.py \
+  --model tiny-wide --train all@all --steps 3 --deadzone-q8 0 --pairs cuda:int8,cuda:crt,cuda:f64,cpu:ref,cpu:f64 \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32 \
+  --out {OUT}/gpu-host.tiny-wide.json
+run: PULL={PULL} tools/remote.sh '. ./config.local.sh && LOG={OUT}/gpu-host.smol135.log tools/locked.sh \
+  tools/determinism.py --model "$MODELS_DIR/smol135" --train mlp@23 --steps 2 --deadzone-q8 4096 \
+  --data data/capital_edit.json --pairs cuda:int8,cuda:crt \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32 \
+  --out {OUT}/gpu-host.smol135.json'
+run: PULL={PULL} tools/remote.sh '. ./config.local.sh && LOG={OUT}/gpu-host.smol135-l28.log tools/locked.sh \
+  tools/determinism.py --model "$MODELS_DIR/smol135" --train mlp@28 --steps 2 --deadzone-q8 4096 \
+  --data data/capital_edit.json --pairs cuda:int8,cuda:crt --settings f24-g32,f24-g32+act32 \
+  --out {OUT}/gpu-host.smol135-l28.json'
+run: PAIRS=cpu:ref,cpu:f64 EXPECT={OUT}/gpu-host.tiny.json OUT={OUT}/second-machine.tiny.json \
+  tools/second_machine.sh --model tiny --train all@all --steps 3 --deadzone-q8 0 \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32
+run: PAIRS=cpu:ref,cpu:f64 EXPECT={OUT}/gpu-host.tiny-wide.json OUT={OUT}/second-machine.tiny-wide.json \
+  tools/second_machine.sh --model tiny-wide --train all@all --steps 3 --deadzone-q8 0 \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32
+run: MODEL=smol135 PAIRS=cpu:ref,cpu:f64 EXPECT={OUT}/gpu-host.smol135.json OUT={OUT}/second-machine.smol135.json \
+  tools/second_machine.sh --train mlp@23 --steps 2 --deadzone-q8 4096 --data data/capital_edit.json \
+  --settings legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32
+run: MODEL=smol135 PAIRS=cpu:ref,cpu:f64 EXPECT={OUT}/gpu-host.smol135-l28.json \
+  OUT={OUT}/second-machine.smol135-l28.json tools/second_machine.sh --train mlp@28 --steps 2 --deadzone-q8 4096 \
+  --data data/capital_edit.json --settings f24-g32,f24-g32+act32
+
+[tail-mass]
+recorded: results/tail-mass
+tool: tools/core_options_check.sh phase t (tools/tail_mass.py) through tools/remote.sh; then \
+tools/summarize_core_options.py --write (tail.md, summary.json)
+model: smol17 smol135 smol360 tinyllama qwen25 qwen3 olmo phi3 jp150 jp440
+recipe: float only, no core options: data/capital_edit.json, all rows, bits 30 and 42; float64x reference, \
+phi3 float32 (--fp-dtype float32)
+not-recorded: the summary command
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=t \
+  "TAIL_MODELS='smol17 smol135 smol360 tinyllama qwen25 qwen3 olmo phi3 jp150 jp440'" \
+  "TAIL_MODEL_FLAGS='phi3=--fp-dtype float32'" tools/core_options_check.sh
+run: PULL={PULL} tools/remote.sh python3 -B tools/summarize_core_options.py {OUT} --write
+
+[probe-backward]
+recorded: results/probe-backward
+tool: tools/probe_backward.py under tools/locked.sh through tools/remote.sh (LOG: the .log next to the JSON)
+model: smol135
+recipe: train all@0, weight gradient of layer -2 (model.layers.28.self_attn.v_proj), data/capital_edit.json, \
+all rows, gemm int8, the wide state; references fp32, exact, eager, eager64
+settings: --frac 24 --res-frac 32 --grad-bits 32 (label f24-g32)
+not-recorded: the command; the model folder's path on the GPU host
+run: PULL={PULL} tools/remote.sh '. ./config.local.sh && LOG={OUT}/smol135.f24-g32.log tools/locked.sh \
+  tools/probe_backward.py --model "$MODELS_DIR/smol135" --out {OUT}/smol135.f24-g32.json --label f24-g32 \
+  --train all@0 --wgrad-kind v --wgrad-layer -2 --refs fp32,exact,eager,eager64 --gemm int8 --batch-rows 0 \
+  --data data/capital_edit.json --frac 24 --res-frac 32 --grad-bits 32'

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Stand-in for python3 in the sandbox of tests/tools/models: runs the real interpreter SB_PYTHON (one with numpy,
+# which the torch stand-in of stubs/ needs) without writing bytecode files.
+# Environment (set by test_run_models.sh):
+#   SB_FAIL_SCRIPT=GLOB   a call whose script (first argument) matches GLOB prints an error and exits 1 without
+#                         running it, e.g. '*compare_trained.py': a comparison that fails
+#   SB_HOLD_AFTER=GLOB and SB_HOLD=FILE
+#                         in an invocation that holds the shared lock (tools/lib.sh hold_lock: INTFT_LOCK_HELD set),
+#                         after a call whose "ARG..." matches GLOB has ended, while FILE exists: create
+#                         FILE.waiting and wait until FILE is removed, then exit with the call's status. The
+#                         invocation keeps the lock meanwhile, so a test can start a second invocation and see it
+#                         wait. (Without INTFT_LOCK_HELD, i.e. a revision that takes the lock per step, the flock
+#                         stand-in holds instead, after it released the lock.)
+#   SB_LOG=FILE           every call is appended as "python3 ARG..."
+# Exit status: the interpreter's (1 for an SB_FAIL_SCRIPT call).
+if [ -n "${SB_FAIL_SCRIPT:-}" ]; then
+  # shellcheck disable=SC2254  # the glob is the pattern on purpose
+  case "${1:-}" in $SB_FAIL_SCRIPT)
+    echo "sandbox: $1 made to fail (SB_FAIL_SCRIPT)" >&2
+    exit 1 ;;
+  esac
+fi
+[ -z "${SB_LOG:-}" ] || printf 'python3 %s\n' "$*" >> "$SB_LOG"
+if [ -n "${INTFT_LOCK_HELD:-}" ] && [ -n "${SB_HOLD_AFTER:-}" ] && [ -n "${SB_HOLD:-}" ] && [ -e "$SB_HOLD" ]; then
+  # shellcheck disable=SC2254
+  case "$*" in $SB_HOLD_AFTER)
+    status=0
+    "$SB_PYTHON" -B "$@" || status=$?
+    : > "$SB_HOLD.waiting"
+    while [ -e "$SB_HOLD" ]; do sleep 0.1; done
+    rm -f "$SB_HOLD.waiting"
+    exit "$status" ;;
+  esac
+fi
+exec "$SB_PYTHON" -B "$@"

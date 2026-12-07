@@ -1,0 +1,7 @@
+# GPU check (d) of tests/tools/flags/README.md, for finetune.py --sweep: one setting that trains, and one that
+# argparse accepts but the core refuses inside the run (momentum in 16 bits with the default betas: IntLM's
+# "momentum narrower than 24 bits cannot hold the average"), which the sweep records as failed before it goes on;
+# the sweep then ends with exit status 3 and names it. (Until 2026-12-07 the second line was --res-frac 20, below
+# the default --frac 24; intft/flags.py now refuses that at parse, exit status 2, before anything runs.)
+--name rev8-default
+--name state-refused --state mom=16

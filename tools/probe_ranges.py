@@ -15,9 +15,18 @@ min/max bits, logit bits, vocabulary size), and the maxima over layers with the 
 
 Usage:
   probe_ranges.py --model DIR --out FILE [--train all@0] [--gemm int8] [--state act=32,...] [--batch-rows N]
-                  [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--attn int64|f64] [--no-prefix]
+                  [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--legacy] [--attn int64|f64]
+                  [--no-prefix]
 --train only names the integer model's trained tensors; every layer is probed whatever it is (its default
 all@0 makes the lowest trained layer 0, so IntLM.run(keep=True) would cache every layer as well).
+The core flags are finetune.py's (intft/flags.py): today's defaults --frac 24 --res-frac 32 --grad-bits 32;
+--legacy for the first results' arithmetic. The JSON records them explicitly (core_options) beside the core's
+describe(); its core_revision, first_results_arithmetic, loss_probability_fraction_bits and
+loss_gradient_rows_sum_to_zero are also printed.
+
+Exit status (docs/conventions.md): 0 written; 1 a step failed (a traceback; nothing written); 2 refused input,
+nothing written: a bad option (argparse, including --legacy with a core flag it sets), a bad --state, or a --train
+that selects no tensor of the model (known only once the model is loaded).
 """
 import argparse
 import json
@@ -37,6 +46,8 @@ REAL = ("hm", "u", "act", "o", "vh", "qh", "kh")              # activations with
 NORMS = ("c1", "c2", "cq", "ck")
 SHARP = (0.9, 0.99, 0.999, 0.999999)
 FEW, MANY = (16, 20, 24), (28, 32)
+DESCRIBE_PRINTED = ("core_revision", "first_results_arithmetic", "loss_probability_fraction_bits",
+                    "loss_gradient_rows_sum_to_zero")
 
 
 def bit_lengths(x, pow2):
@@ -123,14 +134,22 @@ def main():
     p.add_argument("--state", default="", help="integer training state, as finetune.py --state")
     ft.add_core_flags(p)
     a = p.parse_args()
+    try:
+        state = ft.parse_state(a.state)
+    except ValueError:
+        p.error(f"--state {a.state}: expected KEY=BITS,... as finetune.py --state")
     started = time.perf_counter()
     ft.set_precision()
     ctx = ft.setup(a.model, a.format, a.data, a.max_new, "cuda", a.batch_rows)
     cfg = ctx["model"].config
-    names = ft.select_names(a.train, ctx["names"], cfg.num_hidden_layers)
+    try:
+        names = ft.select_names(a.train, ctx["names"], cfg.num_hidden_layers)
+    except SystemExit as error:                                 # finetune's message: refused input, not a failure
+        p.error(str(error))
     torch.cuda.reset_peak_memory_stats()
-    ilm = IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0, state=ft.parse_state(a.state),
-                **ft.core_options(a))
+    ilm = IntLM(ctx["model"], ctx["fracs"], names, gemm=a.gemm, extra_bits=0, state=state, **ft.core_options(a))
+    d = ilm.describe()
+    print(json.dumps({"describe": {k: d.get(k) for k in DESCRIBE_PRINTED}}), flush=True)
     for prm in ctx["model"].parameters():                       # the float weights are not needed any more
         prm.data = torch.empty(0, device=prm.device)
     torch.cuda.empty_cache()
@@ -141,7 +160,7 @@ def main():
         real[i, :len(q) + len(ans)] = True
     pow2 = torch.tensor([1 << i for i in range(63)], dtype=torch.int64, device=ids.device)
     out = dict(model=a.model.name, gemm=a.gemm, core_options=ft.core_options(a), state=a.state or "wide",
-               train=a.train, batch_rows=a.batch_rows, describe=ilm.describe(), B=B, T=T, token_rows=B * T,
+               train=a.train, batch_rows=a.batch_rows, describe=d, B=B, T=T, token_rows=B * T,
                real_tokens=int(real.sum()), answer_tokens=int((labels != -100).sum()),
                constants=dict(P=P, R=R, LIMIT=LIMIT, frac=ilm.A, res_frac=ilm.RB), layers=[])
     with torch.no_grad():
@@ -170,4 +189,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

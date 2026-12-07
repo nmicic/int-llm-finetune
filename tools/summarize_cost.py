@@ -13,8 +13,11 @@ Usage:
                    (seconds_per_step and first_step_seconds); any other K uses the history's per-step seconds,
                    which finetune.py rounds to 1 ms, and the float arm's history has none ("-").
   --plain NAME     the reference row of its arm (give it once per arm). Default: per arm, the row whose recorded
-                   arguments differ least from finetune.py's defaults (read from its source, no import; ties by
-                   name).
+                   arguments differ least from finetune.py's defaults (its literal argparse defaults read from its
+                   source, no import, and the core flags' defaults from intft/flags.py's add_core_flags, which
+                   finetune.py's parser takes: today --frac 24 --res-frac 32 --grad-bits 32; ties by name). A folder
+                   recorded under other defaults may pick another row than its summary.md did: give --plain as its
+                   summary.md's command line records.
 
 Per row (a results.json with several runs or both arms gives one row per run and arm): the arm; the arguments
 that differ from the plain row of the same arm, from the recorded args, from core_options for the core options a
@@ -25,21 +28,30 @@ values, so never equal to an integer sha256); seconds per step; the first step's
 recorded and, for --release-float rows, the build's peak with the float model still resident;
 cache_shifts_max when recorded. Then the groups of rows with one hash (bit-identical trained matrices), the
 profile buckets of the rows run with --profile (seconds and share of the step), the weight bytes of every memory
-file, and what each peak covers. The weight bytes are stored weights only (no Lion momentum, caches,
-activations or gradients); the table names its scope per file: the checkpoint as recorded (the --model
-directory's name) with its float32 parameter count, extra_bits, and the head tied or untied when the file
-records it ("not recorded" for older files); and adds the ratio with the recorded Lion momentum, (integer total
-+ momentum) / float32 parameters, from the file or, for older files, computed from its byte counts. Rows
-without a results.json, or whose run stopped with an error, are listed with the error. An absolute path in a
-recorded argument is written as its last component only.
+file (with the command line the file records, a row shown when any file records one, "not recorded" for files
+made before memory_report.py recorded it), and what each peak covers. The weight bytes are stored weights only
+(no Lion momentum, caches, activations or gradients); the table names its scope per file: the checkpoint as
+recorded (the --model directory's name) with its float32 parameter count, extra_bits, and the head tied or
+untied when the file records it ("not recorded" for older files); and adds the ratio with the recorded Lion
+momentum, (integer total + momentum) / float32 parameters, from the file or, for older files, computed from its
+byte counts. Rows without a results.json, or whose run stopped with an error, are listed with the error. An
+absolute path in a recorded argument or command line is written as its last component only.
+
+Exit status (docs/conventions.md): 0 summarised (and written with --write); 1 a step failed (a traceback; with
+--write, the files written before it stay); 2 refused input before writing anything: a bad option, DIR not a
+directory, or a --plain NAME that is no row.
 """
 import argparse
 import ast
+import importlib.util
 import json
 from pathlib import Path
+import shlex
+import sys
 
 GIB = 2 ** 30
 FINETUNE = Path(__file__).resolve().parents[1] / "finetune.py"
+FLAGS = Path(__file__).resolve().parents[1] / "intft" / "flags.py"
 PER_ROW = ("out", "name")                     # differ in every row by construction
 COMMON = ("model", "data", "train", "steps", "lr_codes", "extra_bits", "deadzone_q8", "betas", "batch_rows",
           "tau_edit", "tau_keep", "gemm", "device")
@@ -59,7 +71,8 @@ def finetune_defaults(path=FINETUNE):
                 and node.args and isinstance(node.args[0], ast.Constant) and str(node.args[0].value).startswith("--")):
             continue
         kw = {k.arg: k.value for k in node.keywords}
-        dest = kw["dest"].value if isinstance(kw.get("dest"), ast.Constant) else node.args[0].value[2:].replace("-", "_")
+        dest = (kw["dest"].value if isinstance(kw.get("dest"), ast.Constant)
+                else node.args[0].value[2:].replace("-", "_"))
         if isinstance(kw.get("action"), ast.Constant) and kw["action"].value == "store_true":
             out[dest] = "False"
         elif "default" not in kw:
@@ -69,7 +82,22 @@ def finetune_defaults(path=FINETUNE):
                 out[dest] = str(ast.literal_eval(kw["default"]))
             except (ValueError, TypeError, SyntaxError):
                 pass
-    return out
+    return {**core_defaults(), **out}
+
+
+def core_defaults(path=FLAGS):
+    """dest -> str(default) of the core flags finetune.py's parser gets from intft/flags.py's add_core_flags (not
+    literals in finetune.py's source), as finetune.py records its arguments; {} if that file cannot be loaded."""
+    sys.dont_write_bytecode = True      # loading intft/flags.py by its path leaves no __pycache__ behind
+    try:
+        spec = importlib.util.spec_from_file_location("flags", path)
+        flags = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(flags)
+        p = argparse.ArgumentParser()
+        flags.add_core_flags(p)
+        return {k: str(v) for k, v in vars(p.parse_args([])).items()}
+    except Exception:  # noqa: BLE001  (an unreadable flags file: the literal defaults alone, as before)
+        return {}
 
 
 def state_text(bits):
@@ -191,11 +219,16 @@ def pick_plain(rows, given):
     return plain, how
 
 
+class Refused(Exception):
+    """Refused input (exit status 2): nothing is written."""
+
+
 def summarize(root, steps_from=2, given=()):
-    rows = [row for d in sorted(root.glob("regression-*")) if d.is_dir() for row in rows_of(d / "results.json", steps_from)]
+    rows = [row for d in sorted(root.glob("regression-*")) if d.is_dir()
+            for row in rows_of(d / "results.json", steps_from)]
     unknown = set(given) - {r["name"] for r in rows if "arm" in r}
     if unknown:
-        raise SystemExit(f"--plain: no such row: {', '.join(sorted(unknown))}")
+        raise Refused(f"--plain: no such row: {', '.join(sorted(unknown))}")
     plain, how = pick_plain(rows, set(given))
     by_name = {r["name"]: r for r in rows}
     for r in rows:
@@ -268,6 +301,20 @@ def gib(b):
 
 def code(text):
     return f"`{text}`" if text else ""
+
+
+def command_text(command):
+    """A recorded command line as a table cell: each absolute path (a word, or the value of --opt=PATH) cut to its
+    last component as clean() does, "|" escaped."""
+    try:
+        words = shlex.split(command)
+    except ValueError:                              # not a shell line: shown as recorded
+        return code(command).replace("|", "\\|")
+    out = []
+    for w in words:
+        opt, eq, value = w.partition("=")
+        out.append(f"{opt}={clean(value)}" if eq and opt.startswith("--") else clean(w))
+    return code(shlex.join(out)).replace("|", "\\|")
 
 
 def markdown(s):
@@ -369,6 +416,9 @@ def markdown(s):
                 return "head tied or untied not recorded"
             return "tied head" if m["tied_head"] else "untied head"
 
+        if any("command" in m for m in mem.values()):
+            out.append("| command line | " + " | ".join(command_text(mem[n]["command"]) if "command" in mem[n]
+                                                         else "not recorded" for n in names) + " |")
         line("scope: checkpoint (as recorded), extra_bits, head",
              lambda m: (f"{code(m['model'])} ({m['float32']['parameters']:,} float32 parameters), "
                         f"extra_bits {m['describe']['extra_bits']}, {head(m)}"))
@@ -422,13 +472,20 @@ def main():
     a = p.parse_args()
     if a.steps_from < 1:
         p.error("--steps-from: a step number, 1 or more")
-    s = summarize(a.dir, a.steps_from, a.plain)
+    if not a.dir.is_dir():
+        p.error(f"{a.dir}: not a directory")
+    try:
+        s = summarize(a.dir, a.steps_from, a.plain)
+    except Refused as error:
+        print(f"summarize_cost.py: {error}", file=sys.stderr)
+        return 2
     text, md = json.dumps(s, indent=1), markdown(s)
     print(text if a.json else md)
     if a.write:
         (a.dir / "summary.json").write_text(text + "\n")
         (a.dir / "summary.md").write_text(md)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

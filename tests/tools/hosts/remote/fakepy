@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""determinism.py stand-in of tests/tools/hosts (see README.md): the CPU_PY of the sandbox's second machine.
+
+Called as "fakepy tools/determinism.py ARG..." in the host's repo copy (or, as the sandbox repo's
+tools/determinism.py, as "python3 tools/determinism.py ARG..." when CPU_PY is a command name), it logs "ARGS ARG..." to
+$SBX_ROOT/log/py.log, writes a small JSON to the --out file (run_id $SBX_RUNID, the sha256 of intft/core.py),
+prints two lines and exits 0. Modes ($SBX_MODE words), each like a failure of the real tool:
+  py_import_error    a traceback at import with host paths on stderr, exit 1, no JSON
+  py_argparse_error  an argument error, exit 2, no JSON
+  py_rich_error      some runs raised, the finished ones are equal: tracebacks and warning lines with host paths on
+                     stderr and in the JSON, exit 3
+  py_difference      the runs differ: the JSON with "equal": false, exit 1
+  py_expect_raised   the comparison with --expect raised: recorded in the JSON, exit 1
+  py_error_outside   an error outside the runs after the JSON was written: a traceback with host paths, exit 1
+  py_refused_json    exit 2 although the JSON was written (not determinism.py's contract: 2 writes nothing)
+  py_wait            a long run: after writing the JSON, create $SBX_ROOT/py.waiting and wait (at most 60 s) until
+                     $SBX_ROOT/go exists, then finish as usual; a case starts a second invocation meanwhile
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+
+args = sys.argv[2:] if sys.argv[1:2] == ["tools/determinism.py"] else sys.argv[1:]
+mode = os.environ.get("SBX_MODE", "").split()
+os.makedirs(os.path.join(os.environ["SBX_ROOT"], "log"), exist_ok=True)
+with open(os.path.join(os.environ["SBX_ROOT"], "log", "py.log"), "a") as f:
+    f.write("ARGS " + " ".join(args) + "\n")
+here = os.getcwd()
+SITE = "/srv/envs/int/lib/python3.12/site-packages"
+FRAMES = [f'  File "{here}/tools/determinism.py", line 400, in run_one',
+          f'  File "{SITE}/torch/nn/modules/module.py", line 1751, in f',
+          '  File "/root/.venv/lib/python3.12/site-packages/accelerate/hooks.py", line 9, in g',
+          '  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode',
+          '  File "/home/alice/src/extra/helper.py", line 3, in helper',
+          '  File "/opt/pkgs/torch-2.8/torch/autograd/grad.py", line 9, in h']
+OSERR = f"OSError: {SITE}/torch/lib/libtorch_cpu.so: cannot open shared object file"
+WARN = [f"{SITE}/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated.",
+        "  import pynvml  # type: ignore[import]"]
+
+if "py_import_error" in mode:
+    print("\n".join(["Traceback (most recent call last):",
+                     f'  File "{here}/tools/determinism.py", line 68, in <module>', "    import finetune as ft",
+                     f'  File "{SITE}/huggingface_hub/utils/_validators.py", line 106, in _inner_fn',
+                     '  File "/root/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in g',
+                     OSERR, *WARN]), file=sys.stderr)
+    sys.exit(1)
+if "py_argparse_error" in mode:
+    print("determinism.py: error: unrecognized arguments: --bogus", file=sys.stderr)
+    sys.exit(2)
+out = args[args.index("--out") + 1] if "--out" in args else None
+if not out:
+    print("fakepy: no --out", file=sys.stderr)
+    sys.exit(2)
+with open("intft/core.py", "rb") as f:
+    core = hashlib.sha256(f.read()).hexdigest()
+rec = {"tool": "tools/determinism.py", "torch": "2.8.0+cpu", "core_sha256": core,
+       "run_id": os.environ.get("SBX_RUNID", ""), "settings": ["legacy", "f24-g32"], "value": 0.125}
+os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+status = 0
+if "py_rich_error" in mode:
+    tb = "\n".join(["Traceback (most recent call last):", *FRAMES,
+                    "FileNotFoundError: [Errno 2] No such file or directory: '/root/data/x.json'", ""])
+    rec["runs"] = [{"setting": "legacy", "error": OSERR, "traceback": tb}]
+    print("\n".join(["legacy cpu:ref FAILED RuntimeError: unexpected UserWarning escalated to an error",
+                     "Traceback (most recent call last):", *FRAMES, OSERR, *WARN,
+                     "seen from alice@cpu-box.invalid, host cpu-box.invalid, device /dev/root mounted"]),
+          file=sys.stderr)
+    status = 3
+elif "py_expect_raised" in mode:
+    rec["expect"] = {"file": "results/determinism/gpu-host.tiny.json", "error": "KeyError: 'runs'"}
+    print("against results/determinism/gpu-host.tiny.json: the comparison raised KeyError: 'runs'")
+    status = 1
+else:
+    rec["expect"] = {"equal": "py_difference" not in mode}
+    status = 1 if "py_difference" in mode else 0
+if "py_error_outside" in mode:
+    print("\n".join(["Traceback (most recent call last):", *FRAMES, OSERR]), file=sys.stderr)
+    status = 1
+if "py_refused_json" in mode:
+    print("determinism.py: error: a refusal after the JSON was written", file=sys.stderr)
+    status = 2
+with open(out, "w") as f:
+    json.dump(rec, f, indent=1)
+    f.write("\n")
+if "py_wait" in mode:
+    root = os.environ["SBX_ROOT"]
+    open(os.path.join(root, "py.waiting"), "w").close()
+    for _ in range(600):
+        if os.path.exists(os.path.join(root, "go")):
+            break
+        time.sleep(0.1)
+if status != 3:
+    print("model tiny (d2771eae8729), batch [4, 32], 0.125 s/step")
+    print(f"wrote {out}")
+sys.exit(status)

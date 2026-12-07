@@ -1,0 +1,53 @@
+# tests/tools/docs: the README tables, the privacy check and the review checks
+
+Checks for the two tools that guard what the repo publishes: `tools/readme_tables.py` (the numeric tables of
+the README section "Precision, speed and memory", regenerated from `results/`) and `tools/privacy_check.py`
+(no host, user, port or private path in a tracked or untracked, non-ignored file). Both run with `python3` and
+the standard library, write nothing in the repo and leave no bytecode.
+
+- `check_readme_tables.py`: the cell rules (half up on the decimal text, e-notation, percentages, seconds),
+  the labels (the first results are "legacy" in every table; the ladder's options are `intft/flags.py`
+  words of each row's core options), the refusals (exit status 2), and `--check` of the README at tag
+  `core-revision-7` against the committed results, after the label renames of revision 8: exactly three
+  known differences (two README cells rounded twice, 0.401 and 0.370, which the results give as 0.400 and
+  0.369; and the states header, reworded in revision 8). `--tag TAG` compares another commit's README. Then
+  the two layouts: `--folder ladder=DIR` (results/precision-ladder) and `--round OUT` on a synthetic round
+  folder of symbolic links to the recorded files (every piece of `tools/rounds/precision.txt` as OUT/PIECE),
+  which must render the same tables; and a model record holding an error, which must show as a "failed" row
+  with exit status 3.
+- `check_privacy.py`: a sandbox git repo in a temporary folder with invented configs (`.invalid` hosts,
+  example users, a documentation address), an invented `privacy.local.txt`, tracked, untracked, ignored and
+  deleted files. It checks which lines are flagged, the digit and name boundaries, that the output shows
+  three characters of a match and never the value, and the refusals.
+- `check_review.py`: the five checks of `tests/review` that read `results/` (ladder summaries, code
+  comparisons, float64-reference summaries, determinism files, Markdown tables). Each runs on a copy of
+  recorded files in a temporary folder (or on a small invented record) and must exit 0, then on copies with
+  one value altered (a loss, a table cell, a hash, a mean time in a log, a verdict, a count) and must exit 1
+  with the problem named, and on bad input and must exit 2. `check_md_tables.py --known LIST` passes on exactly
+  the problems LIST names and fails on any other, and on a listed one it no longer finds. Last,
+  `tests/tools/run_all.sh review` must run every `tests/review/check_*.py` and pass. `results/` is only read.
+- `known_md_tables.txt` (not a check): the 44 problems that `check_md_tables.py --body` reports in committed
+  records, which are never rewritten (`tests/review/README.md`, "Known problems"): 39 header lines of the pair
+  tables in `results/core-v5-fp64/summary.md` and `results/core-v6-fp64/summary.md`, and five body rows of
+  `results/models/summary.md` and `results/models-v2/summary.md`. `tests/tools/run_all.sh` gives it as `--known`.
+  Remove a line only when its record changed on purpose; a new problem must be fixed, not added.
+
+```sh
+python3 tests/tools/docs/check_readme_tables.py   # last line: check_readme_tables: all passed
+python3 tests/tools/docs/check_privacy.py         # last line: check_privacy: all passed
+python3 tests/tools/docs/check_review.py          # last line: check_review: all passed
+```
+
+Exit status of all three: 0 every check passed; 1 a check failed (each failure is printed); 2 something they need
+is missing (the tag or a `results/` folder; git).
+
+## Before a commit
+
+```sh
+python3 tools/privacy_check.py                     # last line: privacy_check: 0 matches in 0 of N files; ...
+python3 tools/readme_tables.py --check README.md   # last line: 9 of 9 tables equal
+```
+
+`privacy_check.py` reads its patterns from the untracked `config.local.sh`, `config.cpu.local.sh` and
+`privacy.local.txt` (one regex per line; its docstring has an invented example). With none of them it refuses
+(exit status 2): on a machine without the configs, write a `privacy.local.txt` first.

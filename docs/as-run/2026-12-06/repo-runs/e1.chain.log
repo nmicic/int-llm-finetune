@@ -1,0 +1,16 @@
+/dev/root       126G  114G   12G  91% /
+=== olmo (16 layers, mlp@12)
+{"loss": [439.8805847167969, 439.8785912480696], "grad_by_kind": {"8.q": [1.0, 1.0, 0.9999, 0.00029], "8.k": [1.0, 1.0, 0.9999, 0.00029], "8.v": [1.0, 1.0, 0.9999, 0.00026], "8.o": [1.0, 1.0, 0.9999, 0.00027], "8.gate": [1.0, 1.0, 0.9999, 0.0003], "8.up": [1.0, 1.0, 0.9999, 0.00029], "8.down": [1.0, 1.0, 0.9999, 0.00027], "14.q": [1.0, 1.0, 0.9999, 0.00021], "14.k": [1.0, 1.0, 0.9999, 0.00022], "14.v": [1.0, 1.0, 0.9999, 0.00019], "14.o": [1.0, 1.0, 0.9999, 0.0002], "14.gate": [1.0, 1.0, 0.9999, 0.00018], "14.up": [1.0, 1.0, 0.9999, 0.00018], "14.down": [1.0, 1.0, 0.9999, 0.00015]}}
+{"first_answer_logits": {"n": 45, "top1_agree": 45, "mean_kl": 4.5693400116655144e-08, "max_kl": 1.8678651385662152e-07, "max_abs_diff": 0.0024597644805908203, "mean_abs_diff": 0.000343112660842341}}
+{"same_first12": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}, "identical": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}, "counts": {"edit_train": 6, "edit_heldout": 5, "preserve_train": 24, "control_heldout": 10}}
+wrote results/models/olmo.check.json
+olmo: 24 steps
+=== summary
+{"run": "mlp@12_s24_lr1_x0_dz4096", "arm": "fp", "train": "mlp@12", "tensors": 3, "weights": 50331648, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 24, "seconds_per_step": 0.0819, "losses": [439.881, 384.278, 344.8, 313.973, 286.093, 261.761, 238.616, 215.408, 198.001, 180.352, 165.
+{"run": "mlp@12_s24_lr1_x0_dz4096", "arm": "int", "train": "mlp@12", "weights": 50331648, "gemm": "int8", "extra_bits": 0, "steps": 24, "seconds_per_step": 0.4404, "losses": [439.879, 384.28, 344.8, 313.975, 286.095, 261.769, 238.637, 215.426, 198.031, 180.372, 165.33, 156.402, 167.933, 131.319, 117
+=== phi3 (32 layers, mlp@25)
+  File "intft/core.py", line 167, in _combine
+    acc[i + j] = p if i + j not in acc else acc[i + j] + p
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 150.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 86.94 MiB is free. Including non-PyTorch memory, this process has 31.26 GiB memory in use. Of the allocated memory 30.16 GiB is allocated by PyTorch, and 510.85 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+wrote results/models/phi3.check.json
+skip training for phi3

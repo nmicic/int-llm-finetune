@@ -1,0 +1,16 @@
+#!/bin/sh
+# rsync stand-in of tests/tools/hosts (see README.md): the workstation's rsync, with a fault to inject. It logs
+# its arguments to $SBX_ROOT/log/rsync.log and runs the real rsync found on $SBX_REAL_PATH (the host side runs
+# the real rsync directly, through standin/ssh).
+# Fault: SBX_RSYNC_FAIL=TEXT makes every call whose arguments contain TEXT fail with status 23, copying nothing.
+# Exit status: rsync's, or 23 for the injected fault.
+set -u
+: "${SBX_ROOT:?standin/rsync: SBX_ROOT is not set}" "${SBX_REAL_PATH:?}"
+mkdir -p "$SBX_ROOT/log"
+echo "rsync $*" >> "$SBX_ROOT/log/rsync.log"
+if [ -n "${SBX_RSYNC_FAIL:-}" ]; then
+  case "$*" in *"$SBX_RSYNC_FAIL"*) echo "rsync error: some files could not be transferred (code 23) [sandbox]" >&2
+                                    exit 23 ;; esac
+fi
+real=$(PATH=$SBX_REAL_PATH command -v rsync) || { echo "standin/rsync: no rsync on SBX_REAL_PATH" >&2; exit 127; }
+exec "$real" "$@"

@@ -1,0 +1,49 @@
+#!/bin/sh
+# ssh stand-in of tests/tools/hosts (see README.md): runs the remote command with sh in the sandbox folder of the
+# host, $SBX_ROOT/hosts/HOST/home, as HOME and current folder, in a clean environment (as ssh starts a login
+# shell, the workstation's variables do not reach the host) whose PATH is $SBX_REMOTE_BIN, then $SBX_REAL_PATH.
+# stdin passes through, so rsync -e and tar pipes work as with ssh.
+#   standin/ssh [-p PORT] [-o OPT] ... [USER@]HOST COMMAND...
+# A host not ending in .invalid is refused, so a test can never reach a real host.
+# Faults: SBX_DOWN=HOST makes HOST unreachable (exit 255 before anything runs); SBX_MODE words ssh_connect_fail
+# and ssh_denied (exit 255 instead of a command naming determinism.py), ssh_dropped (exit 255 after it ran).
+# Every call is logged as "HOST :: COMMAND" to $SBX_ROOT/log/ssh.log.
+# Exit status: the remote command's, or 255 for a connection fault.
+set -u
+: "${SBX_ROOT:?standin/ssh: SBX_ROOT is not set}" "${SBX_REAL_PATH:?}" "${SBX_REMOTE_BIN:?}"
+port=22
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p) port=$2; shift 2 ;;
+    -o|-i|-l|-F|-J|-b|-c|-m|-S|-W) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+[ $# -ge 1 ] || { echo "usage: standin/ssh [options] HOST COMMAND..." >&2; exit 255; }
+host=${1#*@}; shift
+case "$host" in
+  *.invalid) ;;
+  *) echo "standin/ssh: refusing $host: sandbox hosts end in .invalid" >&2; exit 255 ;;
+esac
+dir=$SBX_ROOT/hosts/$host
+mkdir -p "$SBX_ROOT/log"
+echo "$host :: $*" >> "$SBX_ROOT/log/ssh.log"
+if [ "${SBX_DOWN:-}" = "$host" ] || [ ! -d "$dir/home" ]; then
+  echo "ssh: connect to host $host port $port: Connection refused" >&2; exit 255
+fi
+mode=" ${SBX_MODE:-} "
+case "$*" in *determinism.py*)
+  case "$mode" in *" ssh_connect_fail "*) echo "ssh: connect to host $host port $port: Connection timed out" >&2
+                                          exit 255 ;; esac
+  case "$mode" in *" ssh_denied "*) echo "$host: Permission denied (publickey)." >&2; exit 255 ;; esac ;;
+esac
+cd "$dir/home" || exit 255
+env -i HOME="$dir/home" PATH="$SBX_REMOTE_BIN:$SBX_REAL_PATH" LC_ALL=C SBX_ROOT="$SBX_ROOT" \
+  SBX_MODE="${SBX_MODE:-}" SBX_BUSY="${SBX_BUSY:-}" SBX_BUSY_CMD="${SBX_BUSY_CMD:-}" SBX_RUNID="${SBX_RUNID:-}" \
+  sh -c "$*"
+st=$?
+case "$*" in *determinism.py*)
+  case "$mode" in *" ssh_dropped "*) echo "Connection to $host closed by remote host." >&2; exit 255 ;; esac ;;
+esac
+exit $st

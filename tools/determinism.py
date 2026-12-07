@@ -43,10 +43,17 @@ Usage:
                    int8 and crt need CUDA). Default cuda:int8,cuda:crt,cuda:f64,cpu:ref,cpu:f64 when CUDA is
                    available, cpu:ref,cpu:f64 otherwise. A cuda pair without CUDA is an error.
   --settings       comma-separated core settings. A setting is a base, optionally followed by +MODIFIER ...:
-                     base      legacy (the core's defaults, the first results), fNN (--frac NN --res-frac
-                               min(NN+8, 32)), gMM (--grad-bits MM) or fNN-gMM (both);
+                     base      legacy (intft.core.LEGACY: --frac 16 --res-frac 16 --grad-bits 0, the first
+                               results' arithmetic) or, starting from intft.core.DEFAULTS (--frac 24 --res-frac 32
+                               --grad-bits 32), fNN (--frac NN --res-frac min(NN+8, 32)), gMM (--grad-bits MM; g0:
+                               the first results' backward) or fNN-gMM (both); f24-g32 is intft.core.DEFAULTS;
                      modifiers attn-f64 (--attn f64), no-prefix (--no-prefix), rows-on / rows-off (--norm-rows),
                                actNN, deltaNN, gradNN, momNN (--state act=NN, ...: the narrow training state).
+                   Every core option is passed to IntLM explicitly (rows of a norm automatic, attention int64 and
+                   prefix reuse on unless a modifier says otherwise), never IntLM's defaults, so a setting name
+                   gives the same arithmetic whatever the defaults become; each run records them (core_options,
+                   with the state). The results in results/determinism, recorded with partial options before
+                   revision 8, give the same options under the same names (tests/tools/diagnostics).
                    Default legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32. These
                    are two computations (legacy and f24-g32) with variants, not six independent results:
                    +attn-f64 is a different computation of the same integers (attention products through exact
@@ -68,25 +75,33 @@ Usage:
                    per-step, gradient or final sha256 of a setting that is not the same in every finished run of
                    both files; per-step cache_shifts that differ (compared when both files record them); a
                    different core_sha256 (intft/core.py). Settings that only one side ran are listed as not
-                   compared. Torch, transformers and machine differences are notes.
+                   compared. Core options (intft/flags.py's normalise: a missing key has its value from before
+                   revision 8) or a state that differ between runs of one setting name, here or there, are a
+                   difference. Torch, transformers, machine and core revision (describe()'s core_revision; absent:
+                   before 8) differences are notes.
   --allow-core-difference
                    with --expect: a different core_sha256 is a note, not a difference.
 
-Exit status: 0 everything equal; 1 a difference (between the runs of one setting here, between the devices'
-model or batch hashes, or against --expect); 2 a usage error (a bad option or setting, an unreadable or invalid
---expect file, a cuda pair without CUDA), an error outside the runs, or a comparison that raised (recorded in
-the JSON); 3 a run raised (recorded with its traceback; the other runs go on).
+Exit status (docs/conventions.md): 0 everything equal; 1 a difference (between the runs of one setting here,
+between the devices' model or batch hashes, or against --expect), a comparison with --expect that raised
+(recorded in the JSON), no run finished, snap_to_grid moving a fraction of a tiny model, or another error outside
+the runs (a traceback; no JSON if it came before the runs); 2 refused input (a bad option or setting, an
+unreadable or invalid --expect file, a bad --betas, a cuda pair without CUDA, a --lists key not in --data):
+nothing written; 3 some runs raised (recorded with their tracebacks; the other runs went on) and the finished
+ones are equal.
 
 The JSON records, per run (setting, device, backend): sha256 of the trained codes (IntLM.sha256), the initial
 sha256, the sha256 after every step, a hash of the weight gradients the optimizer received at every step
 (names, int64 codes and exponents, before the optimizer rounds them), the per-step cache_shifts (cached values
 an int32 activation state stored rounded) and clamped (gradient entries held at a narrow momentum state's
 limit; both from IntLM.train_step's info), the losses (float64, informational only: they are not part of the
-check), the moved codes and the seconds per step. It also records the model hash (the snapped float32 tensors and
-their fractions), the batch hash, the core source hash, extra_bits, torch and transformers versions, the CUDA
-device name and the thread count. It records no host name. A failed run's traceback is stored with the
-repository's own path removed; its frames in the Python installation keep their paths, which
-tools/second_machine.sh and tools/sync.sh replace with placeholders when they pull a result.
+check), the moved codes, the seconds per step, the core options and the core's describe() (core_revision,
+loss_probability_fraction_bits, ...; each setting's verdict line shows the loss probability bits). It also records
+the model hash (the snapped float32 tensors and their fractions), the batch hash, the core source hash, the core
+revision, extra_bits, torch and transformers versions, the CUDA device name and the thread count. It records no
+host name. A failed run's traceback is stored with the repository's own path removed; its frames in the Python
+installation keep their paths, which tools/second_machine.sh and tools/sync.sh replace with placeholders when
+they pull a result.
 """
 import argparse
 import hashlib
@@ -102,6 +117,8 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import finetune as ft  # noqa: E402
 import intft  # noqa: E402
+import intft.core  # noqa: E402
+from intft import flags  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SETTINGS = "legacy,legacy+attn-f64,legacy+act32,f24-g32,f24-g32+attn-f64,f24-g32+act32"
@@ -124,25 +141,30 @@ RUN_HASHES = ("initial_sha256", "step_sha256", "grad_sha256", "sha256")   # keys
 
 
 def die(msg):
-    """A usage error: the message on stderr and exit status 2 (1 means a difference)."""
+    """Refused input: the message on stderr and exit status 2, before anything is written."""
     print(f"determinism.py: {msg}", file=sys.stderr, flush=True)
     sys.exit(2)
 
 
 # ----------------------------------------------------------------------------- settings
 def parse_setting(text):
-    """IntLM keyword arguments (frac, res_frac, grad_bits, attn, prefix, norm_rows, state) of one setting."""
+    """IntLM keyword arguments of one setting (--settings): every core option of intft/flags.py's KEYS explicit,
+    plus "state" where a modifier gives one. legacy is intft.core.LEGACY; any other base starts from
+    intft.core.DEFAULTS."""
     base, *mods = text.strip().split("+")
-    kw = {}
-    if base != "legacy":
+    if base == "legacy":
+        kw = dict(intft.core.LEGACY)
+    else:
+        kw = dict(intft.core.DEFAULTS)
         for part in base.split("-"):
             if len(part) > 1 and part[0] == "f" and part[1:].isdigit():
                 kw["frac"] = int(part[1:])
-                kw["res_frac"] = min(kw["frac"] + 8, 32)
+                kw["res_frac"] = flags.auto_res_frac(kw["frac"])
             elif len(part) > 1 and part[0] == "g" and part[1:].isdigit():
-                kw["grad_bits"] = int(part[1:])
+                kw["grad_bits"] = int(part[1:]) or None        # g0: the first results' backward, as --grad-bits 0
             else:
                 die(f"--settings: unknown base {base!r} (legacy, fNN, gMM or fNN-gMM)")
+    kw.update(norm_rows=None, attn="int64", prefix=True)
     state = {}
     for m in mods:
         if m == "attn-f64":
@@ -156,9 +178,32 @@ def parse_setting(text):
             if key is None:
                 die(f"--settings: unknown modifier {m!r} in {text!r}")
             state[key] = int(m[len(key):])
+    try:
+        flags.normalise(kw)                             # values the flags cannot express (e.g. f40) are refused here
+    except ValueError as error:
+        die(f"--settings {text}: {error}")
     if state:
         kw["state"] = state
     return kw
+
+
+def recorded_options(r):
+    """(normalised core options, state) of a run record: core_options without "state", read by intft/flags.py's
+    normalise (a run recorded before revision 8 has partial options; one without any has the legacy ones).
+    Raises ValueError for options the flags cannot express."""
+    o = dict(r.get("core_options") or {})
+    state = o.pop("state", None)
+    return flags.normalise(o), state
+
+
+def core_revision(result):
+    """The core revision of a result file: its "core_revision", else describe()'s of its finished runs; None
+    when not recorded (written before revision 8, or no run finished)."""
+    if result.get("core_revision") is not None:
+        return result["core_revision"]
+    revs = {(r.get("describe") or {}).get("core_revision") for r in result.get("runs") or [] if "sha256" in r}
+    revs.discard(None)
+    return max(revs) if revs else None
 
 
 def parse_pairs(text):
@@ -351,7 +396,7 @@ def signature(r):
 
 
 def load_expect(path):
-    """The --expect file, read and checked before the first run (a usage error, status 2, if it is not a result
+    """The --expect file, read and checked before the first run (refused input, status 2, if it is not a result
     of this tool)."""
     try:
         other = json.loads(Path(path).read_text())
@@ -394,6 +439,10 @@ def compare(mine, other, allow_core=False):
     for key in ("torch", "transformers", "machine", "cuda_device"):
         if mine.get(key) != other.get(key):
             notes.append(f"{key}: {mine.get(key)} here, {other.get(key)} there")
+    rev_a, rev_b = core_revision(mine), core_revision(other)
+    if rev_a != rev_b:
+        notes.append("core_revision " + ", ".join(f"{'before 8' if v is None else v} {side}"
+                                                   for v, side in ((rev_a, "here"), (rev_b, "there"))))
     fa, fb = finished(mine["runs"]), finished(other["runs"])
     compared, not_compared = [], {}
     for s in sorted(set(fa) | set(fb)):
@@ -405,6 +454,16 @@ def compare(mine, other, allow_core=False):
             continue
         compared.append(s)
         runs = [("here", r) for r in fa[s]] + [("there", r) for r in fb[s]]
+        seen = {}
+        for side, r in runs:
+            try:
+                o, st = recorded_options(r)
+                seen.setdefault(json.dumps([o, st], sort_keys=True), []).append(side)
+            except ValueError as error:
+                diffs.append(f"{s}: core options of a run {side} cannot be read: {error}")
+        if len(seen) > 1:
+            diffs.append(f"{s}: core options or state differ between runs: " + "; ".join(
+                f"{k} ({', '.join(sorted(set(v)))})" for k, v in seen.items()))
         for side, r in runs:
             missing = [k for k in RUN_HASHES if k not in r]
             if missing:
@@ -427,6 +486,14 @@ def compare(mine, other, allow_core=False):
 
 
 # ----------------------------------------------------------------------------- main
+def exit_status(differs, raised, any_finished):
+    """docs/conventions.md (module docstring): a difference, or no finished run to compare, is a failed check (1)
+    even when some runs raised; runs that raised beside equal finished ones are a partial result (3)."""
+    if differs or not any_finished:
+        return 1
+    return 3 if raised else 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--out", required=True, type=Path)
@@ -462,7 +529,10 @@ def main():
     args.train = args.train or "all@all"
     if args.deadzone_q8 is None:
         args.deadzone_q8 = 0 if tiny else 4096
-    args.betas_q16 = ft.parse_betas(args.betas)
+    try:
+        args.betas_q16 = ft.parse_betas(args.betas)
+    except (SystemExit, ValueError) as error:       # finetune's message (status 1) or int()'s: refused input here
+        die(f"--betas {args.betas}: {error}")
     cuda = torch.cuda.is_available()
     pairs = parse_pairs(args.pairs or ("cuda:int8,cuda:crt,cuda:f64,cpu:ref,cpu:f64" if cuda else "cpu:ref,cpu:f64"))
     settings = [s.strip() for s in args.settings.split(",") if s.strip()]
@@ -475,7 +545,8 @@ def main():
                extra_bits=args.extra_bits, settings=settings, pairs=[f"{d}:{b}" for d, b in pairs],
                torch=torch.__version__, transformers=transformers.__version__, machine=platform.machine(),
                threads=torch.get_num_threads(), cuda_device=torch.cuda.get_device_name() if cuda else None,
-               core_sha256=hashlib.sha256((ROOT / "intft" / "core.py").read_bytes()).hexdigest(), runs=[])
+               core_sha256=hashlib.sha256((ROOT / "intft" / "core.py").read_bytes()).hexdigest(),
+               core_revision=intft.core.REVISION, runs=[])
     if tiny:
         proj = TINY_MODELS[args.model]
         out["tiny"] = dict(config=TINY, seed=args.seed, batch=list(TINY_BATCH), proj=[*proj, PROJ_F],
@@ -495,8 +566,10 @@ def main():
             fracs = intft.snap_to_grid(model)               # on the grid already: snapping must not move anything
             ids, labels = tiny_batch(args.seed, TINY["vocab_size"], dev)
             expected = {n: f for n, (_, _, f) in codes.items()}
-            if any(fracs[n] != expected[n] for n in fracs):
-                die(f"snap_to_grid changed a fraction of the {args.model} model")
+            if any(fracs[n] != expected[n] for n in fracs):    # the core misbehaved: a failed step, not input
+                print(f"determinism.py: snap_to_grid changed a fraction of the {args.model} model", file=sys.stderr,
+                      flush=True)
+                sys.exit(1)
         else:
             model, tok = intft.load_model(args.model, dev)
             fracs = intft.snap_to_grid(model)
@@ -515,13 +588,13 @@ def main():
     out["model_sha256_by_device"] = model_shas
     out["model_sha256"] = next(iter(model_shas.values()))
     out["batch_sha256"] = next(iter(out["batch_sha256_by_device"].values()))
-    status = 0
+    differs, raised = False, False                      # the exit status is decided at the end
     if len(set(model_shas.values())) != 1 or len(set(out["batch_sha256_by_device"].values())) != 1:
         print("the snapped model or the batch differs between devices", flush=True)
-        status = 1
+        differs = True
     print(f"model {out['model']} ({out['model_sha256'][:12]}), batch {out['batch']['shape']} "
           f"({out['batch_sha256'][:12]}), {len(out['trained_names'])} trained matrices, steps {args.steps}, "
-          f"extra bits {args.extra_bits}, threads {out['threads']}", flush=True)
+          f"extra bits {args.extra_bits}, threads {out['threads']}, core revision {out['core_revision']}", flush=True)
     for s in settings:
         for dev, backend in pairs:
             model, fracs, names, ids, labels = models[dev]
@@ -535,7 +608,7 @@ def main():
                            error=f"{type(error).__name__}: {error}".replace(f"{ROOT}/", ""),
                            traceback=traceback.format_exc().replace(f"{ROOT}/", ""))
                 print(f"{s:28s} {dev}:{backend:5s} FAILED {rec['error']}", flush=True)
-                status = max(status, 3)
+                raised = True
             out["runs"].append(rec)
             if dev == "cuda":
                 torch.cuda.empty_cache()
@@ -552,21 +625,26 @@ def main():
                                  cache_shifts=[list(v) for v in sorted({tuple(r["cache_shifts"]) for r in runs})],
                                  clamped=[list(v) for v in sorted({tuple(r["clamped"]) for r in runs})])
         if len(signatures) > 1:
-            status = max(status, 1)
+            differs = True
     if other is not None:
         try:
             res = compare(out, other, args.allow_core_difference)
             out["expect"] = dict(file=args.expect.name, **res, equal=not res["differences"])
             if res["differences"]:
-                status = max(status, 1)
+                differs = True
         except Exception as error:  # noqa: BLE001  (recorded; the runs' results are written all the same)
             out["expect"] = dict(file=args.expect.name, equal=False, error=f"{type(error).__name__}: {error}",
                                  traceback=traceback.format_exc().replace(f"{ROOT}/", ""))
-            status = max(status, 2)
+            differs = True                              # not shown equal
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1) + "\n")
     for s, v in out["summary"].items():
-        note = ("" if v["finished"] == v["runs"] else f"  ({v['finished']} of {v['runs']} runs finished)") + \
+        # describe()'s loss probability bits of the setting's runs (one value unless the core changed under them);
+        # on the verdict line, as the run lines keep the form the committed logs and their review check read
+        bits = sorted({str(r["describe"].get("loss_probability_fraction_bits")) for r in out["runs"]
+                       if r["setting"] == s and "describe" in r})
+        note = (f"  loss probability bits {', '.join(bits)}" if bits else "") + \
+            ("" if v["finished"] == v["runs"] else f"  ({v['finished']} of {v['runs']} runs finished)") + \
             ("  (one run: nothing to compare)" if v["finished"] == 1 else "") + \
             (f"  cache_shifts {v['cache_shifts']}" if any(any(c) for c in v["cache_shifts"]) else "")
         verdict = "equal" if v["hashes_equal"] else ("NO RUN FINISHED" if not v["finished"] else "DIFFER")
@@ -583,12 +661,12 @@ def main():
             for n in e["notes"]:
                 print(f"note: {n}")
     print(f"wrote {args.out}")
-    sys.exit(status)
+    sys.exit(exit_status(differs, raised, any(fin.values())))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception:  # noqa: BLE001  (an error outside the runs: status 2, since 1 means a difference)
+    except Exception:  # noqa: BLE001  (an error outside the runs: a failed step)
         traceback.print_exc()
-        sys.exit(2)
+        sys.exit(1)

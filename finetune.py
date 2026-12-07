@@ -19,18 +19,57 @@ so they never influence a choice of recipe.
 --arm    fp, int, or both (both: also compares the arms: gradients at step 0, codes, answers of
          the four (trained by) x (forward) combinations, first-answer logits, determinism).
 --sweep FILE  one run per line: extra arguments that override the command line (# comments);
-         the model is loaded and the base answers generated once.
+         the model is loaded and the base answers generated once. Every line is parsed before the model
+         is loaded. A setting whose integer arm fails (the core refuses its options, the untrained logit
+         gap is too large, or training raises) is recorded with its error and the sweep goes on.
 --fp-dtype  float arm precision, one per process (--arm fp only, not with --text; base answers and the
          gate's untrained probabilities still come from float32): float32 (default); float64 =
          model.double() as transformers runs it (rotary tables and norms stay float32: the recorded
          float-against-float control); float64x = model.double() with exact float64 rotary tables and every
-         norm in float64 (exact_rotary, float64_norms; tools/check_core.py calls this reference fp64xn).
+         norm in float64, built by intft/floatref.py (tools/check_core.py calls this reference fp64xn).
          float64x stops where a model's rotary module or a norm cannot be patched, or where the model runs
          eager attention (float32 softmax).
+--fp-lean  with --fp-dtype float64x only, on the command line, one --train per process: the same float64x
+         reference with the frozen projection weights (every torch.nn.Linear whose weight is not trained) stored
+         as float32 and converted to float64, exactly, where used (intft/floatref.py lean_float64); the rest is
+         converted as model.double() converts it. The products are the same float64 products; it needs about
+         half the weight memory. It stops where the model's dtype, a parameter, a module or the logits of a
+         forward on the batch are not as a float64 reference needs them.
+--expect-master FILE  one --arm fp run: FILE is the results.json of an earlier float arm of the same recipe
+         (RECIPE_ARGS; --name and --fp-lean may differ). It is refused before the model is loaded where the
+         recipe differs, stops before training where the base answers, batch or fractions differ (another
+         checkpoint or data), and after training exits 1 unless sha256_master equals FILE's
+         (expect_master in results.json). GPU check (e) of tests/tools/flags/README.md.
+Integer core options (intft/flags.py): --frac, --res-frac, --norm-rows, --grad-bits, --legacy, --attn,
+         --no-prefix, --profile. The defaults are core revision 8's, --frac 24 --res-frac 32 --grad-bits 32.
+         --legacy is the first results' arithmetic (--frac 16 --res-frac 16 --grad-bits 0) and reproduces
+         their hashes; a record without core options was made by code older than the options, so rerun it
+         with --legacy. python3 intft/flags.py words FILE.json prints the flags of any record. Every integer
+         arm records its core options as explicit values; a run's args (results.json; text.ARM.json, with
+         release_float) also record --legacy.
 Outputs in --out: results.json, answers.md; with --save-trained DIR the trained tensors go to DIR.
+results.json also records: reference (next to fp_dtype, in a process with a float arm: which float model the
+float arm trained; for float64x intft/floatref.py's FULL, "float64x: float64 arithmetic throughout, the rotary
+tables computed exactly and the norms in float64; every weight stored as float64", or with --fp-lean its LEAN,
+the same up to the semicolon, then "the frozen projection weights stored as float32 and converted to float64,
+exactly, where they are used"), float64x_lean (--fp-lean: the Linears and weights kept as stored), checkpoint
+(parameters, the bytes of the *.safetensors files and of their tensors, the bytes as loaded), start_weights
+(start_weights: the sha256 of every parameter's name, shape and float32 values after loading and snapping,
+before any conversion, the same in every process of a run that starts from the same weights) and, per arm,
+exported_sha256 (state_sha of the exported tensors, as compare.exported_sha256 of a run of both arms). A run
+that does not fit in GPU memory writes results.json with what was recorded so far and did_not_fit (stage, the
+message, error_type, matched, peak, allocated, reserved and total GiB, the run in progress) and exits 1: the
+error is torch.cuda.OutOfMemoryError (matched "torch.cuda.OutOfMemoryError") or a RuntimeError whose message
+holds CUBLAS_STATUS_ALLOC_FAILED or "CUDA out of memory" (matched: that text, NOFIT_TEXTS); any other error is
+raised as it is (a failure, not did_not_fit).
+Exit status: 0 every run done; 1 a run failed outside a sweep, a step a sweep does not record failed (the
+float arm, the comparison), a run did not fit in GPU memory (did_not_fit), --expect-master found another
+sha256_master, or a refusal printed as a message (e.g. --test with --sweep); 2 argparse refused
+the arguments, a --sweep line's included, before the model is loaded (e.g. --legacy with --frac); 3 a --sweep
+finished but some settings failed: results.json lists them under failed_runs, each of those runs records its
+error, and the last line printed names them.
 """
 import argparse
-from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -43,6 +82,7 @@ import torch
 import torch.nn.functional as F
 
 import intft
+from intft import flags, floatref
 
 ROOT = Path(__file__).resolve().parent
 B1, B2 = 58982 / 65536, 64881 / 65536
@@ -249,95 +289,66 @@ def logit_compare(a, b):
 
 
 # ----------------------------------------------------------------------------- exact float64 (--fp-dtype float64x)
-def exact_rotary(model):
-    """Give model.model.rotary_emb exact float64 tables: inv_freq = 1 / theta^(2i/dim) computed in float64
-    from the config (dim: the rotary dimension the module uses), and a forward that forms position * inv_freq,
-    cos and sin in float64 (times attention_scaling) and returns them in the activations' dtype, so a double
-    model never sees a float32 table. Llama, Qwen2, Qwen3, Phi-3 and OLMo share this module (OLMo's returns
-    float32 without the cast; the patched one casts to the activations' dtype). Returns (undo, info); raises
-    NotImplementedError where the module differs."""
-    rot = getattr(getattr(model, "model", None), "rotary_emb", None)
-    cls = type(rot).__name__
-    if rot is None or not torch.is_tensor(getattr(rot, "inv_freq", None)) or not hasattr(rot, "attention_scaling"):
-        raise NotImplementedError(f"{type(model).__name__}: no model.model.rotary_emb with inv_freq and attention_scaling")
-    if getattr(rot, "rope_type", "default") != "default":
-        raise NotImplementedError(f"{cls}: rope type {rot.rope_type!r}; only the default rope type is patched")
-    cfg = model.config
-    head = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
-    dim = int(head * getattr(cfg, "partial_rotary_factor", 1.0))
-    if 2 * rot.inv_freq.numel() != dim:
-        raise NotImplementedError(f"{cls}: inv_freq has {rot.inv_freq.numel()} entries, the config gives dim {dim}")
-    theta, old, scale = float(cfg.rope_theta), rot.inv_freq, rot.attention_scaling
-    inv = 1.0 / (theta ** (torch.arange(0, dim, 2, dtype=torch.float64) / dim))
-    exact = [float(1 / Decimal(repr(theta)) ** (Decimal(k) / Decimal(dim))) for k in range(0, dim, 2)]
-    info = dict(covered=True, rotary_class=cls, dim=dim, theta=theta, attention_scaling=scale,
-                inv_freq_max_rel_diff_transformers=float(((old.double().cpu() - inv) / inv).abs().max()),
-                inv_freq_max_rel_err_decimal=float(((inv - torch.tensor(exact, dtype=torch.float64)) / inv).abs().max()))
-    rot.inv_freq = inv.to(old.device)
-
-    def forward(x, position_ids):
-        pos = position_ids.to(device=rot.inv_freq.device, dtype=torch.float64)
-        freqs = pos[:, :, None] * rot.inv_freq.to(torch.float64)[None, None, :]
-        emb = torch.cat((freqs, freqs), dim=-1)
-        return (emb.cos() * scale).to(x.dtype), (emb.sin() * scale).to(x.dtype)
-
-    def undo():
-        rot.inv_freq = old
-        del rot.forward
-
-    rot.forward = forward
-    return undo, info
-
-
-def float64_norms(model):
-    """Compute every norm in its input's dtype: modules whose class name ends in RMSNorm (with weight and
-    variance_epsilon; transformers casts their input to float32) and OlmoLayerNorm (likewise). On a float32
-    model the result is the same computation. Returns (undo, info); other modules with Norm in the class
-    name are listed under `not_patched`."""
-    done, other = [], set()
-    for mod in model.modules():
-        cls = type(mod).__name__
-        if cls.endswith("RMSNorm") and hasattr(mod, "variance_epsilon") and torch.is_tensor(getattr(mod, "weight", None)):
-            def forward(h, mod=mod):
-                return mod.weight * (h * torch.rsqrt(h.pow(2).mean(-1, keepdim=True) + mod.variance_epsilon))
-        elif cls == "OlmoLayerNorm":
-            def forward(h, mod=mod):
-                return F.layer_norm(h, mod.normalized_shape, None, None, eps=1e-5)
-        else:
-            if "Norm" in cls:
-                other.add(cls)
-            continue
-        mod.forward = forward
-        done.append(mod)
-
-    def undo():
-        for mod in done:
-            del mod.forward
-
-    classes = sorted({type(m).__name__ for m in done})
-    return undo, dict(classes=classes, modules=len(done), not_patched=sorted(other))
+# The reference is built by intft/floatref.py; tools/check_core.py and tools/probe_backward.py take these two
+# names from here.
+exact_rotary = floatref.exact_rotary
+float64_norms = floatref.float64_norms
+FLOAT64X_EXIT = dict(       # the run's exit message by the part floatref could not build (str(Unsupported) in {})
+    attention='--fp-dtype float64x: {}; load it with attn_implementation="sdpa", as intft.load_model does',
+    rotary="--fp-dtype float64x: no exact float64 rotary tables for this model ({}); use --fp-dtype float64 for "
+           "the double model as transformers runs it",
+    norms="--fp-dtype float64x: {}",
+    dtype="--fp-dtype float64x --fp-lean: {}",          # the lean form's own checks (floatref.lean_checks)
+    parameters="--fp-dtype float64x --fp-lean: {}",
+    modules="--fp-dtype float64x --fp-lean: {}",
+    logits="--fp-dtype float64x --fp-lean: {}")
+# The record's `reference` for the float arms that are not float64x (float64x: floatref.FULL or floatref.LEAN)
+REFERENCE = dict(float32="float32, the model as transformers runs it in float32",
+                 float64="float64, model.double() as transformers runs it (rotary tables and norms in float32)")
 
 
 def exact_float64(model):
-    """--fp-dtype float64x on a model already converted with model.double(): exact float64 rotary tables
-    (exact_rotary) and every norm in float64 (float64_norms). Stops the run (SystemExit) where the rotary
-    module or a norm cannot be patched, or where the model uses transformers' eager attention (its softmax
-    is computed in float32; intft.load_model asks for sdpa), rather than train a partly float32 model.
+    """--fp-dtype float64x on a model already converted with model.double(): floatref.exact_float64, which
+    refuses eager attention and patches the rotary tables and the norms. Stops the run (SystemExit, the message
+    of FLOAT64X_EXIT) where the model cannot get the reference, rather than train a partly float32 model.
     Returns the patch info."""
-    attention = getattr(model.config, "_attn_implementation", None)
-    if attention == "eager":
-        raise SystemExit("--fp-dtype float64x: the model runs eager attention, whose softmax is float32; load it "
-                         "with attn_implementation=\"sdpa\", as intft.load_model does")
     try:
-        _, rotary = exact_rotary(model)
-    except NotImplementedError as e:
-        raise SystemExit(f"--fp-dtype float64x: no exact float64 rotary tables for this model ({e}); "
-                         "use --fp-dtype float64 for the double model as transformers runs it") from None
-    _, norms = float64_norms(model)
-    if norms["not_patched"] or not norms["modules"]:
-        raise SystemExit(f"--fp-dtype float64x: norms not computed in float64: patched {norms['classes']}, "
-                         f"not patched {norms['not_patched']}")
-    return dict(rotary=rotary, norms=norms, attention=attention)
+        return floatref.exact_float64(model)
+    except floatref.Unsupported as e:
+        raise SystemExit(FLOAT64X_EXIT[e.part].format(e)) from None
+
+
+def lean_float64(model, trained, ids):
+    """--fp-dtype float64x --fp-lean on the float32 model as loaded: floatref.lean_float64 with the trained names
+    and the logits of a forward on the run's batch (ids). Stops the run (SystemExit, the message of
+    FLOAT64X_EXIT) where the model cannot get the reference. Returns floatref's record."""
+    def logits(m):
+        return m(input_ids=ids, use_cache=False).logits
+    try:
+        return floatref.lean_float64(model, trained, logits)
+    except floatref.Unsupported as e:
+        raise SystemExit(FLOAT64X_EXIT[e.part].format(e)) from None
+
+
+def float_reference(args, model, trained, ids):
+    """Convert the float model in place to what --fp-dtype (and --fp-lean) asks for, after setup (the base answers
+    and the gate's untrained probabilities come from float32), and return the record's fields: reference (the
+    wording that names the float arm's model), and for float64x the patch record float64x and, with --fp-lean,
+    float64x_lean (the Linears and weights kept as stored, the float64 weights). trained: the names the runs
+    train (--fp-lean keeps the other projections' weights as stored); ids: the batch, for the lean checks."""
+    if args.fp_dtype == "float32":
+        return dict(reference=REFERENCE["float32"])
+    if not args.fp_lean:
+        model.double()
+        if args.fp_dtype == "float64":
+            return dict(reference=REFERENCE["float64"])
+        float64x = exact_float64(model)
+        print(json.dumps({"float64x": float64x}), flush=True)
+        return dict(reference=floatref.FULL, float64x=float64x)
+    lean = lean_float64(model, trained, ids)
+    rec = dict(reference=lean.pop("reference"), float64x=lean.pop("float64x"), float64x_lean=lean)
+    print(json.dumps(rec), flush=True)
+    return rec
 
 
 # ----------------------------------------------------------------------------- batch and loss
@@ -413,31 +424,16 @@ def parse_betas(text):
     return b
 
 
-def add_core_flags(p):
-    """Forward-precision and speed options of the integer core (also used by tools/check_core.py)."""
-    p.add_argument("--frac", type=int, default=16, help="integer arm: fractional bits of activations (16: the first "
-                   "results' forward)")
-    p.add_argument("--res-frac", type=int, default=None, help="integer arm: fractional bits of the residual stream "
-                   "(default: --frac)")
-    p.add_argument("--norm-rows", nargs="?", const="on", default=None, choices=["on", "off"],
-                   help="integer arm: every row of a norm takes its own pre-shift; bare or 'on' forces it on, 'off' "
-                   "forces it off, absent: automatic (on unless --frac and --res-frac are both 16)")
-    p.add_argument("--grad-bits", type=int, default=None, metavar="N", help="integer arm: width (16..48) a gradient "
-                   "keeps through a backward product (default: what one exact product leaves it)")
-    p.add_argument("--attn", default="int64", choices=["int64", "f64"], help="integer arm: attention products by "
-                   "integer broadcasting or by exact float64 limb products (the same integers)")
-    p.add_argument("--no-prefix", action="store_true", help="integer arm: recompute the frozen layers below the lowest "
-                   "trained one every step instead of reusing their output")
-    p.add_argument("--profile", action="store_true", help="integer arm: time the step by bucket (limbs, kernel, "
-                   "combine, attention, optimizer) and print the seconds averaged over steps 2..N; the timing "
-                   "synchronises the GPU, so the step itself gets slower")
+def recorded_args(ns):
+    """A run's arguments as its records hold them (results.json's runs, text.ARM.json): every argument of the
+    namespace as its str, so --legacy is legacy "True" and its frac, res_frac and grad_bits are written out."""
+    return {k: str(v) for k, v in vars(ns).items()}
 
 
-def core_options(args):
-    """IntLM keyword arguments from the add_core_flags flags."""
-    rows = {None: None, "on": True, "off": False}[args.norm_rows]
-    return dict(frac=args.frac, res_frac=args.res_frac, norm_rows=rows, attn=args.attn, prefix=not args.no_prefix,
-                grad_bits=args.grad_bits)
+# The integer core's flags, defined in intft/flags.py; tools/check_core.py, memory_report.py, probe_ranges.py and
+# probe_backward.py take them from here.
+add_core_flags = flags.add_core_flags
+core_options = flags.core_options
 
 
 def mean_profile(profiles, seconds):
@@ -574,6 +570,149 @@ def state_sha(state):
         h.update(n.encode())
         h.update(state[n].detach().float().cpu().numpy().tobytes())
     return h.hexdigest()
+
+
+def arm_exported_sha256(arm, res, fracs, extra):
+    """The hash of an arm's exported tensors, as compare_arms records it (compare.exported_sha256) in a run of
+    both arms: state_sha of the integer arm's exported_state, or of the float arm's master values exported with
+    export_grid. Recorded for every arm (arms.ARM.exported_sha256), so a run of one arm has it too."""
+    return state_sha(res["exported_state"] if arm == "int" else exported(res["state"], fracs, extra))
+
+
+def checkpoint_record(model_dir, model):
+    """The checkpoint as stored and as loaded, before any conversion: parameters (the model's, a tied embedding
+    and head once), the number and bytes of its *.safetensors files, the bytes of the tensors their headers
+    hold (stored_bytes, and by stored dtype), and the bytes of the parameters as loaded."""
+    files = sorted(Path(model_dir).glob("*.safetensors"))
+    stored = {}
+    for f in files:
+        with open(f, "rb") as fh:
+            head = json.loads(fh.read(int.from_bytes(fh.read(8), "little")))
+        for k, v in head.items():
+            if k != "__metadata__":
+                a, b = v["data_offsets"]
+                stored[v["dtype"]] = stored.get(v["dtype"], 0) + b - a
+    params = list(model.parameters())
+    return dict(parameters=sum(p.numel() for p in params), files=len(files),
+                file_bytes=sum(f.stat().st_size for f in files), stored_bytes=sum(stored.values()),
+                stored_bytes_by_dtype=dict(sorted(stored.items())),
+                loaded_bytes=sum(p.numel() * p.element_size() for p in params),
+                loaded_dtypes=sorted({str(p.dtype) for p in params}))
+
+
+START_WEIGHTS = ("sha256 over the parameters sorted by name (a tied embedding and head once), one line per tensor: "
+                 "NAME [SHAPE] SHA256 of its float32 values (C order, little-endian), as the float model holds "
+                 "them after loading and snapping onto the release grid")
+
+
+def start_weights(model):
+    """The digest of the weights a process starts from (START_WEIGHTS), computed the same way in every process of
+    a run, whatever its arm, --fp-dtype, --fp-lean or --release-float: main calls it after setup (the checkpoint
+    loaded as float32 by intft.load_model, snapped by intft.snap_to_grid; the base answers and the gate's
+    probabilities only read the weights) and before float_reference converts the float model, an integer copy is
+    built or an arm trains. One tensor at a time is copied to the host. It covers every parameter's name, shape
+    and value; it does not cover the buffers (e.g. the rotary inv_freq, computed from config.json), the config,
+    the tokenizer or the data (the run's start check compares base answers, batch and fractions). Refuses
+    (ValueError) a parameter that is not float32: called after a conversion, it would hash other bytes.
+    Returns sha256, tensors, method and seconds."""
+    t0 = time.perf_counter()
+    outer, n = hashlib.sha256(), 0
+    for name, p in sorted(model.named_parameters(), key=lambda kv: kv[0]):
+        if p.dtype != torch.float32:
+            raise ValueError(f"start_weights: {name} is {p.dtype}, not float32 (the digest is of the weights as "
+                             "loaded, before float_reference converts them)")
+        values = hashlib.sha256(p.detach().cpu().contiguous().numpy()).hexdigest()
+        outer.update(f"{name} {list(p.shape)} {values}\n".encode())
+        n += 1
+    return dict(sha256=outer.hexdigest(), tensors=n, method=START_WEIGHTS, seconds=round(time.perf_counter() - t0, 1))
+
+
+# What a run stopped by CUDA out of memory still records (did_not_fit): main keeps it up to date
+RUN = dict(out=None, results=None, stage="start", current=None)
+# The texts that make a RuntimeError a did_not_fit as well as torch.cuda.OutOfMemoryError: cuBLAS failing to
+# allocate its workspace or handle when the device is full (raised as a plain RuntimeError, "CUDA error:
+# CUBLAS_STATUS_ALLOC_FAILED when calling ..."), and the allocator's message raised as a plain RuntimeError
+NOFIT_TEXTS = ("CUBLAS_STATUS_ALLOC_FAILED", "CUDA out of memory")
+
+
+def nofit_match(error, oom_type):
+    """Why error means the run did not fit in GPU memory: "torch.cuda.OutOfMemoryError" for that type (oom_type),
+    else the first of NOFIT_TEXTS a RuntimeError's message holds; None for any other error (a failure)."""
+    if isinstance(error, oom_type):
+        return "torch.cuda.OutOfMemoryError"
+    if isinstance(error, RuntimeError):
+        return next((t for t in NOFIT_TEXTS if t in str(error)), None)
+    return None
+
+
+def did_not_fit(run, error, cuda, matched):
+    """The record of a process stopped because the run did not fit in GPU memory: the record so far
+    (run["results"]) plus did_not_fit (the stage, the message, the error's type, matched: what nofit_match
+    matched, peak, allocated, reserved and total GiB of device 0, and the run in progress without its results),
+    written to run["out"]/results.json when main knew --out. Returns the record."""
+    gib = 2 ** 30
+    info = dict(stage=run.get("stage"), message=str(error), error_type=type(error).__name__, matched=matched,
+                peak_gpu_gib=round(cuda.max_memory_allocated() / gib, 2),
+                allocated_gib=round(cuda.memory_allocated() / gib, 2),
+                reserved_gib=round(cuda.memory_reserved() / gib, 2),
+                total_gib=round(cuda.get_device_properties(0).total_memory / gib, 2))
+    if run.get("current"):
+        info["run"] = {k: run["current"][k] for k in ("name", "args", "tensors", "weights") if k in run["current"]}
+    rec = dict(run.get("results") or {}, did_not_fit=info)
+    if run.get("out"):
+        Path(run["out"]).mkdir(parents=True, exist_ok=True)
+        (Path(run["out"]) / "results.json").write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
+def fp_lean_refusal(args, run_args):
+    """Why --fp-lean cannot run with these arguments (args: the command line, run_args: its runs), or None."""
+    if not any(ra.fp_lean for ra in [args, *run_args]):
+        return None
+    if args.fp_dtype != "float64x":
+        return "--fp-lean: with --fp-dtype float64x only (the lean form of the exact float64 reference)"
+    if not args.fp_lean:
+        return "--fp-lean: give it on the command line, not in a --sweep line (one float model per process)"
+    if len({ra.train for ra in run_args}) > 1:
+        return ("--fp-lean: one --train per process (the projections it does not train keep their float32 "
+                "weights)")
+    return None
+
+
+# The arguments that make two float arms' training the same (--expect-master); the others only name, place,
+# evaluate or save a run, or set the integer arm
+RECIPE_ARGS = ("arm", "train", "steps", "lr_codes", "extra_bits", "deadzone_q8", "betas", "batch_rows", "data",
+               "format", "fp_dtype", "tau_edit", "tau_keep", "replay_gate", "max_new", "test")
+
+
+def expected_master(path, ra):
+    """--expect-master: (sha256_master, record) of the one float arm the results.json at path holds, or why it
+    cannot be the expected hash of the run ra (unreadable, not exactly one float arm with sha256_master, another
+    recipe). data is compared as its path inside the repository where it is there."""
+    def recipe(args):
+        out = {k: args.get(k) for k in RECIPE_ARGS}
+        if out["data"] is not None and Path(out["data"]).is_absolute() and Path(out["data"]).is_relative_to(ROOT):
+            out["data"] = str(Path(out["data"]).relative_to(ROOT))
+        return out
+    try:
+        rec = json.loads(Path(path).read_text())
+        runs = [r for r in rec["runs"] if "sha256_master" in r.get("arms", {}).get("fp", {})]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return f"--expect-master {path}: cannot read a record of runs from it ({type(e).__name__}: {e})"
+    if len(runs) != 1:
+        return f"--expect-master {path}: {len(runs)} float arms with sha256_master, expected exactly one"
+    mine, theirs = recipe(recorded_args(ra)), recipe(runs[0].get("args", {}))
+    diff = [f"{k} (this run {mine[k]!r}, recorded {theirs[k]!r})" for k in RECIPE_ARGS if mine[k] != theirs[k]]
+    if diff:
+        return f"--expect-master {path}: another recipe: " + ", ".join(diff)
+    return runs[0]["arms"]["fp"]["sha256_master"], rec
+
+
+def same_start(record, results):
+    """--expect-master: the fields where this run's start (base answers, batch, fractions) differs from the
+    record's, compared as JSON: another checkpoint, data or tokenizer."""
+    return [k for k in ("base_answers", "batch", "fractions")
+            if record.get(k) != json.loads(json.dumps(results.get(k)))]
 
 
 # ----------------------------------------------------------------------------- arms
@@ -863,6 +1002,9 @@ def compare_arms(args, ctx, names, fp_res, int_res, ilm, noise_floor):
 
 
 def determinism(args, ctx, names, gemms, steps):
+    """Retrain the integer arm `steps` steps with each product backend in gemms, with the run's own core
+    options (args), and compare the sha256 of the trained codes. A backend that fails is recorded with its
+    error and counts as not equal."""
     out = []
     for g in gemms:
         t0 = time.perf_counter()
@@ -988,7 +1130,11 @@ def text_stream(tok, path, need):
 def run_text(args):
     """Ordinary next-token training on consecutive windows of a text, one arm per process. Step s trains on
     windows (s-1)*W .. s*W-1 from the start of the stream; the held-out set is the last W windows, never
-    trained. Losses are the mean per predicted token (W * (L - 1) predictions per batch)."""
+    trained. Losses are the mean per predicted token (W * (L - 1) predictions per batch). The integer arm
+    takes the command line's core options (revision 8's defaults unless given, --legacy for the first
+    results' arithmetic) and records them, explicit, under core_options. Both arms record the run's arguments
+    (args, as recorded_args gives them, --legacy included) and release_float: true where the integer arm freed
+    the float model (--release-float; the float arm frees nothing)."""
     model, tok = intft.load_model(args.model, args.device)
     fracs = intft.snap_to_grid(model)
     names = select_names(args.train, [n for n, _ in model.named_parameters()], model.config.num_hidden_layers)
@@ -1000,8 +1146,10 @@ def run_text(args):
     npred = W * (L - 1)
     params = dict(model.named_parameters())
     numel = sum(params[n].numel() for n in names)
-    info = dict(model=args.model.name, arm=args.arm, train=args.train, matrices=len(names), weights=numel,
-                extra_bits=args.extra_bits, lr_codes=args.lr_codes, deadzone_q8=args.deadzone_q8, windows=W,
+    info = dict(model=args.model.name, arm=args.arm, args=recorded_args(args),
+                release_float=args.arm == "int" and bool(args.release_float), train=args.train,
+                matrices=len(names), weights=numel, extra_bits=args.extra_bits, lr_codes=args.lr_codes,
+                deadzone_q8=args.deadzone_q8, windows=W,
                 window_len=L, steps=args.steps, tokens_per_step=W * L, predicted_per_step=npred,
                 text_bytes=nbytes, text_sha256=hashlib.sha256(Path(args.text).read_bytes()).hexdigest(),
                 text_tokens=len(stream), trained_tokens=args.steps * W * L, heldout_first_token=len(stream) - W * L,
@@ -1148,10 +1296,12 @@ def make_parser():
     p.add_argument("--max-new", type=int, default=24)
     p.add_argument("--need-heldout", type=int, default=4, help="edit_heldout hits required for a pass")
     p.add_argument("--name", default=None, help="run label (default: from the arguments)")
-    p.add_argument("--sweep", type=Path, help="file with one run per line (arguments that override these)")
+    p.add_argument("--sweep", type=Path, help="file with one run per line (arguments that override these); a "
+                   "setting whose integer arm fails is recorded and the sweep goes on, ending with exit status 3")
     p.add_argument("--grad-check", action="store_true", help="int arm: compare gradients with autograd at step 0")
-    p.add_argument("--determinism", default="", help="int arm: comma list of product backends to retrain with "
-                                                     "and compare sha256 of the trained codes, e.g. int8,crt,f64")
+    p.add_argument("--determinism", default="", help="int arm: comma list of product backends to retrain with, "
+                   "with the run's core options (revision 8's defaults unless given; --legacy for the first "
+                   "results'), and compare sha256 of the trained codes, e.g. int8,crt,f64")
     p.add_argument("--determinism-steps", type=int, default=0, help="steps for --determinism (0: --steps)")
     p.add_argument("--save-trained", type=Path, metavar="DIR",
                    help="write the trained tensors per run and arm, master and exported copies (safetensors), to DIR")
@@ -1169,7 +1319,8 @@ def make_parser():
     p.add_argument("--tau-keep", type=float, default=0.9, help="gated loss: a preserve token counts while its "
                    "probability is below min(tau-edit, this * its untrained probability)")
     p.add_argument("--text", type=Path, help="text mode: next-token training on this plain UTF-8 text, one arm "
-                   "(--arm fp or int); --eval-every sets the held-out evaluations")
+                   "(--arm fp or int; the integer arm takes the core options, revision 8's defaults unless given, "
+                   "--legacy for the first results'); --eval-every sets the held-out evaluations")
     p.add_argument("--windows", type=int, default=8, help="text mode: windows per batch and in the held-out set")
     p.add_argument("--window-len", type=int, default=96, help="text mode: tokens per window")
     p.add_argument("--release-float", action="store_true", help="integer arm (text mode, or edit mode with one --arm int run): free the float model "
@@ -1181,9 +1332,17 @@ def make_parser():
     p.add_argument("--fp-dtype", default="float32", choices=["float32", "float64", "float64x"], help="float arm "
                    "precision, one per process, --arm fp only (float64: model.double() as transformers runs it, "
                    "rotary tables and norms in float32, the float-against-float control; float64x: model.double() "
-                   "with exact float64 rotary tables and float64 norms, tools/check_core.py's fp64xn)")
+                   "with exact float64 rotary tables and float64 norms from intft/floatref.py, tools/check_core.py's "
+                   "fp64xn)")
+    p.add_argument("--fp-lean", action="store_true", help="with --fp-dtype float64x: the frozen projection weights "
+                   "stay float32 and are converted to float64, exactly, where they are used (intft/floatref.py "
+                   "lean_float64), the same products with about half the weight memory; on the command line, one "
+                   "--train per process")
+    p.add_argument("--expect-master", type=Path, metavar="FILE", help="one --arm fp run: the results.json of an "
+                   "earlier float arm of the same recipe; exit 1 unless sha256_master equals FILE's")
     p.add_argument("--max-logit-gap", type=float, default=0.05, help="refuse to train the integer arm when the "
-                   "untrained integer and float first-answer logits differ by more than this")
+                   "untrained integer and float first-answer logits differ by more than this (a --sweep records "
+                   "the setting as failed and goes on)")
     p.add_argument("--save-codes", type=Path, metavar="DIR", help="text mode: write four sample matrices' master codes "
                    "(int32) to DIR/codes.ARM.pt for the arm comparison")
     add_core_flags(p)
@@ -1199,18 +1358,20 @@ def main():
     if args.test:
         LISTS = LISTS + tuple(k for k in TEST_LISTS if k in json.loads(args.data.read_text()))
     set_precision()
+    refusal = fp_lean_refusal(args, [args])
+    if refusal:
+        raise SystemExit(refusal)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.text:
+        if args.expect_master:
+            raise SystemExit("--expect-master: not with --text (it checks an edit-mode float arm)")
         if args.arm == "both":
             raise SystemExit("--text runs one arm per process: --arm fp or --arm int")
         if args.fp_dtype != "float32":
             raise SystemExit("--fp-dtype: not available with --text (the text run's float arm is float32)")
         return run_text(args)
     started = time.time()
-    ctx = setup(args.model, args.format, args.data, args.max_new, args.device, args.batch_rows)
-    model, tok, fracs, pr = ctx["model"], ctx["tok"], ctx["fracs"], ctx["pr"]
-    layers = model.config.num_hidden_layers
-    if args.sweep:
+    if args.sweep:              # every line is parsed before the model is loaded: a refused line exits 2 at once
         lines = [ln.split("#")[0].strip() for ln in args.sweep.read_text().splitlines()]
         run_args = [parser.parse_args(sys.argv[1:] + shlex.split(ln)) for ln in lines if ln]
     else:
@@ -1218,37 +1379,75 @@ def main():
     if any(ra.fp_dtype != args.fp_dtype or (ra.fp_dtype != "float32" and ra.arm != "fp") for ra in run_args):
         raise SystemExit(f"--fp-dtype {args.fp_dtype}: one float precision per process, --arm fp only "
                          "(give --fp-dtype on the command line, not in a --sweep line)")
-    float64x = None
-    if args.fp_dtype != "float32":                  # after setup: base answers and p_base come from float32
-        model.double()
-        if args.fp_dtype == "float64x":
-            float64x = exact_float64(model)
-            print(json.dumps({"float64x": float64x}), flush=True)
+    refusal = fp_lean_refusal(args, run_args)
+    if refusal:
+        raise SystemExit(refusal)
+    expect = None
+    if args.expect_master or any(ra.expect_master for ra in run_args):
+        if args.sweep or not args.expect_master or args.arm != "fp":
+            raise SystemExit("--expect-master: one run with --arm fp, on the command line, no --sweep")
+        expect = expected_master(args.expect_master, args)
+        if isinstance(expect, str):
+            raise SystemExit(expect)
+    RUN.update(out=args.out, stage="setup")
+    ctx = setup(args.model, args.format, args.data, args.max_new, args.device, args.batch_rows)
+    model, tok, fracs, pr = ctx["model"], ctx["tok"], ctx["fracs"], ctx["pr"]
+    layers = model.config.num_hidden_layers
+    checkpoint = checkpoint_record(args.model, model)          # as loaded, before any conversion
+    RUN.update(stage="start weights")
+    start = start_weights(model)                                # on the release grid, before any conversion
+    print(json.dumps({"start_weights": start}), flush=True)
+    RUN.update(stage="float reference", results=dict(model=str(args.model.name), fp_dtype=args.fp_dtype,
+                                                     checkpoint=checkpoint, start_weights=start))
+    # after setup: base answers and p_base come from float32
+    fields = float_reference(args, model, select_names(run_args[0].train, ctx["names"], layers), ctx["batch"][0])
+    if all(ra.arm == "int" for ra in run_args):
+        fields.pop("reference")                     # no float arm trains here
     params = dict(model.named_parameters())
     results = dict(model=str(args.model.name), format=pr.fmt, prompt_example=pr.text(ctx["questions"]["edit_train"][0]),
                    prompt_ids_example=ctx["prompts"]["edit_train"][0], eos_ids=pr.eos_ids, stop=pr.stop,
                    torch=torch.__version__, device=torch.cuda.get_device_name(), load_seconds=ctx["load_seconds"],
                    base_generation_seconds=ctx["base_seconds"], fractions=intft.fraction_summary(fracs),
-                   base_answers=ctx["base_texts"], fp_dtype=args.fp_dtype,
-                   **({"float64x": float64x} if float64x else {}),
+                   base_answers=ctx["base_texts"], fp_dtype=args.fp_dtype, **fields, checkpoint=checkpoint,
+                   start_weights=start,
                    batch=dict(shape=list(ctx["batch"][0].shape), answer_tokens=int((ctx["batch"][1] != -100).sum()),
                               edit_targets=[tok.decode(a) for _, a in ctx["items"][:len(ctx["data"]["edit_train"])]]),
                    runs=[], summary=[])
-    runs = []
+    RUN["results"] = results
+    if expect:
+        differ = same_start(expect[1], results)
+        if differ:
+            raise SystemExit(f"--expect-master {args.expect_master}: this run starts from another "
+                             f"{', '.join(differ)} than the record (another checkpoint, data or tokenizer)")
+    runs, failed = [], []                           # failed: names of the sweep's settings whose integer arm failed
 
     def save():
         results["runs"] = strip_heavy(runs)
+        if failed:
+            results["failed_runs"] = list(failed)
         results["seconds"] = round(time.time() - started, 1)
         results["peak_gpu_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
         (args.out / "results.json").write_text(json.dumps(results, indent=1) + "\n")
         write_answers(args.out / "answers.md", ctx, runs)
+
+    def fail(run, error):
+        """A --sweep setting failed: record its error, free its tensors and save; the sweep goes on."""
+        run["error"] = error
+        failed.append(run["name"])
+        print(json.dumps({"error": error}), flush=True)
+        for res in run["arms"].values():
+            res.pop("state", None)
+            res.pop("exported_state", None)
+        torch.cuda.empty_cache()
+        save()
 
     for i, ra in enumerate(run_args):
         sel = select_names(ra.train, ctx["names"], layers)
         numel = sum(params[n].numel() for n in sel)
         name = ra.name or (f"{ra.train}_s{ra.steps}_lr{ra.lr_codes}_x{ra.extra_bits}_dz{ra.deadzone_q8}")
         print(f"=== run {i + 1}/{len(run_args)} {name}: {len(sel)} tensors, {numel} weights", flush=True)
-        run = dict(name=name, args={k: str(v) for k, v in vars(ra).items()}, tensors=sel, weights=numel, arms={})
+        run = dict(name=name, args=recorded_args(ra), tensors=sel, weights=numel, arms={})
+        RUN.update(current=run, stage="noise floor")
         ctx["tau"] = None if ra.tau_edit is None else make_tau(ctx, ra.tau_edit, ra.tau_keep)
         runs.append(run)
         fp_res = int_res = ilm = None
@@ -1257,33 +1456,49 @@ def main():
             raise SystemExit("--release-float: one run with --arm int only (the float weights are freed)")
         if ra.arm in ("both", "int") and intft.IntLM is not None:
             # noise floor: untrained model, integer forward against float forward; also the layout guard
-            probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits, **core_options(ra))
-            noise = logit_compare(first_answer_logits_int(ctx, probe), first_answer_logits_fp(ctx))
+            try:
+                probe = intft.IntLM(model, fracs, sel, gemm=ra.gemm, extra_bits=ra.extra_bits, **core_options(ra))
+                noise = logit_compare(first_answer_logits_int(ctx, probe), first_answer_logits_fp(ctx))
+            except Exception as e:  # noqa: BLE001  (e.g. the core refuses the options: a sweep records it, goes on)
+                if not args.sweep:
+                    raise
+                probe = None                        # the half-built model's tensors go before the cache is emptied
+                fail(run, f"{type(e).__name__}: {e}")
+                continue
             run["noise_floor_untrained"] = noise
             print(json.dumps({"noise_floor_untrained": noise}), flush=True)
             del probe
             torch.cuda.empty_cache()
             if noise["max_abs_diff"] > ra.max_logit_gap:
-                raise SystemExit(f"untrained integer and float first-answer logits differ by {noise['max_abs_diff']:.4f} "
-                                 f"> {ra.max_logit_gap}: the integer model does not match this layout")
+                gap = (f"untrained integer and float first-answer logits differ by {noise['max_abs_diff']:.4f} "
+                       f"> {ra.max_logit_gap}: the integer model does not match this layout")
+                if not args.sweep:
+                    raise SystemExit(gap)
+                fail(run, gap)
+                continue
         if ra.arm in ("fp", "both"):
+            RUN["stage"] = "float arm"
             fp_res = run_fp(ra, ctx, sel)
             fp_res["sha256_master"] = state_sha(fp_res["state"])
+            fp_res["exported_sha256"] = arm_exported_sha256("fp", fp_res, fracs, ra.extra_bits)
             run["arms"]["fp"] = fp_res
+            if expect:
+                run["expect_master"] = dict(record=str(args.expect_master), sha256_master=expect[0],
+                                            equal=fp_res["sha256_master"] == expect[0])
+                print(json.dumps({"expect_master": run["expect_master"]}), flush=True)
             results["summary"].append(summary_row(name, ra, sel, numel, "fp", fp_res, ra.need_heldout))
             save()
         if ra.arm in ("int", "both"):
             det_steps = ra.determinism_steps or ra.steps
+            RUN["stage"] = "integer arm"
             try:
                 int_res, ilm = run_int(ra, ctx, sel, sha_at={det_steps})
             except Exception as e:  # noqa: BLE001  (a sweep records the failure and goes on with the next run)
-                if len(run_args) == 1:
+                if not args.sweep:
                     raise
-                run["error"] = f"{type(e).__name__}: {e}"
-                print(json.dumps({"error": run["error"]}), flush=True)
-                torch.cuda.empty_cache()
-                save()
+                fail(run, f"{type(e).__name__}: {e}")
                 continue
+            int_res["exported_sha256"] = arm_exported_sha256("int", int_res, fracs, ra.extra_bits)
             run["arms"]["int"] = int_res
             results["summary"].append(dict(run=name, arm="int", train=ra.train, weights=numel, gemm=ra.gemm,
                                            extra_bits=ra.extra_bits, steps=ra.steps,
@@ -1297,6 +1512,7 @@ def main():
                     run["int_exported_int_forward"] = score(tok, answer_all(ctx, int_generator(ctx, ilm)), ctx["base"])
                 int_res["history"][-1].update(s)
             save()
+        RUN["stage"] = "comparison and saving"
         if fp_res is not None and int_res is not None:
             run["compare"] = compare_arms(ra, ctx, sel, fp_res, int_res, ilm, noise)
             save()
@@ -1335,7 +1551,22 @@ def main():
     print("=== summary")
     for row in results["summary"]:
         print(json.dumps(row), flush=True)
+    if failed:                                      # exit status 3: finished, the results name what failed
+        print(f"failed settings ({len(failed)} of {len(run_args)}): {', '.join(failed)}", flush=True)
+        sys.exit(3)
+    if expect and not runs[0].get("expect_master", {}).get("equal"):
+        print(f"--expect-master {args.expect_master}: sha256_master differs from the record's {expect[0]}",
+              flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (torch.cuda.OutOfMemoryError, RuntimeError) as e:    # did_not_fit in OUT/results.json, exit status 1
+        matched = nofit_match(e, torch.cuda.OutOfMemoryError)
+        if matched is None:                         # any other error stays a failure
+            raise
+        rec = did_not_fit(RUN, e, torch.cuda, matched)
+        print(json.dumps({"did_not_fit": rec["did_not_fit"]}), flush=True)
+        sys.exit(1)

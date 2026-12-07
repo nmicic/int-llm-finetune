@@ -13,16 +13,23 @@ Sources (--refs chooses the float ones; the integer arm is always run):
            operands of the --wgrad tensor's weight gradient, and IntLM.gmm to keep the gradient of the --wgrad
            layer's attention output (gmm(dx2, o)). Everything runs through IntLM.backward as is.
   fp32     the float32 model as loaded (autograd, TF32 off).
-  exact    model.double() with exact float64 rotary tables (exact_rotary) and float64 norms (float64_norms),
-           attention through SDPA as loaded: check_core.py's fp64xn.
+  exact    model.double() made the exact float64 reference by intft/floatref.py's exact_float64, as finetune.py
+           --fp-dtype float64x makes it (exact float64 rotary tables, every norm in float64, attention as loaded
+           and not eager): check_core.py's fp64xn. float64_patch records floatref's patch info.
   eager    exact with attn_implementation "eager", switched in place (model.set_attn_implementation, else
            config._attn_implementation). transformers' eager attention computes its softmax in float32
            (softmax(..., dtype=torch.float32)), so this source rounds the scores and probabilities to float32.
   eager64  eager with that softmax kept in float64 (torch.nn.functional.softmax is wrapped for the pass: a float64
            input asked for float32 is computed in float64): a second exact reference through another attention
            code path. The wrapper also counts the float64 softmax calls of both eager passes, which shows the
-           switch took effect (one call per layer and forward). Where the switch is impossible the reason is
-           recorded and the two eager sources are left out.
+           switch took effect (one call per layer and forward): an eager pass that made none ran another
+           attention under the eager name, so it is recorded under "failures" and not as a source. Where the
+           switch is impossible, eager and eager64 (those asked for) go to refs_skipped with the reason
+           "attention: <why>" and are not taken.
+Where floatref refuses the model (no rotary module of the default rope type, a norm it does not patch, eager
+attention as loaded), none of exact, eager and eager64 is taken: refs_skipped records each one asked for with the
+reason "<part>: <floatref's message>" (part rotary, norms or attention), and float64_patch has covered false, the
+part and the reason. A source is never taken on a partly float32 model under one of these names.
 Float sources keep the output of every decoder layer (forward hooks; retain_grad for its gradient), the input and
 output gradient of the --wgrad module, and autograd's gradients of the trained names, the gradient of the
 --wgrad layer's attention output (the o_proj input) and, in the eager passes, that layer's probabilities.
@@ -57,30 +64,60 @@ computed only with --wgrad-kind v; for any other kind u_split is recorded as {"s
 The JSON is written after every source, again once the boundaries, departures and pad_grad_max are computed
 (before the two splits, so a split that raises leaves them on disk), and at the end. A source that raises (the
 integer arm included) is recorded with its traceback under "failures" and the other sources still run.
-core_sha256 is the sha256 of intft/core.py, so results of different cores can be told apart by content.
+core_sha256 is the sha256 of intft/core.py, so results of different cores can be told apart by content. The core's
+describe() is recorded; its core_revision and loss_probability_fraction_bits are printed, and shown by --summary.
 
 Usage (GPU host, under the shared lock, as tools/core_options_check.sh runs its jobs):
   probe_backward.py --model DIR --out FILE [--label NAME] [--train all@0] [--wgrad-kind v] [--wgrad-layer -2]
                     [--refs fp32,exact,eager,eager64] [--gemm int8] [--state act=32,...] [--batch-rows N]
                     [--data FILE] [--format auto] [--max-new 24]
-                    [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--attn int64|f64] [--no-prefix]
+                    [--frac N] [--res-frac N] [--norm-rows [on|off]] [--grad-bits N] [--legacy] [--attn int64|f64]
+                    [--no-prefix]
   probe_backward.py --summary FILE [FILE ...] [--every N]      (stdlib only: markdown tables from the JSON files)
+Committed folders, and the commands that repeat them with today's code (a rerun goes to a new folder; the remote
+command reads the host's config.local.sh, so the host's shell expands $MODELS_DIR):
+  results/probe-backward: SmolLM2-135M, --frac 24 --res-frac 32 --grad-bits 32, on core revision 7 (commit
+    6d14eb1; the JSON records neither core_sha256 nor describe().core_revision: the tool of the day did not). The
+    piece [probe-backward] of the round's manifest tools/rounds/precision.txt repeats it; by hand:
+      PULL=probe-backward-rerun tools/remote.sh '. ./config.local.sh && \
+        LOG=results/probe-backward-rerun/smol135.f24-g32.log tools/locked.sh tools/probe_backward.py \
+        --model "$MODELS_DIR/smol135" --out results/probe-backward-rerun/smol135.f24-g32.json --label f24-g32 \
+        --train all@0 --wgrad-kind v --wgrad-layer -2 --refs fp32,exact,eager,eager64 --gemm int8 \
+        --batch-rows 0 --data data/capital_edit.json --frac 24 --res-frac 32 --grad-bits 32'
+    It runs today's core, revision 8 (the target's entry of the loss gradient changed), so the integer source's
+    gradients, departures and splits can differ from the record's; the new JSON also has core_sha256.
+  results/probe-backward-v6: the same model, settings and recipe on core revision 6 (commit 24a0ba4), made before
+    revision 7 and kept when revision 7 made results/probe-backward (commit 6d14eb1 says so). No command of today's
+    tools runs revision 6's core; the closest is the command above into another new folder (e.g.
+    results/probe-backward-v6-rerun, PULL=probe-backward-v6-rerun). What differs: the core. Revision 6 stored the
+    loss probabilities with 30 fractional bits; revision 7 keeps 12 more with --grad-bits (softmax_wide) and
+    revision 8 changed the target's gradient entry. The two records have the same losses, logit pairs and row
+    counts, but other gradient rows, departures and splits: revision 6's integer gradient departs on first rows at
+    10 of 30 boundaries from layer 26 down, revision 7's at none.
 Variables:
   --model DIR        checkpoint directory (config.json, *.safetensors, tokenizer); only its name is recorded
   --out FILE         JSON result (with core_sha256, the sha256 of intft/core.py)
-  --label NAME       setting name recorded in the JSON (default: from the core flags, e.g. f24-r32-g32)
+  --label NAME       setting name recorded in the JSON (default: from the core flags, e.g. f24-r32-g32; legacy for
+                     --legacy)
   --train SPEC       the integer model's trained names (finetune.py --train syntax); must include layer 0 for the
                      backward pass to reach every boundary (float gradients below the lowest trained layer are absent)
   --wgrad-kind K     projection whose weight gradient is split by rows: q, k, v, o, gate, up, down, qkv or gate_up
   --wgrad-layer N    its layer; negative counts from the number of layers (-2: L-2, 28 on SmolLM2-135M)
   --refs LIST        float sources, a subset of fp32,exact,eager,eager64 that includes exact or fp32 (checked
                      before any pass: the departures compare int and fp32 with exact)
-  --gemm, --state, --batch-rows, --data, --format, --max-new and the core flags: as tools/check_core.py
+  --gemm, --state, --batch-rows, --data, --format, --max-new and the core flags: as tools/check_core.py (the core
+                     flags are intft/flags.py's: defaults --frac 24 --res-frac 32 --grad-bits 32; the JSON records
+                     them as explicit values, core_options)
   --summary FILES    print markdown tables of finished results instead of running; --every N shows every N-th
                      layer boundary (and the top one) in the per-layer tables (default 1)
 Memory: the float model (float32, then float64) and the integer model with every layer's backward cache (int64)
 are on the GPU one after the other; the kept rows (residual and gradient per boundary and source, real tokens
 only, float64) stay on the GPU. Nothing is saved but the JSON.
+Exit status (docs/conventions.md): 0 every source asked for ran (and --summary printed); 1 no source ran, or a
+step outside the sources failed (setup, the comparisons; the JSON holds what was written before); 2 refused
+arguments (unknown --refs, a --wgrad tensor the model lacks, a --train that selects no tensor of it, argparse),
+nothing written; 3 finished, but a source failed ("failures", with its traceback) or was skipped ("refs_skipped",
+with the reason).
 """
 import argparse
 import hashlib
@@ -97,6 +134,7 @@ PAIRS = (("int", "exact"), ("fp32", "exact"), ("int", "fp32"), ("eager", "exact"
          ("int", "eager64"), ("fp32", "eager64"), ("int", "eager"), ("fp32", "eager"))
 ERR_COS = (("int", "fp32", "exact"), ("int", "eager", "exact"), ("fp32", "eager", "exact"),
            ("int", "fp32", "eager64"))
+DESCRIBE_SHOWN = ("core_revision", "loss_probability_fraction_bits")      # of describe(), printed and summarised
 COORD_REFS = ("exact", "eager64", "eager", "fp32", "int")     # coordinate reference of a boundary, first present
 CLASSES = ("all", "first", "other", "coord", "rest", "first.coord", "first.rest", "other.coord", "other.rest")
 WGRAD_GROUP = {"q": "self_attn", "k": "self_attn", "v": "self_attn", "o": "self_attn", "qkv": "self_attn",
@@ -490,25 +528,66 @@ def set_attention(model, impl):
     return ok, how, None if ok else f"attention modules report {seen}"
 
 
-def patches():
-    """exact_rotary and float64_norms from finetune.py, else from tools/check_core.py."""
-    import finetune as ft
-    if hasattr(ft, "exact_rotary") and hasattr(ft, "float64_norms"):
-        return ft.exact_rotary, ft.float64_norms, "finetune"
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import check_core
-    return check_core.exact_rotary, check_core.float64_norms, "tools/check_core"
-
-
-def default_label(a):
-    if a.frac == 16 and a.res_frac is None and a.grad_bits is None and a.norm_rows is None:
+def default_label(options):
+    """The setting name of core options (ft.core_options): legacy for the first results' arithmetic, else
+    f<frac>-r<res_frac>[-g<grad_bits>][-rows-on|-rows-off]."""
+    o = options
+    if (o["frac"], o["res_frac"], o["grad_bits"], o["norm_rows"]) == (16, 16, None, None):
         return "legacy"
-    parts = [f"f{a.frac}", f"r{a.res_frac if a.res_frac is not None else a.frac}"]
-    if a.grad_bits is not None:
-        parts.append(f"g{a.grad_bits}")
-    if a.norm_rows is not None:
-        parts.append(f"rows-{a.norm_rows}")
+    parts = [f"f{o['frac']}", f"r{o['res_frac']}"]
+    if o["grad_bits"] is not None:
+        parts.append(f"g{o['grad_bits']}")
+    if o["norm_rows"] is not None:
+        parts.append("rows-" + ("on" if o["norm_rows"] else "off"))
     return "-".join(parts)
+
+
+def refuse(message):
+    """Stop with status 2 (refused input, nothing written), the message on stderr."""
+    print(message, file=sys.stderr, flush=True)
+    raise SystemExit(2)
+
+
+def float64_sources(torch, model, refs, out, take, drop):
+    """The float64 sources of refs (module docstring), on the float32 model, which is converted to float64:
+    exact from intft/floatref.py's exact_float64, then the eager ones from that model. Where floatref refuses
+    the model, each float64 source asked for is recorded in refs_skipped and none is taken; where the switch to
+    eager attention fails, the eager sources asked for are; an eager pass that made no float64 softmax call is
+    dropped as failed: drop(key, message) takes it out of the sources and records it under failures."""
+    asked = [k for k in ("exact", "eager", "eager64") if k in refs]
+    if not asked:
+        return
+    from intft import floatref
+    model.double()
+    out["patches_from"] = "intft/floatref.py"
+    try:
+        out["float64_patch"] = dict(covered=True, **floatref.exact_float64(model))
+    except floatref.Unsupported as e:       # nothing is left patched: no source is taken from this model
+        out["float64_patch"] = dict(covered=False, part=e.part, reason=str(e))
+        for k in asked:
+            out.setdefault("refs_skipped", {})[k] = f"{e.part}: {e}"
+        print(json.dumps({"refs_skipped": out["refs_skipped"]}), flush=True)
+        return
+    if "exact" in refs:
+        take("exact")
+    eager = [k for k in ("eager", "eager64") if k in refs]
+    if eager:
+        ok, how, reason = set_attention(model, "eager")
+        out["attention"] = dict(switched=ok, how=how, reason=reason)
+        if ok:
+            for key in eager:
+                with SoftmaxProbe(torch, key == "eager64") as probe:
+                    take(key)
+                out["attention"][key + "_float64_softmax_calls"] = probe.calls
+                if key in out["sources"] and not sum(probe.calls.values()):
+                    drop(key, f"{key}: the switch to eager attention ({how}) reported success, but the pass made "
+                              "no float64 softmax call: it ran another attention, not eager")
+            set_attention(model, "sdpa")
+        else:
+            for key in eager:
+                out.setdefault("refs_skipped", {})[key] = f"attention: {reason or 'the switch to eager failed'}"
+            print(json.dumps({"refs_skipped": out["refs_skipped"]}), flush=True)
+        print(json.dumps({"attention": out["attention"]}), flush=True)
 
 
 def parse_refs(text):
@@ -516,10 +595,10 @@ def parse_refs(text):
     refs = [r for r in text.split(",") if r]
     bad = [r for r in refs if r not in FLOATS]
     if bad:
-        raise SystemExit(f"--refs: unknown sources {bad}")
+        refuse(f"--refs: unknown sources {bad}")
     if not {"exact", "fp32"} & set(refs):
-        raise SystemExit(f"--refs: {','.join(refs) or 'empty'} has neither exact nor fp32; the departures compare "
-                         "int and fp32 with exact, and the coordinate reference needs one of them")
+        refuse(f"--refs: {','.join(refs) or 'empty'} has neither exact nor fp32; the departures compare "
+               "int and fp32 with exact, and the coordinate reference needs one of them")
     return refs
 
 
@@ -532,7 +611,8 @@ def run(a):
     import intft
     started = time.perf_counter()
     ft.set_precision()
-    out = dict(model=a.model.name, label=a.label or default_label(a), core_options=ft.core_options(a),
+    options = ft.core_options(a)
+    out = dict(model=a.model.name, label=a.label or default_label(options), core_options=options,
                core_sha256=hashlib.sha256((ROOT / "intft" / "core.py").read_bytes()).hexdigest(),
                gemm=a.gemm, state=a.state or "wide", batch_rows=a.batch_rows, data=a.data.name,
                versions=dict(torch=torch.__version__, transformers=transformers.__version__,
@@ -549,8 +629,11 @@ def run(a):
     layer = a.wgrad_layer + L if a.wgrad_layer < 0 else a.wgrad_layer
     wname = f"model.layers.{layer}.{WGRAD_GROUP[a.wgrad_kind]}.{a.wgrad_kind}_proj.weight"
     if wname not in ctx["names"]:
-        raise SystemExit(f"--wgrad: the model has no {wname}")
-    names = ft.select_names(a.train, ctx["names"], L)
+        refuse(f"--wgrad: the model has no {wname}")
+    try:
+        names = ft.select_names(a.train, ctx["names"], L)
+    except SystemExit as error:         # finetune's message: refused input, before anything is written
+        refuse(str(error))
     if wname not in names:
         names = [n for n in ctx["names"] if n in names or n == wname]
     B, T = ids.shape
@@ -567,15 +650,16 @@ def run(a):
     torch.cuda.reset_peak_memory_stats()
     S, logits = {}, {}
 
-    def failed(key):
-        out.setdefault("failures", {})[key] = traceback.format_exc()
+    def failed(key, message=None):
+        out.setdefault("failures", {})[key] = message or traceback.format_exc()
+        out["sources"].pop(key, None)
         print(f"{key} failed:\n{out['failures'][key]}", flush=True)
         S.pop(key, None)
         logits.pop(key, None)
         torch.cuda.empty_cache()
         save()
 
-    def take(key, note=None):
+    def take(key):
         try:
             S[key] = float_pass(torch, ft, model, names, (ids, labels), real, pad, wname.rsplit(".", 1)[0],
                                 f"model.layers.{layer}.self_attn")
@@ -586,8 +670,7 @@ def run(a):
                 prm.grad = None
                 prm.requires_grad_(False)
             return failed(key)
-        out["sources"][key] = dict(loss=S[key]["loss"], seconds=S[key]["seconds"], pad_grad_max=S[key]["pad_grad_max"],
-                                   **({"note": note} if note else {}))
+        out["sources"][key] = dict(loss=S[key]["loss"], seconds=S[key]["seconds"], pad_grad_max=S[key]["pad_grad_max"])
         print(json.dumps({key: out["sources"][key]}), flush=True)
         torch.cuda.empty_cache()
         save()
@@ -598,6 +681,7 @@ def run(a):
         ilm = intft.IntLM(model, ctx["fracs"], names, gemm=a.gemm, extra_bits=0, state=ft.parse_state(a.state),
                           **ft.core_options(a))
         out["describe"] = json.loads(json.dumps(ilm.describe(), default=str))
+        print(json.dumps({"describe": {k: out["describe"].get(k) for k in DESCRIBE_SHOWN}}), flush=True)
         out["int_build_seconds"] = round(time.perf_counter() - t0, 2)
         if ilm.low != 0:
             out["warning"] = f"lowest trained layer {ilm.low}: boundaries below it have no integer gradient"
@@ -614,28 +698,7 @@ def run(a):
 
     if "fp32" in refs:
         take("fp32")
-    if any(r in refs for r in ("exact", "eager", "eager64")):
-        exact_rotary, float64_norms, where = patches()
-        model.double()
-        out["patches_from"] = where
-        try:
-            _, out["rotary_patch"] = exact_rotary(model)
-        except NotImplementedError as e:
-            out["rotary_patch"] = dict(covered=False, reason=str(e))
-        _, out["norm_patch"] = float64_norms(model)
-        if "exact" in refs:
-            take("exact", None if out["rotary_patch"].get("covered") else "rotary tables as transformers makes them")
-        if "eager" in refs or "eager64" in refs:
-            ok, how, reason = set_attention(model, "eager")
-            out["attention"] = dict(switched=ok, how=how, reason=reason)
-            if ok:
-                for key, promote in (("eager", False), ("eager64", True)):
-                    if key in refs:
-                        with SoftmaxProbe(torch, promote) as probe:
-                            take(key)
-                        out["attention"][key + "_float64_softmax_calls"] = probe.calls
-                set_attention(model, "sdpa")
-            print(json.dumps({"attention": out["attention"]}), flush=True)
+    float64_sources(torch, model, refs, out, take, failed)
     for prm in model.parameters():
         prm.data = torch.empty(0, device=prm.device)
     torch.cuda.empty_cache()
@@ -664,6 +727,14 @@ def run(a):
     print(json.dumps(dict(departures=out["departures"]["grad"], loss=out["loss"],
                           wgrad=out["wgrad_split"].get("pairs", {}).get("int-exact", {}).get("all"))), flush=True)
     print(f"wrote {a.out}", flush=True)
+    return exit_status(out)
+
+
+def exit_status(out):
+    """docs/conventions.md: 1 no source ran; 3 a source asked for failed or was skipped; else 0."""
+    if not out.get("sources"):
+        return 1
+    return 3 if out.get("failures") or out.get("refs_skipped") else 0
 
 
 # ----------------------------------------------------------------------------- markdown summary (stdlib only)
@@ -675,6 +746,23 @@ def fmt(v, d=3):
     if v == 0:
         return "0"
     return f"{v:.{d}g}"
+
+
+def float64_lines(d):
+    """Summary lines of one result: the core's describe() keys of DESCRIBE_SHOWN, the float64 patch and the
+    float sources skipped, each with its reason. Each block ends with an empty line."""
+    lines = []
+    desc = d.get("describe") or {}
+    if desc:
+        lines += ["Core: " + ", ".join(f"{k} {'-' if desc.get(k) is None else desc[k]}" for k in DESCRIBE_SHOWN)
+                  + ".", ""]
+    fp = d.get("float64_patch")
+    if fp:
+        lines += [("Float64 patch: intft/floatref.py exact_float64, attention " + str(fp.get("attention")))
+                  if fp.get("covered") else f"Float64 patch: not applied ({fp.get('part')}: {fp.get('reason')})", ""]
+    if d.get("refs_skipped"):
+        lines += ["Skipped sources:", ""] + [f"- {k}: {v}" for k, v in d["refs_skipped"].items()] + [""]
+    return lines
 
 
 def summary(files, every):
@@ -690,7 +778,7 @@ def summary(files, every):
                   f"{d['answer_tokens']} answer tokens; transformers {d['versions']['transformers']}, torch "
                   f"{d['versions']['torch']}; peak {d.get('peak_gpu_gib')} GiB, {d.get('total_seconds')} s.", "",
                   "Losses: " + ", ".join(f"{k} {v!r}" for k, v in d["loss"].items()), "",
-                  f"Attention switch: {d.get('attention')}", "",
+                  f"Attention switch: {d.get('attention')}", "", *float64_lines(d),
                   "### Gradient with respect to the residual after each layer (rel L2 against exact; cos = cosine of "
                   "the error vectors int - exact and fp32 - exact)", "",
                   "| layer | max abs g first | max abs g other | share first | int first | fp32 first | cos first | "
@@ -825,8 +913,8 @@ def main():
         return summary(a.summary, a.every)
     if not a.model or not a.out:
         p.error("--model and --out are required")
-    run(a)
+    return run(a)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

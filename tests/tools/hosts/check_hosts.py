@@ -1,0 +1,1173 @@
+#!/usr/bin/env python3
+"""End-to-end checks of the host tools in a sandbox: tools/sync.sh, tools/check_pull.sh, tools/host_status.sh,
+tools/clean_hosts.sh, tools/second_machine.sh, tools/remote.sh and tools/setup_cpu_env.sh.
+
+    python3 tests/tools/hosts/check_hosts.py [--rev REV] [--shell SH] [-k TEXT]... [--keep] [--list]
+
+Every case gets a fresh sandbox under $TMPDIR: a git repo standing in for the workstation's (the tools under test,
+a determinism.py stand-in, a few committed results), two hosts (gpu-box.invalid and cpu-box.invalid, folders with a
+home, checkpoints and lock files) reached through standin/ssh and standin/rsync, and the hosts' commands of remote/
+(flock, nvidia-smi, the determinism.py stand-in). No real host is contacted: standin/ssh refuses any host name that
+does not end in .invalid. Nothing outside the sandbox is written; the system paths a refusal case names do not
+exist and are refused before any listing.
+  --rev REV   take the tools from git revision REV (a tool missing there stays missing) instead of the working
+              tree; the stand-ins always come from the working tree. With --rev core-revision-7 the cases show the
+              defects that the current tools fix.
+  --shell SH  the shell that runs each tool (default sh; e.g. dash).
+  -k TEXT     run only the cases whose name contains TEXT (repeatable).
+  --keep      keep the sandbox and print where it is (default: removed, files first, then folders).
+  --list      print the case names and exit.
+Prints one line per case ("ok NAME" or "FAIL NAME" with what failed and the last command's output) and, last,
+"check_hosts: all N passed" or "check_hosts: K of N failed".
+Exit status: 0 every case passed; 1 a case failed; 2 usage error or a sandbox that could not be built.
+"""
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+TOOLS = ["tools/sync.sh", "tools/remote.sh", "tools/second_machine.sh", "tools/setup_cpu_env.sh",
+         "tools/check_pull.sh", "tools/host_status.sh", "tools/clean_hosts.sh"]
+RESULTS = {"results/a/summary.md": "summary of run a\n",
+           "results/a/run.log": "wrote <REMOTE_WORK>/runs/a/state.pt\nstep 1 loss 0.5\n",
+           "results/determinism/gpu-host.tiny.json": json.dumps({"tool": "tools/determinism.py",
+                                                                 "settings": ["legacy", "f24-g32"]}) + "\n"}
+EXPECT = "results/determinism/gpu-host.tiny.json"
+SM_OUT = "results/determinism/second-machine.tiny.json"
+REAL_PATH = os.environ.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
+CASES = {}
+
+
+def case(fn):
+    CASES[fn.__name__] = fn
+    return fn
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def snap(top):
+    """Every entry under top: type, permissions, content hash or link target, modification time."""
+    out = {}
+    top = str(top)
+    if not os.path.lexists(top):
+        return out
+    for dp, dns, fns in os.walk(top):
+        for n in dns + fns:
+            p = os.path.join(dp, n)
+            st = os.lstat(p)
+            rel = os.path.relpath(p, top)
+            if stat.S_ISLNK(st.st_mode):
+                out[rel] = ("link", os.readlink(p))
+            elif stat.S_ISDIR(st.st_mode):
+                out[rel] = ("dir", stat.S_IMODE(st.st_mode), st.st_mtime_ns)
+            else:
+                out[rel] = ("file", stat.S_IMODE(st.st_mode), sha(p), st.st_mtime_ns)
+    return out
+
+
+def diff(a, b):
+    keys = sorted(set(a) | set(b))
+    return [k for k in keys if a.get(k) != b.get(k)][:6]
+
+
+def remove_tree(top):
+    """Files (and links) first, then the folders bottom-up; folders made read-only by a case are opened first."""
+    if not os.path.lexists(top):
+        return
+    for dp, dns, fns in os.walk(top):
+        os.chmod(dp, 0o755)
+    for dp, dns, fns in os.walk(top, topdown=False):
+        for n in fns:
+            os.unlink(os.path.join(dp, n))
+        for n in dns:
+            p = os.path.join(dp, n)
+            if os.path.islink(p):
+                os.unlink(p)
+            else:
+                os.rmdir(p)
+    os.rmdir(top)
+
+
+@contextlib.contextmanager
+def held(lock):
+    """Hold lock (flock(2), exclusive) as a running job would."""
+    fd = os.open(lock, os.O_RDONLY | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+class Case:
+    def __init__(self, sandbox, name, shell):
+        self.name, self.shell = name, shell
+        self.dir = sandbox / "cases" / name
+        self.ws = self.dir / "ws"
+        self.root = self.dir / "root"
+        self.gpu = self.root / "hosts" / "gpu-box.invalid"
+        self.cpu = self.root / "hosts" / "cpu-box.invalid"
+        self.tmp = self.dir / "tmp"
+        self.home = self.dir / "wshome"
+        self.fails, self.trace, self.runs, self.bg = [], [], 0, []
+        shutil.copytree(sandbox / "template", self.ws, symlinks=True)
+        for d in (self.tmp, self.home, self.root / "log", self.gpu / "home", self.gpu / "locks", self.cpu / "home",
+                  self.cpu / "locks", self.gpu / "models" / "smol" / "sub", self.gpu / "models" / "empty"):
+            d.mkdir(parents=True, exist_ok=True)
+        (self.gpu / "models/smol/config.json").write_text('{"hidden_size": 8}\n')
+        (self.gpu / "models/smol/model.safetensors").write_bytes(bytes(range(256)) * 4)
+        (self.gpu / "models/smol/sub/tok.json").write_text('{"vocab": 3}\n')
+        (self.gpu / "locks/gpu.lock").write_text("")
+        (self.cpu / "locks/bench.lock").write_text("")
+        self.leak_res = [re.escape(s) for s in {str(sandbox), os.path.realpath(sandbox), str(Path.home())}]
+        self.leak_res += [r"gpu-box", r"cpu-box", r"\balice\b", r"\bbob\b", r"\b2200\b", r"\b2222\b", r"/srv/",
+                          r"(?<![\w.-])/root(?![\w.-])", r"/home/", r"/usr/lib", r"/opt/pkgs", r"bench\.lock",
+                          r"gpu\.lock"]
+        self.gpu_cfg()
+        self.cpu_cfg()
+
+    # configs -------------------------------------------------------------------------------------------------
+    def _write(self, name, values, extra=""):
+        lines = [f"{k}='{v}'\n" for k, v in values.items() if v is not None]
+        (self.ws / name).write_text("".join(lines) + extra)
+
+    def gpu_cfg(self, extra="", **over):
+        v = dict(REMOTE_RSYNC_SSH=f"{HERE}/standin/ssh -p 2200", REMOTE_HOST="bob@gpu-box.invalid",
+                 REMOTE_WORK=f"{self.gpu}/work", PY_ENV="", LOCK=f"{self.gpu}/locks/gpu.lock",
+                 MODEL_TINYLLAMA=f"{self.gpu}/models/smol", MODELS_DIR=f"{self.gpu}/models")
+        v.update(over)
+        self._write("config.local.sh", v, extra)
+
+    def cpu_cfg(self, off=False, **over):
+        if off:
+            (self.ws / "config.cpu.local.sh").unlink(missing_ok=True)
+            return
+        v = dict(CPU_RSYNC_SSH=f"{HERE}/standin/ssh -p 2222", CPU_HOST="alice@cpu-box.invalid",
+                 CPU_WORK=f"{self.cpu}/work", CPU_PY=f"{HERE}/remote/fakepy", CPU_LOCK=f"{self.cpu}/locks/bench.lock",
+                 CPU_THREADS="4")
+        v.update(over)
+        self._write("config.cpu.local.sh", v)
+
+    # running -------------------------------------------------------------------------------------------------
+    def _env(self, env, path=None):
+        self.runs += 1
+        self.rid = f"{self.name}-{self.runs}"
+        e = {"PATH": path or f"{HERE}/standin:{REAL_PATH}", "HOME": str(self.home), "TMPDIR": f"{self.tmp}/",
+             "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "SBX_ROOT": str(self.root), "SBX_REAL_PATH": REAL_PATH,
+             "SBX_REMOTE_BIN": str(HERE / "remote"), "SBX_RUNID": self.rid}
+        e.update(env or {})
+        return e
+
+    def run(self, tool, *args, env=None, path=None):
+        e = self._env(env, path)
+        if not (self.ws / tool).is_file():
+            self.fails.append(f"{tool} does not exist")
+            p = subprocess.CompletedProcess([tool, *args], 127, f"{tool}: missing\n")
+        else:
+            p = subprocess.run([self.shell, str(self.ws / tool), *args], cwd=self.ws, env=e, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+        shown = " ".join([tool, *args])
+        envs = " ".join(f"{k}={v}" for k, v in (env or {}).items())
+        self.trace.append((f"{envs} {shown}".strip(), p.returncode, p.stdout))
+        return p
+
+    def start(self, tool, *args, env=None):
+        """tool in the background, in a session of its own (a signal to its process group reaches the tool and the
+        stand-ins it started); returns (process, its SBX_RUNID). Collect it with done()."""
+        e = self._env(env)
+        p = subprocess.Popen([self.shell, str(self.ws / tool), *args], cwd=self.ws, env=e, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        p.shown = " ".join(f"{k}={v}" for k, v in (env or {}).items()) + " " + " ".join([tool, *args]) + " &"
+        self.bg.append(p)
+        return p, self.rid
+
+    def done(self, p, timeout=60):
+        """Wait for a process of start() (killed with its group after timeout seconds); returns its status."""
+        try:
+            out = p.communicate(timeout=timeout)[0]
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            out = p.communicate()[0]
+            self.fails.append(f"{p.shown.strip()}: still running after {timeout} s, killed")
+        if p in self.bg:
+            self.bg.remove(p)
+            self.trace.append((p.shown.strip(), p.returncode, out))
+        return p.returncode
+
+    @staticmethod
+    def waitfor(cond, secs=30):
+        """Poll cond() every 0.05 s for at most secs seconds; True when it held."""
+        end = time.monotonic() + secs
+        while time.monotonic() < end:
+            if cond():
+                return True
+            time.sleep(0.05)
+        return cond()
+
+    def expect(self, cond, msg):
+        if not cond:
+            self.fails.append(msg)
+        return cond
+
+    def status(self, p, want, what):
+        return self.expect(p.returncode == want, f"{what}: status {p.returncode}, wanted {want}")
+
+    def ok(self, tool, *args, env=None):
+        p = self.run(tool, *args, env=env)
+        self.status(p, 0, " ".join([tool, *args]))
+        return p
+
+    def log(self, name):
+        p = self.root / "log" / name
+        return p.read_text() if p.exists() else ""
+
+    def leaks(self, text, what):
+        found = [r for r in self.leak_res if re.search(r, text)]
+        self.expect(not found, f"{what} names host details or sandbox paths: {found}")
+
+    def no_abs_paths(self, text, what):
+        m = re.search(r"(?:^|[\s(='\"])(/[A-Za-z][^\s]*)", text, re.M)
+        self.expect(not m, f"{what} prints an absolute path: {m.group(1) if m else ''}")
+
+    def refused(self, tool, *args, env=None, contact=False, what=None):
+        """tool must exit 2 and change nothing on the hosts or in the workstation's results/; contact=False: and
+        must not reach a host at all."""
+        hosts, results = snap(self.root / "hosts"), snap(self.ws / "results")
+        logs = self.log("ssh.log") + self.log("rsync.log")
+        p = self.run(tool, *args, env=env)
+        what = what or " ".join(f"{k}={v}" for k, v in (env or {}).items()) + " " + " ".join([tool, *args])
+        self.status(p, 2, what.strip())
+        self.expect(snap(self.root / "hosts") == hosts, f"{what.strip()}: the hosts changed: "
+                    f"{diff(hosts, snap(self.root / 'hosts'))}")
+        self.expect(snap(self.ws / "results") == results, f"{what.strip()}: results/ changed")
+        if not contact:
+            self.expect(self.log("ssh.log") + self.log("rsync.log") == logs, f"{what.strip()}: a host was contacted")
+        return p
+
+    # common setups -------------------------------------------------------------------------------------------
+    def populate(self, model=True):
+        """The GPU host after a push and HEAD's results; the second machine after a run (with MODEL=smol)."""
+        self.ok("tools/sync.sh", "push")
+        self.ok("tools/sync.sh", "push-results", *RESULTS)
+        (self.gpu / "work/repo/runs/a").mkdir(parents=True, exist_ok=True)
+        (self.gpu / "work/repo/runs/a/state.pt").write_bytes(b"\0" * 5000)
+        self.ok("tools/second_machine.sh", env={"MODEL": "smol"} if model else {"EXPECT": EXPECT})
+
+    def finish(self):
+        (self.root / "go").touch()      # releases a stand-in left waiting (py_wait, or a remote command) by a failure
+        for p in list(self.bg):
+            self.done(p)
+        left = sorted(os.listdir(self.tmp)) if self.tmp.exists() else []
+        self.expect(not left, f"temporary files left in TMPDIR: {left}")
+        pyc = [str(p.relative_to(self.ws)) for p in self.ws.rglob("__pycache__")]
+        self.expect(not pyc, f"__pycache__ written: {pyc}")
+
+
+# sync.sh -----------------------------------------------------------------------------------------------------
+@case
+def sync_push_marker(c):
+    """push creates the work directory with the marker, once; never marks a folder it did not create"""
+    c.ok("tools/sync.sh", "push")
+    m = c.gpu / "work/.intft-work"
+    if c.expect(m.is_file() and m.read_text().startswith("intft work directory:"), "push wrote no marker"):
+        before = (m.read_text(), m.stat().st_mtime_ns)
+        c.ok("tools/sync.sh", "push")
+        c.expect((m.read_text(), m.stat().st_mtime_ns) == before, "a second push rewrote the marker")
+    c.expect((c.gpu / "work/repo/tools/sync.sh").is_file(), "push did not copy the repo")
+    c.expect((c.gpu / "work/repo/config.local.sh").is_file(), "push did not copy config.local.sh")
+    c.expect(not (c.gpu / "work/repo/config.cpu.local.sh").exists(), "push copied config.cpu.local.sh")
+    c.expect(not (c.gpu / "work/repo/results").exists(), "push copied results/")
+    (c.gpu / "other").mkdir()
+    c.gpu_cfg(REMOTE_WORK=f"{c.gpu}/other")
+    c.ok("tools/sync.sh", "push")
+    c.expect(not (c.gpu / "other/.intft-work").exists(), "push marked a folder that existed before")
+
+
+@case
+def sync_push_refusals(c):
+    """push refuses a config.local.sh that sets CPU_ values, and work paths unfit for a remote command line"""
+    for line in ("CPU_HOST='alice@cpu-box.invalid'\n", "  export CPU_WORK=/x/y\n"):
+        c.gpu_cfg(extra=line)
+        p = c.refused("tools/sync.sh", "push", what=f"push with {line.strip()!r} in config.local.sh")
+        c.leaks(p.stdout, "the refusal")
+    for w in ("work", "", "/x/../y", "/x/a b", "/x/$(id)", "/"):
+        c.gpu_cfg(REMOTE_WORK=w)
+        c.refused("tools/sync.sh", "push", what=f"push with REMOTE_WORK={w!r}")
+    c.gpu_cfg()
+    c.refused("tools/sync.sh", "push", "extra", what="push with an argument")
+    (c.ws / "config.local.sh").unlink()
+    c.refused("tools/sync.sh", "push", what="push without config.local.sh")
+
+
+@case
+def sync_push_results(c):
+    """push-results copies HEAD's versions of the files named, byte for byte, creating the marked work dir"""
+    files = ["results/a/summary.md", EXPECT]
+    p = c.ok("tools/sync.sh", "push-results", *files)
+    for f in files:
+        h = c.gpu / "work/repo" / f
+        c.expect(h.is_file() and h.read_bytes() == (c.ws / f).read_bytes(), f"{f} not copied as committed")
+    c.expect(not (c.gpu / "work/repo/results/a/run.log").exists(), "a file not named was copied")
+    c.expect((c.gpu / "work/.intft-work").is_file(), "push-results made the work dir without the marker")
+    c.leaks(p.stdout, "push-results' output")
+
+
+@case
+def sync_push_results_refusals(c):
+    """push-results copies nothing when a file is outside results/, missing, untracked, changed or a link"""
+    (c.ws / "results/a/summary.md").write_text("changed on the workstation\n")
+    (c.ws / "results/new.txt").write_text("not committed\n")
+    os.symlink("run.log", c.ws / "results/a/link.log")
+    for args in (["tools/sync.sh"], ["results/a/summary.md"], ["results/none.md"], ["results/new.txt"],
+                 ["results/../tools/sync.sh"], ["results/./a/run.log"], ["results//a/run.log"], ["results/"],
+                 ["results/a/link.log"], [f"{c.ws}/results/a/run.log"], ["results/a/run.log", "results/a/summary.md"],
+                 []):
+        c.refused("tools/sync.sh", "push-results", *args)
+
+
+@case
+def sync_pull_statuses(c):
+    """a failed pull exits 1 (not rsync's status) and leaves no empty folder; a bad SUB is refused"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    p = c.run("tools/sync.sh", "pull", env={"SBX_RSYNC_FAIL": "results"})
+    c.status(p, 1, "pull with a failing rsync")
+    p = c.run("tools/sync.sh", "pull", "nothere")
+    c.status(p, 1, "pull of a folder the host does not have")
+    c.expect(not (c.ws / "results/nothere").exists(), "the failed pull left results/nothere")
+    for sub in ("../x", "/x"):
+        c.refused("tools/sync.sh", "pull", sub)
+    c.refused("tools/sync.sh", "pull", "a", "b")
+    c.ok("tools/sync.sh", "pull")
+
+
+def fetch_host(c):
+    """The GPU host's work directory with job chains and logs as they were left there; returns (files, expected):
+    the PATHs relative to it and each file's text once the host's paths are replaced as pull replaces them."""
+    w, md = f"{c.gpu}/work", f"{c.gpu}/models"
+    host = {"repo/runs/chain7.sh": (f"#!/bin/sh\ncd {w}/repo && python3 finetune.py --model {md}/smol "
+                                    f"--out {w}/repo/runs/x 2>&1 | tail\nls {md}/other\n"),
+            "repo/runs/chain7.log": ('  File "/srv/envs/int/lib/python3.12/site-packages/torch/nn/x.py", line 1, in f\n'
+                                     f"saved {w}/repo/runs/x/state.pt\n"
+                                     "cache /home/bob/.cache/hf and /root/.cache, device /dev/root\n"),
+            "phase5.sh": f"cd {w}/repo && sh runs/chain7.sh\n",
+            "env_check.json": json.dumps({"python": "/home/bob/venv/bin/python", "cwd": f"{w}/repo"}) + "\n",
+            "notes.txt": "no host path here\n"}
+    expected = {"repo/runs/chain7.sh": ("#!/bin/sh\ncd <REMOTE_WORK>/repo && python3 finetune.py --model "
+                                        "<MODELS_DIR>/smol --out runs/x 2>&1 | tail\nls <MODELS_DIR>/other\n"),
+                "repo/runs/chain7.log": ('  File "<site>/torch/nn/x.py", line 1, in f\nsaved runs/x/state.pt\n'
+                                         "cache <home>/.cache/hf and <home>/.cache, device /dev/root\n"),
+                "phase5.sh": "cd <REMOTE_WORK>/repo && sh runs/chain7.sh\n",
+                "env_check.json": json.dumps({"python": "<home>/venv/bin/python", "cwd": "<REMOTE_WORK>/repo"}) + "\n",
+                "notes.txt": "no host path here\n"}
+    for rel, text in host.items():
+        (c.gpu / "work" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (c.gpu / "work" / rel).write_text(text)
+    os.chmod(c.gpu / "work/repo/runs/chain7.sh", 0o755)
+    return list(host), expected
+
+
+@case
+def sync_fetch(c):
+    """fetch copies named files of the work directory to DEST/PATH, the host's paths replaced as pull does"""
+    files, expected = fetch_host(c)
+    before = snap(c.root / "hosts")
+    results = snap(c.ws / "results")
+    p = c.ok("tools/sync.sh", "fetch", *files, "docs/as-run/day")
+    for f in files:
+        got = c.ws / "docs/as-run/day" / f
+        if c.expect(got.is_file(), f"{f} was not fetched to docs/as-run/day/{f}"):
+            c.expect(got.read_text() == expected[f], f"{f}: the host's paths are not replaced as pull does: "
+                     f"{got.read_text()!r}")
+            c.leaks(got.read_text(), f"the fetched {f}")
+    c.expect(os.access(c.ws / "docs/as-run/day/repo/runs/chain7.sh", os.X_OK), "the mode of a script was not kept")
+    c.expect(snap(c.root / "hosts") == before, f"fetch changed the host: {diff(before, snap(c.root / 'hosts'))}")
+    c.expect(snap(c.ws / "results") == results, "fetch changed results/")
+    c.leaks(p.stdout, "fetch's output")
+    out = c.dir / "outside"
+    c.ok("tools/sync.sh", "fetch", "phase5.sh", f"{out}/")
+    c.expect((out / "phase5.sh").is_file() and (out / "phase5.sh").read_text() == expected["phase5.sh"],
+             "fetch to an absolute DEST outside the repo did not copy phase5.sh")
+
+
+@case
+def sync_fetch_refusals(c):
+    """fetch refuses absolute paths, '.', '..', '//', unsafe characters and a DEST in results/ (also through a link)
+    before any contact, and a PATH that is not a regular file in the work directory after a read-only look"""
+    fetch_host(c)
+    w = c.gpu / "work"
+    os.symlink("chain7.sh", w / "repo/runs/link.sh")
+    os.symlink(c.gpu / "models", w / "mlink")
+    dest = "docs/as-run/r"
+    for args in ([f"{w}/phase5.sh", dest], ["../work/phase5.sh", dest], ["repo/../phase5.sh", dest],
+                 ["./phase5.sh", dest], ["repo//runs/chain7.sh", dest], ["repo/runs/", dest], ["a b.sh", dest],
+                 ["x;touch INJECTED", dest], ["", dest], ["phase5.sh"], []):
+        c.refused("tools/sync.sh", "fetch", *args)
+    os.symlink(c.ws / "results", c.ws / "reslink")
+    (c.ws / "afile").write_text("a file\n")
+    dests = ["results", "results/", "results/new", "./results/a", "results/a/new", f"{c.ws}/results/new",
+             "reslink/new", "docs/../results/new", "afile", "afile/x", ""]
+    if (c.ws / "RESULTS").exists():                     # a file system that ignores case (the Mac's)
+        dests.append("RESULTS/new")
+    for d in dests:
+        c.refused("tools/sync.sh", "fetch", "phase5.sh", d, what=f"fetch phase5.sh {d!r}")
+    (c.ws / "inner").mkdir()                            # a link inside DEST that leads a PATH's folder into results/
+    os.symlink(c.ws / "results", c.ws / "inner/repo")
+    c.refused("tools/sync.sh", "fetch", "repo/runs/chain7.sh", "inner", what="a link inside DEST into results/")
+    (c.ws / "inner/phase5.sh").mkdir()                  # DEST/PATH is a folder: mv would move the file into it
+    c.refused("tools/sync.sh", "fetch", "phase5.sh", "inner", what="DEST/PATH a folder")
+    for bad in ("repo/runs/none.sh", "repo/runs", "repo/runs/link.sh", "mlink/smol/config.json"):
+        p = c.refused("tools/sync.sh", "fetch", "phase5.sh", bad, dest, contact=True)
+        c.expect(bad in p.stdout, f"the refusal does not name {bad}")
+        c.leaks(p.stdout, "the refusal")
+    c.gpu_cfg(REMOTE_WORK=f"{c.gpu}/nowork")
+    c.refused("tools/sync.sh", "fetch", "phase5.sh", dest, contact=True, what="fetch without a work directory")
+    c.expect(not (c.ws / "docs").exists(), "a refused fetch created DEST")
+    c.expect("INJECTED" not in c.log("ssh.log") + c.log("rsync.log"), "an injected command reached a host")
+
+
+@case
+def sync_fetch_failures(c):
+    """a copy that fails, or an unreachable host, is 1, and DEST stays as it was: no file with the host's paths"""
+    files, _ = fetch_host(c)
+    p = c.run("tools/sync.sh", "fetch", "phase5.sh", "repo/runs/chain7.sh", "docs/x", env={"SBX_RSYNC_FAIL": "chain7"})
+    c.status(p, 1, "fetch with the second file's copy failing")
+    c.expect(not (c.ws / "docs").exists(), "a failed fetch left files or folders in DEST")
+    c.leaks(p.stdout, "the failure")
+    p = c.run("tools/sync.sh", "fetch", *files, "docs/x", env={"SBX_DOWN": "gpu-box.invalid"})
+    c.status(p, 1, "fetch with the GPU host down")
+    c.expect(not (c.ws / "docs").exists(), "fetch with the host down created DEST")
+    c.leaks(p.stdout, "the failure")
+
+
+# check_pull.sh -----------------------------------------------------------------------------------------------
+@case
+def check_pull_unchanged(c):
+    """the host holds HEAD's results: status 0, the repo untouched, the clone removed"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    before = snap(c.ws)
+    p = c.run("tools/check_pull.sh")
+    c.status(p, 0, "check_pull")
+    c.expect(p.stdout.strip().endswith("check_pull: the pull returns HEAD's results/ unchanged"), "wrong last line")
+    c.expect(snap(c.ws) == before, f"check_pull changed the repo: {diff(before, snap(c.ws))}")
+    p = c.run("tools/check_pull.sh", "a")
+    c.status(p, 0, "check_pull a")
+
+
+@case
+def check_pull_changes(c):
+    """the host's results differ: each changed and added file is listed, status 1, the repo untouched"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    (c.gpu / "work/repo/results/a/summary.md").write_text("summary of run a, written again on the host\n")
+    (c.gpu / "work/repo/results/a/new.txt").write_text("new\n")
+    (c.gpu / "work/repo/results/b").mkdir()
+    (c.gpu / "work/repo/results/b/run.log").write_text(f"wrote {c.gpu}/work/repo/runs/b/x.pt\n")
+    before = snap(c.ws)
+    p = c.run("tools/check_pull.sh")
+    c.status(p, 1, "check_pull")
+    for line in ("changed: results/a/summary.md (+1 -1 lines)", "added:   results/a/new.txt",
+                 "added:   results/b/run.log",
+                 "check_pull: the pull would change 1 and add 2 file(s) under results/"):
+        c.expect(line in p.stdout, f"check_pull does not print {line!r}")
+    c.leaks(p.stdout, "check_pull's output")
+    c.expect(snap(c.ws) == before, f"check_pull changed the repo: {diff(before, snap(c.ws))}")
+    p = c.run("tools/check_pull.sh", "a")
+    c.status(p, 1, "check_pull a")
+    c.expect("change 1 and add 1 file(s) under results/a/" in p.stdout, "check_pull a: wrong count")
+
+
+@case
+def check_pull_failures(c):
+    """no results on the host: status 1; refusals: 2; the clone is removed in every case"""
+    before = snap(c.ws)
+    p = c.run("tools/check_pull.sh")
+    c.status(p, 1, "check_pull with nothing on the host")
+    c.expect("the pull failed" in p.stdout, "check_pull does not say that the pull failed")
+    for sub in ("../x", "/x", "a b"):
+        c.refused("tools/check_pull.sh", sub)
+    c.refused("tools/check_pull.sh", "a", "b")
+    c.expect(snap(c.ws) == before, "check_pull changed the repo")
+    (c.ws / "config.local.sh").unlink()
+    c.refused("tools/check_pull.sh", what="check_pull without config.local.sh")
+
+
+# host_status.sh ----------------------------------------------------------------------------------------------
+@case
+def host_status_listing(c):
+    """both hosts listed, read-only, relative paths and no host details"""
+    p = c.run("tools/host_status.sh")
+    c.status(p, 0, "host_status before any push")
+    c.expect(p.stdout.count("work directory: none") == 2, "a missing work directory is not reported as none")
+    c.populate()
+    (c.gpu / "work/notes.txt").write_text("someone's notes\n")
+    (c.cpu / "locks/bench.lock").unlink()
+    before = snap(c.root / "hosts")
+    p = c.run("tools/host_status.sh")
+    c.status(p, 0, "host_status")
+    for s in ("GPU host:", "second machine:", "disk:", "GPU 0: Sandbox GPU, 1234 MiB of 24564 MiB used",
+              "shared lock: free", "shared lock: no lock file", "marked as made by the tools", "repo/runs/a/",
+              "repo/results/a/", "repo/results/determinism/", "models/smol/", "notes.txt",
+              "<- not made by these tools"):
+        c.expect(s in p.stdout, f"host_status does not print {s!r}")
+    c.expect(p.stdout.count("<- not made by these tools") == 1, "known entries are flagged as foreign")
+    c.expect(snap(c.root / "hosts") == before, f"host_status changed a host: {diff(before, snap(c.root / 'hosts'))}")
+    c.leaks(p.stdout, "host_status' output")
+    c.no_abs_paths(p.stdout, "host_status")
+
+
+@case
+def host_status_lock_and_down(c):
+    """a held lock is reported; an unreachable host gives status 1, the other is still listed, no host details"""
+    c.ok("tools/sync.sh", "push")
+    with held(c.gpu / "locks/gpu.lock"):
+        p = c.run("tools/host_status.sh")
+    c.status(p, 0, "host_status with the GPU lock held")
+    c.expect("shared lock: held (a job is running)" in p.stdout, "a held lock is not reported")
+    p = c.run("tools/host_status.sh", env={"SBX_DOWN": "cpu-box.invalid"})
+    c.status(p, 1, "host_status with the second machine down")
+    c.expect("marked as made by the tools" in p.stdout, "the GPU host is not listed when the other is down")
+    c.expect("could not list it" in p.stdout, "an unreachable host is not reported")
+    c.leaks(p.stdout, "host_status' output")
+    c.cpu_cfg(off=True)
+    n = c.log("ssh.log").count("cpu-box.invalid ::")
+    p = c.run("tools/host_status.sh")
+    c.status(p, 0, "host_status without config.cpu.local.sh")
+    c.expect("second machine: not configured" in p.stdout, "a missing config.cpu.local.sh is not reported")
+    c.expect(c.log("ssh.log").count("cpu-box.invalid ::") == n, "the unconfigured second machine was contacted")
+
+
+@case
+def host_status_refusals(c):
+    """values unfit for a remote command line are refused before any host is contacted"""
+    for over in ({"REMOTE_WORK": "work"}, {"REMOTE_WORK": "/x/../y"}, {"LOCK": "/x/a b"}, {"REMOTE_HOST": "a;b"}):
+        c.gpu_cfg(**over)
+        c.refused("tools/host_status.sh", what=f"host_status with {over}")
+    c.gpu_cfg()
+    c.cpu_cfg(CPU_WORK="/x/$(id)")
+    c.refused("tools/host_status.sh", what="host_status with CPU_WORK='/x/$(id)'")
+    c.cpu_cfg()
+    c.refused("tools/host_status.sh", "gpu", what="host_status with an argument")
+    (c.ws / "config.local.sh").unlink()
+    c.refused("tools/host_status.sh", what="host_status without config.local.sh")
+
+
+# clean_hosts.sh ----------------------------------------------------------------------------------------------
+@case
+def clean_plan_then_remove(c):
+    """the plan removes nothing; --yes removes the work dirs and nothing outside them (links not followed)"""
+    c.populate()
+    keep = c.gpu / "keep"
+    keep.mkdir()
+    (keep / "keep.txt").write_text("outside the work directory\n")
+    os.symlink(keep, c.gpu / "work/repo/runs/linkdir")
+    os.symlink(keep / "keep.txt", c.gpu / "work/repo/linkfile")
+    models, locks = snap(c.gpu / "models"), (snap(c.gpu / "locks"), snap(c.cpu / "locks"))
+    before = snap(c.root / "hosts")
+    p = c.run("tools/clean_hosts.sh")
+    c.status(p, 0, "clean_hosts (plan)")
+    c.expect(snap(c.root / "hosts") == before, f"the plan changed a host: {diff(before, snap(c.root / 'hosts'))}")
+    c.expect(p.stdout.strip().endswith("run again with --yes to remove the entries listed"), "wrong last line")
+    for s in ("GPU host:", "second machine:", "repo/", "models/smol/", ".intft-work"):
+        c.expect(s in p.stdout, f"the plan does not list {s!r}")
+    c.leaks(p.stdout, "the plan")
+    c.no_abs_paths(p.stdout, "the plan")
+    p = c.run("tools/clean_hosts.sh", "--yes")
+    c.status(p, 0, "clean_hosts --yes")
+    c.expect(not (c.gpu / "work").exists(), "the GPU host's work directory is left")
+    c.expect(not (c.cpu / "work").exists(), "the second machine's work directory is left")
+    c.expect((keep / "keep.txt").is_file(), "a file outside the work directory was removed through a link")
+    c.expect(snap(c.gpu / "models") == models, "the GPU host's checkpoints changed")
+    c.expect((snap(c.gpu / "locks"), snap(c.cpu / "locks")) == locks, "a lock file changed")
+    c.expect(p.stdout.count("removed the work directory: nothing is left") == 2, "the removal is not reported")
+    c.leaks(p.stdout, "clean_hosts --yes")
+    c.no_abs_paths(p.stdout, "clean_hosts --yes")
+    p = c.run("tools/clean_hosts.sh", "--yes")
+    c.status(p, 0, "clean_hosts --yes again")
+    c.expect(p.stdout.count("nothing to do") == 2, "a missing work directory is not nothing to do")
+
+
+@case
+def clean_refuses_paths(c):
+    """work directories that are not a folder of their own are refused before anything is listed or removed"""
+    c.populate(model=False)
+    os.symlink(c.gpu / "work", c.gpu / "worklink")
+    for w in ("/intft-sandbox-x", "/etc/intft-sandbox-x", "/usr/local/intft-sandbox-x", "/var/lib/intft-sandbox-x",
+              "/home/intft-sandbox-x", "/Users/intft-sandbox-x", "/System/intft-sandbox-x", f"{c.gpu}/home",
+              str(c.gpu), f"{c.gpu}/worklink"):
+        c.gpu_cfg(REMOTE_WORK=w)
+        shown = w.replace(str(c.gpu), "<gpu>")
+        for mode in ([], ["--yes"], ["--adopt"]):
+            p = c.refused("tools/clean_hosts.sh", *mode, "gpu", contact=True,
+                          what=f"clean_hosts {' '.join(mode)} with REMOTE_WORK={shown}")
+            c.leaks(p.stdout, f"the refusal of {shown}")
+    for w in ("work", "/x/../y", "/x/a b", "/x/$(id)"):
+        c.gpu_cfg(REMOTE_WORK=w)
+        c.refused("tools/clean_hosts.sh", "--yes", "gpu", what=f"clean_hosts --yes with REMOTE_WORK={w!r}")
+    c.gpu_cfg()
+    c.cpu_cfg(CPU_WORK=f"{c.cpu}/home")
+    c.refused("tools/clean_hosts.sh", "--yes", "cpu", contact=True, what="clean_hosts --yes with CPU_WORK=its home")
+
+
+@case
+def clean_refuses_unmarked(c):
+    """no marker: refused; --adopt lists and writes the marker, removing nothing; then --yes removes"""
+    (c.gpu / "work/repo/runs").mkdir(parents=True)
+    (c.gpu / "work/repo/runs/old.log").write_text("old\n")
+    c.refused("tools/clean_hosts.sh", "gpu", contact=True, what="the plan without a marker")
+    c.refused("tools/clean_hosts.sh", "--yes", "gpu", contact=True, what="--yes without a marker")
+    before = snap(c.gpu / "work/repo")
+    p = c.run("tools/clean_hosts.sh", "--adopt", "gpu")
+    c.status(p, 0, "clean_hosts --adopt")
+    m = c.gpu / "work/.intft-work"
+    c.expect(m.is_file() and "adopted by tools/clean_hosts.sh --adopt" in m.read_text(), "--adopt wrote no marker")
+    c.expect(snap(c.gpu / "work/repo") == before, "--adopt changed the work directory's entries")
+    c.expect("repo/" in p.stdout, "--adopt does not list the entries")
+    c.refused("tools/clean_hosts.sh", "--adopt", "--yes", what="--adopt --yes")
+    c.refused("tools/clean_hosts.sh", "--force", what="an unknown option")
+    c.refused("tools/clean_hosts.sh", "gpu", "cpu", what="two host arguments")
+    c.ok("tools/clean_hosts.sh", "--yes", "gpu")
+    c.expect(not (c.gpu / "work").exists(), "the adopted work directory is left")
+    (c.cpu / "work").mkdir()
+    (c.cpu / "work/.intft-work").mkdir()
+    c.refused("tools/clean_hosts.sh", "--adopt", "cpu", contact=True, what="--adopt over a foreign .intft-work")
+
+
+@case
+def clean_refuses_held_lock(c):
+    """a held lock on either host refuses the whole run: nothing is removed on the other host either"""
+    c.populate(model=False)
+    with held(c.gpu / "locks/gpu.lock"):
+        c.refused("tools/clean_hosts.sh", "--yes", contact=True, what="--yes with the GPU lock held")
+    with held(c.cpu / "locks/bench.lock"):
+        p = c.refused("tools/clean_hosts.sh", "--yes", contact=True, what="--yes with the CPU lock held")
+        c.expect("the shared lock is held" in p.stdout, "the held lock is not named")
+    (c.cpu / "locks/bench.lock").unlink()
+    c.ok("tools/clean_hosts.sh", "--yes")
+    c.expect(not (c.cpu / "locks/bench.lock").exists(), "clean_hosts created a missing lock file")
+
+
+@case
+def clean_refuses_unpulled_results(c):
+    """the GPU host's results differ from HEAD: refused until they are HEAD's again (push-results)"""
+    c.populate(model=False)
+    (c.gpu / "work/repo/results/a/summary.md").write_text("written again on the host, never pulled\n")
+    p = c.refused("tools/clean_hosts.sh", "--yes", contact=True, what="--yes with unpulled results")
+    c.expect("changed: results/a/summary.md" in p.stdout, "the differing result is not listed")
+    c.ok("tools/sync.sh", "push-results", "results/a/summary.md")
+    c.ok("tools/clean_hosts.sh", "--yes")
+    c.expect(not (c.gpu / "work").exists(), "the work directory is left after push-results")
+
+
+@case
+def clean_refuses_unknown_entries(c):
+    """entries the tools do not make are listed and refused unless EXTRA names them; EXTRA is one name each"""
+    c.populate(model=False)
+    (c.gpu / "work/notes.txt").write_text("notes\n")
+    (c.gpu / "work/old-run").mkdir()
+    (c.gpu / "work/old-run/f.bin").write_bytes(b"x" * 100)
+    p = c.refused("tools/clean_hosts.sh", "--yes", "gpu", contact=True, what="--yes with unknown entries")
+    c.expect("notes.txt" in p.stdout and "old-run" in p.stdout, "the unknown entries are not listed")
+    for bad in ("../x", ".intft-work", "*", "a/b", ".", "..", "x;y"):
+        c.refused("tools/clean_hosts.sh", "--yes", "gpu", env={"EXTRA": bad})
+    c.refused("tools/clean_hosts.sh", "--yes", "gpu", env={"EXTRA": "notes.txt"}, contact=True)
+    p = c.run("tools/clean_hosts.sh", "gpu", env={"EXTRA": "notes.txt old-run missing-one"})
+    c.status(p, 0, "the plan with EXTRA")
+    c.expect("missing-one is not in this work directory" in p.stdout, "an absent EXTRA name is not reported")
+    c.ok("tools/clean_hosts.sh", "--yes", "gpu", env={"EXTRA": "notes.txt old-run"})
+    c.expect(not (c.gpu / "work").exists(), "the EXTRA entries or the work directory are left")
+
+
+@case
+def clean_refuses_protected(c):
+    """an entry holding the lock, a checkpoint of the config or CPU_PY is refused"""
+    c.populate(model=False)
+    (c.gpu / "work/repo/ckpt").mkdir()
+    (c.gpu / "work/repo/ckpt/w.bin").write_bytes(b"w")
+    c.gpu_cfg(MODEL_TINYLLAMA=f"{c.gpu}/work/repo/ckpt")
+    c.refused("tools/clean_hosts.sh", "--yes", "gpu", contact=True, what="--yes with MODEL_TINYLLAMA in repo/")
+    (c.gpu / "work/locks").mkdir()
+    (c.gpu / "work/locks/gpu.lock").write_text("")
+    c.gpu_cfg(LOCK=f"{c.gpu}/work/locks/gpu.lock")
+    c.refused("tools/clean_hosts.sh", "--yes", "gpu", env={"EXTRA": "locks"}, contact=True,
+              what="--yes with the lock in an EXTRA entry")
+    c.gpu_cfg()
+    venv = c.cpu / "home/work/models/venv/bin"
+    venv.mkdir(parents=True)
+    (venv / "python").write_text("")
+    (c.cpu / "home/work/.intft-work").write_text("intft work directory: made by the sandbox\n")
+    c.cpu_cfg(CPU_WORK=f"{c.cpu}/home/work", CPU_PY="$HOME/work/models/venv/bin/python")
+    c.refused("tools/clean_hosts.sh", "--yes", "cpu", contact=True, what="--yes with CPU_PY ($HOME/...) in models/")
+
+
+@case
+def clean_removal_failure(c):
+    """an entry that cannot be removed: status 1, it is listed, the marker stays; a rerun finishes"""
+    c.populate(model=False)
+    stuck = c.gpu / "work/repo/runs/stuck"
+    stuck.mkdir()
+    (stuck / "f.txt").write_text("f\n")
+    os.chmod(stuck, 0o555)
+    try:
+        p = c.run("tools/clean_hosts.sh", "--yes", "gpu")
+        c.status(p, 1, "--yes with a read-only folder")
+        c.expect("LEFT" in p.stdout and "left (the marker stays" in p.stdout, "the entry left is not reported")
+        c.expect((c.gpu / "work/.intft-work").is_file(), "the marker was removed although an entry is left")
+        c.expect((stuck / "f.txt").is_file(), "the file in the read-only folder is gone")
+        c.leaks(p.stdout, "the failed removal")
+    finally:
+        os.chmod(stuck, 0o755)
+    c.ok("tools/clean_hosts.sh", "--yes", "gpu")
+    c.expect(not (c.gpu / "work").exists(), "the rerun did not finish the removal")
+
+
+@case
+def clean_hosts_selection(c):
+    """default hosts, cpu without its config, an unreachable host, missing work directories"""
+    p = c.ok("tools/clean_hosts.sh", "--yes")
+    c.expect(p.stdout.count("nothing to do") == 2, "missing work directories are not nothing to do")
+    c.populate(model=False)
+    before = snap(c.cpu)
+    p = c.run("tools/clean_hosts.sh", "--yes", env={"SBX_DOWN": "gpu-box.invalid"})
+    c.status(p, 1, "--yes with the GPU host down")
+    c.expect(snap(c.cpu) == before, "the second machine was cleaned while the GPU host was down")
+    c.leaks(p.stdout, "the unreachable host's message")
+    c.cpu_cfg(off=True)
+    c.refused("tools/clean_hosts.sh", "cpu", what="cpu without config.cpu.local.sh")
+    n = c.log("ssh.log").count("cpu-box.invalid ::")
+    c.ok("tools/clean_hosts.sh", "--yes")
+    c.expect(c.log("ssh.log").count("cpu-box.invalid ::") == n, "the default reached the unconfigured second machine")
+    c.expect(not (c.gpu / "work").exists() and (c.cpu / "work").exists(), "the default cleaned the wrong hosts")
+
+
+# second_machine.sh -------------------------------------------------------------------------------------------
+def sm_result(c, out=SM_OUT):
+    o = c.ws / out
+    if not o.exists():
+        return None
+    try:
+        return json.loads(o.read_text())
+    except json.JSONDecodeError:
+        c.fails.append(f"{out} does not parse")
+        return {}
+
+
+def ws_state(c):
+    """The workstation's checkout as the cases compare it: every entry (snap) but .git and the folder runs/ itself,
+    whose own time changes when a lock folder in it comes and goes; whatever is left inside runs/ counts."""
+    return {k: v for k, v in snap(c.ws).items() if k not in ("runs", ".git") and not k.startswith(".git/")}
+
+
+def sm_clean_files(c, out=SM_OUT):
+    for f in (c.ws / out, c.ws / out.replace(".json", ".log")):
+        if f.exists():
+            c.leaks(f.read_text(), f.name)
+
+
+@case
+def sm_runs(c):
+    """a run with EXPECT: status 0, this run's JSON, the settings' names passed through, the work dir marked"""
+    p = c.run("tools/second_machine.sh", env={"EXPECT": EXPECT})
+    c.status(p, 0, "second_machine")
+    j = sm_result(c)
+    if c.expect(j is not None, "no JSON came back"):
+        c.expect(j.get("run_id") == c.rid, "the JSON is not this run's")
+        c.expect(j.get("settings") == ["legacy", "f24-g32"], "the settings' names changed")
+    args = c.log("py.log").strip().splitlines()[-1:]
+    for s in (f"--expect {EXPECT}", "--pairs cpu:ref,cpu:f64", "--threads 4", f"--out {SM_OUT}"):
+        c.expect(args and s in args[0], f"determinism.py did not get {s!r}")
+    m = c.cpu / "work/.intft-work"
+    if c.expect(m.is_file() and m.read_text().startswith("intft work directory:"), "the work dir has no marker"):
+        before = m.stat().st_mtime_ns
+        c.ok("tools/second_machine.sh", "--steps", "2")
+        c.expect(m.stat().st_mtime_ns == before, "a second run rewrote the marker")
+    sm_clean_files(c)
+
+
+@case
+def sm_config_from_cpu_file(c):
+    """the second machine's values come from config.cpu.local.sh only; config.local.sh only for MODEL"""
+    (c.ws / "config.local.sh").unlink()
+    c.ok("tools/second_machine.sh")
+    c.expect(sm_result(c) is not None, "no JSON without config.local.sh")
+    c.gpu_cfg(extra=f"CPU_WORK='{c.cpu}/elsewhere'\nCPU_THREADS='1'\n")
+    c.ok("tools/second_machine.sh", env={"MODEL": "smol"})
+    c.expect(not (c.cpu / "elsewhere").exists(), "a CPU_ value of config.local.sh was used")
+    c.expect((c.cpu / "work/models/smol/config.json").is_file(), "the checkpoint was not copied to CPU_WORK")
+    c.expect("--threads 4" in c.log("py.log").strip().splitlines()[-1], "CPU_THREADS of config.local.sh was used")
+    c.cpu_cfg(off=True)
+    c.refused("tools/second_machine.sh", what="second_machine without config.cpu.local.sh")
+    c.cpu_cfg()
+    (c.ws / "config.local.sh").unlink()
+    c.refused("tools/second_machine.sh", env={"MODEL": "smol"}, what="MODEL without config.local.sh")
+
+
+@case
+def sm_cpu_py_forms(c):
+    """CPU_PY: an absolute path, $HOME/..., or a command name; anything else is refused"""
+    venv = c.cpu / "home/venv/bin"
+    venv.mkdir(parents=True)
+    shutil.copy(HERE / "remote/fakepy", venv / "python")
+    os.chmod(venv / "python", 0o755)
+    for py, label in (("$HOME/venv/bin/python", "home"), ("python3", "command")):
+        c.cpu_cfg(CPU_PY=py)
+        out = f"results/determinism/sm-{label}.json"
+        c.ok("tools/second_machine.sh", env={"OUT": out})
+        j = sm_result(c, out)
+        c.expect(j is not None and j.get("run_id") == c.rid, f"CPU_PY={py}: no JSON of this run")
+    for py in ("$HOME/../x/python", "py thon", "rel/python", "/x/$(id)", "$HOMEx/python"):
+        c.cpu_cfg(CPU_PY=py)
+        c.refused("tools/second_machine.sh", what=f"CPU_PY={py!r}")
+
+
+@case
+def sm_input_refusals(c):
+    """every input unfit for a remote command line is refused before any host is contacted"""
+    for over in ({"CPU_WORK": ""}, {"CPU_WORK": "work"}, {"CPU_WORK": "/x/../y"}, {"CPU_LOCK": "lock"},
+                 {"CPU_HOST": "alice@cpu box.invalid"}, {"CPU_THREADS": "4;echo INJECTED"}, {"CPU_THREADS": ""}):
+        c.cpu_cfg(**over)
+        c.refused("tools/second_machine.sh", what=f"second_machine with {over}")
+    c.cpu_cfg()
+    for env in ({"MODEL": "x;echo INJECTED"}, {"MODEL": ".."}, {"OUT": "results/determinism/a;echo INJECTED.json"},
+                {"OUT": "results/determinism/x.txt"}, {"PAIRS": "cpu:ref;x"}, {"EXPECT": "results/none.json"},
+                {"EXPECT": EXPECT, "OUT": EXPECT}):
+        c.refused("tools/second_machine.sh", env=env)
+    for args in (["--out", "x.json"], ["--o=x.json"], ["--steps", "2;echo INJECTED"], ["--train", "mlp@23 x"], [""]):
+        c.refused("tools/second_machine.sh", *args)
+    c.expect("INJECTED" not in c.log("ssh.log"), "an injected command reached a host")
+    c.expect(not (c.ws / SM_OUT).exists(), "a refused run wrote a result")
+
+
+@case
+def sm_checkpoint_refusals(c):
+    """a missing or empty checkpoint, or a copy with folders and no files, is refused with nothing written"""
+    for model in ("nothere", "empty"):
+        c.refused("tools/second_machine.sh", env={"MODEL": model}, contact=True, what=f"MODEL={model}")
+        c.expect(not (c.cpu / "work").exists(), f"MODEL={model}: the second machine's work dir was created")
+    (c.cpu / "work/models/smol/sub").mkdir(parents=True)
+    (c.cpu / "work/.intft-work").write_text("intft work directory: made by the sandbox\n")
+    c.refused("tools/second_machine.sh", env={"MODEL": "smol"}, contact=True, what="a copy with no files")
+
+
+@case
+def sm_checkpoint_copy(c):
+    """the checkpoint is copied once, file by file equal; a copy that differs later is a failure (1)"""
+    c.ok("tools/second_machine.sh", env={"MODEL": "smol"})
+    src, dst = c.gpu / "models/smol", c.cpu / "work/models/smol"
+    for f in ("config.json", "model.safetensors", "sub/tok.json"):
+        c.expect((dst / f).is_file() and sha(dst / f) == sha(src / f), f"the copy of {f} differs or is missing")
+    n = c.log("ssh.log").count("tar ")
+    c.ok("tools/second_machine.sh", env={"MODEL": "smol"})
+    c.expect(c.log("ssh.log").count("tar ") == n, "a second run copied the checkpoint again")
+    (dst / "config.json").write_text("{}\n")
+    p = c.run("tools/second_machine.sh", env={"MODEL": "smol"})
+    c.status(p, 1, "a copy that differs from the GPU host's")
+    c.expect((dst / "config.json").is_file(), "the differing copy was deleted")
+
+
+@case
+def sm_locks(c):
+    """a busy lock: 75 with the workstation exactly as it was (the local OUT and its log kept, byte for byte);
+    nothing written on the hosts when it is the GPU's"""
+    c.ok("tools/second_machine.sh")
+    kept = {f: (c.ws / f).read_bytes() for f in (SM_OUT, SM_OUT.replace(".json", ".log"))}
+    before = ws_state(c)
+    p = c.run("tools/second_machine.sh", env={"SBX_BUSY": "bench.lock"})
+    c.status(p, 75, "the CPU lock busy")
+    c.expect(all((c.ws / f).is_file() and (c.ws / f).read_bytes() == b for f, b in kept.items()),
+             "a busy CPU lock removed or changed the local OUT or its log")
+    c.expect(ws_state(c) == before, f"a busy CPU lock changed the workstation: {diff(before, ws_state(c))}")
+    before = snap(c.root / "hosts")
+    p = c.run("tools/second_machine.sh", env={"MODEL": "smol", "SBX_BUSY": "gpu.lock"})
+    c.status(p, 75, "the GPU lock busy")
+    c.expect(snap(c.root / "hosts") == before, "a busy GPU lock still wrote on a host")
+    ws = ws_state(c)
+    p = c.run("tools/second_machine.sh", env={"MODEL": "smol", "SBX_BUSY_CMD": "gpu.lock tar"})
+    c.status(p, 75, "the GPU lock busy at the copy")
+    c.expect(ws_state(c) == ws, f"a busy GPU lock at the copy changed the workstation: {diff(ws, ws_state(c))}")
+    c.expect((c.cpu / "work/models/smol.part").is_dir() and not (c.cpu / "work/models/smol").exists(),
+             "the interrupted copy is not kept as smol.part")
+    c.ok("tools/second_machine.sh", env={"MODEL": "smol"})
+    c.expect((c.cpu / "work/models/smol/config.json").is_file() and not (c.cpu / "work/models/smol.part").exists(),
+             "the rerun did not finish the copy")
+
+
+@case
+def sm_one_at_a_time(c):
+    """one invocation at a time per checkout (replay2 defect 7): a second one while the first's determinism.py runs
+    gets 75 before it contacts a host, so it neither copies the repo over the running job nor removes the result
+    the first is about to bring back; the first ends with its own JSON"""
+    c.ok("tools/second_machine.sh")
+    first, rid = c.start("tools/second_machine.sh", env={"SBX_MODE": "py_wait"})
+    if not c.expect(c.waitfor(lambda: (c.root / "py.waiting").exists()), "the first run did not reach determinism.py"):
+        return
+    hosts, ws, logs = snap(c.root / "hosts"), ws_state(c), c.log("ssh.log") + c.log("rsync.log")
+    p = c.run("tools/second_machine.sh")
+    c.status(p, 75, "a second second_machine.sh while one runs")
+    c.expect(c.log("ssh.log") + c.log("rsync.log") == logs, "the second invocation contacted a host")
+    c.expect(snap(c.root / "hosts") == hosts, f"the second invocation changed a host: "
+             f"{diff(hosts, snap(c.root / 'hosts'))}")
+    c.expect(ws_state(c) == ws, f"the second invocation changed the workstation: {diff(ws, ws_state(c))}")
+    c.expect("another tools/second_machine.sh" in p.stdout, "the refusal does not say what holds the lock")
+    (c.root / "go").touch()
+    c.expect(c.done(first) == 0, f"the first run ended with status {first.returncode}, wanted 0")
+    j = sm_result(c)
+    c.expect(j is not None and j.get("run_id") == rid, "the first run did not bring back its own JSON")
+    c.ok("tools/second_machine.sh")
+    c.expect(not (c.ws / "runs").exists() or not any((c.ws / "runs").iterdir()), "a lock is left in runs/")
+
+
+@case
+def sm_failures(c):
+    """failures after the copy exit 1 (a run that raised 3), never with an earlier run's JSON or host details"""
+    for mode, want, back in (("py_import_error", 1, False), ("py_rich_error", 3, True), ("py_difference", 1, True),
+                             ("py_expect_raised", 1, True), ("py_error_outside", 1, True),
+                             ("ssh_connect_fail", 1, False), ("ssh_denied", 1, False), ("ssh_dropped", 1, True),
+                             ("lock_error", 1, False)):
+        c.ok("tools/second_machine.sh")
+        p = c.run("tools/second_machine.sh", env={"SBX_MODE": mode})
+        c.status(p, want, mode)
+        j = sm_result(c)
+        if back:
+            c.expect(j is not None and j.get("run_id") == c.rid, f"{mode}: no JSON of this run")
+        else:
+            c.expect(j is None, f"{mode}: a JSON is left (an earlier run's)")
+        sm_clean_files(c)
+        if mode == "py_rich_error":
+            log = (c.ws / SM_OUT.replace(".json", ".log")).read_text()
+            c.expect("Warning:" not in log and "import pynvml" not in log, "warning lines are left in the log")
+            c.expect("/dev/root" in log, "/dev/root was replaced")
+
+
+@case
+def sm_determinism_statuses(c):
+    """determinism.py's statuses (docs/conventions.md): its refusal (2, no JSON) is 2 with the local OUT and log
+    kept; 1 and 3 with its JSON pass through and are explained; 2 with a JSON is not its contract (1)"""
+    log = SM_OUT.replace(".json", ".log")
+    c.ok("tools/second_machine.sh")
+    before = {f: (c.ws / f).read_bytes() for f in (SM_OUT, log)}
+    p = c.run("tools/second_machine.sh", "--bogus", env={"SBX_MODE": "py_argparse_error"})
+    c.status(p, 2, "determinism.py refusing its arguments")
+    c.expect(all((c.ws / f).exists() and (c.ws / f).read_bytes() == b for f, b in before.items()),
+             "a run that determinism.py refused changed or removed the local OUT or its log")
+    c.expect("unrecognized arguments: --bogus" in p.stdout, "determinism.py's own message is not shown")
+    c.leaks(p.stdout, "the refusal")
+    one = "ended with status 1"
+    for mode, want, says in (("py_expect_raised", 1, one), ("py_difference", 1, one), ("py_error_outside", 1, one),
+                             ("py_rich_error", 3, "some runs raised"), ("py_refused_json", 1, "ended with status 2")):
+        p = c.run("tools/second_machine.sh", env={"SBX_MODE": mode, "EXPECT": EXPECT})
+        c.status(p, want, mode)
+        j = sm_result(c)
+        c.expect(j is not None and j.get("run_id") == c.rid, f"{mode}: no JSON of this run")
+        c.expect(says in p.stdout, f"{mode}: the terminal does not say {says!r}")
+        c.leaks(p.stdout, f"{mode}: the terminal")
+        sm_clean_files(c)
+
+
+@case
+def sm_copy_failures(c):
+    """a failed copy or an unreachable host: 1"""
+    p = c.run("tools/second_machine.sh", env={"SBX_RSYNC_FAIL": "repo/"})
+    c.status(p, 1, "the repo copy failing")
+    p = c.run("tools/second_machine.sh", env={"SBX_DOWN": "cpu-box.invalid"})
+    c.status(p, 1, "the second machine down")
+    p = c.run("tools/second_machine.sh", env={"EXPECT": EXPECT, "SBX_RSYNC_FAIL": "gpu-host.tiny.json"})
+    c.status(p, 1, "the EXPECT copy failing")
+
+
+# remote.sh, setup_cpu_env.sh ---------------------------------------------------------------------------------
+@case
+def remote_relay(c):
+    """remote.sh: the remote status, 2 for a refused push (nothing runs), 2 without config"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    c.ok("tools/remote.sh", "true")
+    p = c.run("tools/remote.sh", "exit 3")
+    c.status(p, 3, "remote.sh 'exit 3'")
+    c.gpu_cfg(extra="CPU_HOST='alice@cpu-box.invalid'\n")
+    n = c.log("ssh.log").count(":: cd ")
+    p = c.run("tools/remote.sh", "touch", "ran")
+    c.status(p, 2, "remote.sh with a refused push")
+    c.expect(c.log("ssh.log").count(":: cd ") == n and not (c.gpu / "work/repo/ran").exists(),
+             "the command ran after a refused push")
+    (c.ws / "config.local.sh").unlink()
+    c.refused("tools/remote.sh", "true", what="remote.sh without config.local.sh")
+
+
+REMOTE_WAIT = 'while [ ! -e "$SBX_ROOT/go" ]; do sleep 0.1; done'
+
+
+@case
+def remote_one_at_a_time(c):
+    """remote.sh: one invocation at a time per checkout: a second one while the first runs gets 75 before it
+    contacts the host; the lock is released at the end, also on TERM (143) and INT (130)"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    first, _ = c.start("tools/remote.sh", REMOTE_WAIT)
+    if not c.expect(c.waitfor(lambda: "SBX_ROOT/go" in c.log("ssh.log")), "the first remote.sh did not reach the host"):
+        return
+    hosts, ws, logs = snap(c.root / "hosts"), ws_state(c), c.log("ssh.log") + c.log("rsync.log")
+    p = c.run("tools/remote.sh", "touch", "ran")
+    c.status(p, 75, "a second remote.sh while one runs")
+    c.expect(c.log("ssh.log") + c.log("rsync.log") == logs, "the second remote.sh contacted the host")
+    c.expect(snap(c.root / "hosts") == hosts, f"the second remote.sh changed the host: "
+             f"{diff(hosts, snap(c.root / 'hosts'))}")
+    c.expect(ws_state(c) == ws, f"the second remote.sh changed the workstation: {diff(ws, ws_state(c))}")
+    c.expect("another tools/remote.sh" in p.stdout, "the refusal does not say what holds the lock")
+    (c.root / "go").touch()
+    c.expect(c.done(first) == 0, f"the first remote.sh ended with status {first.returncode}, wanted 0")
+    c.ok("tools/remote.sh", "true")
+    for sig, want in ((signal.SIGTERM, 143), (signal.SIGINT, 130)):
+        (c.root / "go").unlink(missing_ok=True)
+        n = c.log("ssh.log").count("SBX_ROOT/go")
+        p, _ = c.start("tools/remote.sh", REMOTE_WAIT)
+        if c.expect(c.waitfor(lambda: c.log("ssh.log").count("SBX_ROOT/go") > n), f"{sig.name}: no remote command"):
+            os.killpg(p.pid, sig)
+        c.expect(c.done(p) == want, f"remote.sh stopped by {sig.name}: status {p.returncode}, wanted {want}")
+        c.expect(not (c.ws / "runs").exists() or not any((c.ws / "runs").iterdir()),
+                 f"remote.sh stopped by {sig.name} left its lock in runs/")
+        c.ok("tools/remote.sh", "true")
+
+
+@case
+def remote_host_busy(c):
+    """remote.sh: the host's 75 (its shared lock busy) skips the pull, so no unfinished result of the lock's holder
+    reaches the workstation, which stays as it was; the status is 75"""
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    other = c.gpu / "work/repo/results/other"
+    other.mkdir(parents=True)
+    (other / "half.json").write_text('{"partial": true}\n')
+    ws, n = ws_state(c), c.log("rsync.log").count("repo/results/")
+    p = c.run("tools/remote.sh", "exit 75")
+    c.status(p, 75, "remote.sh 'exit 75'")
+    c.expect(c.log("rsync.log").count("repo/results/") == n, "remote.sh pulled after the host's 75")
+    c.expect(ws_state(c) == ws, f"the host's 75 changed the workstation: {diff(ws, ws_state(c))}")
+    c.expect(not (c.ws / "results/other").exists(), "the lock holder's unfinished result was pulled")
+    p = c.run("tools/remote.sh", "exit 3")
+    c.status(p, 3, "remote.sh 'exit 3'")
+    c.expect((c.ws / "results/other/half.json").is_file(), "a status other than 75 did not pull")
+
+
+@case
+def setup_cpu_env_usage(c):
+    """setup_cpu_env.sh: a usage error is 2, a failed step 1; neither fetches anything (no python3, curl on PATH)"""
+    # PATH holds only what the script needs before its first download: python3 and curl are missing on purpose,
+    # so no case can reach the network, also on a host whose /bin is /usr/bin
+    bin_ = c.dir / "bin"
+    bin_.mkdir()
+    for cmd in ("mkdir", "df", "tail", c.shell):
+        real = shutil.which(cmd, path=REAL_PATH)
+        if not c.expect(real is not None, f"{cmd} is not on PATH"):
+            return
+        os.symlink(real, bin_ / os.path.basename(cmd))
+    work = c.dir / "setup"
+    work.mkdir()
+    for args, want in (([], 2), ([""], 2), (["a", "b"], 2), (["env"], 1)):
+        p = subprocess.run([str(bin_ / os.path.basename(c.shell)), str(c.ws / "tools/setup_cpu_env.sh"), *args],
+                           cwd=work, env={"PATH": str(bin_), "HOME": str(c.home)}, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+        c.trace.append((f"setup_cpu_env.sh {' '.join(args)} (PATH without python3 and curl)", p.returncode, p.stdout))
+        c.status(p, want, f"setup_cpu_env.sh {args}")
+        left = sorted(os.listdir(work))
+        c.expect(left == ([] if want == 2 else ["env"]), f"setup_cpu_env.sh {args} left {left}")
+    c.expect("step failed (status 127): python3" in p.stdout, "the failed step is not named")
+
+
+# driver ------------------------------------------------------------------------------------------------------
+def build_template(sandbox, rev):
+    t = sandbox / "template"
+    for rel in TOOLS:
+        if rev:
+            p = subprocess.run(["git", "-C", str(REPO), "show", f"{rev}:{rel}"], capture_output=True)
+            if p.returncode:
+                continue
+            data = p.stdout
+        elif (REPO / rel).is_file():
+            data = (REPO / rel).read_bytes()
+        else:
+            continue
+        (t / rel).parent.mkdir(parents=True, exist_ok=True)
+        (t / rel).write_bytes(data)
+        os.chmod(t / rel, 0o755)
+    (t / "tools").mkdir(parents=True, exist_ok=True)
+    shutil.copy(HERE / "remote/fakepy", t / "tools/determinism.py")
+    (t / "intft").mkdir()
+    (t / "intft/core.py").write_text("# the sandbox's integer core\n")
+    for rel, text in RESULTS.items():
+        (t / rel).parent.mkdir(parents=True, exist_ok=True)
+        (t / rel).write_text(text)
+    (t / ".gitignore").write_text("config.local.sh\n*.local.*\n__pycache__/\n/runs/\n")
+    env = {"PATH": REAL_PATH, "HOME": str(sandbox), "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}
+    git = ["git", "-C", str(t), "-c", "user.name=sandbox", "-c", "user.email=sandbox@invalid", "-c",
+           "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "sandbox"]):
+        subprocess.run(git + args, env=env, check=True, capture_output=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--rev")
+    ap.add_argument("--shell", default="sh")
+    ap.add_argument("-k", action="append", default=[])
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--list", action="store_true")
+    a = ap.parse_args()
+    names = [n for n in CASES if not a.k or any(k in n for k in a.k)]
+    if a.list:
+        for n in names:
+            print(f"{n:34} {CASES[n].__doc__}")
+        return 0
+    if not names:
+        print("check_hosts: no case matches", file=sys.stderr)
+        return 2
+    sandbox = Path(tempfile.mkdtemp(prefix="check_hosts.")).resolve()
+    try:
+        try:
+            build_template(sandbox, a.rev)
+        except (OSError, subprocess.CalledProcessError) as e:
+            print(f"check_hosts: building the sandbox failed: {e}", file=sys.stderr)
+            return 2
+        failed = 0
+        for n in names:
+            c = Case(sandbox, n, a.shell)
+            for step in (lambda: CASES[n](c), c.finish):   # finish also after a crash: no process is left behind
+                try:
+                    step()
+                except Exception as e:  # a crash of a case is that case's failure, the others still run
+                    c.fails.append(f"{type(e).__name__}: {e}")
+            if c.fails:
+                failed += 1
+                print(f"FAIL {n}")
+                for f in c.fails[:8]:
+                    print(f"     - {f}")
+                if c.trace:
+                    cmd, st, out = c.trace[-1]
+                    print(f"     last command: {cmd} -> {st}")
+                    for line in out.strip().splitlines()[-6:]:
+                        print(f"       | {line[:150]}")
+            else:
+                print(f"ok   {n}")
+        total = len(names)
+        print(f"check_hosts: all {total} passed" if not failed else f"check_hosts: {failed} of {total} failed")
+        return 1 if failed else 0
+    finally:
+        if a.keep:
+            print(f"check_hosts: the sandbox is kept in {sandbox}")
+        else:
+            remove_tree(sandbox)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

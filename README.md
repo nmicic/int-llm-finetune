@@ -12,7 +12,7 @@ same codes, on the same data, with the same update rule:
 The task is one factual edit on TinyLlama-1.1B-Chat-v1.0: the capital of France becomes Versailles,
 and other answers should stay as they were.
 
-**Result of the first recipe** (below, `./run.sh` defaults). After 12 steps on one MLP layer, both
+**Result of the first recipe** (below; the first results' arithmetic, today `CORE=--legacy ./run.sh`). After 12 steps on one MLP layer, both
 arms answer Versailles on 6/6 training, 4/5 held-out and 5/5 test prompts. They keep 24/24 preserve
 answers unchanged and 20/20 control facts, 10 of them on test prompts never used for choosing.
 99.9995% of the trained int16 codes are identical between the arms; counted only over the 29,190
@@ -53,10 +53,12 @@ at every step, the run ends at the same step and differs in 1 code of 28,529 (fl
 first integer results: 13,294). On OLMo, where the recipe amplifies any difference, it is on the
 float64 arm's codes after 8 steps and 1,304 codes away after 24 (float32: 46 and 8,020). Rerun end
 to end at this setting, the two arms of the first recipe differ in 7 codes instead of 159, and the
-release engine answers Versailles with either. A step costs 0.36 s against 0.27 s at the defaults
-and 0.096 s for float32; with int32 activations and the float weights released the integer arm peaks
-at 5.9 GiB, as the float32 arm does, and trains the same codes. The defaults still give the first
-results bit for bit, and CUDA, a CPU and a second machine give the same SHA-256.
+release engine answers Versailles with either. A step costs 0.36 s against 0.27 s with the first
+results' arithmetic and 0.096 s for float32. With int32 activations and the float weights released the integer arm
+trains the same codes with a peak of 5.92 GiB during training (float32: 5.94 GiB); building the
+integer model from the float checkpoint peaks at 8.49 GiB once. Since core revision 8 this setting
+is the default; `--legacy` gives the first results bit for bit, and CUDA, a CPU and a second
+machine give the same SHA-256.
 
 ## The first recipe
 
@@ -93,24 +95,21 @@ All Python runs on a CUDA host; the workstation needs only `sh`, `rsync` and `ss
 `config.example.sh` to `config.local.sh` (untracked), fill in the paths, then:
 
 ```
-tools/remote.sh ./run.sh                # TinyLlama: both arms, comparison, determinism (defaults = recipe)
-tools/remote.sh tools/release_check.sh  # the France question through the release integer engine
-tools/remote.sh tools/run_models.sh     # other checkpoints: probe the step count, then both arms
-tools/remote.sh tools/full_model_step.sh  # cost of a whole-model step (timing only)
-python3 tools/pick_recipe.py results/sweep5/results.json --facts   # the pick rule over a float sweep
-tools/remote.sh tools/state_ladder.sh   # narrow-state ladder against the wide state (results/state-ladder)
-tools/remote.sh SWEEP_OUT=results/sweep7 PHASE=a tools/recipe_v2.sh   # v2.1 float sweep A; PHASE=b "LAYERS='8 14'": sweep B, pick
-tools/remote.sh PHASE=final TRAIN=mlp@14 TAU=0.9 DZV=8192 STATE=act=32,delta=16,grad=16,mom=32 \
-  FINAL_OUT=results/tinyllama-v2.1 TRAINED=runs/tinyllama-v2.1 CONTROLS=1 tools/recipe_v2.sh   # final, with controls
-python3 tools/pick_v2.py results/sweep7/a/results.json results/sweep7/b/results.json   # the v2 pick rule
-python3 tools/summarize_controls.py results/tinyllama-v2.1   # arms, gate replay and float64 controls
-tools/remote.sh DEADLINE=1545 tools/ten_edits.sh   # v2.1 on the ten edits of data/edits10.json
-tools/remote.sh tools/compare_trained.py REF.safetensors OTHER.safetensors --base-model DIR   # codes, all and moved
-tools/remote.sh MODELS=olmo tools/run_models.sh   # one checkpoint; models over SPLIT_GB run one arm per process
-tools/remote.sh MODELS=smol135 STEPS=40 DZ=1024 CHECK=none GRAD=0 TEST=0 OUT=results/models-moved tools/run_models.sh   # rerun with a fixed step count (moved codes)
-tools/remote.sh 'ARGS="--data data/capital_edit_v2.json --betas 0,0 --tau-edit 0.9 --tau-keep 0.9" DZ=8192 STEPS=128 EVAL=128 DEPTH=0.6364 CHECK=none OUT=results/models-v2 tools/run_models.sh'
-python3 tools/summarize_models.py results/models-v2 --combinations   # v2 on the other checkpoints, every list
+tools/remote.sh OUT=results/my-run RELEASE=1 ./run.sh     # TinyLlama end to end: core check, both arms, comparison, determinism, release engine
+tools/remote.sh CORE=--legacy OUT=results/my-legacy RELEASE=1 ./run.sh   # the same with the first results' arithmetic
+tools/remote.sh OUT=results/my-models tools/run_models.sh    # other checkpoints: probe the step count, then both arms
+tools/remote.sh FROM=results/models OUT=results/models-rerun tools/run_models.sh   # a recorded folder again, with its recorded recipe and options
+tools/remote.sh OUT=results/my-ladder tools/precision_ladder.sh   # integer settings against the float32 and the exact float64 arm
+tools/precision_round.sh                                  # every precision result again, into results/rev8 (DRY=1 lists the steps)
+PYTHON_NUMPY=/path/to/a/python3/with/numpy sh tests/tools/run_all.sh   # every check that needs no GPU
 ```
+
+A run writes a new folder: a committed folder under `results/` is never written again, so `OUT` names a new
+one. The header of each tool says what it takes, its exit statuses and, for every committed folder it made,
+the command that reproduces that folder with today's code; `docs/conventions.md` has the rules the tools
+share (one lock for a whole run, one work folder per output, what each exit status means, what a results
+folder records). The folders made on the first day by job chains, before these tools existed, are
+described in `docs/as-run/2026-12-06/README.md`.
 
 `finetune.py --state act=32,delta=16,grad=16,mom=32` narrows the integer state, `--betas 0,0` drops
 momentum, `--tau-edit X --tau-keep Y` gates the loss, and `--release-float` (integer arm alone)
@@ -121,7 +120,8 @@ of active tokens and `--replay-gate FILE` (float arm) trains on those masks inst
 first-answer logits differ by more.
 
 Integer precision (section "Precision, speed and memory"): `--frac N --res-frac N --grad-bits N`
-(`--frac 24 --res-frac 32 --grad-bits 32` is the setting measured there), `--attn f64`,
+(`--frac 24 --res-frac 32 --grad-bits 32`, the setting measured there, is the default since core
+revision 8; `--legacy` is the first results' arithmetic), `--attn f64`,
 `--no-prefix`, `--profile`; `--fp-dtype float64x` runs the float arm in exact float64. `./run.sh`
 takes them as `CORE="..."`. Through `tools/remote.sh`, quote a value with spaces inside the word
 (`"CORE='--frac 24 --res-frac 32 --grad-bits 32'"`): the host's shell has to see one assignment.
@@ -166,7 +166,8 @@ Full numbers: `results/tinyllama/summary.md` (from `tools/summarize_run.py`); an
 
 ### Other checkpoints, first recipe (`results/models`)
 
-`tools/run_models.sh` (defaults) applies the recipe to the MLP at round(0.77 × layers). A float
+`tools/run_models.sh` (with `CORE=--legacy`, the arithmetic of these runs) applies the recipe to the MLP at
+round(0.77 × layers). A float
 probe, evaluated every 4 steps up to 64, sets the step count: the first step with 6/6 edits and at
 least 4/5 held-out, or 64 if none. Then both arms run that many steps. The scores are for
 int-trained/int-forward; the other three combinations score the same in every row but olmo's. Full table and
@@ -249,7 +250,7 @@ many updates, each arm with its own forward pass.
   the release grid.
 
 ```
-tools/remote.sh tools/text_finetune.sh   # TEXT_FINETUNE in config.local.sh: a .txt, or a .parquet with a text column
+tools/remote.sh CORE=--legacy OUT=results/text-finetune-rerun tools/text_finetune.sh   # TEXT_FINETUNE in config.local.sh: a .txt, or a .parquet with a text column
 ```
 
 ## Follow-ups: layouts, narrow state, recipes v2 and v2.1
@@ -648,25 +649,27 @@ list has 26 prompts in v2 against 24 in the first recipe.
 
 ## Precision, speed and memory (core revisions 4 to 7)
 
-Four revisions of `intft/core.py` after the independent review. The default options still give the
-first results bit for bit (`results/core-v7-first`: SHA-256 `91937f38...8cdb1ab` with int8, CRT and
+Four revisions of `intft/core.py` after the independent review. `--legacy`, the default until
+revision 7, still gives the first results bit for bit (`results/core-v7-first`: SHA-256 `91937f38...8cdb1ab` with int8, CRT and
 f64 products, with `--attn f64` and with `--no-prefix`; the narrow-state hashes S0 to S5 and the
-default checks on five layouts are those of the revisions before). New options set how precise the
+`--legacy` checks on five layouts are those of the revisions before). New options set how precise the
 integer forward and backward are, and the frozen layers below the lowest trained one are computed
 once.
 
 The setting used below is `--frac 24 --res-frac 32 --grad-bits 32`, written **f24-g32**. Other
 settings are named the same way: fNN-gMM is `--frac NN --res-frac NN+8` (at most 32) with
-`--grad-bits MM`; "defaults" is the integer arm without any of these options (the first results).
+`--grad-bits MM`; "legacy" is the first results' arithmetic, `--legacy` (`--frac 16 --res-frac 16
+--grad-bits 0`), which was the default until revision 7. Since revision 8 f24-g32 is the default.
 
 ### Options
 
 | option | default | meaning |
 |---|---|---|
-| `--frac N` | 16 | fractional bits of activations (8 to 26) |
-| `--res-frac N` | `--frac` | fractional bits of the residual stream (at most 32); the projections that write into it are rounded less |
+| `--frac N` | 24 | fractional bits of activations (8 to 26) |
+| `--res-frac N` | `--frac` + 8, at most 32 | fractional bits of the residual stream (`--frac` to 32); the projections that write into it are rounded less |
 | `--norm-rows [on\|off]` | on unless frac and res-frac are 16 | every row of a norm takes its pre-shift from its own largest value |
-| `--grad-bits N` | off | the width a gradient keeps through a backward product (16 to 48) |
+| `--grad-bits N` | 32 | the width a gradient keeps through a backward product (16 to 48); 0: the first results' backward |
+| `--legacy` | off | the first results' arithmetic, `--frac 16 --res-frac 16 --grad-bits 0`; refused together with those three or `--norm-rows` |
 | `--attn int64\|f64` | int64 | attention products by broadcasting, or through exact float64 products of 16-bit limbs (the same integers) |
 | `--no-prefix` | off | recompute the frozen layers below the lowest trained one at every step |
 | `--profile` | off | seconds per bucket of a step |
@@ -694,7 +697,7 @@ about 8e-5, because the two shared one error. Against exact float64 the limits c
 - **Activations with 16 fractional bits, one norm pre-shift per tensor (the first results).** The
   untrained integer logits differ from float by up to 0.006, and a row with one very large value (the
   first token) costs every other row of a norm precision. `--frac`, `--res-frac` and `--norm-rows`
-  remove this. Off the default, the norm also keeps 1/rms as a mantissa of about 30 bits and
+  remove this. Outside `--legacy`, the norm also keeps 1/rms as a mantissa of about 30 bits and
   corrects its sum of squares for the pre-shift. At f24-g32 the integer logits are closer to exact
   float64 than float32's on all eight checkpoints checked (table below).
 - **Products that do not fit one container.** With more fractional bits some exact products need more
@@ -702,15 +705,15 @@ about 8e-5, because the two shared one error. Against exact float64 the limits c
   together from two or four exact products (`mm_shift`, `mulsh`, `rotate`, `_dot_shift`). That gives
   the integers an unbounded product would give.
 - **Gradients rounded before every product.** A gradient is block floating point: integer codes with
-  one exponent per tensor. By default it is rounded to what one exact product leaves it, which next to
+  one exponent per tensor. With `--grad-bits 0` it is rounded to what one exact product leaves it, which next to
   a wide activation is under 20 bits. With `--grad-bits N` it keeps N bits: the product is formed from
   cut operands and rounded once. The softmax backward subtracts the row mean with 11 to 30 more bits
   than the gradient has (on a row with one probability near 1 the two terms almost cancel), the norm
   backward keeps its row mean 8 bits finer and multiplies by the forward's 1/rms mantissa row by row,
   and the rotary step rounds on the gradient's own grid. More fraction bits without `--grad-bits`
   help the logits and not the gradients (row f24 below).
-- **Functions rounded down.** exp, sigmoid and softmax rounded down. Off the default they round to
-  nearest: exp with its table's curvature term (relative error 3e-9 instead of 8e-8), softmax with 12
+- **Functions rounded down.** exp, sigmoid and softmax rounded down. Outside `--legacy` they round
+  to nearest: exp with its table's curvature term (relative error 3e-9 instead of 8e-8), softmax with 12
   more bits in the sum, and an attention row sums to exactly 2^30. Rounding every probability of the
   loss down had biased the loss gradient: this was the floor of revision 5 (4e-5 to 9e-5 whatever
   the other settings were).
@@ -737,7 +740,7 @@ two layers trained (the middle one and the last but one: 14 tensors). Gradients:
 relative L2 error over those tensors, against the exact float64 model. Logits: mean absolute
 difference of the first-answer logits.
 
-| model | integer, defaults | integer, f24-g32 | float32 | float32 with a float64 head | logits: integer f24-g32 | logits: float32 |
+| model | integer, legacy | integer, f24-g32 | float32 | float32 with a float64 head | logits: integer f24-g32 | logits: float32 |
 |---|---|---|---|---|---|---|
 | tinyllama | 8.5e-4 | 3.4e-6 | 1.3e-5 | 4.6e-6 | 1.7e-6 | 2.9e-6 |
 | smol135 | 4.8e-4 | 2.4e-6 | 4.5e-5 | 4.3e-6 | 1.7e-6 | 7.5e-6 |
@@ -764,12 +767,12 @@ from the float64 arm's. TinyLlama, first recipe, 12 steps; 29,181 of 34,603,008 
 | fp64x | exact float64 arm (the reference) | 0 | 78.87236 | 0 | 7 | 2.671 |
 | fp64 | float64 as transformers runs it | under 1e-6 | 78.87235 | 0 | 7 | 2.660 |
 | fp32 | float32 arm | 1.3e-5 | 78.87207 | 7 | 0 | 0.094 |
-| legacy | integer, defaults | 8.5e-4 | 78.86463 | 155 | 159 | 0.271 |
-| g32 | `--grad-bits 32` | 8.5e-4 | 78.86463 | 155 | 159 | 0.286 |
+| legacy | `--legacy` | 8.5e-4 | 78.86463 | 155 | 159 | 0.271 |
+| g32 | `--frac 16 --res-frac 16 --grad-bits 32` | 8.5e-4 | 78.86463 | 155 | 159 | 0.286 |
 | f18-g32 | `--frac 18 --res-frac 26 --grad-bits 32` | - | 78.86873 | 29 | 30 | 0.306 |
 | f20-g32 | `--frac 20 --res-frac 28 --grad-bits 32` | 4.0e-5 | 78.87160 | 15 | 16 | 0.339 |
 | f22-g32 | `--frac 22 --res-frac 30 --grad-bits 32` | 1.2e-5 | 78.87195 | 5 | 6 | 0.360 |
-| f24 | `--frac 24 --res-frac 32` | 3.8e-4 | 78.87085 | 36 | 39 | 0.307 |
+| f24 | `--frac 24 --res-frac 32 --grad-bits 0` | 3.8e-4 | 78.87085 | 36 | 39 | 0.307 |
 | f24-g32 | `--frac 24 --res-frac 32 --grad-bits 32` | 3.4e-6 | 78.87237 | 0 | 7 | 0.364 |
 | f24-g40 | `--frac 24 --res-frac 32 --grad-bits 40` | 3.4e-6 | 78.87237 | 0 | 7 | 0.395 |
 | f26-g40 | `--frac 26 --res-frac 32 --grad-bits 40` | 7.9e-7 | 78.87234 | 0 | 7 | 0.412 |
@@ -783,7 +786,7 @@ from the float64 arm's. TinyLlama, first recipe, 12 steps; 29,181 of 34,603,008 
 The same comparison on other recipes and checkpoints (each model with its recorded first-recipe
 settings):
 
-| model, recipe | steps | codes moved (float64 arm) | float32 | integer, defaults | integer, f24-g32 | f24-g32 against float32 | identical share of moved, f24-g32 against float64 |
+| model, recipe | steps | codes moved (float64 arm) | float32 | integer, legacy | integer, f24-g32 | f24-g32 against float32 | identical share of moved, f24-g32 against float64 |
 |---|---|---|---|---|---|---|---|
 | tinyllama, first recipe | 12 | 29,181 | 7 | 155 | 0 | 7 | 100.0000% |
 | tinyllama, first recipe | 48 | 37,286 | 48 | 538 | 5 | 49 | 99.9866% |
@@ -799,8 +802,13 @@ settings):
 | olmo | 12 | 112,951 | 272 | - | 3 | 273 | 99.9973% |
 | olmo | 24 | 171,415 | 8,020 | 36,385 | 1,304 | 8,937 | 99.2402% |
 
-- **The column "f24-g32 against float32" nearly repeats the column "float32".** What remains
-  between the integer arm and the float32 arm is float32's own distance from exact arithmetic.
+- **The column "f24-g32 against float32" nearly repeats the column "float32".** Where the integer
+  arm ends on the float64 arm's codes (TinyLlama's first recipe, jp150, jp440, Qwen2.5, Qwen3 and
+  OLMo after 8 steps) the two columns are equal, and every difference that remains between the
+  integer and the float32 arm is float32's. Elsewhere the remaining differences are shared between
+  the arms. On OLMo after 24 steps the integer arm differs from float32 in 8,937 codes and float32
+  from float64 in 8,020, so at least 917 of the integer arm's 1,304 differences from float64 are
+  codes on which float32 agrees with float64.
 - **Recipe v2.1.** With each arm's own gate, the first integer results shared 55% of the moved codes
   with float (the gate decides from each arm's probabilities, and one different decision makes the
   runs diverge; they ended at step 54). At f24-g32 the integer arm's gate keeps as many tokens
@@ -817,14 +825,14 @@ settings):
 ### The other checkpoints against float32 (`results/models-f24-g32`)
 
 The recorded runs of `results/models`, rerun at f24-g32 with the same layer, steps, deadzone and
-batch rows (`FROM=results/models tools/run_models.sh`). Codes differing between the integer and the
+batch rows (`FROM=results/models OUT=results/NEW "CORE='--frac 24 --res-frac 32 --grad-bits 32'" tools/run_models.sh`). Codes differing between the integer and the
 float32 arm, of the codes that moved in either:
 
-| model | codes differing: first results | at f24-g32 | identical share of moved: first results | at f24-g32 | s/step float / integer | peak GiB float / integer |
+| model | codes differing: legacy | at f24-g32 | identical share of moved: legacy | at f24-g32 | s/step float / integer | peak GiB float / integer |
 |---|---|---|---|---|---|---|
 | jp150 | 233 | 143 | 96.79% | 98.03% | 0.020 / 0.153 | 2.2 / 7.8 |
 | jp440 | 108 | 32 | 99.53% | 99.86% | 0.037 / 0.222 | 3.6 / 10.1 |
-| qwen25 | 71 | 6 | 99.74% | 99.98% | 0.074 / 0.401 | 6.1 / 11.2 |
+| qwen25 | 71 | 6 | 99.74% | 99.98% | 0.074 / 0.400 | 6.1 / 11.2 |
 | qwen3 | 32 | 4 | 99.93% | 99.99% | 0.069 / 0.354 | 5.4 / 11.5 |
 | smol135 | 804 | 76 | 99.24% | 99.93% | 0.033 / 0.192 | 2.0 / 3.9 |
 | smol17 | 449 | 12 | 99.66% | 99.99% | 0.079 / 0.281 | 8.4 / 13.5 |
@@ -844,7 +852,7 @@ comparable (like-for-like cost: "Speed and memory" below).
 `./run.sh` with `CORE="--frac 24 --res-frac 32 --grad-bits 32"`: the core check, both arms from the
 same codes, their comparison, the determinism check, then `tools/release_check.sh`.
 
-| | first results (`results/tinyllama`) | f24-g32 |
+| | legacy (`results/tinyllama`) | f24-g32 |
 |---|---|---|
 | step-0 gradients on the three trained matrices, integer against float32 autograd: largest relative L2 | 6.5e-4 | 8.6e-6 |
 | trained codes differing between the integer and the float32 arm (of 34,603,008) | 159 | 7 |
@@ -870,7 +878,7 @@ The 40-step run of the section "Whole-model fine-tune on text" (all 154 projecti
 968,884,224 weights, 8 windows of 96 tokens a step, extra_bits 7, the same batches), with the
 integer arm at f24-g32, int32 activations and the float weights released; the float arm is float32.
 
-| | first integer results, wide state (`results/text-finetune`) | S3 state (`results/text-finetune-state`) | f24-g32 |
+| | legacy, wide state (`results/text-finetune`) | legacy, S3 state (`results/text-finetune-state`) | f24-g32 |
 |---|---|---|---|
 | largest training-loss difference between the arms over the 40 steps, nats per token | 1.4e-4 | 3.6e-3 | 1.1e-6 |
 | master codes identical to float32's after 40 steps (four sampled matrices, 31,457,280 weights) | 98.58% | 61.23% | 99.984% |
@@ -896,26 +904,28 @@ of steps 2 to 12. The integer peak covers the build of the integer model and the
 |---|---|---|---|
 | float32 arm | 0.096 | 5.94 | |
 | exact float64 arm | 2.68 | 11.59 | |
-| integer, defaults | 0.271 | 10.56 | `91937f38...` |
-| integer, defaults, `--release-float` | 0.271 | 6.47 (8.49 during the build) | the same |
+| integer, legacy | 0.271 | 10.56 | `91937f38...` |
+| integer, legacy, `--release-float` | 0.271 | 6.47 (8.49 during the build) | the same |
 | integer, f24-g32 | 0.363 | 10.67 | `91f7795b...` |
 | f24-g32, `--release-float` | 0.363 | 6.58 (8.49 during the build) | the same |
 | f24-g32, `--attn f64` | 0.337 | 10.10 | the same |
-| f24-g32, `--state act=32` | 0.370 | 10.01 | the same |
+| f24-g32, `--state act=32` | 0.369 | 10.01 | the same |
 | f24-g32, `--gemm crt` | 0.550 | 10.73 | the same |
 | f24-g32, `--no-prefix` | 0.731 | 10.64 | the same |
 
-- **Speed.** At f24-g32 a step takes 1.34 times the default integer step and 3.8 times the float32
-  step (defaults: 2.8 times). On the other eight checkpoints of the ladder f24-g32 costs 35% to 52%
-  more per step than the default core, both measured with this revision (the `legacy` and `f24-g32`
+- **Speed.** At f24-g32 a step takes 1.34 times the legacy integer step and 3.8 times the float32
+  step (legacy: 2.8 times). On the other eight checkpoints of the ladder f24-g32 costs 35% to 52%
+  more per step than the legacy core, both measured with this revision (the `legacy` and `f24-g32`
   rows of each ladder). The prefix cache halves the step on this recipe (0.73 s without). The float
   arm has no such cache.
 - **Memory.** The stored integer weights of TinyLlama take half the bytes of its float32
   parameters: 2.05 GiB against 4.10 GiB (154 projections and the untied head as two int8 limbs each,
   1.93 GiB; int16 embedding codes, 0.12 GiB; `extra_bits` 0). That is the weights only: the int64
   momentum of the three trained matrices adds 0.26 GiB, and a step needs about 4.4 GiB beyond the
-  weights at either setting. With the float weights released the integer arm peaks at 6.6 GiB (5.9
-  GiB with int32 activations, table below), the float32 arm at 5.9 GiB. A checkpoint with a tied
+  weights at either setting. With the float weights released the integer arm peaks at 6.58 GiB
+  while training (5.92 GiB with int32 activations, table below), the float32 arm at 5.94 GiB.
+  Building the integer model, with the float model still on the GPU, peaks at 8.49 GiB in each of
+  these runs: a run that starts from a float checkpoint needs that much once. A checkpoint with a tied
   head stores more than half: the embedding codes and the head's limbs are kept separately.
 - **Where the time goes** (`--profile`, f24-g32): the exact products 53% (limb split 12%, int8
   kernel 22%, recombination 19%), attention 25%, the optimizer 3%, norms, rotary, loss and the
@@ -927,18 +937,19 @@ The state options of the earlier section (`--state act=..,delta=..,grad=..,mom=.
 cached activations, of the activation gradients, of the weight gradients and of the momentum),
 combined with f24-g32. Codes differing from the exact float64 arm:
 
-| state: bits of the cached activations, activation gradients, weight gradients, momentum | first recipe: codes differing from the float64 arm (of 29,181 moved) | recipe v2.1 (of 28,529) | s/step, first recipe | peak GiB with `--release-float` |
+| state: bits of the cached activations, activation gradients, weight gradients, momentum | first recipe: codes differing from the float64 arm (of 29,181 moved) | recipe v2.1 (of 28,529) | s/step, first recipe | peak GiB while training, with `--release-float` (the build peaks at 8.49 in every integer row) |
 |---|---|---|---|---|
 | 64, 64, 64, 64 (the wide state) | 0 | 1 | 0.363 | 6.58 |
 | 32, 64, 64, 64 (`--state act=32`) | 0: the wide state's codes | not run | 0.369 | 5.92 |
 | 32, 32, 32, 32 | 4 | 1: the wide state's codes | 0.349 | 5.79 |
 | 32, 16, 16, 32 (S3) | 2,142 | 20,795; ends at step 57, not 56; one control answer differs | 0.254 | 5.68 |
 | 32, 16, 8, 32 | 29,571; one control answer differs | not run | 0.254 | not measured |
-| the default core with S3 | 2,190 | not run | 0.208 | 5.68 |
+| legacy with S3 | 2,190 | not run | 0.208 | 5.68 |
 | float32 arm | 7 | 2,272 | 0.095 | 5.94 |
 
 - **An int32 activation cache costs nothing here:** the same codes, and with the float weights
-  released a peak of 5.9 GiB, the float32 arm's. (On the whole-model text run some cached values
+  released a training peak of 5.92 GiB against the float32 arm's 5.94. The build before it, with
+  the float model still on the GPU, peaks at 8.49 GiB. (On the whole-model text run some cached values
   need more than 31 bits and are stored shifted by up to 3 bits; that run was not repeated with
   the wide state.)
 - **Every state at 32 bits** stays within 4 codes of float64 on the first recipe. Recipe v2.1 has no
@@ -961,11 +972,11 @@ with the prompts as the batch (2 steps; the MLP of layer 23, and of layer 28).
 
 | input | setting | GPU host, CUDA: int8, CRT, f64 | GPU host, CPU: int64, f64 | second machine, CPU: int64, f64 |
 |---|---|---|---|---|
-| tiny | defaults | `80d0d5c7a50b` | the same | the same |
+| tiny | legacy | `80d0d5c7a50b` | the same | the same |
 | tiny | f24-g32 | `22a720c3e7dc` | the same | the same |
-| tiny-wide | defaults | `89680e0f9e1a` | the same | the same |
+| tiny-wide | legacy | `89680e0f9e1a` | the same | the same |
 | tiny-wide | f24-g32 | `e6ffe8578b9b` | the same | the same |
-| smol135, layer 23 | defaults | `4e9dcab4aa48` (int8, CRT) | not run | the same |
+| smol135, layer 23 | legacy | `4e9dcab4aa48` (int8, CRT) | not run | the same |
 | smol135, layer 23 | f24-g32 | `98a6f1042ecf` (int8, CRT) | not run | the same |
 | smol135, layer 28 | f24-g32 | `0e326bd098e6` (int8, CRT) | not run | the same |
 
@@ -1002,8 +1013,8 @@ by 64 or more is an error. It needs numpy, not PyTorch.
 - `check_ideal.py [--sweep]`: the backward pass of tiny decoders against the same formulas in
   unbounded integers without gradient rounding, over layouts, magnitudes, settings, states and
   product backends; no value may leave int64 and the forward must equal the unbounded forward.
-- `check_same.py [REV]`: the default path against the core of a git revision (default `33eecbc`).
-- `check_gate.py [REV]`: the gate of the gated loss. Default options: mask, gradients and trained
+- `check_same.py [REV]`: the `--legacy` path against the core of a git revision (default `33eecbc`).
+- `check_gate.py [REV]`: the gate of the gated loss. Legacy options: mask, gradients and trained
   weights equal the committed core's on 46 gated cases. With the wider loss probabilities: the mask
   is the exact rule's on 2,016 tokens whose thresholds lie one or two units of 2^-30 beyond the
   probability's own error margin (at most p (1 - p) 1e-8, exp's relative error).
@@ -1053,14 +1064,10 @@ not touch the training arithmetic; `results/precision-ladder/first-check` and `r
 repeat the first ladder, a step-0 check and a model run with it and give the recorded numbers.
 
 ```
-tools/remote.sh "PHASES='a b l'" OUT=results/core-check tools/core_options_check.sh   # self-test, default hash on every backend, narrow-state ladder
-tools/remote.sh OUT=results/precision-ladder/run tools/precision_ladder.sh   # integer settings against the float32 and exact float64 arms
-tools/remote.sh "CORE='--frac 24 --res-frac 32 --grad-bits 32'" OUT=results/tinyllama-run TRAINED=runs/trained-run ./run.sh
-tools/remote.sh FROM=results/models OUT=results/models-run "CORE='--frac 24 --res-frac 32 --grad-bits 32'" tools/run_models.sh
-tools/remote.sh OUT=results/tail-mass PHASES=t tools/core_options_check.sh   # what a 30-bit probability loses in the loss gradient
-tools/remote.sh tools/locked.sh tools/determinism.py --out results/determinism/gpu-host.tiny.json
-EXPECT=results/determinism/gpu-host.tiny.json tools/second_machine.sh   # the CPU host of config.cpu.local.sh
-python3 tests/standin/check_units.py && python3 tests/standin/check_gate.py && python3 tests/standin/check_ideal.py --sweep   # numpy, no PyTorch
+DRY=1 tools/precision_round.sh    # list every command of this section's results (tools/rounds/precision.txt: one piece per recorded folder)
+tools/precision_round.sh          # run them again, piece by piece, into results/rev8; a stopped round resumes where it stopped
+PIECES="core ladder-first" tools/precision_round.sh       # only some pieces
+PYTHON_NUMPY=/path/to/a/python3/with/numpy sh tests/tools/run_all.sh   # the checks of the core and of the tools that need no GPU
 ```
 
 ## How the first recipe was found (float sweeps only)
@@ -1126,7 +1133,7 @@ found, and where it stands:
   - Forward precision (A8, B1): a per-row shift in the norm (`--norm-rows`) and more fraction bits
     (`--frac`, `--res-frac`). The review named forward precision as what limits arm agreement; with
     it and a wider backward (`--grad-bits`) the integer arm ends on a float64 arm's codes.
-  - The final softmax rounding down (B5a): rounded to nearest off the default options, and the loss
+  - The final softmax rounding down (B5a): rounded to nearest outside `--legacy`, and the loss
     probabilities keep 12 more bits.
   - Speed (C1, C2, C4): the output of the frozen layers below the trained one is reused (on by
     default, the integer arm only), attention products through exact float64 limb products
@@ -1173,30 +1180,31 @@ found, and where it stands:
   thresholds come from the untrained float model's probabilities, rounded once to integers with 30
   fractional bits before training.
 - **Speed and memory of this implementation.** These are properties of this code, not of integer
-  training. With int8 products an integer step of the first recipe takes 0.27 s at the defaults and
-  0.36 s at f24-g32, against 0.096 s for the float32 arm (TF32 off, float64 optimizer; there is no
+  training. With int8 products an integer step of the first recipe takes 0.27 s with `--legacy` and
+  0.36 s at f24-g32, the default, against 0.096 s for the float32 arm (TF32 off, float64 optimizer; there is no
   bf16 baseline). The integer arm reuses the output of the 17 frozen layers below the trained one
   and the float arm does not; without that reuse the integer step is 0.54 s and 0.73 s. Its peak is
-  10.6 GiB with the float model still on the GPU and 6.5 GiB (6.6 at f24-g32) with
-  `--release-float`, against the float arm's 5.9 GiB. A whole-model step has no frozen layers to
+  10.6 GiB with the float model still on the GPU; with `--release-float` it is 8.5 GiB while the
+  integer model is built and 6.5 GiB (6.6 at f24-g32) while training, against the float arm's 5.9
+  GiB. A whole-model step has no frozen layers to
   reuse: at f24-g32 it takes 2.19 s against 0.246 s for float32 (first integer results: 1.48 s),
   with a peak of 15.5 GiB against 15.6 GiB. About half of the integer step is the exact products and
   a quarter is attention (`--profile`). Integer generation has no KV cache.
 - **Its own integer forward.** The integer arm does not run the release engine's arithmetic. It has
-  its own forward pass and its own tables for exp, sigmoid, 1/sqrt, sine and cosine. At the defaults
+  its own forward pass and its own tables for exp, sigmoid, 1/sqrt, sine and cosine. With `--legacy`
   (16 fractional bits, the first results) its first-answer logits differ from float32 by at most
   0.007 on these prompts (`finetune.py` refuses to train above 0.05); at f24-g32 the mean difference
   from exact float64 is about 1e-6, below float32's. The release engine is used only to query the
   trained weights.
 - **What the precision results cover.** Step-0 gradients on eight checkpoints, and trained codes on
   ten checkpoints with the first recipe and on TinyLlama with recipe v2.1, one batch each, against a
-  float64 arm that is itself floating point. The defaults are still the first results' 16 fractional
-  bits; f24-g32 is an option and costs a third to a half more time per step. A sign update with a
+  float64 arm that is itself floating point. Since revision 8 the default is f24-g32; it costs a
+  third to a half more time per step than `--legacy`, the first results' 16 fractional bits. A sign update with a
   deadzone amplifies any difference, so on long runs and on OLMo the arms still part, later than
   before. The whole-model text run has no float64 arm. The recipes and their step counts were picked
   with float32 and the first integer results, not at f24-g32.
-- **Narrow state, partly.** The default state is wide (int64 activations with 16 fractional bits,
-  int64 gradients with one exponent per tensor, int64 momentum). The narrowest state that passes the
+- **Narrow state, partly.** The default state is wide (int64 activations, with 16 fractional bits
+  in the runs of this paragraph, int64 gradients with one exponent per tensor, int64 momentum). The narrowest state that passes the
   edit test, S3 (int32 activations and momentum, 16-bit activation and weight gradients), saves
   little memory on a one-layer edit (10.6 against 11.3 GiB) and, on the whole-model text run,
   leaves only 61% of the sampled master codes equal to float's (98.6% wide) although the loss

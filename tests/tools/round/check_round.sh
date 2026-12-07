@@ -1,0 +1,353 @@
+#!/bin/sh
+# Sandbox checks of tools/precision_round.sh. Each run copies the driver, tools/lib.sh and the round manifest
+# tools/rounds/precision.txt from the working tree into a new git repo in a marked folder of TMPDIR, with a
+# throwaway config.local.sh (marker values only) and a committed results/old/x, and puts standin.sh there as
+# tools/remote.sh, tools/sync.sh and tools/second_machine.sh: nothing runs on a host and nothing outside the
+# sandbox is written (WRITE_EXPECTED=1 excepted).
+#
+#   [SH=dash] [DRIVER=FILE] [KEEP_SANDBOX=1] [WRITE_EXPECTED=1] sh tests/tools/round/check_round.sh
+#
+# Cases:
+#   - DRY=1 over the whole round manifest prints exactly expected_dry.txt (next to this file), holds no marker of
+#     the config, writes nothing and leaves no temporary file;
+#   - a test manifest of three pieces (a: 2 steps, b: 3 steps, c: 1 step) through the stand-ins: the stop at a failed
+#     step (b.2: exit 1, round.tsv rows with each command and status, c not called, the lock removed), DRY after
+#     it, the resume (done steps skipped, b.2 logged to b.2-2.log), a rerun with every step done, a changed command
+#     (that step and the rest of its piece rerun), a removed piece folder (the piece reruns), the placeholders, a
+#     value quoted inside a word staying one argument; KEEP_GOING=1 with one failed piece (exit 3) and with every
+#     piece failed (exit 1; statuses 2 and 75 recorded and named);
+#   - refused input (exit 2, nothing written): a committed OUT, an OUT inside a committed folder, results itself,
+#     an absolute path, '..', an unknown or malformed PIECES, DRY=2, KEEP_GOING=yes, malformed manifests, an OUT
+#     with files but no round.tsv; a new folder in a container of committed folders is accepted;
+#   - a round lock already present: exit 75, nothing called, the lock left alone.
+# Variables: SH the shell that runs the driver (default sh); DRIVER the driver copied in (default the working
+# tree's tools/precision_round.sh; a changed copy shows which cases catch a fault); KEEP_SANDBOX=1 keeps the
+# sandbox and prints where;
+# WRITE_EXPECTED=1 writes the DRY listing to expected_dry.txt first (review it with git diff before committing).
+# Output: "ok CASE" or "FAIL CASE: why" per case; the last line "check_round: all N passed" or "check_round: F of N
+# failed". Exit status: 0 all passed; 1 a case failed; 2 the sandbox could not be made (no git, no mktemp).
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../../.." && pwd)
+SH=${SH:-sh}
+DRIVER=${DRIVER:-$REPO/tools/precision_round.sh}
+MARK=.round-sandbox
+MARKER=round-sandbox-marker
+
+pass=0 nfail=0 CASE= WHY=
+begin() { CASE=$1; WHY=; }
+# need WHY COMMAND...: the case fails with WHY when COMMAND fails (only the first failure is kept).
+need() {
+  _w=$1; shift
+  [ -z "$WHY" ] || return 0
+  "$@" >/dev/null 2>&1 || WHY=$_w
+}
+end() {
+  if [ -z "$WHY" ]; then pass=$((pass + 1)); echo "ok $CASE"
+  else nfail=$((nfail + 1)); echo "FAIL $CASE: $WHY"; fi
+}
+has() { grep -qF -- "$2" "$1"; }
+hasnt() { ! grep -qF -- "$2" "$1"; }
+same() { cmp -s "$1" "$2"; }
+eq() { [ "$1" = "$2" ]; }
+calls() { wc -l < "$SB/calls.log" | tr -d ' '; }
+# row PIECE STEP: the status of the latest round.tsv row of PIECE.STEP in $R (empty when none).
+row() { awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { s = $3 } END { print s }' "$SB/repo/$R/round.tsv"; }
+nrows() { awk 'END { print NR }' "$SB/repo/$R/round.tsv"; }
+tmp_empty() { [ -z "$(ls -A "$SB/tmp")" ]; }
+snap() { (cd "$SB/repo" && find . -path ./.git -prune -o -print | sort) > "$1"; }
+
+SB=
+free_sandbox() {
+  [ -n "$SB" ] && [ -d "$SB" ] || return 0
+  if [ ! -f "$SB/$MARK" ]; then echo "check_round: $SB has no $MARK, not deleted" >&2; return 0; fi
+  if [ "${KEEP_SANDBOX:-0}" = 1 ]; then echo "sandbox kept: $SB"; return 0; fi
+  find "$SB" \( -type f -o -type l \) -exec rm -f {} +
+  find "$SB" -depth -type d -exec rmdir {} +
+}
+trap free_sandbox EXIT
+setup_fail() { echo "check_round: cannot make the sandbox: $*" >&2; exit 2; }
+
+command -v git >/dev/null 2>&1 || setup_fail "no git"
+SB=$(mktemp -d "${TMPDIR:-/tmp}/round.XXXXXX") || setup_fail "mktemp -d failed"
+: > "$SB/$MARK"
+mkdir -p "$SB/repo/tools/rounds" "$SB/repo/results/old" "$SB/repo/results/cont/sub" "$SB/tmp" "$SB/home"
+cp "$DRIVER" "$SB/repo/tools/precision_round.sh"
+cp "$REPO/tools/lib.sh" "$SB/repo/tools/"
+cp "$REPO/tools/rounds/precision.txt" "$SB/repo/tools/rounds/"
+for t in remote.sh sync.sh second_machine.sh; do
+  cp "$HERE/standin.sh" "$SB/repo/tools/$t"
+  chmod +x "$SB/repo/tools/$t"
+done
+echo x > "$SB/repo/results/old/x"
+echo y > "$SB/repo/results/cont/sub/y"
+cat > "$SB/repo/config.local.sh" <<EOF
+# Throwaway config of check_round.sh: marker values only; the round must not print them.
+REMOTE_HOST=$MARKER-host
+REMOTE_WORK=/$MARKER/work
+REMOTE_RSYNC_SSH="ssh -p 4$MARKER"
+MODELS_DIR=/$MARKER/models
+EOF
+: > "$SB/calls.log"
+: > "$SB/fail.txt"
+g() { env -i PATH="$PATH" HOME="$SB/home" GIT_CONFIG_NOSYSTEM=1 git -C "$SB/repo" "$@"; }
+g init -q || setup_fail "git init failed"
+g add tools results || setup_fail "git add failed"
+g -c user.name=sandbox -c user.email=sandbox -c commit.gpgsign=false commit -qm sandbox || setup_fail "git commit"
+
+# rr NAME=value...: runs the driver in the sandbox with only these variables (and the stand-ins'); output in
+# $SB/out and $SB/err, exit status in $status.
+rr() {
+  status=0
+  (cd "$SB/repo" && env -i PATH="$PATH" HOME="$SB/home" TMPDIR="$SB/tmp" GIT_CONFIG_NOSYSTEM=1 \
+    STANDIN_LOG="$SB/calls.log" STANDIN_FAIL="$SB/fail.txt" "$@" "$SH" tools/precision_round.sh) \
+    > "$SB/out" 2> "$SB/err" || status=$?
+}
+
+# ---- DRY over the round manifest ------------------------------------------------------------------------------
+if [ "${WRITE_EXPECTED:-0}" = 1 ]; then
+  rr DRY=1
+  if [ "$status" = 0 ] && [ ! -s "$SB/err" ]; then
+    cp "$SB/out" "$HERE/expected_dry.txt"
+    echo "check_round: wrote $HERE/expected_dry.txt ($(wc -l < "$HERE/expected_dry.txt" | tr -d ' ') lines)"
+  else
+    echo "check_round: DRY=1 ended with $status; expected_dry.txt not written" >&2
+  fi
+fi
+begin "DRY=1 over tools/rounds/precision.txt prints expected_dry.txt and writes nothing"
+snap "$SB/before"
+rr DRY=1
+snap "$SB/after"
+need "exit status $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+need "it printed to stderr" test ! -s "$SB/err"
+need "the listing differs from expected_dry.txt (first difference: $(diff "$HERE/expected_dry.txt" "$SB/out" \
+  | sed -n 2p | cut -c1-120))" same "$SB/out" "$HERE/expected_dry.txt"
+need "the listing holds a value of config.local.sh" hasnt "$SB/out" "$MARKER"
+need "the stored listing holds a value of config.local.sh" hasnt "$HERE/expected_dry.txt" "$MARKER"
+need "it wrote into the repo" same "$SB/before" "$SB/after"
+need "it called a tool" eq "$(calls)" 0
+need "it left a temporary file" tmp_empty
+end
+begin "DRY=1 lists all 26 pieces and every step as run"
+need "not 26 piece lines" eq "$(grep -c '^== ' "$SB/out")" 26
+need "a step is not 'run'" eq "$(grep -c '^[a-z0-9-]*\.[0-9]* done ' "$SB/out")" 0
+need "no placeholder may remain" hasnt "$SB/out" "{OUT}"
+end
+
+# ---- a test manifest through the stand-ins --------------------------------------------------------------------
+# test_manifest STEP: writes tools/rounds/test.txt with b.1's STEP=value as given.
+test_manifest() {
+  cat > "$SB/repo/tools/rounds/test.txt" <<EOF
+# check_round.sh's test manifest: three pieces through the stand-ins.
+[a]
+recorded: results/old
+note: the quoted value must reach the stand-in as one argument
+run: PULL={PULL} tools/remote.sh OUT={OUT} "RUNS='x y'" STEP=a1 tools/thing.sh
+run: tools/sync.sh push-results results/old/x
+
+[b]
+recorded: results/old
+run: PULL={PULL} tools/remote.sh OUT={OUT} STEP=$1 \\
+  tools/thing.sh
+run: PULL={PULL} tools/remote.sh OUT={OUT} STEP=b2 WORK={WORK} tools/thing.sh
+run: PULL={PULL} tools/remote.sh 'python3 -B tools/x.py {OUT} > {OUT}/s.new && mv {OUT}/s.new {OUT}/s'
+
+[c]
+recorded: results/old
+run: PAIRS=cpu:ref EXPECT={OUT}/gpu.json OUT={OUT}/second.json tools/second_machine.sh --model tiny
+EOF
+}
+test_manifest b1
+M=MANIFEST=tools/rounds/test.txt
+R=results/t1
+
+begin "a failed step stops the round (exit 1), recorded in round.tsv"
+echo "STEP=b2 7" > "$SB/fail.txt"
+rr $M OUT=$R
+need "exit status $status, expected 1" eq "$status" 1
+need "round.tsv: not a header and 4 rows" eq "$(nrows)" 5
+need "round.tsv: a.1, a.2, b.1 not 0 or b.2 not 7" eq "$(row a 1)$(row a 2)$(row b 1)$(row b 2)" 0007
+need "round.tsv: the command of b.2 is not the one run" has "$SB/repo/$R/round.tsv" \
+  "PULL=t1/b tools/remote.sh OUT=results/t1/b STEP=b2 WORK=runs/precision_round/results_t1_b tools/thing.sh"
+need "b.3 or c ran" eq "$(calls)" 4
+need "c was called" hasnt "$SB/calls.log" second_machine.sh
+need "the summary does not name the stop" has "$SB/out" "b failed at step 2 (status 7)"
+need "the summary does not say c did not run" has "$SB/out" "c not run"
+need "stderr does not name the log" has "$SB/err" "log $R/logs/b.2.log"
+need "logs/b.2.log lacks the step's output" has "$SB/repo/$R/logs/b.2.log" "exit 7"
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+need "a temporary file stayed" tmp_empty
+end
+
+begin "placeholders and quoting reach the tools as written"
+need "a.1: RUNS='x y' is not one argument" has "$SB/calls.log" \
+  "remote.sh PULL=t1/a [OUT=results/t1/a] [RUNS='x y'] [STEP=a1] [tools/thing.sh]"
+need "b.1: the continued line is not joined" has "$SB/calls.log" \
+  "remote.sh PULL=t1/b [OUT=results/t1/b] [STEP=b1] [tools/thing.sh]"
+need "b.2: {WORK} is not runs/precision_round/results_t1_b" has "$SB/calls.log" \
+  "[WORK=runs/precision_round/results_t1_b]"
+need "a.2: push-results words differ" has "$SB/calls.log" "sync.sh [push-results] [results/old/x]"
+need "a's folder was not made" test -f "$SB/repo/$R/a/pulled.txt"
+end
+
+begin "DRY=1 after the stop lists the done steps and writes nothing"
+: > "$SB/fail.txt"
+snap "$SB/before"
+rr $M OUT=$R DRY=1
+snap "$SB/after"
+need "exit status $status, expected 0" eq "$status" 0
+need "a.1, a.2 and b.1 are not done" eq "$(grep -c '^[ab]\.[12] done ' "$SB/out")" 3
+need "b.2, b.3 and c.1 are not to run" eq "$(grep -cE '^(b\.[23]|c\.1) run  ' "$SB/out")" 3
+need "it wrote into the repo" same "$SB/before" "$SB/after"
+need "it called a tool" eq "$(calls)" 4
+end
+
+begin "the resume runs from the failed step on (exit 0)"
+rr $M OUT=$R
+need "exit status $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+need "not 3 new calls (b.2, b.3, c.1)" eq "$(calls)" 7
+need "a.1 ran twice" eq "$(grep -c 'STEP=a1' "$SB/calls.log")" 1
+need "b.2's second log is not b.2-2.log" has "$SB/repo/$R/logs/b.2-2.log" "remote.sh stand-in: ok"
+need "the first log was overwritten" has "$SB/repo/$R/logs/b.2.log" "exit 7"
+need "round.tsv: b.2 is not 0 now" eq "$(row b 2)$(row b 3)$(row c 1)" 000
+need "b.3: the quoted command with {OUT} is not one argument" has "$SB/calls.log" \
+  "[python3 -B tools/x.py results/t1/b > results/t1/b/s.new && mv results/t1/b/s.new results/t1/b/s]"
+need "c.1: OUT and EXPECT are not the piece's" has "$SB/calls.log" \
+  "second_machine.sh OUT=results/t1/c/second.json EXPECT=results/t1/c/gpu.json [--model] [tiny]"
+need "the summary does not say complete" eq "$(grep -c '^  [abc] complete$' "$SB/out")" 3
+end
+
+begin "a rerun with every step done runs nothing (exit 0)"
+rows=$(nrows)
+rr $M OUT=$R
+need "exit status $status, expected 0" eq "$status" 0
+need "a tool was called" eq "$(calls)" 7
+need "a row was added" eq "$(nrows)" "$rows"
+need "not every step is done" eq "$(grep -c '^[abc]\.[0-9] done ' "$SB/out")" 6
+end
+
+begin "a changed command reruns that step and the rest of its piece"
+test_manifest b1x
+rr $M OUT=$R
+need "exit status $status, expected 0" eq "$status" 0
+need "not 3 new calls (b.1, b.2, b.3)" eq "$(calls)" 10
+need "b.1 does not run the new command" has "$SB/calls.log" "[STEP=b1x]"
+need "a or c reran" eq "$(grep -c '^[ac]\.[0-9] done ' "$SB/out")" 3
+end
+
+begin "a removed piece folder reruns the piece"
+rm -f "$SB/repo/$R/c/second.json"
+rmdir "$SB/repo/$R/c"
+rr $M OUT=$R
+need "exit status $status, expected 0" eq "$status" 0
+need "not 1 new call (c.1)" eq "$(calls)" 11
+need "c.1 did not run" has "$SB/out" "c.1 run  "
+end
+test_manifest b1
+
+begin "KEEP_GOING=1 skips the rest of a failed piece and goes on (exit 3)"
+R=results/t2
+echo "STEP=b2 7" > "$SB/fail.txt"
+rr $M OUT=$R KEEP_GOING=1
+need "exit status $status, expected 3" eq "$status" 3
+need "b.3 is not skipped" has "$SB/out" "b.3 skipped"
+need "c did not run" eq "$(row c 1)" 0
+need "round.tsv: b.3 has a row" eq "$(row b 3)" ""
+need "the summary is not a complete, b failed, c complete" eq "$(grep -cE \
+  '^  (a complete|b failed at step 2 \(status 7\)|c complete)$' "$SB/out")" 3
+end
+
+begin "KEEP_GOING=1 with every piece failed (exit 1); statuses 2 and 75 named"
+R=results/t3
+printf '%s\n' "STEP=a1 2" "STEP=b1 75" "[--model] 5" > "$SB/fail.txt"
+rr $M OUT=$R KEEP_GOING=1
+need "exit status $status, expected 1" eq "$status" 1
+need "round.tsv: not 2, 75, 5" eq "$(row a 1)/$(row b 1)/$(row c 1)" "2/75/5"
+need "status 2 is not named as a refusal" has "$SB/err" "a.1 ended with status 2 (its tool refused the input)"
+need "status 75 is not named as a busy lock" has "$SB/err" "b.1 ended with status 75 (a host's shared lock"
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+end
+
+# ---- refused input ----------------------------------------------------------------------------------------------
+: > "$SB/fail.txt"
+# refused CASE TEXT NAME=value...: the driver must exit 2 with TEXT on stderr, write nothing and call nothing.
+refused() {
+  _case=$1 _text=$2; shift 2
+  begin "refused: $_case"
+  snap "$SB/before"
+  _calls=$(calls)
+  rr "$@"
+  snap "$SB/after"
+  need "exit status $status, expected 2" eq "$status" 2
+  need "stderr lacks '$_text' ($(head -c 200 "$SB/err"))" has "$SB/err" "$_text"
+  need "it wrote into the repo" same "$SB/before" "$SB/after"
+  need "it called a tool" eq "$(calls)" "$_calls"
+  need "a temporary file stayed" tmp_empty
+  end
+}
+refused "a committed OUT" "is or holds a committed path" $M OUT=results/old
+refused "an OUT holding committed files" "is or holds a committed path" $M OUT=results/cont
+refused "an OUT inside a committed folder" "inside the committed folder results/old" $M OUT=results/old/new/x
+refused "OUT=results" "a new folder under results/" $M OUT=results
+refused "OUT=results/" "a new folder under results/" $M OUT=results/
+refused "a trailing / in OUT" "a trailing" $M OUT=results/x/
+refused "an absolute OUT" "a new folder under results/" $M OUT="$SB/repo/results/abs"
+refused "'..' in OUT" "'.' or '..'" $M OUT=results/x/../y
+refused "a blank in OUT" "may hold only" $M "OUT=results/a b"
+refused "an unknown piece" "no piece 'nope'" $M OUT=results/r1 PIECES=nope
+refused "a malformed PIECES" "PIECES holds piece names" $M OUT=results/r1 "PIECES=a;b"
+refused "DRY=2" "DRY is 0 or 1" $M OUT=results/r1 DRY=2
+refused "KEEP_GOING=yes" "KEEP_GOING is 0 or 1" $M OUT=results/r1 KEEP_GOING=yes
+refused "a missing manifest" "no readable manifest" MANIFEST=tools/rounds/none.txt OUT=results/r1
+mkdir "$SB/repo/results/full"
+echo stray > "$SB/repo/results/full/stray.txt"
+refused "an OUT with files but no round.tsv" "no round wrote it" $M OUT=results/full
+rm -f "$SB/repo/results/full/stray.txt"
+rmdir "$SB/repo/results/full"
+
+# bad CASE TEXT: the test manifest with TEXT appended must be refused.
+bad() {
+  test_manifest b1
+  printf '%s\n' "$2" >> "$SB/repo/tools/rounds/test.txt"
+  refused "manifest: $1" "is not in the format of its header" $M OUT=results/r2
+  test_manifest b1
+}
+bad "an unknown key" "colour: red"
+bad "an unknown placeholder" "run: echo {NAME}"
+bad "a duplicate piece" "[a]"
+bad "a piece without recorded:" "[d]
+run: true"
+bad "a piece without run:" "[d]
+recorded: results/old"
+bad "a piece named logs" "[logs]
+recorded: results/old
+run: true"
+bad "a bad piece name" "[Big]"
+bad "two recorded: lines" "recorded: results/old"
+bad "a trailing backslash" "run: true \\"
+bad "a recorded folder outside results/" "[d]
+recorded: runs/x
+run: true"
+
+begin "a new folder inside a container of committed folders is accepted"
+rr $M OUT=results/cont/new DRY=1
+need "exit status $status, expected 0 ($(head -c 200 "$SB/err"))" eq "$status" 0
+end
+
+begin "a round lock present: exit 75, nothing called, the lock left alone"
+R=results/t4
+mkdir -p "$SB/repo/$R/round.lock"
+printf 'piece\tstep\tstatus\tstarted\tended\tlog\tcommand\n' > "$SB/repo/$R/round.tsv"
+cp "$SB/repo/$R/round.tsv" "$SB/tsv.before"
+_calls=$(calls)
+rr $M OUT=$R
+need "exit status $status, expected 75" eq "$status" 75
+need "it called a tool" eq "$(calls)" "$_calls"
+need "round.tsv changed" same "$SB/repo/$R/round.tsv" "$SB/tsv.before"
+need "the lock was removed" test -d "$SB/repo/$R/round.lock"
+end
+
+total=$((pass + nfail))
+if [ "$nfail" = 0 ]; then echo "check_round: all $total passed"; exit 0; fi
+echo "check_round: $nfail of $total failed"
+exit 1

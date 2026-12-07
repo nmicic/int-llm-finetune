@@ -1,0 +1,33 @@
+smoke 13:55:10
+{"run": "mlp@17_s4_lr1_x0_dz4096", "arm": "fp", "train": "mlp@17", "tensors": 3, "weights": 34603008, "extra_bits": 0, "lr_codes": 1, "deadzone_q8": 4096, "steps": 4, "seconds_per_step": 0.0969, "losses": [74.343, 63.248, 52.552, 41.784], "first_pass_step": null, "first_pass_control_same": null, "fi
+{"run": "mlp@17_s4_lr1_x0_dz4096", "arm": "int", "train": "mlp@17", "weights": 34603008, "gemm": "int8", "extra_bits": 0, "steps": 4, "seconds_per_step": 0.596, "losses": [74.337, 63.242, 52.902, 41.793]}
+phi3 check top 13:55:50
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 44.94 MiB is free. Including non-PyTorch memory, this process has 31.30 GiB memory in use. Of the allocated memory 29.60 GiB is allocated by PyTorch, and 1.10 GiB is reserved by
+wrote results/models/phi3.check.json
+phi3 check mid 13:56:10
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 122.94 MiB is free. Including non-PyTorch memory, this process has 31.23 GiB memory in use. Of the allocated memory 29.43 GiB is allocated by PyTorch, and 1.20 GiB is reserved b
+wrote results/models/phi3.check-mid.json
+phi3 train 13:56:52
+/dev/root       126G  114G   12G  91% /
+=== phi3 (32 layers, mlp@25)
+skip training for phi3
+text state 13:56:53
+| model.layers.21.self_attn.o_proj.weight | 4,194,304 | 2,782,819 | 66.3476% | 30 | -22: 9, -20: 15, -18: 23, -17: 1, -16: 119, -14: 329, -13: 2, -12: 965, -11: 3, -10: 2,912, -9: 7, -8: 9,724, -7: 29, -6: 34,095, -5: 144, -4: 129,457, -3: 567, -2: 547,600, -1: 2,289, 0: 2,782,819, 1: 2,306, 2: 514,303, 3: 571, 4: 119,199, 5: 138, 6: 32,388, 7: 34, 8: 9,632, 9: 13, 10: 3,046, 11: 7, 12: 1,001, 13: 2, 14: 358, 16: 126, 18: 41, 19: 1, 20: 18, 22: 7, 24: 2, 26: 1, 30: 1 |
+
+All four: 19,261,842 of 31,457,280 identical (61.2317%). The code files were deleted after the comparison.
+
+No fallback was needed: both arms ran with the batch and selection above.
+
+sweep A 13:58:47
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+/dev/root       126G  114G   12G  91% /
+| run | layer | tau-edit | dz | end step | edits | held-out | controls same | facts | codes changed | fails |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A_mlp8 | mlp@8 | 0.7 | 4096 | 47 | 6/6 | 5/5 | 9 | 10/10 | 114,074 | - |
+| A_mlp14 | mlp@14 | 0.7 | 4096 | 27 | 6/6 | 5/5 | 9 | 10/10 | 146,421 | - |
+| A_mlp17 | mlp@17 | 0.7 | 4096 | 27 | 6/6 | 5/5 | 8 | 10/10 | 276,931 | - |
+| A_mlp20 | mlp@20 | 0.7 | 4096 | 23 | 6/6 | 5/5 | 8 | 10/10 | 436,153 | - |
+| A_mlp11 | mlp@11 | 0.7 | 4096 | 50 | 6/6 | 3/5 | 8 | 10/10 | 153,722 | edit_heldout |
+
+pick: A_mlp8
+done 14:01:18

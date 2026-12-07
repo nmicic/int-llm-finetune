@@ -1,0 +1,86 @@
+{
+ "python": "3.10.12",
+ "platform": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+ "torch": "2.8.0+cu128",
+ "cuda": "12.8",
+ "device": "NVIDIA GeForce RTX 5090",
+ "transformers": "4.55.4",
+ "safetensors": "0.8.0",
+ "tokenizers": "0.21.4",
+ "numpy": "2.2.6",
+ "int_mm_checks": {
+  "target": {
+   "shape": [
+    512,
+    2048,
+    5632
+   ],
+   "dtype": "torch.int32",
+   "equal": true,
+   "max_abs": 1283441
+  },
+  "small": {
+   "shape": [
+    32,
+    64,
+    32
+   ],
+   "dtype": "torch.int32",
+   "equal": true,
+   "max_abs": 122906
+  },
+  "all_minus128": {
+   "shape": [
+    32,
+    2048,
+    32
+   ],
+   "value": 33554432,
+   "expected": 33554432,
+   "equal": true
+  },
+  "overflow_k": {
+   "k": 131328,
+   "exact": 2151677952,
+   "got": 2147483647,
+   "note": "int32 wraps"
+  },
+  "b_transposed_view": {
+   "equal": true
+  }
+ },
+ "int_mm_shapes": {
+  "1x64x64": "self.size(0) needs to be greater than 16, but got 1",
+  "8x64x64": "self.size(0) needs to be greater than 16, but got 8",
+  "16x64x64": "self.size(0) needs to be greater than 16, but got 16",
+  "17x64x64": "CUDA error: CUBLAS_STATUS_NOT_SUPPORTED when calling cublasLtMatmul with transpose_mat1 0 transpose_mat2 0 m 64 n 17 k 64 mat1_ld 64 mat2_ld 64 result_ld 64 abType 3 cType 10 computeType 72 scaleType ",
+  "32x64x64": "ok",
+  "33x64x64": "CUDA error: CUBLAS_STATUS_NOT_SUPPORTED when calling cublasLtMatmul with transpose_mat1 0 transpose_mat2 0 m 64 n 33 k 64 mat1_ld 64 mat2_ld 64 result_ld 64 abType 3 cType 10 computeType 72 scaleType ",
+  "32x8x32": "ok",
+  "32x16x32": "ok",
+  "32x24x32": "ok",
+  "32x32x32": "ok",
+  "32x40x32": "ok",
+  "32x64x8": "ok",
+  "32x64x4": "mat2.size(1) needs to be greater than 0 and a multiple of 8, but got 4",
+  "32x64x2": "mat2.size(1) needs to be greater than 0 and a multiple of 8, but got 2",
+  "32x64x1": "mat2.size(1) needs to be greater than 0 and a multiple of 8, but got 1",
+  "32x64x33": "mat2.size(1) needs to be greater than 0 and a multiple of 8, but got 33"
+ },
+ "int64_matmul_cuda": {
+  "ok": false,
+  "error": "\"addmm_cuda\" not implemented for 'Long'"
+ },
+ "timings": {
+  "int_mm_int8_ms": 0.10117060010088608,
+  "int_mm_int8_bT_view_ms": 0.03169704868923873,
+  "float64_ms": 7.450678799068555,
+  "float32_ms": 0.20113115024287254,
+  "int64_ms": "error: \"addmm_cuda\" not implemented for 'Long'",
+  "shape": [
+   512,
+   2048,
+   5632
+  ]
+ }
+}
