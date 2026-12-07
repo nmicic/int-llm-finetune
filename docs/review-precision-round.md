@@ -18,6 +18,13 @@ check found one bug a fix had introduced (below) and it was repaired. The fixed 
 once on the real hosts (`results/precision-ladder/first-check`, `results/tools-check`,
 `results/determinism`).
 
+That run reproduced every recorded number. It also found four small points in the tools, now fixed:
+the remote runner returned a failed pull's status in place of the remote command's; the check
+comparison counted timing fields as differences; two documented commands quoted a whole
+`NAME=value` word, which the host's shell then runs as a command; and summaries written again on
+the workstation were still the old ones on the GPU host, so the next pull would have undone them
+(the host's copies are updated, and `tools/sync.sh` says how a pull behaves).
+
 `intft/core.py` was deliberately not changed after the review: its SHA-256 (`e388f1f9...7805e4`)
 is the one every result of the round records. The points about it are listed as open.
 

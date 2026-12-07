@@ -2,7 +2,9 @@
 # push (default): copy the repo, with config.local.sh, to the GPU host (results/ and runs/ there are kept;
 # config.cpu.local.sh, the second machine's details, is not copied).
 # pull [SUB]: copy the GPU host's results/ (or only results/SUB/) back into the repo; nothing is deleted on either
-# side, but a local file under the pulled folder is replaced by the host's copy when they differ.
+# side, but a local file under the pulled folder is replaced by the host's copy when they differ. So a summary
+# written again on the workstation only is undone by the next pull: write it again on the host (through
+# tools/remote.sh), or copy it there.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/config.local.sh"
@@ -11,8 +13,13 @@ case "${1:-push}" in
           --exclude config.cpu.local.sh -e "$REMOTE_RSYNC_SSH" "$here/" "$REMOTE_HOST:$REMOTE_WORK/repo/" ;;
   pull) sub=${2:+${2%/}/}
         case "$sub" in /*|*..*) echo "pull: SUB must be a folder under results/" >&2; exit 2 ;; esac
+        made=0; [ -d "$here/results/$sub" ] || made=1
         mkdir -p "$here/results/$sub"
-        rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/repo/results/$sub" "$here/results/$sub"
+        rsync -a -e "$REMOTE_RSYNC_SSH" "$REMOTE_HOST:$REMOTE_WORK/repo/results/$sub" "$here/results/$sub" || {
+          st=$?                                       # e.g. no such folder on the host: leave no empty folder behind
+          [ "$made" = 0 ] || rmdir "$here/results/$sub" 2>/dev/null || true
+          exit "$st"
+        }
         # replace the GPU host's paths, so results/ holds no host details (a failed run's traceback included):
         # $REMOTE_WORK/repo/ is dropped (paths become repo-relative), $REMOTE_WORK, $MODELS_DIR, $MODEL_TINYLLAMA
         # and $RELEASE_DIR become <REMOTE_WORK>, <MODELS_DIR>, <MODEL_TINYLLAMA> and <RELEASE_DIR>; any path up to

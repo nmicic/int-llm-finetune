@@ -99,7 +99,7 @@ tools/remote.sh tools/run_models.sh     # other checkpoints: probe the step coun
 tools/remote.sh tools/full_model_step.sh  # cost of a whole-model step (timing only)
 python3 tools/pick_recipe.py results/sweep5/results.json --facts   # the pick rule over a float sweep
 tools/remote.sh tools/state_ladder.sh   # narrow-state ladder against the wide state (results/state-ladder)
-tools/remote.sh SWEEP_OUT=results/sweep7 PHASE=a tools/recipe_v2.sh   # v2.1 float sweep A; PHASE=b LAYERS="8 14": sweep B, pick
+tools/remote.sh SWEEP_OUT=results/sweep7 PHASE=a tools/recipe_v2.sh   # v2.1 float sweep A; PHASE=b "LAYERS='8 14'": sweep B, pick
 tools/remote.sh PHASE=final TRAIN=mlp@14 TAU=0.9 DZV=8192 STATE=act=32,delta=16,grad=16,mom=32 \
   FINAL_OUT=results/tinyllama-v2.1 TRAINED=runs/tinyllama-v2.1 CONTROLS=1 tools/recipe_v2.sh   # final, with controls
 python3 tools/pick_v2.py results/sweep7/a/results.json results/sweep7/b/results.json   # the v2 pick rule
@@ -123,7 +123,8 @@ first-answer logits differ by more.
 Integer precision (section "Precision, speed and memory"): `--frac N --res-frac N --grad-bits N`
 (`--frac 24 --res-frac 32 --grad-bits 32` is the setting measured there), `--attn f64`,
 `--no-prefix`, `--profile`; `--fp-dtype float64x` runs the float arm in exact float64. `./run.sh`
-takes them as `CORE="..."`.
+takes them as `CORE="..."`. Through `tools/remote.sh`, quote a value with spaces inside the word
+(`"CORE='--frac 24 --res-frac 32 --grad-bits 32'"`): the host's shell has to see one assignment.
 
 ## Results of the first recipe: TinyLlama-1.1B-Chat-v1.0, one RTX 5090 (`results/tinyllama`)
 
@@ -973,10 +974,13 @@ with the prompts as the batch (2 steps; the MLP of layer 23, and of layer 28).
 - **Variants of a setting.** `--attn f64` forms the attention products another way and must give the
   same integers; it does in every row. The int32 activation cache (`--state act=32`) repeats the
   wide state's computation unless a cached value needs more than 31 bits. On tiny none does. On
-  tiny-wide three cached tensors a step are stored shifted, on smol135 two; where the backward
-  reads them (tiny-wide, layer 28 of smol135) the gradients differ from the wide state's, and they
-  are the same on every device, backend and machine. After these few steps the trained codes still
-  equal the wide state's.
+  tiny-wide three cached tensors a step are stored rounded, on smol135 two. On tiny-wide and with
+  layer 28 of smol135 trained, the gradients then differ from the wide state's, and they are the
+  same on every device, backend and machine: this is the path the earlier runs did not exercise.
+  With layer 23 trained the gradients equal the wide state's although two tensors are stored
+  rounded: the cache also holds the inputs of each layer's down and output projections, which the
+  backward reads only for a trained matrix (which tensors were rounded is not recorded). After
+  these few steps the trained codes equal the wide state's in every row.
 - **Predicted without PyTorch.** Run on the stand-in of `tests/standin`, both built-in models give
   these hashes; tiny-wide's were written down before the model first ran on a machine.
 - **Not covered.** Both machines are x86-64 with PyTorch 2.8.0 (a CUDA and a CPU build). The printed
@@ -1049,7 +1053,7 @@ not touch the training arithmetic; `results/precision-ladder/first-check` and `r
 repeat the first ladder, a step-0 check and a model run with it and give the recorded numbers.
 
 ```
-tools/remote.sh PHASES="a b l" OUT=results/core-check tools/core_options_check.sh   # self-test, default hash on every backend, narrow-state ladder
+tools/remote.sh "PHASES='a b l'" OUT=results/core-check tools/core_options_check.sh   # self-test, default hash on every backend, narrow-state ladder
 tools/remote.sh OUT=results/precision-ladder/run tools/precision_ladder.sh   # integer settings against the float32 and exact float64 arms
 tools/remote.sh "CORE='--frac 24 --res-frac 32 --grad-bits 32'" OUT=results/tinyllama-run TRAINED=runs/trained-run ./run.sh
 tools/remote.sh FROM=results/models OUT=results/models-run "CORE='--frac 24 --res-frac 32 --grad-bits 32'" tools/run_models.sh
