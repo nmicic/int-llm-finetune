@@ -42,10 +42,15 @@ settings: each entry's whole setting in today's flags (python3 intft/flags.py wo
 the entries without core flags are --legacy, g32 is --frac 16 --res-frac 16 --grad-bits 32
 references: EXPECT legacy=91937f38... (the first results' hash); "default=" sets none: revision 8 may change it
 references: compare.MODEL.default.json against results/core-v7-first/check.MODEL.default.json (the recorded \
-compare files were against core-v6-first's checks); phase l against results/state-ladder/results.json
+compare files were against core-v6-first's checks); phase l against \
+results/core-v7-first/state-ladder/results.json, the recorded folder's own ladder, as revisions 6 and 7 compared \
+with the ladder of the revision before. results/state-ladder itself, the tool's default, was recorded before the \
+review's fixes of commit 33eecbc (round_to clamped to n bits; a momentum under 24 bits refused): since then S3 to \
+S5 train other codes than it holds and S6 is refused (results/core-v5-first/state-ladder/hashes.json)
 not-recorded: the invocations (phase-*.txt are kept terminal logs; the entries come from their "=== regression" \
 and "=== check_core" lines); CHECK_FLAGS of phase c (none shown); the compare and summary commands
-run: tools/sync.sh push-results results/state-ladder/results.json results/core-v7-first/check.tinyllama.default.json \
+run: tools/sync.sh push-results results/core-v7-first/state-ladder/results.json \
+  results/core-v7-first/check.tinyllama.default.json \
   results/core-v7-first/check.smol135.default.json results/core-v7-first/check.qwen3.default.json \
   results/core-v7-first/check.olmo.default.json results/core-v7-first/check.phi3.default.json
 run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=a tools/core_options_check.sh
@@ -75,7 +80,7 @@ run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=b TRAIN=mlp@17 DZ=4096 STEPS=1
   g32-crt=--frac 16 --res-frac 16 --grad-bits 32 --gemm crt'" tools/core_options_check.sh
 run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=c "CHECK_MODELS='tinyllama smol135 qwen3 olmo phi3'" \
   SETTINGS=default=--legacy "MODEL_FLAGS='phi3=--release-float'" tools/core_options_check.sh
-run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=l LADDER_REF=results/state-ladder/results.json \
+run: PULL={PULL} tools/remote.sh OUT={OUT} PHASES=l LADDER_REF=results/core-v7-first/state-ladder/results.json \
   tools/core_options_check.sh
 run: PULL={PULL} tools/remote.sh python3 -B tools/compare_checks.py {OUT}/check.tinyllama.default.json \
   results/core-v7-first/check.tinyllama.default.json --out {OUT}/compare.tinyllama.default.json

@@ -30,7 +30,9 @@ What each piece must satisfy:
       phase c: the check.*.json files of all steps are the recorded ones, each with the record's core options,
         state, gemm, reference dtype, released float and --train;
       phase t: the tail.*.json files are the recorded ones, each with its float dtype;
-      phase l: LADDER_REF gives the core options of the recorded state-ladder/results.json;
+      phase l: LADDER_REF gives the core options of the recorded state-ladder/results.json and holds that
+        ladder's outcome for every state (its SHA-256 or its refusal), by the comparison the tool itself makes
+        (tools/summarize_core_options.py ladder): a rerun cannot equal the record and pass against another one;
       precision_ladder.sh: MODEL, DATA, TRAIN, STEPS, DZ, GEMM, EVAL and ARGS equal the recorded commands.txt;
         RUNS are the recorded sweep.txt names in order, F64 its float64 processes; each run's line of today's
         SWEEP gives the core options and state its sweep/results.json holds; PREV is the record's summary.json;
@@ -65,6 +67,9 @@ ROOT = Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location("round_flags", ROOT / "intft" / "flags.py")
 flags = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(flags)
+_spec = importlib.util.spec_from_file_location("round_summarize_core", ROOT / "tools" / "summarize_core_options.py")
+summarize_core = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(summarize_core)
 
 KEYS = {"recorded", "tool", "model", "recipe", "settings", "references", "not-recorded", "note", "run"}
 PLACEHOLDER = re.compile(r"[{][A-Za-z_][A-Za-z0-9_]*[}]")
@@ -434,6 +439,11 @@ class Checker:
                     theirs = {json.dumps(norm(o), sort_keys=True) for _, o, _, _ in flags.settings(self.json(rec))}
                     p.check(len(mine) == 1 and mine == theirs, f"{label}: LADDER_REF's core options {mine} are not "
                             f"the recorded state ladder's {theirs}")
+                    same = summarize_core.ladder(ROOT / rec, ROOT / ref)
+                    other = [r["state"] for r in same["rows"] if not r["equal"]]
+                    p.check(same["all_equal"], f"{label}: LADDER_REF {ref} does not hold the recorded state "
+                            f"ladder's outcome ({rec}) for {', '.join(other)}: a rerun that equals the record "
+                            f"fails against it")
             else:
                 p.check(False, f"{label}: phase {ph} has no record to compare with in this checker")
 

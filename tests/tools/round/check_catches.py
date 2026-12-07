@@ -41,6 +41,8 @@ CASES = [
     ("phase c reference dtype", "\"CHECK_FLAGS='--ref-dtype float64 --no-generate'\"",
      "\"CHECK_FLAGS='--no-generate'\"", "--ref-dtype float32, recorded float64"),
     ("phase c released float", "\"MODEL_FLAGS='phi3=--release-float'\" ", "", "released float False"),
+    ("state-ladder reference", "PHASES=l LADDER_REF=results/core-v7-first/state-ladder/results.json",
+     "PHASES=l LADDER_REF=results/state-ladder/results.json", "does not hold the recorded state ladder's outcome"),
     ("ladder RUNS", "'fp32 legacy g32 f18-g32 f20-g32", "'fp32 legacy g32 f20-g32", "RUNS"),
     ("ladder DZ", "DZ=4096 GEMM=int8 SWEEP", "DZ=2048 GEMM=int8 SWEEP", "DZ='2048'"),
     ("ladder F64", "\"F64='fp64 fp64x'\"", "F64=fp64x", "F64 'fp64x'"),

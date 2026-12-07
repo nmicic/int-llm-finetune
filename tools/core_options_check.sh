@@ -26,6 +26,12 @@
 #                                                                  -> $LADDER_OUT/hashes.json
 #      state_ladder.sh's 3 alone (a state below its bar, which the committed ladder's S4 to S6 are) is a note:
 #      the hashes decide, and a state that differs from LADDER_REF or is missing there is a failed row.
+#      The default LADDER_REF is the first ladder, recorded before the review's fixes of commit 33eecbc
+#      (round_to clamped to n bits; a momentum under 24 bits refused). Every core since then trains other codes
+#      than it holds for S3 to S5 and refuses S6, so against the default this phase ends with a failed row
+#      (results/core-v5-first/state-ladder/hashes.json). To check a core against the ladder of the revision
+#      before it, name that ladder: LADDER_REF=results/core-v7-first/state-ladder/results.json, as
+#      tools/rounds/precision.txt does.
 # Settings are named explicitly: an entry's flags are the whole setting, e.g. "legacy=--legacy" (the first results'
 # arithmetic) or "default=--frac 24 --res-frac 32 --grad-bits 32" (revision 8's defaults). An entry with no flags
 # ("name=") runs finetune.py's defaults, which are revision 8's; before revision 8 the same entry ran the first

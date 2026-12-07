@@ -6,7 +6,7 @@ naming the committed folder it repeats). They run on the workstation without PyT
 into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
 
 ```sh
-python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3363 passed (26 pieces, 85 steps ...)
+python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3364 passed (26 pieces, 85 steps ...)
 python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 35 passed
 sh tests/tools/round/check_round.sh              # last line: check_round: all 38 passed
 SH=dash sh tests/tools/round/check_round.sh      # the same under dash
@@ -26,7 +26,10 @@ start (the manifest is unreadable, its text changed under `check_catches.py`, no
   committed and unchanged, and one the GPU host reads was pushed by an earlier `tools/sync.sh push-results` of
   the piece; core options are explicit (`--legacy` or all of `--frac`, `--res-frac`, `--grad-bits`). Per piece:
   the regression folders, `check.*.json` and `tail.*.json` it would write are exactly the recorded ones, each
-  with the recorded core options, state, gemm, float dtype, reference dtype, released float and recipe; a
+  with the recorded core options, state, gemm, float dtype, reference dtype, released float and recipe; the
+  state-ladder phase's `LADDER_REF` holds the recorded folder's own ladder outcomes, state by state (the first
+  manifest named the first day's ladder, which no core since the review's fixes reproduces: the round's step
+  failed on it although every state equalled revision 7's); a
   ladder's `MODEL`, `DATA`, `TRAIN`, `STEPS`, `DZ`, `GEMM`, `EVAL`, `ARGS`, `RUNS` and `F64` are the recorded
   `commands.txt` and `sweep.txt`, and today's sweep line of each run gives the core options and state its
   `sweep/results.json` holds; `run.sh`, `text_finetune.sh`, `run_models.sh`, `determinism.py`,
@@ -35,9 +38,10 @@ start (the manifest is unreadable, its text changed under `check_catches.py`, no
   records do not hold is printed as `note PIECE: ...` (the state of the oldest regressions is read from
   `describe()`'s `state_bits`; `--release-float` of the text runs; the thread counts of determinism).
   `--manifest FILE` and `--out OUT` check another manifest or round folder.
-- `check_catches.py`: that `check_manifest.py` fails where it should. Each of 31 cases changes one thing in a
+- `check_catches.py`: that `check_manifest.py` fails where it should. Each of 32 cases changes one thing in a
   copy of the manifest (a step count, a core option, a regression or tail model left out, a state, a reference
-  dtype, a released float, a ladder's `RUNS`, `DZ` or `F64`, a push left out, an uncommitted path, a
+  dtype, a released float, a state-ladder reference that does not hold the recorded folder's outcomes, a
+  ladder's `RUNS`, `DZ` or `F64`, a push left out, an uncommitted path, a
   `tools/remote.sh` without `PULL`, a determinism setting, a second machine's `EXPECT`, a probe flag, an output
   outside `OUT`, an unknown variable or flag, a redirection not moved into place, a work folder given as
   `TRAINED`, `run.sh` without `RELEASE=1` or with a second release check after it, `compare_checks.py`

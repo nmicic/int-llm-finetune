@@ -83,7 +83,7 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
     answers of every finished process in `--arms`, the float64x ones included).
 - `round/` (3 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`.
   - `check_manifest.py`: every step of the round against its committed folder and the tools it calls.
-  - `check_catches.py`: 31 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
+  - `check_catches.py`: 32 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
   - `check_round.sh`: the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, refusals, lock).
 - `runners/` (3 checks): `run.sh`, `state_ladder.sh`, `text_finetune.sh`, `ten_edits.sh`, `full_model_step.sh`,
   `release_check.sh`, `recipe_v2.sh`, `core_options_check.sh`, `summarize_core_options.py`, and the naming of
