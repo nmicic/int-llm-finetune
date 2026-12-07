@@ -25,7 +25,13 @@
 #   - each step's log scrubbed: a step that prints every value of the sandbox's two configs (as ssh, rsync and a
 #     traceback name them) on stdout and stderr, ending 0, and one ending 7: neither log holds a value afterwards,
 #     the placeholders are there, one scrub per step; a scrub that fails (the stand-in's exit 1) stops the round
-#     (exit 1, even with KEEP_GOING=1) naming the log, with the step's own status in round.tsv and no later step.
+#     (exit 1, even with KEEP_GOING=1) naming the log, with the step's own status in round.tsv and no later step;
+#   - an interrupted round (the driver in the background, in a process group of its own): while a step that printed
+#     every value of the configs waits, INT to the driver's process group (as Ctrl-C sends it), TERM and HUP to the
+#     driver alone: exit 130, 143 and 129, no value in any file under OUT, no round lock, no temporary file left
+#     behind, and a resume that completes. Waits are bounded: a hang fails the case after about 20 s.
+# The tools run with a mktemp first on their PATH that makes its file in the sandbox's TMPDIR (the Mac's mktemp
+# without a template ignores TMPDIR), so "no temporary file" sees what they leave.
 # Variables: SH the shell that runs the driver (default sh); DRIVER the driver copied in (default the working
 # tree's tools/precision_round.sh; a changed copy shows which cases catch a fault); KEEP_SANDBOX=1 keeps the
 # sandbox and prints where;
@@ -82,8 +88,21 @@ trap free_sandbox EXIT
 setup_fail() { echo "check_round: cannot make the sandbox: $*" >&2; exit 2; }
 
 command -v git >/dev/null 2>&1 || setup_fail "no git"
+REAL_MKTEMP=$(command -v mktemp) || setup_fail "no mktemp"
 SB=$(mktemp -d "${TMPDIR:-/tmp}/round.XXXXXX") || setup_fail "mktemp -d failed"
 : > "$SB/$MARK"
+# The tools' mktemp, first on their PATH: it makes the file in the sandbox's TMPDIR, so "a temporary file stayed"
+# sees what a tool leaves (the Mac's mktemp without a template ignores TMPDIR).
+mkdir -p "$SB/bin"
+cat > "$SB/bin/mktemp" <<EOF
+#!/bin/sh
+case "\$*" in
+  '') exec "$REAL_MKTEMP" "\${TMPDIR:-/tmp}/tmp.XXXXXXXX" ;;
+  -d) exec "$REAL_MKTEMP" -d "\${TMPDIR:-/tmp}/tmp.XXXXXXXX" ;;
+esac
+exec "$REAL_MKTEMP" "\$@"
+EOF
+chmod +x "$SB/bin/mktemp"
 mkdir -p "$SB/repo/tools/rounds" "$SB/repo/results/old" "$SB/repo/results/cont/sub" "$SB/tmp" "$SB/home"
 cp "$DRIVER" "$SB/repo/tools/precision_round.sh"
 cp "$REPO/tools/lib.sh" "$SB/repo/tools/"
@@ -122,7 +141,7 @@ g -c user.name=sandbox -c user.email=sandbox -c commit.gpgsign=false commit -qm 
 # $SB/out and $SB/err, exit status in $status.
 rr() {
   status=0
-  (cd "$SB/repo" && env -i PATH="$PATH" HOME="$SB/home" TMPDIR="$SB/tmp" GIT_CONFIG_NOSYSTEM=1 \
+  (cd "$SB/repo" && env -i PATH="$SB/bin:$PATH" HOME="$SB/home" TMPDIR="$SB/tmp" GIT_CONFIG_NOSYSTEM=1 \
     STANDIN_LOG="$SB/calls.log" STANDIN_FAIL="$SB/fail.txt" STANDIN_SCRUB="$SB/repo/tools/real-sync.sh" "$@" \
     "$SH" tools/precision_round.sh) \
     > "$SB/out" 2> "$SB/err" || status=$?
@@ -422,6 +441,79 @@ need "the driver does not name the log ($(head -c 300 "$SB/err"))" has "$SB/err"
   "precision_round: tools/sync.sh scrub failed (status 1) on the log $R/logs/a.1.log"
 need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
 end
+
+# ---- an interrupted round --------------------------------------------------------------------------------------
+# One step that prints the configs' values (echo.txt, through the stand-in) and then waits until SIG_GO exists (at
+# most 20 s). The driver runs in the background in a process group of its own, with INT, QUIT, HUP and TERM at
+# their defaults: a shell starts a background command with INT ignored, and a signal ignored at the start cannot
+# be trapped.
+: > "$SB/fail.txt"
+cat > "$SB/repo/tools/rounds/sig.txt" <<'EOF'
+# check_round.sh's manifest for the interrupts: a step that prints the configs' values, then waits.
+[s]
+recorded: results/old
+run: tools/remote.sh STEP=s1 tools/thing.sh && i=0 && \
+  while [ ! -e "$SIG_GO" ] && [ "$i" -lt 200 ]; do sleep 0.1; i=$((i + 1)); done
+EOF
+SIGWRAP='$SIG{$_} = "DEFAULT" for qw(INT QUIT HUP TERM); setpgrp(0, 0) or die "setpgrp: $!";
+  my $f = shift; open(my $p, ">", $f) or die "$f: $!"; print $p "$$\n"; close $p;
+  exec { $ARGV[0] } @ARGV or die "exec: $!"'
+# waitfor COMMAND...: true once COMMAND succeeds; false when it still fails after about 20 s.
+waitfor() {
+  _i=0
+  until "$@" 2>/dev/null; do [ "$_i" -lt 200 ] || return 1; sleep 0.1; _i=$((_i + 1)); done
+}
+group_gone() { ! kill -s 0 -- "-$1" 2>/dev/null; }
+# no_value DIR: no file under DIR holds a value of the sandbox's configs.
+no_value() { ! grep -rqF -e "$MARKER" -e "$PORT" -e "$CPORT" -e cpu-user "$1"; }
+# interrupted SIGNAL TARGET STATUS: a round of sig.txt into results/sig-SIGNAL; once the step has printed, SIGNAL
+# goes to TARGET (group: the driver's process group, as Ctrl-C sends it; driver: the driver alone), then SIG_GO is
+# made so the step can end. Expected: exit STATUS, no value of the configs in any file of the round, no round lock,
+# no temporary file; then a resume that completes.
+interrupted() {
+  R=results/sig-$1
+  begin "$1 to the $2 during a step: exit $3, the step's log scrubbed, the round released; a resume completes"
+  rm -f "$SB/go" "$SB/sig.pid" "$SB/sig.st"
+  (
+    _st=0
+    cd "$SB/repo" && env -i PATH="$SB/bin:$PATH" HOME="$SB/home" TMPDIR="$SB/tmp" GIT_CONFIG_NOSYSTEM=1 \
+      STANDIN_LOG="$SB/calls.log" STANDIN_FAIL="$SB/fail.txt" STANDIN_SCRUB="$SB/repo/tools/real-sync.sh" \
+      STANDIN_ECHO="$SB/echo.txt" SIG_GO="$SB/go" MANIFEST=tools/rounds/sig.txt OUT="$R" \
+      perl -e "$SIGWRAP" "$SB/sig.pid" "$SH" tools/precision_round.sh > "$SB/out" 2> "$SB/err" || _st=$?
+    echo "$_st" > "$SB/sig.st.new"
+    mv "$SB/sig.st.new" "$SB/sig.st"
+  ) &
+  _pid=
+  if waitfor test -s "$SB/sig.pid"; then _pid=$(cat "$SB/sig.pid"); fi
+  need "the driver did not start within 20 s" test -n "$_pid"
+  _log=$SB/repo/$R/logs/s.1.log
+  need "the step did not print within 20 s" waitfor has "$_log" "Permission denied (publickey)."
+  if [ -n "$_pid" ]; then
+    if [ "$2" = group ]; then kill -s "$1" -- "-$_pid" || :; else kill -s "$1" "$_pid" || :; fi
+  fi
+  : > "$SB/go"
+  need "the driver did not end within 20 s of the signal" waitfor test -f "$SB/sig.st"
+  if [ -n "$_pid" ]; then
+    need "a process of the round was left running" waitfor group_gone "$_pid"
+    group_gone "$_pid" || kill -s KILL -- "-$_pid" 2>/dev/null || :
+  fi
+  waitfor test -f "$SB/sig.st" || :
+  status=$(cat "$SB/sig.st" 2>/dev/null || echo none)
+  need "exit status $status, expected $3 ($(head -c 300 "$SB/err"))" eq "$status" "$3"
+  need "logs/s.1.log lacks the step's output" has "$_log" "Permission denied (publickey)."
+  need "logs/s.1.log lacks the placeholders" has "$_log" "<CPU_HOST>: Permission"
+  need "a file under $R holds a value of the configs" no_value "$SB/repo/$R"
+  need "the round lock stayed" test ! -d "$SB/repo/$R/round.lock"
+  need "a temporary file stayed" tmp_empty
+  rr MANIFEST=tools/rounds/sig.txt OUT="$R" STANDIN_ECHO="$SB/echo.txt" SIG_GO="$SB/go"
+  need "the resume ended with $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+  need "the resume: s.1 is not 0 in round.tsv" eq "$(row s 1)" 0
+  need "after the resume a file under $R holds a value of the configs" no_value "$SB/repo/$R"
+  end
+}
+interrupted INT group 130
+interrupted TERM driver 143
+interrupted HUP driver 129
 
 total=$((pass + nfail))
 if [ "$nfail" = 0 ]; then echo "check_round: all $total passed"; exit 0; fi

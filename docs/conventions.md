@@ -15,12 +15,20 @@ a host, checking a pull, building a table for the README, removing a work direct
 
 - Hosts and paths live only in the untracked `config.local.sh` (GPU host) and
   `config.cpu.local.sh` (second machine); `config.example.sh` documents the variables.
+- The rules that replace the hosts' details in text are written once, in `tools/host_text.sh`, and
+  every tool that replaces or looks for them takes them from there. A host name matches in any
+  case (ssh prints it in lower case); a path only in its own case, the longest configured path
+  first, so a path inside another keeps its own name.
 - `tools/sync.sh pull` replaces the hosts' paths in pulled results. A pull replaces a local file
   with the host's copy when they differ, so a summary is written again on the host, not only on
   the workstation.
-- `tools/sync.sh scrub FILE...` replaces the hosts' details in local files under `results/`;
-  `tools/precision_round.sh` runs it on each step's log.
-- `tools/privacy_check.py` passes before every commit.
+- `tools/sync.sh scrub FILE...` replaces the hosts' details in local files under `results/`: the
+  configured paths, hosts and ports, and every address on a message line of ssh, rsync, scp or
+  sftp (`HT_MSG` and `HT_ADDR`). `tools/precision_round.sh` runs it on each step's log, also when
+  the step is interrupted.
+- `tools/privacy_check.py` passes before every commit. Besides the values of the configs, it flags
+  an address on a message line of ssh, rsync, scp or sftp by the same two rules, so it flags
+  exactly what scrub would replace.
 - Through `tools/remote.sh`, a value with spaces is quoted inside the word
   (`"RUNS='fp32 f24-g32'"`): the host's shell has to see one assignment.
 

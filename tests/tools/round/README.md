@@ -9,7 +9,7 @@ into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
 ```sh
 python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3364 passed (26 pieces, 85 steps ...)
 python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 36 passed
-sh tests/tools/round/check_round.sh              # last line: check_round: all 40 passed
+sh tests/tools/round/check_round.sh              # last line: check_round: all 43 passed
 SH=dash sh tests/tools/round/check_round.sh      # the same under dash
 python3 -B tests/tools/round/check_round_compare.py  # last line: check_round_compare: all 28 passed (18 cases, ...)
 ```
@@ -75,7 +75,16 @@ text of `tools/round_compare.py` not found once in it).
   - each step's log scrubbed: a step that prints every value of the two configs (as ssh, rsync and a traceback
     name them) on stdout and stderr and ends 0, and one that ends 7: afterwards neither log holds a value and the
     placeholders are there; a scrub that fails stops the round (exit 1, `KEEP_GOING=1` too) with a message naming
-    the log, the step's own status in `round.tsv` and no later step.
+    the log, the step's own status in `round.tsv` and no later step;
+  - an interrupted round: the driver runs in the background in a process group of its own (with INT, QUIT, HUP and
+    TERM at their defaults: a shell starts a background command with INT ignored, which no trap can then catch);
+    while a step that printed every value of the two configs waits, INT goes to the driver's process group (as
+    Ctrl-C sends it), TERM and HUP to the driver alone: exit 130, 143 and 129, no value in any file under `OUT`
+    (the step's log scrubbed), no `round.lock`, no temporary file, and a resume afterwards that completes. Every
+    wait is bounded, so a hang fails the case after about 20 s.
+
+  The tools of the sandbox find a `mktemp` first on their `PATH` that makes its file in the sandbox's `TMPDIR`: the
+  Mac's `mktemp` without a template ignores `TMPDIR`, so "a temporary file stayed" would otherwise see nothing.
 
   `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run as
   `sh -c "$cmd" 2>&1 | tee "$log"` (the exit status of tee recorded) fails 9 cases, one whose `step_done` always

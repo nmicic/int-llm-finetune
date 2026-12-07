@@ -6,7 +6,7 @@ push-results, fetch, and scrub, which reaches no host), `tools/check_pull.sh`, `
 `tools/host_text.sh`, which three of them source. Python 3 and the standard library; no host is contacted.
 
 ```sh
-python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 47 passed
+python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 51 passed
 python3 tests/tools/hosts/check_hosts.py --shell dash          # the same under dash
 python3 tests/tools/hosts/check_hosts.py --rev core-revision-7 # the tools before these fixes: the defects show
 python3 tests/tools/hosts/check_hosts.py -k clean --keep       # some cases; keep the sandbox to look at it
@@ -42,8 +42,9 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
 - `standin/ssh`: runs the remote command with `sh -c` in the host's `home/`, in a clean environment whose `PATH`
   starts with `remote/`. A host name not ending in `.invalid` is refused, so no real host can be reached. Faults:
   `SBX_DOWN=HOST` (unreachable), `SBX_MODE` words `ssh_connect_fail`, `ssh_denied`, `ssh_dropped` (around the
-  command that runs determinism.py), and `SBX_SSH_NOISE=1`: three messages of the ssh client on stderr before
-  the command, naming the host in brackets with its port and an address of the documentation range.
+  command that runs determinism.py), and `SBX_SSH_NOISE=1`: four messages of the ssh client on stderr before
+  the command, naming the host (in lower case, as ssh prints it) in brackets with its port and an IPv4 and an
+  IPv6 address of the documentation ranges.
 - `standin/rsync`: logs and runs the real rsync (`openrsync` on the Mac works); `SBX_RSYNC_FAIL=TEXT` fails a call
   whose arguments contain TEXT with status 23; `SBX_RSYNC_STDOUT=TEXT` prints TEXT on stdout first (openrsync
   prints the host's messages there); `SBX_RSYNC_INT=TEXT` makes a call whose arguments contain TEXT copy, then
@@ -90,7 +91,16 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   "]:N" and "-p N", and the second machine's details), leaves the rest of the text byte for byte and a bare
   number equal to the port untouched, and a second scrub changes nothing; it refuses the whole call (2, no file
   changed, no host contacted) unless every FILE is a regular file under `results/` reached through no symbolic
-  link; a file it cannot write is 1 and named, the others scrubbed.
+  link; a file it cannot write is 1 and named, the others scrubbed. The address rule of `tools/host_text.sh`
+  (`sync_scrub_addresses`, one list of lines for both tools): scrub replaces every address (IPv4, IPv6,
+  bracketed, with a zone) on a message line of ssh, rsync, scp or sftp by `<address>` and nothing else,
+  `tools/privacy_check.py` flags exactly the lines scrub changes and none after it, `host_msgs` replaces every
+  address, and none of them touches times, ratios, `::` scopes, versions or JSON numbers. A host configured in
+  mixed case is replaced in any case by scrub, by the messages push and host_status.sh show and by
+  second_machine.sh, while a path stays case-sensitive (`hosts_mixed_case`); a configured path that starts with
+  another (a checkpoint inside `MODELS_DIR`, a `CPU_WORK` that starts with `REMOTE_WORK`'s text) keeps its own
+  name in scrub and in pull (`sync_nested_paths`); a `CPU_PY` under `$HOME/`, `${HOME}/` or `~/` becomes
+  `<CPU_PY>` under any home folder and as written (`sync_scrub_cpu_py_home`).
 - check_pull.sh: unchanged (0, also when the host has no results/), changed and added files listed with the
   count (1), a failed pull (1), refusals
   (2); the repo is never changed.

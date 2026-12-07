@@ -29,7 +29,14 @@ Pattern sources (a missing file is skipped; none at all is refused):
      a value.
      A value of several words that gives no part (only generic words and options) is not a pattern.
      Names (users, hosts) match only where no letter or digit adjoins them; a word that starts or ends with a
-     digit matches only where no digit adjoins that end, so port 4712 does not match inside 147123.
+     digit matches only where no digit adjoins that end, so port 4712 does not match inside 147123. A host
+     (the host of user@host, a plain word with a dot, the word after -J) matches in any case, as ssh prints it
+     in lower case; users, ports and paths only in their own case.
+  3. tools/host_text.sh beside this tool (always read; missing or unreadable is refused): its regexes HT_MSG, a
+     message line of ssh, rsync, scp or sftp, and HT_ADDR, an IPv4 or IPv6 address. Every address on a message
+     line is a match "host_text.sh (an address in an ssh or rsync message)", whatever the configs hold: these are
+     the lines tools/sync.sh scrub replaces addresses on. An address on any other line (a documentation example,
+     a test value) is not a match, nor are times, ratios, "::" scopes and versions (host_text.sh lists them).
 Not private (so that a scan does not flag the repo's own vocabulary):
   - every value and part that config.example.sh gives by the same rules (it is tracked: its placeholders and
     file names such as the TinyLlama checkpoint's are public);
@@ -42,7 +49,7 @@ Output: one line per match, "FILE:LINE: SOURCE (WHAT): MATCH" with MATCH cut to 
 followed by "...", and a last line with the counts. The private value itself is never printed.
 
 Exit status: 0 no match; 1 at least one match; 2 refused: no pattern source exists, a regex does not
-compile, or the file list cannot be read from git.
+compile, tools/host_text.sh is missing or lacks HT_MSG or HT_ADDR, or the file list cannot be read from git.
 """
 import argparse
 import re
@@ -64,6 +71,8 @@ MIN_COMPONENT = 6     # shorter path components (tmp, home, bin, lib) are everyw
 SHELL_VAR = re.compile(r"\\?\$(\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)")   # $HOME, ${HOME}, \$HOME
 MIN_DIGITS = 3        # a number of one or two digits would match every table
 NAME =r"(?<![A-Za-z0-9]){}(?![A-Za-z0-9])"
+HOST_TEXT = Path(__file__).resolve().parent / "host_text.sh"
+ADDRESS = "an address in an ssh or rsync message"
 
 
 def literal(word, name=False):
@@ -112,7 +121,7 @@ def value_parts(value):
                 if user and user not in GENERIC:
                     parts.append(("user", literal(user, name=True)))
                 if host and host not in GENERIC:
-                    parts.append(("host", literal(host, name=not host[:1].isdigit())))
+                    parts.append(("host", any_case(literal(host, name=not host[:1].isdigit()))))
                 if tail.isdigit() and tail not in GENERIC:
                     parts.append(("port", literal(tail)))
                 elif tail:
@@ -124,9 +133,33 @@ def value_parts(value):
                 parts += path_parts(piece)
             elif len(piece) > 1 and re.fullmatch(r"[\w.-]+", piece):
                 what = "host" if "." in piece or prev == "-J" else "user" if prev == "-l" else "word"
-                parts.append((what, literal(piece, name=not piece[:1].isdigit())))
+                rx = literal(piece, name=not piece[:1].isdigit())
+                parts.append((what, any_case(rx) if what == "host" else rx))
     # a value of generic words and options only (ssh -o BatchMode=yes) is not private
     return parts if len(parts) > 1 or len(words) == 1 else []
+
+
+def any_case(rx):
+    """A host's regex in any case: ssh prints host names in lower case, whatever the config says."""
+    return f"(?i:{rx})"
+
+
+def address_rules(path=HOST_TEXT):
+    """(message-line regex, address regex) from HT_MSG and HT_ADDR of tools/host_text.sh; ValueError if missing."""
+    try:
+        text = Path(path).read_text()
+    except OSError as e:
+        raise ValueError(f"cannot read the address rules in {path} ({e.strerror})") from None
+    rules = []
+    for name in ("HT_MSG", "HT_ADDR"):
+        m = re.search(rf"^{name}='([^']*)'", text, re.M)
+        if not m:
+            raise ValueError(f"no {name}='...' in {path}")
+        try:
+            rules.append(re.compile(m.group(1), re.X | re.ASCII))
+        except re.error as e:
+            raise ValueError(f"{name} of {path} does not compile ({e})") from None
+    return tuple(rules)
 
 
 def path_parts(path):
@@ -187,7 +220,8 @@ def repo_files(root):
     return [n for n in names if (root / n).is_file()]
 
 
-def scan(root, files, pats):
+def scan(root, files, pats, addr=None):
+    """Print each match of pats, and with addr (address_rules) each address on a message line; the counts."""
     hits = 0
     hit_files = set()
     for rel in files:
@@ -203,6 +237,11 @@ def scan(root, files, pats):
                     hits += 1
                     hit_files.add(rel)
                     print(f"{rel}:{n}: {source} ({what}): {m.group(0)[:3]}...")
+            if addr and addr[0].search(line):
+                for m in addr[1].finditer(line):
+                    hits += 1
+                    hit_files.add(rel)
+                    print(f"{rel}:{n}: {HOST_TEXT.name} ({ADDRESS}): {m.group(0)[:3]}...")
     return hits, hit_files
 
 
@@ -228,6 +267,7 @@ def main():
         return 0
     try:
         pats, sources = load_patterns(root, a.patterns, a.config, a.example)
+        addr = address_rules()
     except ValueError as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2
@@ -239,7 +279,7 @@ def main():
         for s in sources:
             print(f"{s}: {sum(1 for p in pats if p[0] == s)} patterns")
         return 0
-    hits, hit_files = scan(root, files, pats)
+    hits, hit_files = scan(root, files, pats, addr)
     print(f"privacy_check: {hits} matches in {len(hit_files)} of {len(files)} files; "
           f"{len(pats)} patterns from {', '.join(sources)}")
     return 1 if hits else 0

@@ -2,7 +2,8 @@
 
   python3 tests/tools/docs/check_privacy.py
 
-Every host, user, port and path below is invented (.invalid domains, example names, a documentation-style
+Every host, user, port and path below is invented (.invalid domains, example names, documentation addresses
+of 192.0.2.0/24 and 2001:db8::/32, joined at run time so that no line of this file is an ssh message with an
 address); none is a value of this repo's config.local.sh or config.cpu.local.sh. The sandbox is a new
 temporary folder made by tempfile.TemporaryDirectory, which removes it (only it) at the end.
 
@@ -16,7 +17,12 @@ What it checks:
      ignored; an ignored file, the configs themselves and a deleted tracked file not read; exit status 1;
   4. the output: every match cut to three characters and "...", and no invented value in the output;
   5. --files on clean files: exit status 0; --summary: patterns per source;
-  6. refusals (exit status 2): no pattern source, a regex that does not compile, a folder that is not a repo.
+  6. refusals (exit status 2): no pattern source, a regex that does not compile, a folder that is not a repo, a
+     copy of the tool without tools/host_text.sh beside it (its address rules);
+  7. hosts match in any case (ssh prints them in lower case), users and paths only in their own case;
+  8. an address (IPv4, IPv6) on a message line of ssh, rsync, scp or sftp is flagged ("an address in an ssh or
+     rsync message"); an address on another line, and times, ratios, "::" scopes and versions on any line, are
+     not.
 
 Exit status: 0 every check passed; 1 a check failed (each failure is printed); 2 git is missing.
 """
@@ -43,7 +49,9 @@ LOCK=/tmp/shared-bench.lock
 MODEL_TINYLLAMA=/data/hoardbox/TinyLlama-1.1B-Chat-v1.0
 RELEASE_MGWI=/data/hoardbox/tinyllama.mgwi
 """
-CPU_CONFIG = """CPU_RSYNC_SSH="ssh -p 2201 -l carolx -J bob-example@jump.example.invalid"
+D4, D6 = "192.0.2", "2001:db8"
+v6 = (D6 + "::{}").format          # v6(77) is 2001:db8::77 ("::77" written out would itself read as an address)
+CPU_CONFIG = """CPU_RSYNC_SSH="ssh -p 2201 -l carolx -J bob-example@Jump.Example.invalid"
 CPU_HOST="carol@192.0.2.40"
 CPU_WORK=/home/carol/benchwork
 CPU_PY=/home/carol/benchwork/venv/bin/python
@@ -64,6 +72,11 @@ CLEAN = """TinyLlama-1.1B-Chat-v1.0 and /path/to/tinyllama.mgwi under /tmp/share
 PYTHONPATH with 8 threads; BatchMode=yes; ssh -p 22 user@gpu-host
 step 147123 and 22010 and 131337 and 192.0.2.401 and 313370
 carolyn and alice-examples and zebra-x
+""" + f"""relay {D4}.41 and mirror {v6(41)} answer; ids [{D4.replace(".", ", ")}, 41]
+at 12:34:56.789 and 01:02:03, ratio 1:2:3 and 16:9, torch::autograd and std::vector and c10::Error
+torch 2.8.0, driver 570.124.06, OpenSSH_9.6p1
+ssh: connect to host gpu-host port 22: Connection refused
+debug1: Local version string SSH-2.0-OpenSSH_9.6 at 12:34:56
 """
 LEAK = [  # (line, flagged)
     ('rsync -e "ssh -p 47123" a b', True),
@@ -78,9 +91,14 @@ LEAK = [  # (line, flagged)
     ("PYTHONPATH=/opt/envkitq/torch", True),
     ("nothing private here", False),
     ("the home of /home/carol/benchwork", True),
+    ("ssh: Could not resolve hostname jump.example.invalid: nodename nor servname provided", True),
+    (f"Connection closed by {D4}.77 port 22", True),
+    (f"debug1: Connecting to h.invalid [{v6(77)}] port 22.", True),
+    (f"step 12 at 12:34:56 from {D4}.77", False),
 ]
 INVENTED = ["47123", "alice-example", "gpu.example.invalid", "scratchzone", "q7Zk", "envkitq", "hoardbox",
-            "2201", "carolx", "bob-example", "jump.example.invalid", "192.0.2.40", "benchwork", "zebra-42", "31337"]
+            "2201", "carolx", "bob-example", "jump.example.invalid", "192.0.2.40", "benchwork", "zebra-42", "31337",
+            f"{D4}.77", v6(77)]
 
 failures = []
 
@@ -122,6 +140,14 @@ def check_parts():
            "a back reference or a repeat count at the end is left as written")
     expect(pc.value_parts("ssh -o BatchMode=yes -q") == [], "a value of generic words and options is not private")
     expect(len(pc.value_parts("/srv/scratchzone")) > 1, "a one-word value stays a pattern")
+    host = [rx for w, rx in pc.value_parts("alice-example@Gpu.Example.invalid") if w == "host"]
+    user = [rx for w, rx in pc.value_parts("alice-example@Gpu.Example.invalid") if w == "user"]
+    expect(len(host) == 1 and all(re.search(host[0], t) for t in ("gpu.example.invalid:", "GPU.EXAMPLE.INVALID"))
+           and not re.search(host[0], "xgpu.example.invalid"), "a host matches in any case, only as a name")
+    expect(len(user) == 1 and re.search(user[0], "alice-example@") and not re.search(user[0], "Alice-Example@"),
+           "a user matches only in its own case")
+    jump = [rx for w, rx in pc.value_parts("ssh -J Jump.Example.invalid") if w == "host"]
+    expect(len(jump) == 1 and re.search(jump[0], "jump.example.invalid"), "a -J host matches in any case")
     for var in ("$HOMEDIR", "${HOME}", "\\$HOME", "\\${HOME}"):
         got = [w for w, rx in pc.value_parts(var + "/venvs/envkitq/bin/python3") if w == "path component"]
         expect(len(got) == 1 and re.fullmatch(dict(pc.path_parts(var + "/envkitq"))["path component"], "envkitq"),
@@ -185,6 +211,12 @@ def check_refusals(d):
         expect(code == 2 and "cannot list" in err, f"not a repo: exit {code}, {err.strip()}")
     code, out, _ = run("--root", str(d / "ignored"), "--list-files")
     expect("leak.txt" in out.split(), "--root of a subfolder scans the whole repo")
+    with tempfile.TemporaryDirectory(prefix="privacy-check-alone-") as alone:   # the tool without host_text.sh
+        shutil.copy(TOOL, alone)
+        p = subprocess.run([sys.executable, "-B", str(Path(alone) / TOOL.name), "--root", str(d)],
+                           capture_output=True, text=True)
+        expect(p.returncode == 2 and "host_text.sh" in p.stderr,
+               f"no tools/host_text.sh: exit {p.returncode}, {p.stderr.strip()}")
 
 
 def main():

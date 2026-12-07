@@ -19,8 +19,11 @@ standard library, write nothing in the repo and leave no bytecode.
   (`--round results/rev8 --write README.md`) and every table equals the one regenerated from that round.
 - `check_privacy.py`: a sandbox git repo in a temporary folder with invented configs (`.invalid` hosts,
   example users, a documentation address), an invented `privacy.local.txt`, tracked, untracked, ignored and
-  deleted files. It checks which lines are flagged, the digit and name boundaries, that the output shows
-  three characters of a match and never the value, and the refusals.
+  deleted files. It checks which lines are flagged, the digit and name boundaries, that a host matches in any
+  case and a user only in its own, that an IPv4 or IPv6 address of the documentation ranges is flagged on a
+  message line of ssh or rsync and not on another line (nor times, ratios, `::` scopes and versions), that the
+  output shows three characters of a match and never the value, and the refusals (also a copy of the tool
+  without `tools/host_text.sh` beside it, which holds the address rules).
 - `check_review.py`: the five checks of `tests/review` that read `results/` (ladder summaries, code
   comparisons, float64-reference summaries, determinism files, Markdown tables). Each runs on a copy of
   recorded files in a temporary folder (or on a small invented record) and must exit 0, then on copies with
@@ -68,4 +71,7 @@ python3 tools/readme_tables.py --check README.md   # last line: 9 of 9 tables eq
 
 `privacy_check.py` reads its patterns from the untracked `config.local.sh`, `config.cpu.local.sh` and
 `privacy.local.txt` (one regex per line; its docstring has an invented example). With none of them it refuses
-(exit status 2): on a machine without the configs, write a `privacy.local.txt` first.
+(exit status 2): on a machine without the configs, write a `privacy.local.txt` first. It also flags every
+address on a message line of ssh, rsync, scp or sftp, by the rules `HT_MSG` and `HT_ADDR` of
+`tools/host_text.sh` that `tools/sync.sh scrub` uses; such a line in a log under `results/` is fixed with
+`tools/sync.sh scrub FILE`.

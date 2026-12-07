@@ -48,6 +48,11 @@ RESULTS = {"results/a/summary.md": "summary of run a\n",
                                                                  "settings": ["legacy", "f24-g32"]}) + "\n"}
 EXPECT = "results/determinism/gpu-host.tiny.json"
 SM_OUT = "results/determinism/second-machine.tiny.json"
+# the documentation ranges (192.0.2.0/24, 2001:db8::/32), joined to an address only at run time: no file of the repo
+# holds an ssh message with an address, which tools/privacy_check.py would flag; v6(7) is 2001:db8::7 ("::7" written
+# out would itself read as an address)
+D4, D6 = "192.0.2", "2001:db8"
+v6 = (D6 + "::{}").format
 REAL_PATH = os.environ.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
 CASES = {}
 
@@ -136,9 +141,9 @@ class Case:
         (self.gpu / "locks/gpu.lock").write_text("")
         (self.cpu / "locks/bench.lock").write_text("")
         self.leak_res = [re.escape(s) for s in {str(sandbox), os.path.realpath(sandbox), str(Path.home())}]
-        self.leak_res += [r"gpu-box", r"cpu-box", r"\balice\b", r"\bbob\b", r"\b2200\b", r"\b2222\b", r"/srv/",
-                          r"(?<![\w.-])/root(?![\w.-])", r"/home/", r"/usr/lib", r"/opt/pkgs", r"bench\.lock",
-                          r"gpu\.lock", r"192\.0\.2\."]
+        self.leak_res += [r"(?i)gpu-box", r"(?i)cpu-box", r"\balice\b", r"\bbob\b", r"\b2200\b", r"\b2222\b",
+                          r"/srv/", r"(?<![\w.-])/root(?![\w.-])", r"/home/", r"/usr/lib", r"/opt/pkgs", r"bench\.lock",
+                          r"gpu\.lock", r"192\.0\.2\.", r"(?i)2001:db8"]
         self.gpu_cfg()
         self.cpu_cfg()
 
@@ -521,7 +526,7 @@ def fetch_host(c):
             "env_check.json": json.dumps({"python": "/home/bob/venv/bin/python", "cwd": f"{w}/repo"}) + "\n",
             "notes.txt": "no host path here\n"}
     expected = {"repo/runs/chain7.sh": ("#!/bin/sh\ncd <REMOTE_WORK>/repo && python3 finetune.py --model "
-                                        "<MODELS_DIR>/smol --out runs/x 2>&1 | tail\nls <MODELS_DIR>/other\n"),
+                                        "<MODEL_TINYLLAMA> --out runs/x 2>&1 | tail\nls <MODELS_DIR>/other\n"),
                 "repo/runs/chain7.log": ('  File "<site>/torch/nn/x.py", line 1, in f\nsaved runs/x/state.pt\n'
                                          "cache <home>/.cache/hf and <home>/.cache, device /dev/root\n"),
                 "phase5.sh": "cd <REMOTE_WORK>/repo && sh runs/chain7.sh\n",
@@ -732,6 +737,207 @@ def sync_scrub_refusals(c):
     c.status(p, 2, "scrub with results/ a symbolic link")
     c.expect((d.parent.parent / "results-real/r/a.log").read_text() == text, "scrub through a linked results/ "
              "changed the file")
+
+
+def address_lines():
+    """[(line, the line after scrub or None when scrub leaves it, a message line of ssh, rsync, scp or sftp)]"""
+    return [
+        (f"Connection closed by {D4}.31 port 2200", "Connection closed by <address> port 2200", True),
+        (f"Connection reset by {D6}:77::31 port 2200", "Connection reset by <address> port 2200", True),
+        (f"Warning: Permanently added '[host.invalid]:2200,[{D4}.10]:2200' (ED25519) to the list of known hosts.",
+         "Warning: Permanently added '[host.invalid]:2200,[<address>]:2200' (ED25519) to the list of known hosts.",
+         True),
+        (f"The authenticity of host '[host.invalid]:2200 ([{D4}.10]:2200)' can't be established.",
+         "The authenticity of host '[host.invalid]:2200 ([<address>]:2200)' can't be established.", True),
+        (f"ssh: connect to host {v6(7)} port 22: Network is unreachable",
+         "ssh: connect to host <address> port 22: Network is unreachable", True),
+        (f"ssh: connect to host {v6('1%en0')} port 22: Connection refused",
+         "ssh: connect to host <address> port 22: Connection refused", True),
+        (f"debug1: Connecting to host.invalid [{D6}:0:0:0:0:0:5] port 22.",
+         "debug1: Connecting to host.invalid [<address>] port 22.", True),
+        (f"debug1: Connection established at 12:34:56.789 via {D4}.31, OpenSSH_9.6p1, LibreSSL 3.3.6",
+         "debug1: Connection established at 12:34:56.789 via <address>, OpenSSH_9.6p1, LibreSSL 3.3.6", True),
+        (f"Connection to {D4}.31 closed by remote host.", "Connection to <address> closed by remote host.", True),
+        (f"Received disconnect from {v6(31)} port 2200:11: Bye Bye",
+         "Received disconnect from <address> port 2200:11: Bye Bye", True),
+        (f"Disconnected from {D6}::ffff:{D4}.9 port 2200", "Disconnected from <address> port 2200", True),
+        (f"Connection reset by ::ffff:{D4}.9 port 22", "Connection reset by <address> port 22", True),
+        (f"packet_write_wait: Connection to {D4}.31 port 2200: Broken pipe",
+         "packet_write_wait: Connection to <address> port 2200: Broken pipe", True),
+        (f"rsync: connection unexpectedly closed by {D4}.31 (0 bytes received so far) [Receiver]",
+         "rsync: connection unexpectedly closed by <address> (0 bytes received so far) [Receiver]", True),
+        (f"Accepted publickey for x from {D4}.12 port 50122 ssh2", "Accepted publickey for x from <address> port "
+         "50122 ssh2", True),
+        (f"Authenticated to host.invalid ([{D4}.10]:2200) using publickey.",
+         "Authenticated to host.invalid ([<address>]:2200) using publickey.", True),
+        (f"Connection closed by {D4}.31 port 2200 (also {v6(31)})",
+         "Connection closed by <address> port 2200 (also <address>)", True),
+        (f"openrsync: error connecting to {D4}.31", "openrsync: error connecting to <address>", True),
+        ("debug1: client 2.8.0 at 12:34:56, mac aa:bb:cc:dd:ee:ff, 1.2.3.4.5, v1.2.3.4, ::, torch::autograd, 16:9",
+         None, True),
+        ("rsync error: unexplained error (code 255) at io.c(232) [sender=3.2.7]", None, True),
+        ("kex_exchange_identification: read: Connection reset by peer", None, True),
+        ("ssh: Could not resolve hostname host.invalid: nodename nor servname provided, or not known", None, True),
+        ("client_loop: send disconnect: Broken pipe", None, True),
+        ("step 12 at 12:34:56 loss 0.5000", None, False),
+        ("elapsed 01:02:03.456, eta 00:10:00", None, False),
+        ("heads split 1:2:3, ratio 16:9", None, False),
+        ("torch::autograd::Function, std::vector<int64_t>, c10::Error, at::Tensor, c10d::ProcessGroup", None, False),
+        ("torch 2.8.0+cpu, transformers 4.57.1, CUDA 12.8, driver 570.124.06, nccl 2.21.5", None, False),
+        ('{"loss": 0.1234, "lr": 1e-05, "step": 12, "ids": [192, 0, 2, 31], "t": "12:34:56", "r": "3:4"}', None,
+         False),
+        (f"relay {D4}.40 is up", None, False),
+        (f"mirror at {v6(40)} answers", None, False),
+    ]
+
+
+@case
+def sync_scrub_addresses(c):
+    """the address rule of tools/host_text.sh: scrub replaces every address (IPv4, IPv6, bracketed, with a zone) on
+    a message line of ssh, rsync, scp or sftp by <address> and nothing else; privacy_check.py flags exactly the lines
+    scrub changes ("an address in an ssh or rsync message") and none after the scrub; host_msgs replaces every
+    address; neither touches times, ratios, "::" scopes, versions or JSON numbers"""
+    c.gpu_cfg(REMOTE_RSYNC_SSH="ssh -p 4400")            # ports of their own: 2200 in the lines is no configured port
+    c.cpu_cfg(CPU_RSYNC_SSH="ssh -p 4422", CPU_PY=f"{c.cpu}/venv/bin/python")   # not .../remote/...: "remote host"
+    cfgs = [c.ws / "config.local.sh", c.ws / "config.cpu.local.sh"]
+    lines = address_lines()
+    d = c.ws / "results/round-x"
+    d.mkdir()
+    log, orig = d / "addr.log", d / "addr.orig"
+    before = "\n".join(t for t, _, _ in lines) + "\n"
+    log.write_text(before)
+    orig.write_text(before)
+    p = c.ok("tools/sync.sh", "scrub", "results/round-x/addr.log")
+    c.expect(p.stdout == "scrub: 1 of 1 file(s) changed\n", f"scrub's output: {p.stdout!r}")
+    got = log.read_text().splitlines()
+    c.expect(len(got) == len(lines), f"scrub gave {len(got)} lines, wanted {len(lines)}")
+    for (t, want, _), g in zip(lines, got):
+        c.expect(g == (t if want is None else want), f"scrub: {t!r} gave {g!r}")
+
+    def flagged(rel):
+        """privacy_check --files rel: (status, the line numbers of its address matches, one per match, all matches)"""
+        q = subprocess.run([sys.executable, "-B", str(REPO / "tools/privacy_check.py"), "--root", str(c.ws), "--files",
+                            rel, "--config", str(cfgs[0]), "--config", str(cfgs[1]), "--example",
+                            str(REPO / "config.example.sh")], capture_output=True, text=True)
+        hits = q.stdout.splitlines()[:-1]
+        addr = [int(h.split(":")[1]) for h in hits if "(an address in an ssh or rsync message)" in h]
+        return q.returncode, addr, hits
+
+    st, addr, hits = flagged("results/round-x/addr.orig")
+    changed = {i for i, (_, want, _) in enumerate(lines, 1) if want is not None}
+    n = sum((want or "").count("<address>") for _, want, _ in lines)
+    c.expect(st == 1 and set(addr) == changed and len(addr) == n, f"privacy_check flags lines {sorted(set(addr))} "
+             f"({len(addr)} addresses), scrub changes {sorted(changed)} ({n} addresses); status {st}")
+    st, addr, hits = flagged("results/round-x/addr.log")
+    c.expect(st == 0 and not hits, f"privacy_check after scrub: status {st}, {hits[:3]}")
+    h = subprocess.run([c.shell, "-c", '. tools/host_text.sh && host_msgs "$@"', "sh", "results/round-x/addr.orig",
+                        "bob@gpu-box.invalid", f"{c.gpu}/work", "<REMOTE_WORK>"], cwd=c.ws, env=c._env(None),
+                       capture_output=True, text=True)
+    out = h.stdout.splitlines()
+    c.expect(h.returncode == 0 and len(out) == len(lines), f"host_msgs: status {h.returncode}, {len(out)} lines")
+    for (t, want, msg), g in zip(lines, out):
+        if not msg and D4 not in t and D6 not in t:
+            c.expect(g == t, f"host_msgs changed a line without an address: {t!r} gave {g!r}")
+        else:
+            c.expect(D4 not in g and D6 not in g and ("<address>" in g) == (D4 in t or D6 in t),
+                     f"host_msgs: {t!r} gave {g!r}")
+
+
+@case
+def hosts_mixed_case(c):
+    """a host configured in mixed case (bob@Gpu-Box.invalid, alice@Cpu-Box.invalid) is replaced in the lower case ssh
+    prints, and in any other case: by scrub, in the ssh messages that push and host_status.sh show (host_msgs), and in
+    second_machine.sh's JSON and log (HT_CPU); a path stays case-sensitive"""
+    c.gpu_cfg(REMOTE_HOST="bob@Gpu-Box.invalid")
+    c.cpu_cfg(CPU_HOST="alice@Cpu-Box.invalid")
+    lines = [("ssh: connect to host gpu-box.invalid port 2200: Connection refused",
+              "ssh: connect to host <REMOTE_HOST> port <port>: Connection refused"),
+             ("bob@gpu-box.invalid: Permission denied (publickey).", "<REMOTE_HOST>: Permission denied (publickey)."),
+             ("BOB@GPU-BOX.INVALID and Gpu-Box.Invalid", "<REMOTE_HOST> and <REMOTE_HOST>"),
+             ("alice@cpu-box.invalid: Permission denied (publickey).", "<CPU_HOST>: Permission denied (publickey)."),
+             ("Connection to CPU-BOX.invalid closed by remote host.",
+              "Connection to <CPU_HOST> closed by remote host.")]
+    d = c.ws / "results/round-x"
+    d.mkdir()
+    log = d / "a.1.log"
+    log.write_text("".join(f"{t}\n" for t, _ in lines) + f"wrote {c.gpu}/WORK/runs/a\n")
+    c.ok("tools/sync.sh", "scrub", "results/round-x/a.1.log")
+    got = log.read_text().splitlines()
+    for (t, want), g in zip(lines, got):
+        c.expect(g == want, f"scrub: {t!r} gave {g!r}")
+    c.expect(len(got) == len(lines) + 1 and got[-1].endswith("/<REMOTE_HOST>/WORK/runs/a")
+             and "<REMOTE_WORK>" not in got[-1], f"scrub replaced a path in another case: {got[-1:]}")
+    p = c.run("tools/sync.sh", "push", env={"SBX_DOWN": "gpu-box.invalid"})
+    c.status(p, 1, "push to a host that refuses the connection")
+    c.expect("Connection refused" in p.stdout, f"push: ssh's message is not shown: {p.stdout!r}")
+    c.leaks(p.stdout, "push to a host that refuses the connection")
+    for args in (["tools/sync.sh", "push"], ["tools/host_status.sh"]):
+        p = c.run(*args, env={"SBX_SSH_NOISE": "1"})
+        c.status(p, 0, f"{args[0]} with ssh's messages")
+        c.expect("<host>" in p.stdout, f"{args[0]}: ssh's messages are not shown: {p.stdout[-300:]!r}")
+        c.leaks(p.stdout, f"{args[0]} with ssh's messages")
+    p = c.run("tools/second_machine.sh", env={"SBX_MODE": "py_rich_error"})
+    c.status(p, 3, "second_machine with py_rich_error")
+    log = (c.ws / SM_OUT.replace(".json", ".log"))
+    c.expect(log.is_file() and "<CPU_HOST>" in log.read_text(), "the log does not name <CPU_HOST>")
+    sm_clean_files(c)
+
+
+@case
+def sync_nested_paths(c):
+    """a configured path inside another (MODEL_TINYLLAMA inside MODELS_DIR, a CPU_WORK that starts with REMOTE_WORK)
+    is replaced as a whole, the longer value first, over both configs: by scrub, and by pull"""
+    g = c.gpu
+    c.gpu_cfg(MODEL_TINYLLAMA=f"{g}/models/tiny-chat")
+    c.cpu_cfg(CPU_WORK=f"{g}/work-cpu")
+    lines = [(f"python3 finetune.py --model {g}/models/tiny-chat --cache {g}/models",
+              "python3 finetune.py --model <MODEL_TINYLLAMA> --cache <MODELS_DIR>"),
+             (f"saved {g}/models/tiny-chat/config.json, not {g}/models/other",
+              "saved <MODEL_TINYLLAMA>/config.json, not <MODELS_DIR>/other"),
+             (f"cd {g}/work-cpu/repo && ls {g}/work-cpu/runs {g}/work/runs",
+              "cd <CPU_WORK>/repo && ls <CPU_WORK>/runs <REMOTE_WORK>/runs"),
+             (f'  File "{g}/work-cpu/repo/tools/determinism.py", line 3, in f',
+              '  File "tools/determinism.py", line 3, in f'),
+             (f'  File "{g}/work/repo/intft/core.py", line 3, in f', '  File "intft/core.py", line 3, in f')]
+    d = c.ws / "results/round-x"
+    d.mkdir()
+    log = d / "a.1.log"
+    log.write_text("".join(f"{t}\n" for t, _ in lines))
+    c.ok("tools/sync.sh", "scrub", "results/round-x/a.1.log")
+    for (t, want), got in zip(lines, log.read_text().splitlines()):
+        c.expect(got == want, f"scrub: {t!r} gave {got!r}")
+    c.ok("tools/sync.sh", "push-results", *RESULTS)
+    (g / "work/repo/results/a/paths.log").write_text(lines[0][0] + "\n" + lines[1][0] + "\n")
+    c.ok("tools/sync.sh", "pull", "a")
+    got = (c.ws / "results/a/paths.log").read_text() if (c.ws / "results/a/paths.log").is_file() else ""
+    c.expect(got == lines[0][1] + "\n" + lines[1][1] + "\n", f"pull: {got!r}")
+
+
+@case
+def sync_scrub_cpu_py_home(c):
+    """a CPU_PY under the home folder ($HOME/..., ${HOME}/..., ~/...) is replaced as <CPU_PY> under any home folder
+    (/home/USER, /Users/USER, /root) and as written; privacy_check.py then finds none of its folder's names"""
+    cfgs = scrub_setup(c)
+    lines = [("/home/carol/envs-int/bin/python tools/determinism.py --pairs cpu:ref",
+              "<CPU_PY>/python tools/determinism.py --pairs cpu:ref"),
+             ('{"python": "/Users/carol/envs-int/bin/python3"}', '{"python": "<CPU_PY>/python3"}'),
+             ("exec /root/envs-int/bin/python -V", "exec <CPU_PY>/python -V"),
+             ("cache /home/carol/.cache/hf", "cache <home>/.cache/hf")]
+    d = c.ws / "results/round-x"
+    d.mkdir()
+    log = d / "py.log"
+    for py in ("$HOME/envs-int/bin/python", "${HOME}/envs-int/bin/python", "~/envs-int/bin/python"):
+        c.cpu_cfg(CPU_RSYNC_SSH="ssh -p 2222", CPU_PY=py)
+        now = lines + [(f"exec {py} -V", "exec <CPU_PY>/python -V")]     # the config's own text
+        log.write_text("".join(f"{t}\n" for t, _ in now))
+        c.ok("tools/sync.sh", "scrub", "results/round-x/py.log")
+        for (t, want), got in zip(now, log.read_text().splitlines()):
+            c.expect(got == want, f"CPU_PY={py}: scrub: {t!r} gave {got!r}")
+        q = subprocess.run([sys.executable, "-B", str(REPO / "tools/privacy_check.py"), "--root", str(c.ws),
+                            "--files", "results/round-x/py.log", "--config", str(cfgs[0]), "--config", str(cfgs[1]),
+                            "--example", str(REPO / "config.example.sh")], capture_output=True, text=True)
+        c.expect(q.returncode == 0 and " 0 matches in 0 of 1 files" in q.stdout,
+                 f"CPU_PY={py}: privacy_check after scrub: status {q.returncode}: {q.stdout.strip()[-300:]}")
 
 
 @case

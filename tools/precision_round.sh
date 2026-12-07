@@ -20,13 +20,13 @@
 #
 # What it writes, in OUT:
 #   round.tsv   one row per finished step, appended: piece, step, exit status, start and end (UTC), log, command.
-#               A step stopped by an interrupt may get a row (its status) or none; either way it runs again.
+#               A step that an interrupt (below) stops before its row is written gets no row, and runs again.
 #   logs/PIECE.STEP.log (PIECE.STEP-2.log, ... for later attempts)  the step's output, through run_logged of
 #               tools/lib.sh, so the step's own exit status is recorded, not that of a pipe. Right after the step,
 #               whatever its status and before its row is written, tools/sync.sh scrub replaces the hosts' details
-#               in the log (see its header; the terminal shows the output as the tools printed it). A failed scrub
-#               stops the round (exit 1, KEEP_GOING=1 too) with a message naming the log; the step's row is still
-#               written, with the step's own status.
+#               in the log (see its header; the terminal shows the output as the tools printed it), also when the
+#               round is interrupted. A failed scrub stops the round (exit 1, KEEP_GOING=1 too) with a message
+#               naming the log; the step's row is still written, with the step's own status.
 #   round.lock  a folder that exists while a round runs here; a second round on the same OUT is refused (75).
 #   PIECE/      written by the piece's tools, never by this script.
 # Each step runs as  sh -c COMMAND  from the repo root with stdin from /dev/null (an ssh would otherwise read the
@@ -39,6 +39,11 @@
 # came before). A failed step can leave partial output in OUT/PIECE, which the tools refuse to write over: move it
 # aside (not into results/) before the rerun. Removing OUT/PIECE makes the whole piece run again.
 #
+# Interrupts. On HUP, INT or TERM the round stops: it ignores further signals, scrubs the log of the step that was
+# running (as above, stdin from /dev/null; a failed scrub is named on stderr), removes round.lock and its temporary
+# files, and exits 129, 130 or 143. The shell acts on a signal when the command it waits for has ended: Ctrl-C (INT
+# to the terminal's process group) stops the step too; HUP or TERM sent to this script alone lets the step end first.
+#
 # Exit status (docs/conventions.md):
 #   0   every selected piece is complete (DRY=1: the listing was printed);
 #   1   a step failed and the round stopped there (KEEP_GOING=0), or KEEP_GOING=1 and no selected piece is complete,
@@ -46,7 +51,7 @@
 #   2   refused input (a variable above, the manifest's format, an unknown piece): nothing was run or written;
 #   3   KEEP_GOING=1: some selected pieces are complete and others failed; round.tsv and the summary name them;
 #   75  another round holds OUT/round.lock; nothing ran.
-#   130/143  interrupted (INT/TERM).
+#   129/130/143  interrupted (HUP/INT/TERM): the running step's log scrubbed, the round released (see Interrupts).
 # The failed step's own status is in round.tsv: 2 its tool refused the input, 75 a host's shared lock stayed busy.
 # bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
 # A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
@@ -95,13 +100,28 @@ fi
 
 PLAN=
 LOCKED=0
+CUR_LOG=
 cleanup() {
   [ -z "$PLAN" ] || rm -f "$PLAN"
   [ "$LOCKED" = 0 ] || rmdir "$OUT/round.lock" 2>/dev/null || true
 }
+# interrupted STATUS: HUP, INT or TERM. Further signals are ignored (also by the scrub, which inherits that); the
+# log of the step that was running is scrubbed as the step loop does it, run_logged's status file (left when the
+# signal stopped it) removed, and the EXIT trap releases the round.
+interrupted() {
+  trap '' HUP INT TERM
+  [ -z "${_rl_st:-}" ] || rm -f "$_rl_st"
+  if [ -n "$CUR_LOG" ] && [ -f "$CUR_LOG" ]; then
+    _isc=0; sh tools/sync.sh scrub "$CUR_LOG" < /dev/null > /dev/null 3<&- || _isc=$?
+    [ "$_isc" = 0 ] || echo "precision_round: tools/sync.sh scrub failed (status $_isc) on the log $CUR_LOG," \
+      "which may hold the hosts' details" >&2
+  fi
+  exit "$1"
+}
 trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap 'interrupted 129' HUP
+trap 'interrupted 130' INT
+trap 'interrupted 143' TERM
 PLAN=$(mktemp)
 
 # The manifest, checked and joined into lines "P<TAB>piece<TAB>recorded<TAB>steps" followed by that piece's
@@ -250,9 +270,11 @@ while IFS= read -r line <&3; do
   while [ -e "$log" ]; do k=$((k + 1)); log=$OUT/logs/$piece.$n-$k.log; done
   echo "$piece.$n run  $cmd"
   started=$(now)
+  CUR_LOG=$log                                                                # scrubbed also when interrupted
   st=0; run_logged "$log" sh -c "$cmd" < /dev/null 3<&- || st=$?
   sc=0; sh tools/sync.sh scrub "$log" < /dev/null > /dev/null 3<&- || sc=$?   # whatever st is
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$piece" "$n" "$st" "$started" "$(now)" "$log" "$cmd" >> "$OUT/round.tsv"
+  [ "$sc" != 0 ] || CUR_LOG=
   if [ "$sc" != 0 ]; then
     echo "precision_round: tools/sync.sh scrub failed (status $sc) on the log $log, which may hold the hosts'" \
       "details: the round stops (the step's own status, $st, is in round.tsv)" >&2

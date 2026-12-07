@@ -12,8 +12,9 @@
 #     folders, and newest modification time (UTC), and the same one level into repo/runs, repo/results and models;
 #     an entry the tools do not make is flagged, since tools/clean_hosts.sh refuses until it is named in EXTRA.
 # Paths are printed relative to the work directory; host names, users, ports, addresses and absolute paths are not
-# printed (the ssh client's own messages are filtered for them: host_msgs in tools/host_text.sh gives <host>, <work>,
-# <lock>, "port <port>", "]:<port>", <address> and <home>, as tools/sync.sh shows them). On each host it runs
+# printed (the ssh client's own messages are filtered for them: host_msgs in tools/host_text.sh gives <host> for the
+# host in any case, <work>, <lock>, "port <port>", "]:<port>", <address> for IPv4 and IPv6, and <home>, as
+# tools/sync.sh shows them). On each host it runs
 # `python3 -I -` (the program below, read from stdin) and opens files only for reading.
 #   tools/host_status.sh
 # Exit status: 0 every configured host answered; 1 a host could not be reached or its listing failed (the others

@@ -38,7 +38,8 @@
 #   5. copy its JSON back to a temporary file. In both files the CPU host's details are replaced (HT_CPU in
 #      tools/host_text.sh, which tools/sync.sh scrub uses too):
 #      $CPU_WORK/repo/ is dropped (paths become repo-relative), $CPU_LOCK becomes <CPU_LOCK>, $CPU_WORK <CPU_WORK>,
-#      the directory of $CPU_PY (when it is absolute) <CPU_PY>, $CPU_HOST (user@host) and its host part
+#      the directory of $CPU_PY <CPU_PY> (when it is absolute; a $HOME/PATH one under any home folder and as
+#      written), these paths the longest first, $CPU_HOST (user@host) and its host part, in any case,
 #      <CPU_HOST>, any path up to site-packages/ or dist-packages/ <site>/, any other path up to torch/,
 #      transformers/, safetensors/, tokenizers/ or numpy/ <site>/torch/ etc. (torch's build paths /.../torch/csrc/
 #      are kept), any other path up to lib/pythonN.M/ <python>/lib/pythonN.M/, and /home/USER, /Users/USER and

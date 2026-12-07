@@ -7,8 +7,10 @@
 # A host not ending in .invalid is refused, so a test can never reach a real host.
 # Faults: SBX_DOWN=HOST makes HOST unreachable (exit 255 before anything runs); SBX_MODE words ssh_connect_fail
 # and ssh_denied (exit 255 instead of a command naming determinism.py), ssh_dropped (exit 255 after it ran).
-# SBX_SSH_NOISE=1 prints, on stderr before the command runs, three messages of the ssh client that name the host
-# in brackets with the port and a resolved address (192.0.2.10, a documentation address).
+# SBX_SSH_NOISE=1 prints, on stderr before the command runs, four messages of the ssh client that name the host
+# in brackets with the port and a resolved address, IPv4 and IPv6 (documentation addresses, in $addr and $addr6).
+# HOST is lowercased first, as ssh prints it: a host configured in mixed case reaches its folder, and the
+# messages show it in lower case.
 # Every call is logged as "HOST :: COMMAND" to $SBX_ROOT/log/ssh.log.
 # Exit status: the remote command's, or 255 for a connection fault.
 set -u
@@ -23,7 +25,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ $# -ge 1 ] || { echo "usage: standin/ssh [options] HOST COMMAND..." >&2; exit 255; }
-host=${1#*@}; shift
+host=$(printf '%s\n' "${1#*@}" | tr '[:upper:]' '[:lower:]'); shift
 case "$host" in
   *.invalid) ;;
   *) echo "standin/ssh: refusing $host: sandbox hosts end in .invalid" >&2; exit 255 ;;
@@ -42,8 +44,11 @@ case "$*" in *determinism.py*)
 esac
 if [ -n "${SBX_SSH_NOISE:-}" ]; then
   echo "Warning: Permanently added '[$host]:$port' (ED25519) to the list of known hosts." >&2
-  echo "The authenticity of host '[$host]:$port ([192.0.2.10]:$port)' can't be established." >&2
-  echo "Connection closed by 192.0.2.10 port $port" >&2
+  addr=192.0.2.10
+  addr6=2001:db8::10
+  echo "The authenticity of host '[$host]:$port ([$addr]:$port)' can't be established." >&2
+  echo "debug1: Connecting to $host [$addr6] port $port." >&2
+  echo "Connection closed by $addr port $port" >&2
 fi
 cd "$dir/home" || exit 255
 env -i HOME="$dir/home" PATH="$SBX_REMOTE_BIN:$SBX_REAL_PATH" LC_ALL=C SBX_ROOT="$SBX_ROOT" \

@@ -52,7 +52,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   texts quote.
   - `check_readme_tables.py`: the README tables against `results/` (the tag's README against the recorded
     folders, today's README against the round it names).
-  - `check_privacy.py`: a sandbox repo with invented configs; what is flagged and what is never shown.
+  - `check_privacy.py`: a sandbox repo with invented configs; what is flagged (hosts in any case, an address on
+    an ssh or rsync message line) and what is never shown.
   - `check_review.py`: the five review checks pass on recorded files and fail on altered copies.
   - `check_hash_abbrev.py`: every abbreviated sha256 outside `results/` (`e2a40db9…eb1403`, with `…` or two or
     more dots) names a hash recorded under `results/`, tail included, in lower-case hex with a tail of 4 digits or
@@ -77,7 +78,7 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
     their recorded exit statuses, against the committed records they reproduce.
 - `hosts/` (1 check): `sync.sh`, `check_pull.sh`, `host_status.sh`, `clean_hosts.sh`, `second_machine.sh`,
   `remote.sh`, `setup_cpu_env.sh`, `host_text.sh`.
-  - `check_hosts.py`: 47 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
+  - `check_hosts.py`: 51 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
     or, with `--shell dash`, dash.
 - `ladder/` (4 checks): `precision_ladder.sh`, `precision_ladder.py`, `compare_trained.py`, `tools/sweeps/*.txt`.
   - `check_release_rule.py`: release codes round as the exporter does (part B with numpy).
@@ -96,8 +97,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
 - `round/` (4 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`, and `round_compare.py`.
   - `check_manifest.py`: every step of the round against its committed folder and the tools it calls.
   - `check_catches.py`: 32 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
-  - `check_round.sh`: 40 cases of the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, the
-    scrub of each step's log, refusals, lock).
+  - `check_round.sh`: 43 cases of the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, the
+    scrub of each step's log, also of an interrupted step, refusals, lock).
   - `check_round_compare.py`: `tools/round_compare.py` on a synthetic round and record (trained arms' hashes,
     refusals, timings and memory not compared, floats, files, keys and lists on one side, refused input), 10 mutants.
 - `runners/` (3 checks): `run.sh`, `state_ladder.sh`, `text_finetune.sh`, `ten_edits.sh`, `full_model_step.sh`,

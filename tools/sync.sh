@@ -26,9 +26,9 @@
 #   made it); folders that were there before stay. A pull interrupted while rsync runs (Ctrl-C, HUP, TERM) exits 1
 #   after replacing the host's paths in the files rsync copied.
 # push, push-results, pull and fetch show rsync's, ssh's and tar's messages (on either stream) with the host's name
-#   (user@host and host) <host>, its work directory <REMOTE_WORK>, "port N" "port <port>", "]:N" "]:<port>", a
-#   dotted IPv4 address <address> and home folders <home> (host_msgs in tools/host_text.sh, as tools/host_status.sh
-#   prints them).
+#   (user@host and host, in any case) <host>, its work directory <REMOTE_WORK>, "port N" "port <port>", "]:N"
+#   "]:<port>", every IPv4 or IPv6 address <address> and home folders <home> (host_msgs in tools/host_text.sh, as
+#   tools/host_status.sh prints them).
 # push-results: each FILE is a path under results/, relative to the repo root, of a committed file that is equal to
 #   its committed version (HEAD). The files go as `git archive HEAD -- FILE...` through ssh to tar in
 #   $REMOTE_WORK/repo (with the marker, as for push), so the next pull returns them unchanged. A FILE outside
@@ -49,13 +49,20 @@
 #   '..' or '//' in a FILE, or no FILE refuses the whole call before a file is changed. In each file it replaces
 #   what config.local.sh names: the GPU host's paths as pull does (<REMOTE_WORK>, <MODELS_DIR>,
 #   <MODEL_TINYLLAMA>, <RELEASE_DIR>, <site>, <python>, <home>), REMOTE_HOST (user@host, then the host part not
-#   inside a longer name) <REMOTE_HOST>, and each port the ssh commands of the configs name (-p N, -pN, -o Port=N
-#   in REMOTE_RSYNC_SSH, and CPU_RSYNC_SSH when config.cpu.local.sh exists) where it follows "port ", "]:" or
-#   "-p" (optionally a blank): <port>; when config.cpu.local.sh exists, also the second machine's details as
-#   tools/second_machine.sh replaces them (HT_CPU in tools/host_text.sh: <CPU_WORK>, <CPU_LOCK>, <CPU_PY>,
-#   <CPU_HOST>). It replaces nothing else: not a number that equals a port elsewhere, not an address, a user
-#   without its host, LOCK, PY_ENV or other values. A file without such details is left untouched (its time
-#   too); a second scrub changes nothing. Prints "scrub: K of N file(s) changed".
+#   inside a longer name; both in any case, as ssh prints the host in lower case) <REMOTE_HOST>, and each port the
+#   ssh commands of the configs name (-p N, -pN, -o Port=N in REMOTE_RSYNC_SSH, and CPU_RSYNC_SSH when
+#   config.cpu.local.sh exists) where it follows "port ", "]:" or "-p" (optionally a blank): <port>; when
+#   config.cpu.local.sh exists, also the second machine's details as tools/second_machine.sh replaces them
+#   (tools/host_text.sh: <CPU_WORK>, <CPU_LOCK>, <CPU_PY>, <CPU_HOST>; a CPU_PY under $HOME/, ${HOME}/ or ~/ under
+#   any home folder). The configured paths of both configs are replaced the longest first, so a path that starts
+#   with another (a checkpoint inside MODELS_DIR, a CPU_WORK /w/work-cpu beside a REMOTE_WORK /w/work) becomes its
+#   own name; paths match in their own case only. Last, on a message line of ssh, rsync, scp or sftp (HT_MSG in
+#   tools/host_text.sh, as the line was before scrub: "ssh: ...", "Connection closed by ...", "... port N", ...),
+#   every IPv4 or IPv6 address (HT_ADDR) becomes <address>; tools/privacy_check.py flags such addresses where
+#   scrub was not run. It replaces nothing else: not a number that equals a port elsewhere ("port 2200" stays when
+#   no ssh command of the configs names 2200), not an address on another line, a user without its host, LOCK,
+#   PY_ENV or other values. A file without such details is left untouched (its time too); a second scrub changes
+#   nothing. Prints "scrub: K of N file(s) changed".
 # REMOTE_WORK goes into remote command lines: it must be an absolute path of [A-Za-z0-9._/+-] without '..'.
 # Exit status: 0 done (for pull also: the host has no results/SUB/, nothing to pull); 1 the copy failed (rsync, ssh
 #   or tar; their status is printed; for pull also a results/SUB/ that is not a folder on the host, a part of its
@@ -88,30 +95,37 @@ MARKER=.intft-work
 mkwork="[ -e $REMOTE_WORK ] || { mkdir -p $REMOTE_WORK && echo \"intft work directory: made by tools/sync.sh on \
 \$(date -u +%Y-%m-%dT%H:%MZ); tools/clean_hosts.sh removes what the tools made here\" > $REMOTE_WORK/$MARKER; }"
 gpu() { $REMOTE_RSYNC_SSH "$REMOTE_HOST" "$@"; }
-# The GPU host's paths (see pull below for the rules), as two perl programs whose values come from the environment
-# (S_WORK, S_MODELS, S_MODEL, S_REL): gpu_paths, the values of config.local.sh, and any_paths, the paths of any
-# host (site-packages, Python, homes), which go last. An empty or unset value of config.local.sh gives no rule.
-gpu_paths='s#\Q$ENV{S_WORK}\E/repo/##g; s#\Q$ENV{S_WORK}\E#<REMOTE_WORK>#g;
-    s#\Q$ENV{S_MODELS}\E#<MODELS_DIR>#g if length $ENV{S_MODELS};
-    s#\Q$ENV{S_MODEL}\E#<MODEL_TINYLLAMA>#g if length $ENV{S_MODEL};
-    s#\Q$ENV{S_REL}\E#<RELEASE_DIR>#g if length $ENV{S_REL};'
+# The GPU host's paths (see pull below for the rules): gpu_paths, the words of S_PATHS for HT_PATHS of
+# tools/host_text.sh (the values of config.local.sh from S_WREPO, S_WORK, S_MODELS, S_MODEL, S_REL, gpu_env; the
+# longest first), and any_paths, the paths of any host (site-packages, Python, homes), which go last. An empty or
+# unset value of config.local.sh gives no rule.
+gpu_paths='S_WREPO= S_WORK=<REMOTE_WORK> S_MODELS=<MODELS_DIR> S_MODEL=<MODEL_TINYLLAMA> S_REL=<RELEASE_DIR>'
+gpu_env() {
+  S_WREPO=$REMOTE_WORK/repo/ S_WORK=$REMOTE_WORK S_MODELS=${MODELS_DIR:-} S_MODEL=${MODEL_TINYLLAMA:-} \
+    S_REL=${RELEASE_DIR:-}
+  export S_WREPO S_WORK S_MODELS S_MODEL S_REL
+}
 any_paths='s#/[^\s"\x27:\\]*/(?:site|dist)-packages/#<site>/#g;
     s#/[^\s"\x27:\\]*/(torch|transformers|safetensors)/(?!csrc/)#<site>/$1/#g;
     s#/[^\s"\x27:\\]*/(lib(?:64)?/python\d+(?:\.\d+)?/)#<python>/$1#g;
     s#/(?:home|Users)/[^/\s"\x27:\\]+#<home>#g; s#(?<![\w.-])/root(?![\w.-])#<home>#g;'
 # scrub's rules for the GPU host's name and the ports (values from S_UHOST, S_HOST, S_SSH, S_CSSH): REMOTE_HOST as
-# user@host, then its host part not inside a longer name; each port the ssh commands name (-p N, -pN, -o Port=N,
-# -oPort=N) after "port ", "]:" or "-p" (one blank or none), never a longer number
+# user@host, then its host part not inside a longer name (both in any case); each port the ssh commands name (-p N,
+# -pN, -o Port=N, -oPort=N) after "port ", "]:" or "-p" (one blank or none), never a longer number
 host_rules='BEGIN { for my $s (grep { defined } @ENV{qw(S_SSH S_CSSH)}) {
       push @P, $s =~ /(?<!\S)-p\s*(\d+)(?!\S)/g, $s =~ /(?<!\S)-o\s*Port=(\d+)(?!\S)/gi } }
-    s#\Q$ENV{S_UHOST}\E#<REMOTE_HOST>#g if length $ENV{S_UHOST};
-    s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<REMOTE_HOST>#g if length $ENV{S_HOST};
+    s#\Q$ENV{S_UHOST}\E#<REMOTE_HOST>#gi if length $ENV{S_UHOST};
+    s#(?<![\w.-])\Q$ENV{S_HOST}\E(?![\w-])#<REMOTE_HOST>#gi if length $ENV{S_HOST};
     for my $p (@P) { s#\b(port )$p(?![0-9])#$1<port>#gi; s#\]:$p(?![0-9])#]:<port>#g;
       s#(?<![\w-])(-p ?)$p(?![0-9])#$1<port>#g }'
+# scrub's address rule (HT_MSG and HT_ADDR of tools/host_text.sh, from S_MSG and S_ADDR): msg_test, first, tells
+# from the line as read whether it is a message of ssh, rsync, scp or sftp; msg_addr, after the values of the
+# configs (a configured address is named), replaces each address of such a line by <address>
+msg_test='BEGIN { $RA = qr/$ENV{S_ADDR}/x; $RM = qr/$ENV{S_MSG}/x } $msg = /$RM/;'
+msg_addr='s#$RA#<address>#g if $msg;'
 # replace_paths START... [FIND TESTS]: replace the GPU host's paths, in place, in the files find selects.
 replace_paths() {
-  S_MODEL=${MODEL_TINYLLAMA:-} S_MODELS=${MODELS_DIR:-} S_WORK=$REMOTE_WORK S_REL=${RELEASE_DIR:-} \
-    find "$@" -exec perl -pi -e "$gpu_paths $any_paths" {} +
+  (gpu_env; S_PATHS=$gpu_paths find "$@" -exec perl -pi -e "$HT_PATHS $any_paths" {} +)
 }
 # replace_pulled: replace_paths in the text files of results/$sub (pull)
 replace_pulled() {
@@ -254,7 +268,8 @@ case "${1:-push}" in
     show_err "$tmp/err"
     # replace the GPU host's paths (replace_paths), so results/ holds no host details (a failed run's traceback
     # included): $REMOTE_WORK/repo/ is dropped (paths become repo-relative), $REMOTE_WORK, $MODELS_DIR,
-    # $MODEL_TINYLLAMA and $RELEASE_DIR become <REMOTE_WORK>, <MODELS_DIR>, <MODEL_TINYLLAMA> and <RELEASE_DIR>;
+    # $MODEL_TINYLLAMA and $RELEASE_DIR become <REMOTE_WORK>, <MODELS_DIR>, <MODEL_TINYLLAMA> and <RELEASE_DIR>,
+    # the longest value first (a checkpoint inside MODELS_DIR becomes <MODEL_TINYLLAMA>, not <MODELS_DIR>/...);
     # any path up to site-packages/ or dist-packages/ becomes <site>/, any other path up to torch/, transformers/
     # or safetensors/ (a PYTHONPATH install) <site>/torch/ etc. (torch's build paths /.../torch/csrc/ in its
     # warnings are kept: they are the same on every host), any other path up to lib/pythonN.M/ (the standard
@@ -351,22 +366,23 @@ case "${1:-push}" in
         d=$(dirname "$d")
       done
     done
-    cssh= prog="$gpu_paths $host_rules"
+    # the paths of both configs in one HT_PATHS (the longest first), then the names; the paths of any host last
+    cssh= paths=$gpu_paths prog="$msg_test $HT_PATHS $host_rules"
     if [ -f "$here/config.cpu.local.sh" ]; then
       unset CPU_RSYNC_SSH CPU_HOST CPU_WORK CPU_PY CPU_LOCK CPU_THREADS
       . "$here/config.cpu.local.sh"
       cpu_vars
-      cssh=${CPU_RSYNC_SSH:-} prog="$prog $HT_CPU"
+      cssh=${CPU_RSYNC_SSH:-} paths="$paths $HT_CPU_PATHS" prog="$prog $HT_CPU_SITE $HT_CPU_NAMES"
     fi
-    prog="$prog $any_paths"             # the paths of any host last, after every value of the configs
+    prog="$prog $msg_addr $any_paths"
+    gpu_env
     case "$REMOTE_HOST" in *@*) uhost=$REMOTE_HOST ;; *) uhost= ;; esac
     use_tmp scrub
     n=0 k=0 bad=0
     for f in "$@"; do                   # perl -pi would exit 0 when it cannot write: a copy, compared, written back
       n=$((n + 1))
-      if { S_MODEL=${MODEL_TINYLLAMA:-} S_MODELS=${MODELS_DIR:-} S_WORK=$REMOTE_WORK S_REL=${RELEASE_DIR:-} \
-           S_UHOST=$uhost S_HOST=${REMOTE_HOST#*@} S_SSH=${REMOTE_RSYNC_SSH:-} S_CSSH=$cssh \
-           perl -pe "$prog" < "$f" > "$tmp/out"; } 2>"$tmp/lerr"; then
+      if { S_PATHS=$paths S_UHOST=$uhost S_HOST=${REMOTE_HOST#*@} S_SSH=${REMOTE_RSYNC_SSH:-} S_CSSH=$cssh \
+           S_ADDR=$HT_ADDR S_MSG=$HT_MSG perl -pe "$prog" < "$f" > "$tmp/out"; } 2>"$tmp/lerr"; then
         ! cmp -s "$f" "$tmp/out" || continue
         if { cat "$tmp/out" > "$f"; } 2>"$tmp/lerr"; then k=$((k + 1)); continue; fi
       fi
