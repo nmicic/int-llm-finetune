@@ -39,14 +39,15 @@ What it checks:
      ("already equal"); a file without one of the selected tables (TAG's README for all the tables, a file
      without the cost table) is refused (status 2) and left byte for byte as it was, as is --write together with
      --check;
-  9. the README of the working tree: it names the round its tables were written from (the words
-     "--round results/rev8 --write README.md", CURRENT_ROUND below) and `readme_tables.py --round results/rev8
-     --check README.md` finds every table equal, so that a table edited by hand, or a round's file changed
+  9. the RESULTS.md of the working tree: it names the round its tables were written from (the words
+     "--round results/rev8 --write RESULTS.md", CURRENT_ROUND below) and `readme_tables.py --round results/rev8
+     --check RESULTS.md` finds every table equal, so that a table edited by hand, or a round's file changed
      after the tables were written, fails here;
  10. the two tables of the largest checkpoint (results/large-model): the committed records give the cells the
      README showed before the tables were generated, a changed value in a --folder large= copy (codes moved,
      s/step, a peak rounded half up, a pair's count and share, a process that did not fit) shows in the tables,
-     and a float process whose record contradicts its row's fixed label (fp_dtype) is refused (status 2).
+     and a float process whose record contradicts its row's fixed label (fp_dtype) is refused (status 2);
+ 11. the root README's ten-model overview matches the precision ladders and the Phi-3 process comparisons.
 The sandbox of 2, 6, 7 and 10 is a new temporary folder (tempfile.TemporaryDirectory, removed at the end) holding
 links and small invented files; a link is removed before a file is written in its place, so nothing is ever
 written through a link into results/.
@@ -459,18 +460,51 @@ def check_write(tag):
         expect(code == 2, f"--write on a missing file: status {code}: {err[-120:]}")
 
 
-CURRENT_ROUND = "results/rev8"  # the round whose runs the working tree's README shows (its section says so)
+CURRENT_ROUND = "results/rev8"  # the round whose runs the report shows
+
+
+def check_overview():
+    """Reconstruct the README rows from the recorded counts and completed steps."""
+    names = {"first": "TinyLlama-1.1B-Chat-v1.0", "smol135": "SmolLM2-135M", "smol360": "SmolLM2-360M",
+             "smol17": "SmolLM2-1.7B", "jp150": "LLM-jp-3-150m", "jp440": "LLM-jp-3-440m",
+             "qwen25": "Qwen2.5-0.5B", "qwen3": "Qwen3-0.6B", "olmo": "OLMo-1B"}
+    expected = []
+    for folder, name in names.items():
+        record = json.loads((ROOT / CURRENT_ROUND / f"ladder-{folder}" / "summary.json").read_text())
+        rows = {r["name"]: r for r in record["rows"]}
+        steps = rows["fp64x"]["steps_run"]
+        expect(record["ref"] == "fp64x" and rows["f24-g32"]["steps_run"] == rows["fp32"]["steps_run"] == steps,
+               f"{folder}: the overview requires matched steps and the float64x reference")
+        expected.append([name, str(steps), rt.count(rows["f24-g32"]["vs_ref"]["differ"]),
+                         rt.count(rows["fp32"]["vs_ref"]["differ"])])
+
+    large = ROOT / "results" / "large-model"
+    codes = json.loads((large / "phi3-arms-codes.json").read_text())
+    arm = {f: Path(v["record"]).parent.name for f, v in codes["checked"].items()}
+    pairs = {frozenset((arm[p["a"]], arm[p["b"]])): p["differ"] for p in codes["pairs"]}
+    phi = json.loads((large / "phi3-int" / "results.json").read_text())
+    name = f"Phi-3-mini ({phi['checkpoint']['parameters'] / 1e9:.2f}B)"
+    steps = phi["runs"][0]["arms"]["int"]["history"][-1]["step"]
+    expected.append([name, str(steps), rt.count(pairs[frozenset(("phi3-int", "phi3-fp64x-lean"))]),
+                     rt.count(pairs[frozenset(("phi3-fp", "phi3-fp64x-lean"))])])
+
+    tables = rt.readme_tables((ROOT / "README.md").read_text(), "## Results across ten checkpoints") or []
+    expect(len(tables) == 1 and tables[0][0] == "| Model | Steps | Integer differences | Float32 differences |",
+           "README overview: missing table or incorrect column labels")
+    actual = [[c.strip() for c in line.split("|")[1:-1]] for lines in tables for line in lines[2:]]
+    expect(sorted(actual) == sorted(expected), f"README overview differs from run records: expected {expected}")
 
 
 def check_current():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    words = f"--round {CURRENT_ROUND} --write README.md"
-    expect(words in text, f"README.md does not name the round its tables were written from ({words!r})")
-    code, out, err = run("--round", CURRENT_ROUND, "--check", ROOT / "README.md")
+    report = ROOT / "RESULTS.md"
+    text = report.read_text(encoding="utf-8")
+    words = f"--round {CURRENT_ROUND} --write {report.name}"
+    expect(words in text, f"{report.name} does not name the round its tables were written from ({words!r})")
+    code, out, err = run("--round", CURRENT_ROUND, "--check", report)
     last = out.strip().splitlines()[-1] if out.strip() else ""
     want = f"{len(rt.TABLES)} of {len(rt.TABLES)} tables equal"
     expect(code == 0 and last == want,
-           f"README.md against {CURRENT_ROUND}: exit {code}, last line {last!r} (want {want!r}) {err.strip()}")
+           f"{report.name} against {CURRENT_ROUND}: exit {code}, last line {last!r} (want {want!r}) {err.strip()}")
 
 
 def main():
@@ -489,6 +523,7 @@ def main():
     check_copies()
     check_write(a.tag)
     check_current()
+    check_overview()
     print(f"check_readme_tables: {len(failures)} failed" if failures else "check_readme_tables: all passed")
     return 1 if failures else 0
 

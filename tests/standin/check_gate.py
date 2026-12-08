@@ -19,7 +19,7 @@ tested: there the answer rests on exp's error and on the last rounding.
 Usage:
     python3 tests/standin/check_gate.py [REV] [--core PATH]
 
-REV defaults to 33eecbc. Needs numpy and git. About 15 s. Exit 0 only if every mask is as required and no
+REV defaults to the gated-edit baseline, core-revision-7~4. Needs numpy and git. About 15 s. Exit 0 only if every mask is as required and no
 case raised.
 """
 import argparse
@@ -123,7 +123,8 @@ def models():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("rev", nargs="?", default="33eecbc", help="git revision for the default path (default 33eecbc)")
+    ap.add_argument("rev", nargs="?", default="core-revision-7~4",
+                    help="git revision for the default path (default core-revision-7~4)")
     ap.add_argument("--core", help="core.py to check (default: the working tree's intft/core.py)")
     args = ap.parse_args()
     t0 = time.time()

@@ -1,12 +1,12 @@
 # tests/review: checks written by reviewers
 
 `check1.py` to `check5.py` re-implement pieces of `intft/core.py` in plain Python (see their docstrings and
-the README section "Tests without PyTorch"). Of them only `check5.py` runs the core's own source text and has
+the "Tests without PyTorch" section of [RESULTS.md](../../RESULTS.md)). Of them only `check5.py` runs the core's own source text and has
 a pass rule, so only it is in `tests/tools/run_all.sh`; `check1.py` to `check4.py` copy the formulas by hand,
 cannot fail when the core changes, and are kept as the record of that review (`run_all.sh` says why).
 
 The seven `check_*.py` checks need only the Python standard library: no PyTorch, numpy or GPU. Six re-read the
-committed records in `results/` and recompute the numbers the README and the summaries quote; `check_unbound.py`
+committed records in `results/` and recompute the numbers the report and the summaries quote; `check_unbound.py`
 reads the source of `intft/` and `tools/`. Each is read-only, takes its files or folders as arguments (with a
 default), prints one line per problem and a last line with the counts, and exits with 0 (no problem), 1 (at
 least one problem) or 2 (refused: a missing or unreadable input). Their docstrings list every rule they check.

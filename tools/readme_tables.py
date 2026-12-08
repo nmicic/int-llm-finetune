@@ -1,12 +1,11 @@
-"""The numeric tables of the README section "Precision, speed and memory", regenerated from results/.
+"""Regenerate the numeric tables in the "Precision, speed and memory" section of RESULTS.md.
 
   python3 tools/readme_tables.py                          # print every table as markdown
   python3 tools/readme_tables.py --table ladder,cost      # only these tables (names below)
-  python3 tools/readme_tables.py --check README.md        # does each README table equal the regenerated one?
-  python3 tools/readme_tables.py --write README.md        # put the regenerated tables into the README
+  python3 tools/readme_tables.py --round results/rev8 --check RESULTS.md   # compare the report with its source round
+  python3 tools/readme_tables.py --round results/rev8 --write RESULTS.md   # update the report from its source round
   git show core-revision-7:README.md | python3 tools/readme_tables.py --check -
   python3 tools/readme_tables.py --results /elsewhere/results --folder cost=/elsewhere/cost-rerun
-  python3 tools/readme_tables.py --round results/rev8 --check README.md   # the tables of a precision round
 
 Arguments:
   --results DIR       the results folder (default: results); every source folder below is relative to it
@@ -18,7 +17,7 @@ Arguments:
   --folder KEY=DIR    replace one source folder (KEY from the list below); DIR is taken as given; repeatable,
                       applied after --round and in the order given. ladder=DIR sets every ladder-NAME to DIR/NAME
                       (the layout of results/precision-ladder)
-  --table NAMES       comma-separated table names (default: all, in README order)
+  --table NAMES       comma-separated table names (default: all, in report order)
   --check FILE        compare with the tables of FILE ("-": standard input) instead of printing them
   --write FILE        replace each selected table of FILE by the regenerated one and say which changed. The other
                       lines of FILE are kept byte for byte; the result is written to FILE.new and moved into
@@ -31,7 +30,7 @@ below); a round writes OUT/PIECE, a ladder as OUT/ladder-NAME, e.g. OUT/step0-fp
 OUT/tinyllama, OUT/models, OUT/text-40, OUT/cost-first, OUT/cost-states, OUT/determinism. Each ladder recipe is a
 source folder of its own (KEY ladder-NAME), so either layout is a folder per key.
 
-Tables, their README subsection (the heading starts with the text given) and source folders (KEY: default):
+Tables, their report subsection (the heading starts with the text given) and source folders (KEY: default):
   step0        "Step 0 against exact float64", first table
                step0: core-v7-fp64 (check.MODEL.SETTING.json: grad_pairs[PAIR].max_rel_l2 and
                logit_pairs[PAIR].mean_abs_diff, PAIR = int-fp64xn, fp32-fp64xn, fp32h-fp64xn)
@@ -622,7 +621,7 @@ def t_determinism(folders):
                   "second machine, CPU: int64, f64"], out)
 
 
-# name -> (README subsection heading prefix, index of the table in that subsection, builder)
+# name -> (report subsection heading prefix, index of the table in that subsection, builder)
 TABLES = {
     "step0": ("### Step 0 against exact float64", 0, t_step0),
     "ladder": ("### Trained codes against the exact float64 arm", 0, t_ladder),

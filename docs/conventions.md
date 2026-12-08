@@ -9,7 +9,7 @@ No helper lives only in a scratch folder, in `runs/`, or on a host. Whatever a r
 check or a clean-up needed, for whatever reason, becomes a tool under `tools/` or a check under
 `tests/` first: parameterised (no host names, no fixed paths), with a header that says what it
 does, its variables or arguments and its exit statuses. One-off needs count too: copying files to
-a host, checking a pull, building a table for the README, removing a work directory.
+a host, checking a pull, building a table for [RESULTS.md](../RESULTS.md), removing a work directory.
 
 ## Hosts, paths and privacy
 

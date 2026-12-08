@@ -12,7 +12,7 @@ in place of the ellipsis, is one too when HEAD begins a recorded hash. An abbrev
   - TAIL is not 4 or more lower-case hex digits (a letter O or l for 0 or 1, three digits, a hyphen inside);
   - no recorded hash begins with HEAD and ends with TAIL (or, without a tail, begins with HEAD), unless the file
     and the abbreviation as written are in ALLOW below, with the reason.
-Not checked: a bare HEAD without an ellipsis (a commit, a prefix in a table; the README's tables are regenerated
+Not checked: a bare HEAD without an ellipsis (a commit, a prefix in a table; the report's tables are regenerated
 from results/ by tools/readme_tables.py and checked there) and HEAD-TAIL whose head begins no recorded hash. A file
 that is not UTF-8 text is skipped. First a self-test: each form above on an invented hash must pass or fail as
 stated, so that the check can fail.

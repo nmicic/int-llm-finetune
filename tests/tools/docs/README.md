@@ -1,7 +1,7 @@
-# tests/tools/docs: the README tables, the privacy check, the review checks and quoted numbers
+# tests/tools/docs: the report tables, the privacy check, the review checks and quoted numbers
 
 Checks for the two tools that guard what the repo publishes: `tools/readme_tables.py` (the numeric tables of
-the README section "Precision, speed and memory", regenerated from `results/`) and `tools/privacy_check.py`
+the "Precision, speed and memory" section of [RESULTS.md](../../../RESULTS.md), regenerated from `results/`) and `tools/privacy_check.py`
 (no host, user, port or private path in a tracked or untracked, non-ignored file), and two checks of numbers
 the texts quote (abbreviated hashes, the mutation harness's size and time). All run with `python3` and the
 standard library, write nothing in the repo and leave no bytecode.
@@ -22,8 +22,8 @@ standard library, write nothing in the repo and leave no bytecode.
   3; and the two tables of the largest checkpoint (`results/large-model`): the recorded cells, then a changed
   copy (codes moved, s/step, a peak rounded half up, a pair, a process that did not fit) that must show, and a
   float record whose `fp_dtype` contradicts its row's label, refused. `--write` on the tag's README writes its
-  nine tables and refuses all eleven. Last, the README of the working tree: it names the round its tables were
-  written from (`--round results/rev8 --write README.md`) and all eleven tables equal the ones regenerated from
+  nine tables and refuses all eleven. Last, the working tree's `RESULTS.md` names the round its tables were
+  written from (`--round results/rev8 --write RESULTS.md`) and all eleven tables equal the ones regenerated from
   that round.
 - `check_privacy.py`: a sandbox git repo in a temporary folder with invented configs (`.invalid` hosts,
   example users, a documentation address), an invented `privacy.local.txt`, tracked, untracked, ignored and
@@ -46,7 +46,7 @@ standard library, write nothing in the repo and leave no bytecode.
   ellipsis, and a tail that is not 4 or more lower-case hex digits (a letter O or l, three digits); a head that
   begins no recorded hash fails unless the file and the text are in the checker's list `ALLOW` with the reason
   (empty today). Bare prefixes without an ellipsis are not
-  checked (the README's tables are checked by `check_readme_tables.py`). A self-test runs each form first.
+  checked (the report's tables are checked by `check_readme_tables.py`). A self-test runs each form first.
 - `check_mutant_docs.py`: what the tracked files outside `results/` (but itself, whose self-test texts are wrong
   on purpose) say of `tests/standin/check_mutants.py` after each mention of it (the number of mutations or
   mutants with up to two words between, as "fifteen core mutations" or "15 mutants"; the minutes it takes,
@@ -74,7 +74,7 @@ is missing (the tag or a `results/` folder; git; `MUTANTS` or the recorded last 
 
 ```sh
 python3 tools/privacy_check.py                     # last line: privacy_check: 0 matches in 0 of N files; ...
-python3 tools/readme_tables.py --round results/rev8 --check README.md   # last line: 11 of 11 tables equal
+python3 tools/readme_tables.py --round results/rev8 --check RESULTS.md   # last line: 11 of 11 tables equal
 ```
 
 `privacy_check.py` reads its patterns from the untracked `config.local.sh`, `config.cpu.local.sh` and

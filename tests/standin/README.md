@@ -136,7 +136,7 @@ model's own top choice, so the thresholds decide which tokens stay on; every fif
 
 1. The first results' arithmetic, wide and narrow state, 48 cases with thresholds up to 40 units of 2^-30
    around each token's probability: the gate mask, the gated gradients, the losses and the trained weights
-   after three steps must equal the core at `REV` (default `33eecbc`). A case `REV` refuses and the working
+   after three steps must equal the core at `REV` (default `core-revision-7~4`). A case `REV` refuses and the working
    core runs (a cached activation beyond int32, now stored shifted) is counted and not compared.
 2. `grad_bits` with a non-default forward, where the loss probabilities have extra bits and the threshold is
    shifted to match: 2,016 tokens with thresholds one and two units beyond the probability's own error

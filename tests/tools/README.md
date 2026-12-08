@@ -50,8 +50,8 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_summaries.py`: the summaries on old and new records, contradictions, refusals.
 - `docs/` (5 checks): `readme_tables.py`, `privacy_check.py`, the checks of `tests/review`, and numbers the
   texts quote.
-  - `check_readme_tables.py`: the README's eleven tables against `results/` (the tag's README, nine of them,
-    against the recorded folders, today's README against the round it names), the ladder header's measured
+  - `check_readme_tables.py`: the eleven report tables against `results/` (the tag's README, nine of them,
+    against the recorded folders, today's [RESULTS.md](../../RESULTS.md) against the round it names), the ladder header's measured
     layers and loss step, and the two tables of the largest checkpoint on a changed copy.
   - `check_privacy.py`: a sandbox repo with invented configs; what is flagged (hosts in any case, an address on
     an ssh or rsync message line) and what is never shown.
