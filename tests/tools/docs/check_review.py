@@ -242,9 +242,12 @@ def determinism(tmp):
     files = [gpu, sm]
     expect("determinism: the recorded tiny pair", run("check_determinism_files.py", "--no-git", *files), 0,
            r"2 files, 42 runs, 0 problems")
+    core_commit = subprocess.check_output(
+        ["git", "log", "-1", "--format=%h", "core-revision-7", "--", "intft/core.py"], cwd=ROOT, text=True
+    ).strip()
     expect("determinism: core found in the history, compare() of the tool",
            run("check_determinism_files.py", "--tool-compare", *files), 0,
-           r"core 6d14eb1.*\n.*\n.*0 problems; tool compare: 15 cases")
+           rf"core {core_commit},.*\n.*\n.*0 problems; tool compare: 15 cases")
     for label, path, alter, pattern in [
             ("a final hash altered", gpu, lambda t: re.sub(r'"sha256": "80d0', '"sha256": "90d0', t, count=1),
              r"summary legacy sha256"),

@@ -41,7 +41,7 @@ Check the 11 tables in the full report against the committed run records with Py
 python3 tools/readme_tables.py --round results/rev8 --check RESULTS.md
 ```
 
-To repeat the Phi-3 comparison, place the checkpoint and tokenizer under `$MODELS_DIR/phi3` on the GPU host and fill in a local copy of the example configuration. The recorded run used an RTX 5090 with 32 GB. The three training processes run in sequence.
+To repeat the Phi-3 comparison, place the checkpoint and tokenizer under `$MODELS_DIR/phi3` on the GPU host and fill in a local copy of the example configuration. The recorded GPU environment used an RTX 5090 with 32 GB, Python 3.10, PyTorch 2.8.0 with CUDA 12.8, and Transformers 4.55.4. The three training processes run in sequence.
 
 ```sh
 cp config.example.sh config.local.sh
