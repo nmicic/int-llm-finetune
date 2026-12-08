@@ -39,8 +39,8 @@
 # rest of the step list).
 #
 # Complete and resume. A step is done when OUT/PIECE exists and the latest row of OUT/round.tsv for that piece and
-# step has exit status 0 and the same command (after placeholders), and the log of that row has no marker (its
-# scrub succeeded; a round scrubs a marked log before any step). A piece is complete when all of its steps are
+# step comes after every earlier step's latest row, has exit status 0 and the same command (after placeholders),
+# and names a log with no pending scrub marker. A piece is complete when all of its steps are
 # done. A rerun skips the leading done steps of each piece; from the first step that is not done, that step and
 # every later step of the piece run again (a changed command, or a step after one that reran, may depend on what
 # came before). A failed step can leave partial output in OUT/PIECE, which the tools refuse to write over: move it
@@ -213,11 +213,12 @@ selected() {
 
 TAB=$(printf '\t')
 PULL_BASE=${OUT#results/}
-# step_done PIECE STEP COMMAND: whether the latest row of round.tsv for PIECE.STEP has status 0 and this COMMAND, and
-# the log it names has no marker (LOG.unscrubbed: its scrub has not succeeded).
+# step_done PIECE STEP COMMAND: a matching success after every prerequisite's last run, with its log scrubbed.
 step_done() {
   [ -d "$OUT/$1" ] && [ -f "$OUT/round.tsv" ] || return 1
-  _sd_log=$(RC_COMMAND=$3 awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { st = $3; c = $7; l = $6 }
+  _sd_log=$(RC_COMMAND=$3 awk -F '\t' -v p="$1" -v n="$2" '
+    $1 == p && $2 < n { st = "" }
+    $1 == p && $2 == n { st = $3; c = $7; l = $6 }
     END { if (st != "0" || c != ENVIRON["RC_COMMAND"]) exit 1; print l }' "$OUT/round.tsv") || return 1
   [ -n "$_sd_log" ] && [ ! -e "$_sd_log.unscrubbed" ] && [ ! -L "$_sd_log.unscrubbed" ]
 }

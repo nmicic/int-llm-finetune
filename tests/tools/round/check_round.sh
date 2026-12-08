@@ -285,8 +285,13 @@ end
 
 begin "a changed command reruns that step and the rest of its piece"
 test_manifest b1x
+echo "[scrub] [$R/logs/b.1-2.log] 1" > "$SB/fail.txt"
+rr $M OUT=$R
+need "a scrub failure did not stop after the changed step" eq "$status/$(calls)" 1/8
+: > "$SB/fail.txt"
 rr $M OUT=$R
 need "exit status $status, expected 0" eq "$status" 0
+need "the resumed round skipped a step that predates the changed command" eq "$(grep -c '^b\.[23] run  ' "$SB/out")" 2
 need "not 3 new calls (b.1, b.2, b.3)" eq "$(calls)" 10
 need "b.1 does not run the new command" has "$SB/calls.log" "[STEP=b1x]"
 need "a or c reran" eq "$(grep -c '^[ac]\.[0-9] done ' "$SB/out")" 3

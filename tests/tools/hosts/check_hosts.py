@@ -1196,9 +1196,13 @@ def clean_refuses_held_lock(c):
     with held(c.cpu / "locks/bench.lock"):
         p = c.refused("tools/clean_hosts.sh", "--yes", contact=True, what="--yes with the CPU lock held")
         c.expect("the shared lock is held" in p.stdout, "the held lock is not named")
-    (c.cpu / "locks/bench.lock").unlink()
+    locks = [c.gpu / "locks/gpu.lock", c.cpu / "locks/bench.lock"]
+    for lock in locks:
+        lock.unlink()
+    c.ok("tools/clean_hosts.sh")
+    c.expect(all(not lock.exists() for lock in locks), "the plan created a missing lock file")
     c.ok("tools/clean_hosts.sh", "--yes")
-    c.expect(not (c.cpu / "locks/bench.lock").exists(), "clean_hosts created a missing lock file")
+    c.expect(all(lock.is_file() for lock in locks), "cleanup skipped a host's missing lock file")
 
 
 @case
@@ -1208,6 +1212,14 @@ def clean_refuses_unpulled_results(c):
     (c.gpu / "work/repo/results/a/summary.md").write_text("written again on the host, never pulled\n")
     p = c.refused("tools/clean_hosts.sh", "--yes", contact=True, what="--yes with unpulled results")
     c.expect("changed: results/a/summary.md" in p.stdout, "the differing result is not listed")
+    results = c.gpu / "work/repo/results"
+    saved = results.with_name("saved-results")
+    results.rename(saved)
+    results.write_text("a result mistakenly written as a single file\n")
+    p = c.run("tools/clean_hosts.sh", "--yes", "gpu")
+    c.expect(p.returncode != 0 and results.is_file(), "cleanup treated a results file as absent and removed it")
+    results.unlink()
+    saved.rename(results)
     c.ok("tools/sync.sh", "push-results", "results/a/summary.md")
     c.ok("tools/clean_hosts.sh", "--yes")
     c.expect(not (c.gpu / "work").exists(), "the work directory is left after push-results")
@@ -1296,8 +1308,20 @@ def clean_refuses_results_changed(c):
              f"the hosts changed beyond the late result: {sorted(moved)[:6]}")
     c.leaks(p.stdout, "the refusal of changed results")
     c.no_abs_paths(p.stdout, "the refusal of changed results")
-    real.rename(hook)
     late.unlink(missing_ok=True)
+    # Git records a link's target and a file's executable bit too; neither changes any regular file's contents.
+    hook.write_text(f"#!/bin/sh\nsh \"$(dirname \"$0\")/check_pull.real.sh\" \"$@\" && ln -s summary.md '{late}'\n")
+    p = c.run("tools/clean_hosts.sh", "--yes")
+    c.status(p, 2, "--yes with a new result symlink after comparison")
+    c.expect(late.is_symlink(), "the new result symlink was removed")
+    late.unlink(missing_ok=True)
+    summary = late.with_name("summary.md")
+    old_mode = summary.stat().st_mode
+    hook.write_text(f"#!/bin/sh\nsh \"$(dirname \"$0\")/check_pull.real.sh\" \"$@\" && chmod u+x '{summary}'\n")
+    p = c.run("tools/clean_hosts.sh", "--yes")
+    c.status(p, 2, "--yes with a result made executable after comparison")
+    summary.chmod(old_mode)
+    real.rename(hook)
     c.ok("tools/clean_hosts.sh", "--yes")
     c.expect(not (c.gpu / "work").exists() and not (c.cpu / "work").exists(), "unchanged results were not removed")
 
@@ -1310,14 +1334,19 @@ def clean_other_file_system(c):
     mnt = c.gpu / "work/repo/runs/other-fs"
     (mnt / "empty").mkdir(parents=True)
     (mnt / "data.bin").write_bytes(b"d" * 10)
+    bind = mnt.with_name("bind dir")
+    (bind / "empty").mkdir(parents=True)
+    (bind / "data.bin").write_bytes(b"same-device bind mount")
     p = c.run("tools/clean_hosts.sh", "--yes", "gpu", env={"SBX_MODE": "other_fs"})
     c.status(p, 1, "--yes with another file system inside repo/")
     c.expect((mnt / "data.bin").is_file(), "a file on the other file system was removed")
     c.expect((mnt / "empty").is_dir(), "an empty folder on the other file system was removed")
+    c.expect((bind / "data.bin").is_file() and (bind / "empty").is_dir(), "the same-device bind mount was entered")
     c.expect("LEFT" in p.stdout and (c.gpu / "work/.intft-work").is_file(), "the entry left is not reported")
     c.expect(not (c.gpu / "work/repo/runs/a").exists(), "a folder on the work directory's file system stays")
     c.leaks(p.stdout, "the removal around another file system")
     remove_tree(mnt)                                         # the operator unmounts it; then a rerun finishes
+    remove_tree(bind)
     c.ok("tools/clean_hosts.sh", "--yes", "gpu")
     c.expect(not (c.gpu / "work").exists(), "the rerun did not finish the removal")
 

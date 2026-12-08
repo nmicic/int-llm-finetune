@@ -10,16 +10,17 @@
 # so pass gpu or cpu to name entries on one host only). Then the marker .intft-work, and the work directory when
 # it is empty. Files go first, then the emptied folders (rmdir), only those the file pass walked, deepest first:
 # there is no recursive forced delete, symbolic links are removed and never followed, and nothing on another file
-# system is entered.
+# system is entered. Linux bind mounts inside the work directory are skipped too.
 # Without --yes it only prints the plan: every entry with its size, file count and newest time, paths relative to
 # the work directory. With --yes it then takes, on the GPU host and under its shared lock (flock(2) shared, not
-# waiting), a digest of repo/results: SHA-256 over the sorted (path, size, SHA-256 of the content) of every regular
-# file there, links not followed, no other file system entered ("none" when repo/results is not a folder). Only
-# then does it compare the results with HEAD (tools/check_pull.sh, skipped for "none"). Then on each host it checks
+# waiting), a digest of repo/results covering paths, file contents, executable bits and symbolic link targets.
+# The digest reads each link's target name and stays on the work file system. An absent repo/results skips
+# the comparison with HEAD; an existing results directory is compared by tools/check_pull.sh. On each host it checks
 # everything again while holding that host's shared lock exclusively (not waiting), on the GPU host takes the
 # digest again, removes, and prints what is left. --adopt lists a work directory and then writes the
 # marker into it (the tools write it only into a work directory they create: tools/sync.sh push and
 # tools/second_machine.sh), so that a later run may clean it; it removes nothing.
+# If the configured lock file is missing, --yes creates it just as the first job would. It stays for later jobs.
 # Refused (status 2, nothing removed on any host), checked on every host before anything is removed:
 #   - a work directory path that is empty, relative, a single component (/tmp, /data), contains '.', '..' or '//'
 #     or other characters than [A-Za-z0-9._/+-], is a symbolic link, a home directory or a folder that holds one
@@ -110,13 +111,13 @@ fi
 # The program run on each host:
 #   python3 -I - MODE KIND WORK LOCK [--protect PATH...] [--extra NAME...] [--expect-results DIGEST]
 # MODE plan (list, check), adopt (list, write the marker), digest (under the shared lock, taken shared: print
-# "@digest DIGEST" of repo/results, "none" when it is not a folder) or remove (take the lock exclusively, check
+# "@digest DIGEST" of repo/results, "none" when absent) or remove (take the lock exclusively, check
 # again, on the GPU host refuse unless the digest is still DIGEST, remove).
 # Exit status: 0 done; 1 something listed is left, or the results cannot be read (digest); 2 refused; 3 no work
 # directory; 75 the lock is held (digest, remove).
 program() {
   cat <<'PY'
-import fcntl, hashlib, os, pwd, re, stat, sys, tempfile, time
+import errno, fcntl, hashlib, os, pwd, re, stat, sys, tempfile, time
 
 MARKER, PREFIX = ".intft-work", "intft work directory:"
 mode, kind, work, lock = sys.argv[1:5]
@@ -154,6 +155,28 @@ def safe(name):
     return "".join(c if c.isprintable() and c != "\t" else "?" for c in name)
 
 
+def nested_mounts():
+    # Linux bind mounts may share the parent's st_dev. Mountinfo field 5 is the escaped absolute mount path.
+    prefix = os.fsencode(os.path.realpath(work)) + b"/"
+    try:
+        f = open("/proc/self/mountinfo", "rb")
+    except FileNotFoundError:
+        if sys.platform.startswith("linux"):
+            raise
+        return set()
+    paths = set()
+    with f:
+        for line in f:
+            mount = re.sub(rb"\\([0-7]{3})", lambda m: bytes([int(m[1], 8)]), line.split()[4])
+            if mount.startswith(prefix):
+                paths.add(os.path.join(work, os.fsdecode(mount[len(prefix):])))
+    return paths
+
+
+def mounted(p, st):
+    return st.st_dev != dev or p in mounts
+
+
 def tree(top):  # size of the disk blocks (hard links once), files, folders, newest mtime
     size = files = dirs = 0
     newest, seen, todo = 0.0, set(), [top]
@@ -169,6 +192,8 @@ def tree(top):  # size of the disk blocks (hard links once), files, folders, new
         newest = max(newest, st.st_mtime)
         if stat.S_ISDIR(st.st_mode):
             dirs += 1
+            if mounted(p, st):
+                continue
             try:
                 todo.extend(os.path.join(p, n) for n in os.listdir(p))
             except OSError:
@@ -230,26 +255,33 @@ def results_digest():  # (files, digest) of repo/results; links are not followed
         st = os.lstat(top)
     except FileNotFoundError:
         return 0, "none"
-    if not stat.S_ISDIR(st.st_mode) or st.st_dev != dev:
-        return 0, "none"
+    if not stat.S_ISDIR(st.st_mode):
+        raise NotADirectoryError(errno.ENOTDIR, "repo/results is not a directory")
+    if mounted(top, st):
+        raise OSError(errno.EXDEV, "repo/results is a mount point")
     entries, todo = [], [top]
     while todo:
         d = todo.pop()
         for name in os.listdir(d):
             p = os.path.join(d, name)
             st = os.lstat(p)
+            if mounted(p, st):
+                continue
             if stat.S_ISDIR(st.st_mode):
-                if st.st_dev == dev:
-                    todo.append(p)
+                todo.append(p)
             elif stat.S_ISREG(st.st_mode):
                 h = hashlib.sha256()
                 with open(p, "rb") as f:
                     for block in iter(lambda: f.read(1 << 20), b""):
                         h.update(block)
-                entries.append((os.fsencode(os.path.relpath(p, top)), st.st_size, h.hexdigest()))
+                mode = b"x" if st.st_mode & stat.S_IXUSR else b"f"
+                entries.append((os.fsencode(os.path.relpath(p, top)), mode, h.digest()))
+            elif stat.S_ISLNK(st.st_mode):
+                target = os.fsencode(os.readlink(p))
+                entries.append((os.fsencode(os.path.relpath(p, top)), b"l", hashlib.sha256(target).digest()))
     h = hashlib.sha256()
-    for rel, size, content in sorted(entries):
-        h.update(rel + b"\0" + str(size).encode() + b"\0" + content.encode() + b"\n")
+    for rel, mode, content in sorted(entries):
+        h.update(rel + b"\0" + mode + content)
     return len(entries), h.hexdigest()
 
 
@@ -267,11 +299,14 @@ if os.path.islink(work) or not os.path.isdir(work):
 
 refusals, notes = [], []
 lock_fd = None
-if not os.path.lexists(lock):
+lock_missing = not os.path.lexists(lock)
+if lock_missing and mode not in ("digest", "remove"):
     notes.append("shared lock: no lock file, so no job holds it")
 else:
     try:
-        lock_fd = os.open(lock, os.O_RDONLY | os.O_NOCTTY)
+        flags = os.O_RDONLY | os.O_NOCTTY
+        # A first job can create the lock between planning and removal. Open or create the same inode as that job.
+        lock_fd = os.open(lock, flags | (os.O_CREAT if lock_missing else 0), 0o666)
         kind_ = fcntl.LOCK_EX if mode == "remove" else fcntl.LOCK_SH
         fcntl.flock(lock_fd, kind_ | fcntl.LOCK_NB)
         if mode not in ("remove", "digest"):
@@ -286,7 +321,12 @@ else:
         refusals.append(f"the shared lock cannot be opened to take it ({e.strerror})")
 
 dev = os.lstat(work).st_dev
-if mode == "digest":  # holding the lock shared (or there is no lock file): the results as they are now
+try:
+    mounts = nested_mounts()
+except OSError as e:
+    out(f"  refused: the host's mount table cannot be read ({e.strerror}); nothing was removed")
+    sys.exit(2)
+if mode == "digest":  # holding the lock shared: the results as they are now
     if refusals:
         out(f"  refused: {refusals[0]}; nothing was removed")
         sys.exit(2)
@@ -319,8 +359,8 @@ for n in extra:
         notes.append(f"EXTRA: {safe(n)} is not in this work directory")
 for n in plan:
     e = os.path.join(work, n)
-    if not os.path.islink(e) and os.lstat(e).st_dev != dev:
-        refusals.append(f"{safe(n)} is on another file system")
+    if not os.path.islink(e) and mounted(e, os.lstat(e)):
+        refusals.append(f"{safe(n)} is a mount point")
     for p in protect:
         if holds(n, p):
             refusals.append(f"{safe(n)} holds a path of the config that must stay (the lock, a checkpoint, CPU_PY)")
@@ -333,7 +373,8 @@ if mode != "remove":
     for n in plan:
         describe(n)
         sub = os.path.join(work, n)
-        if n == "models" and kind == "cpu" and os.path.isdir(sub) and not os.path.islink(sub):
+        if (n == "models" and kind == "cpu" and os.path.isdir(sub)
+                and not os.path.islink(sub) and not mounted(sub, os.lstat(sub))):
             for s in sorted(os.listdir(sub)):
                 describe(f"models/{s}")
     if marked:
@@ -409,11 +450,13 @@ for n in plan:
                 continue
             if stat.S_ISLNK(st.st_mode):
                 files.append(d)
-            elif st.st_dev == dev:
+            elif not mounted(os.path.join(root, d), st):
                 keep.append(d)
         dirs[:] = keep
         folders[n].extend(os.path.join(root, d) for d in keep)
         for f in files:
+            if os.path.join(root, f) in mounts:
+                continue
             try:
                 os.unlink(os.path.join(root, f))
                 counts[n][0] += 1

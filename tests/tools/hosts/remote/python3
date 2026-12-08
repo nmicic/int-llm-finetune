@@ -22,7 +22,7 @@ case " ${SBX_MODE:-} " in *" other_fs "*) ;; *) exec "$real" "$@" ;; esac
 case "${1:-}:${2:-}" in -I:-) ;; *) exec "$real" "$@" ;; esac
 {
   cat <<'PY'
-import os as _sbx_os
+import builtins, io, os as _sbx_os, sys
 
 
 def _sbx_seam():
@@ -39,6 +39,15 @@ def _sbx_seam():
         st = lstat(p, *a, **k)
         return Other(st) if isinstance(p, str) and "other-fs" in p.split("/") else st
     _sbx_os.lstat = other
+    real_open = builtins.open
+
+    def mountinfo(p, *a, **k):
+        if p == "/proc/self/mountinfo":
+            # A same-device bind mount, with the space escaped as in the Linux kernel's mount table.
+            point = _sbx_os.fsencode(_sbx_os.path.realpath(sys.argv[3])) + b"/repo/runs/bind\\040dir"
+            return io.BytesIO(b"21 1 8:1 /data " + point + b" rw - ext4 /dev/example rw\n")
+        return real_open(p, *a, **k)
+    builtins.open = mountinfo
 
 
 _sbx_seam()
