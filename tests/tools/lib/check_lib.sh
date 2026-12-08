@@ -114,6 +114,14 @@ rl_warnings() {  # Python's warning lines and the source line printed under each
   file_is w.log "$(printf '%s\n' 'kept 1' 'kept 2, not indented' 'no line number: UserWarning: kept 3' \
     '  kept 4, indented under a kept line')"
 }
+rl_log_is_folder() {  # the log's folder exists but LOG cannot be written (here: LOG is a folder). run_logged
+  # must say so and return 1; with ": > LOG" dash ended the whole script there with its own status 2, because a
+  # failed redirection on a special builtin exits the shell
+  mkdir -p "$W/d/step.log"
+  lsh 'st=0; run_logged d/step.log touch ran || st=$?; echo "status $st"'
+  out_has 'status 1'; hasnt ran
+}
+
 rl_log_unwritable() {  # a LOG that cannot be made: COMMAND does not run and the status is 1 (it used to run, tee
   # failed, and run_logged returned COMMAND's 0, so the step looked done and had no log)
   : > "$W/f"
@@ -513,7 +521,7 @@ shell_rerun() {  # bash 3.2 as sh exits 0 when "set -u" stops a script that has 
 }
 
 # --- driver --------------------------------------------------------------------------------------------------------
-CASES="rl_status rl_warnings rl_log_unwritable
+CASES="rl_status rl_warnings rl_log_unwritable rl_log_is_folder
 hold_once hold_busy hold_error hold_unopenable hold_stray hold_not_ancestor hold_ended hold_ancestor
 hold_ancestor_no_lock shell_rerun
 locked_free locked_busy locked_held locked_stray

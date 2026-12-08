@@ -50,8 +50,9 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
   - `check_summaries.py`: the summaries on old and new records, contradictions, refusals.
 - `docs/` (5 checks): `readme_tables.py`, `privacy_check.py`, the checks of `tests/review`, and numbers the
   texts quote.
-  - `check_readme_tables.py`: the README tables against `results/` (the tag's README against the recorded
-    folders, today's README against the round it names).
+  - `check_readme_tables.py`: the README's eleven tables against `results/` (the tag's README, nine of them,
+    against the recorded folders, today's README against the round it names), the ladder header's measured
+    layers and loss step, and the two tables of the largest checkpoint on a changed copy.
   - `check_privacy.py`: a sandbox repo with invented configs; what is flagged (hosts in any case, an address on
     an ssh or rsync message line) and what is never shown.
   - `check_review.py`: the five review checks pass on recorded files and fail on altered copies.
@@ -78,15 +79,15 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
     their recorded exit statuses, against the committed records they reproduce.
 - `hosts/` (1 check): `sync.sh`, `check_pull.sh`, `host_status.sh`, `clean_hosts.sh`, `second_machine.sh`,
   `remote.sh`, `setup_cpu_env.sh`, `host_text.sh`.
-  - `check_hosts.py`: 51 cases in a sandbox with two stand-in hosts (ssh, rsync and flock stand-ins), under sh
-    or, with `--shell dash`, dash.
+  - `check_hosts.py`: 53 cases in a sandbox with two stand-in hosts (ssh, rsync, flock and python3 stand-ins),
+    under sh or, with `--shell dash`, dash.
 - `ladder/` (4 checks): `precision_ladder.sh`, `precision_ladder.py`, `compare_trained.py`, `tools/sweeps/*.txt`.
   - `check_release_rule.py`: release codes round as the exporter does (part B with numpy).
   - `check_sweeps.py`: the sweep lines against their records.
   - `check_render.py`: `--render` keeps every stored number.
   - `check_ladder.sh`: 18 end-to-end scenarios in a sandbox (numpy).
 - `lib/` (1 check): `tools/lib.sh`, the helpers every tool sources.
-  - `check_lib.sh`: 33 cases of `run_logged`, `hold_lock`, `locked`, `work_dir`, `claim_work`, the record
+  - `check_lib.sh`: 34 cases of `run_logged`, `hold_lock`, `locked`, `work_dir`, `claim_work`, the record
     block, the failures of files and the dash lines of every shell script, under `SH` (sh or dash), with a
     flock stand-in; no case is open today.
 - `models/` (2 checks): `run_models.sh` and `summarize_models.py`.
@@ -97,8 +98,9 @@ numpy checks of `tests/standin/` (about six minutes, by the header of `run_all.s
 - `round/` (4 checks): `precision_round.sh` and its manifest `tools/rounds/precision.txt`, and `round_compare.py`.
   - `check_manifest.py`: every step of the round against its committed folder and the tools it calls.
   - `check_catches.py`: 32 altered manifests that `check_manifest.py` must fail, 4 malformed ones it must refuse.
-  - `check_round.sh`: 43 cases of the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, the
-    scrub of each step's log, also of an interrupted step, refusals, lock).
+  - `check_round.sh`: 48 cases of the driver in a sandbox (the dry listing, stop, resume, `KEEP_GOING`, the
+    scrub of each step's log, also of an interrupted step, the marker of a log whose scrub failed and its scrub
+    before the next round's first step, refusals, lock).
   - `check_round_compare.py`: `tools/round_compare.py` on a synthetic round and record (trained arms' hashes,
     refusals, timings and memory not compared, floats, files, keys and lists on one side, refused input), 10 mutants.
 - `runners/` (3 checks): `run.sh`, `state_ladder.sh`, `text_finetune.sh`, `ten_edits.sh`, `full_model_step.sh`,

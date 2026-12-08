@@ -8,11 +8,16 @@
 # $CPU_WORK/models/NAME (copied checkpoints) with the models folder; any other entry of a work directory only when
 # EXTRA names it (each a single name in that directory, of [A-Za-z0-9._+-]; EXTRA applies to every host cleaned,
 # so pass gpu or cpu to name entries on one host only). Then the marker .intft-work, and the work directory when
-# it is empty. Files go first, then the emptied folders (rmdir): there is no recursive forced delete, symbolic
-# links are removed and never followed, and nothing on another file system is entered.
+# it is empty. Files go first, then the emptied folders (rmdir), only those the file pass walked, deepest first:
+# there is no recursive forced delete, symbolic links are removed and never followed, and nothing on another file
+# system is entered.
 # Without --yes it only prints the plan: every entry with its size, file count and newest time, paths relative to
-# the work directory. With --yes it checks everything again on each host while holding that host's shared lock
-# (flock(2), not waiting), removes, and prints what is left. --adopt lists a work directory and then writes the
+# the work directory. With --yes it then takes, on the GPU host and under its shared lock (flock(2) shared, not
+# waiting), a digest of repo/results: SHA-256 over the sorted (path, size, SHA-256 of the content) of every regular
+# file there, links not followed, no other file system entered ("none" when repo/results is not a folder). Only
+# then does it compare the results with HEAD (tools/check_pull.sh, skipped for "none"). Then on each host it checks
+# everything again while holding that host's shared lock exclusively (not waiting), on the GPU host takes the
+# digest again, removes, and prints what is left. --adopt lists a work directory and then writes the
 # marker into it (the tools write it only into a work directory they create: tools/sync.sh push and
 # tools/second_machine.sh), so that a later run may clean it; it removes nothing.
 # Refused (status 2, nothing removed on any host), checked on every host before anything is removed:
@@ -24,6 +29,8 @@
 #   - the shared lock is held (a job is running);
 #   - the GPU host's repo/results differs from HEAD's: tools/check_pull.sh fails (commit the results, or copy
 #     HEAD's versions there with tools/sync.sh push-results);
+#   - the GPU host's results changed since they were compared: the digest under the exclusive lock differs from
+#     the one taken before tools/check_pull.sh (a job wrote, changed or removed a result in between; run again);
 #   - an entry other than those above is present and not in EXTRA (they are listed), an EXTRA name that is not a
 #     single name, or names the marker;
 #   - an entry to remove holds the lock file, the checkpoints of config.local.sh (MODELS_DIR, MODEL_TINYLLAMA,
@@ -31,8 +38,10 @@
 #   - --yes together with --adopt, or an unknown argument.
 # A missing work directory is nothing to do. Hosts, users and absolute paths are not printed.
 # Exit status: 0 the plan, the adoption, or the removal of everything listed is done (or nothing to do); 1 a host
-#   could not be reached, or something listed is left after --yes (it is printed); 2 refused as above. A lock that
-#   turns busy between the plan and the removal is a refusal on that host (2 when nothing was removed elsewhere).
+#   could not be reached, the GPU host's results could not be read for the digest (nothing removed), or something
+#   listed is left after --yes (it is printed); 2 refused as above. A lock that turns busy between the plan and the
+#   removal is a refusal on that host (2 when nothing was removed elsewhere). The GPU host is cleaned first, so a
+#   refusal there (changed results among them) leaves the second machine untouched.
 # bash 3.2 as sh (macOS) exits 0 when "set -u" stops a script that has an EXIT trap: where dash exists, run under it.
 # A script fed on standard input ($0 is then the shell, not a *.sh file) is left to the shell that reads it.
 [ -z "${BASH_VERSION:-}" ] || [ "${0%.sh}" = "$0" ] || ! command -v dash >/dev/null || \
@@ -98,21 +107,29 @@ if [ "$which" != gpu ]; then
   kinds="$kinds cpu"
 fi
 
-# The program run on each host: python3 -I - MODE KIND WORK LOCK [--protect PATH...] [--extra NAME...]
-# MODE plan (list, check), adopt (list, write the marker) or remove (take the lock, check again, remove).
-# Exit status: 0 done; 1 something listed is left; 2 refused; 3 no work directory; 75 the lock is held (remove).
+# The program run on each host:
+#   python3 -I - MODE KIND WORK LOCK [--protect PATH...] [--extra NAME...] [--expect-results DIGEST]
+# MODE plan (list, check), adopt (list, write the marker), digest (under the shared lock, taken shared: print
+# "@digest DIGEST" of repo/results, "none" when it is not a folder) or remove (take the lock exclusively, check
+# again, on the GPU host refuse unless the digest is still DIGEST, remove).
+# Exit status: 0 done; 1 something listed is left, or the results cannot be read (digest); 2 refused; 3 no work
+# directory; 75 the lock is held (digest, remove).
 program() {
   cat <<'PY'
-import fcntl, os, pwd, stat, sys, tempfile, time
+import fcntl, hashlib, os, pwd, re, stat, sys, tempfile, time
 
 MARKER, PREFIX = ".intft-work", "intft work directory:"
 mode, kind, work, lock = sys.argv[1:5]
-protect, extra, dest = [lock], [], None
+lists, dest = {"--protect": [lock], "--extra": [], "--expect-results": []}, None
 for a in sys.argv[5:]:
-    if a in ("--protect", "--extra"):
-        dest = protect if a == "--protect" else extra
+    if a in lists:
+        dest = lists[a]
     else:
         dest.append(a)
+protect, extra, expected = lists["--protect"], lists["--extra"], lists["--expect-results"]
+if mode == "remove" and kind == "gpu" and not (len(expected) == 1 and re.fullmatch("none|[0-9a-f]{64}", expected[0])):
+    print("  refused: no digest of the results to check them against (--expect-results); nothing was removed")
+    sys.exit(2)
 KNOWN = {"gpu": ["repo"], "cpu": ["repo", "models"]}[kind]
 SYSTEM_TREES = ["/bin", "/boot", "/dev", "/etc", "/lib", "/lib32", "/lib64", "/libx32", "/proc", "/run", "/sbin",
                 "/sys", "/usr", "/snap", "/System", "/Library", "/Applications", "/Volumes", "/private/etc",
@@ -207,6 +224,35 @@ def holds(entry, p):  # would removing the entry remove p?
     return any(c == t or c.startswith(t + "/") for c in cands for t in targets)
 
 
+def results_digest():  # (files, digest) of repo/results; links are not followed, no other file system is entered
+    top = os.path.join(work, "repo", "results")
+    try:
+        st = os.lstat(top)
+    except FileNotFoundError:
+        return 0, "none"
+    if not stat.S_ISDIR(st.st_mode) or st.st_dev != dev:
+        return 0, "none"
+    entries, todo = [], [top]
+    while todo:
+        d = todo.pop()
+        for name in os.listdir(d):
+            p = os.path.join(d, name)
+            st = os.lstat(p)
+            if stat.S_ISDIR(st.st_mode):
+                if st.st_dev == dev:
+                    todo.append(p)
+            elif stat.S_ISREG(st.st_mode):
+                h = hashlib.sha256()
+                with open(p, "rb") as f:
+                    for block in iter(lambda: f.read(1 << 20), b""):
+                        h.update(block)
+                entries.append((os.fsencode(os.path.relpath(p, top)), st.st_size, h.hexdigest()))
+    h = hashlib.sha256()
+    for rel, size, content in sorted(entries):
+        h.update(rel + b"\0" + str(size).encode() + b"\0" + content.encode() + b"\n")
+    return len(entries), h.hexdigest()
+
+
 for p, what in ((work, "as written"), (os.path.realpath(work), "as resolved on the host")):
     why = problem(p)
     if why:
@@ -228,23 +274,37 @@ else:
         lock_fd = os.open(lock, os.O_RDONLY | os.O_NOCTTY)
         kind_ = fcntl.LOCK_EX if mode == "remove" else fcntl.LOCK_SH
         fcntl.flock(lock_fd, kind_ | fcntl.LOCK_NB)
-        if mode != "remove":
+        if mode not in ("remove", "digest"):
             fcntl.flock(lock_fd, fcntl.LOCK_UN)
         notes.append("shared lock: " + ("taken for the removal" if mode == "remove" else "free"))
     except BlockingIOError:
-        if mode == "remove":
+        if mode in ("remove", "digest"):
             out("  refused: the shared lock is held (a job is running); nothing was removed")
             sys.exit(75)
         refusals.append("the shared lock is held (a job is running)")
     except OSError as e:
         refusals.append(f"the shared lock cannot be opened to take it ({e.strerror})")
 
+dev = os.lstat(work).st_dev
+if mode == "digest":  # holding the lock shared (or there is no lock file): the results as they are now
+    if refusals:
+        out(f"  refused: {refusals[0]}; nothing was removed")
+        sys.exit(2)
+    try:
+        nres, digest = results_digest()
+    except OSError as e:
+        out(f"  the results cannot be read to take their digest ({e.strerror}); nothing was removed")
+        sys.exit(1)
+    out(f"  results: {nres} files, digest taken under the shared lock" if digest != "none" else
+        "  results: no repo/results folder")
+    out(f"@digest {digest}")
+    sys.exit(0)
+
 m = os.path.join(work, MARKER)
 marked = False
 if os.path.isfile(m) and not os.path.islink(m):
     with open(m, errors="replace") as f:
         marked = f.readline().startswith(PREFIX)
-dev = os.lstat(work).st_dev
 names = sorted(os.listdir(work))
 plan, unknown = [], []
 for n in names:
@@ -308,9 +368,20 @@ if refusals:
     sys.exit(2)
 if mode == "plan":
     sys.exit(0)
+if kind == "gpu":  # the results must be those the digest before tools/check_pull.sh saw
+    try:
+        digest = results_digest()[1]
+    except OSError as e:
+        out(f"  refused: the results cannot be read to check their digest ({e.strerror}); nothing was removed")
+        sys.exit(2)
+    if digest != expected[0]:
+        out("  refused: the host's results changed since they were compared (tools/check_pull.sh);"
+            " nothing was removed")
+        sys.exit(2)
 
 # remove, holding the lock: files (and links, never followed) first, then the emptied folders
 counts = {n: [0, 0, None] for n in plan}   # files removed, folders removed, first error
+folders = {n: [] for n in plan}   # the folders the file pass walks into (device checked), each before those below
 
 
 def failed(n, e):
@@ -327,6 +398,7 @@ for n in plan:
         except OSError as e:
             failed(n, e)
         continue
+    folders[n].append(top)
     for root, dirs, files in os.walk(top, onerror=lambda e, n=n: failed(n, e)):
         keep = []
         for d in dirs:
@@ -340,29 +412,21 @@ for n in plan:
             elif st.st_dev == dev:
                 keep.append(d)
         dirs[:] = keep
+        folders[n].extend(os.path.join(root, d) for d in keep)
         for f in files:
             try:
                 os.unlink(os.path.join(root, f))
                 counts[n][0] += 1
             except OSError as e:
                 failed(n, e)
-for n in plan:
-    top = os.path.join(work, n)
-    if not os.path.isdir(top) or os.path.islink(top):
-        continue
-    for root, dirs, files in os.walk(top, topdown=False):
-        for d in dirs:
-            try:
-                os.rmdir(os.path.join(root, d))
-                counts[n][1] += 1
-            except OSError as e:
-                failed(n, e)
-    try:
-        os.rmdir(top)
-        counts[n][1] += 1
-    except OSError as e:
-        failed(n, e)
-left = [n for n in plan if os.path.lexists(os.path.join(work, n))]
+for n in plan:  # only the folders of the pass above (never one on another file system), deepest first
+    for d in reversed(folders[n]):
+        try:
+            os.rmdir(d)
+            counts[n][1] += 1
+        except OSError as e:
+            failed(n, e)
+left =[n for n in plan if os.path.lexists(os.path.join(work, n))]
 for n in plan:
     f, d, err = counts[n]
     out(f"  removed {safe(n)}: {f} files, {d} folders" + (f"; LEFT, first error: {err}" if n in left else ""))
@@ -387,19 +451,21 @@ sys.exit(0)
 PY
 }
 
-# run KIND MODE: run the program on that host; its output (without @ lines) is printed, the @ lines are kept in
-# $tags; returns the program's status (255 and others: ssh failed)
+# run KIND MODE [DIGEST]: run the program on that host (DIGEST: the GPU host's --expect-results); its output
+# (without @ lines) is printed, the @ lines are kept in $tags; returns the program's status (255 and others: ssh
+# failed)
 run() {
   if [ "$1" = gpu ]; then
     lab="GPU host"; ssh=$REMOTE_RSYNC_SSH; h=$REMOTE_HOST; w=$REMOTE_WORK; l=$LOCK; prot=$gprot
+    xarg=${3:+" --expect-results $3"}
   else
-    lab="second machine"; ssh=$CPU_RSYNC_SSH; h=$CPU_HOST; w=$CPU_WORK; l=$CPU_LOCK; prot=$cprot
+    lab="second machine"; ssh=$CPU_RSYNC_SSH; h=$CPU_HOST; w=$CPU_WORK; l=$CPU_LOCK; prot=$cprot; xarg=""
   fi
   echo "$lab:"
   { o=$(mktemp) && e=$(mktemp); } || { echo "clean_hosts.sh: mktemp failed" >&2; return 1; }
   rs=0
   # shellcheck disable=SC2086  # the ssh command and the lists are words on purpose
-  program | $ssh "$h" "python3 -I - $2 $1 $w $l --protect $prot --extra $extra" > "$o" 2> "$e" || rs=$?
+  program | $ssh "$h" "python3 -I - $2 $1 $w $l --protect $prot --extra $extra$xarg" > "$o" 2> "$e" || rs=$?
   grep -v '^@' "$o" || :
   tags=$(grep '^@' "$o" || :)
   if [ -s "$e" ]; then
@@ -429,6 +495,29 @@ for k in $kinds; do
 done
 [ "$worst" = 0 ] || { echo "clean_hosts.sh: nothing was removed" >&2; exit "$worst"; }
 [ "$mode" != adopt ] || exit 0
+# --yes: the GPU host's results as they are before the comparison, as a digest taken under its shared lock; the
+# removal takes it again under the lock held exclusively and refuses when it differs (a job wrote results since)
+xr=""
+if [ "$mode" = remove ]; then
+  for k in $todo; do
+    [ "$k" = gpu ] || continue
+    st=0; run gpu digest || st=$?
+    case "$st" in
+      0) xr=$(printf '%s\n' "$tags" | sed -n 's/^@digest //p') ;;
+      3) xr=none ;;                                # no work directory now: the removal finds nothing (or refuses)
+      2|75) echo "clean_hosts.sh: nothing was removed" >&2; exit 2 ;;
+      *) echo "clean_hosts.sh: nothing was removed" >&2; exit 1 ;;
+    esac
+    case "$xr" in
+      none) results=0 ;;                           # no repo/results: nothing to compare
+      *[!0-9a-f]*|'') echo "clean_hosts.sh: the GPU host gave no digest of its results; nothing was removed" >&2
+                      exit 1 ;;
+      *) [ "${#xr}" = 64 ] || { echo "clean_hosts.sh: the GPU host gave no digest of its results;" \
+                                  "nothing was removed" >&2; exit 1; }
+         results=1 ;;
+    esac
+  done
+fi
 if [ "$results" = 1 ]; then
   echo "GPU host: comparing its repo/results with HEAD (tools/check_pull.sh)"
   cs=0; sh "$here/tools/check_pull.sh" || cs=$?
@@ -441,7 +530,7 @@ if [ "$mode" = plan ]; then
 fi
 removed=0; status=0
 for k in $todo; do
-  st=0; run "$k" remove || st=$?
+  st=0; run "$k" remove "$xr" || st=$?
   case "$st" in
     0) removed=1 ;;
     3) ;;

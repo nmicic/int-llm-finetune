@@ -25,7 +25,9 @@ a host, checking a pull, building a table for the README, removing a work direct
 - `tools/sync.sh scrub FILE...` replaces the hosts' details in local files under `results/`: the
   configured paths, hosts and ports, and every address on a message line of ssh, rsync, scp or
   sftp (`HT_MSG` and `HT_ADDR`). `tools/precision_round.sh` runs it on each step's log, also when
-  the step is interrupted.
+  the step is interrupted. Each log has an empty marker `LOG.unscrubbed` from before its step runs
+  until a scrub of it succeeds; a round scrubs every marked log before its first step, and a step
+  whose log is marked is not done.
 - `tools/privacy_check.py` passes before every commit. Besides the values of the configs, it flags
   an address on a message line of ssh, rsync, scp or sftp by the same two rules, so it flags
   exactly what scrub would replace.
@@ -105,7 +107,9 @@ exits.
 - A work directory on a host carries the marker file `.intft-work`, written by the tool that
   creates the directory (`tools/sync.sh push`, `tools/second_machine.sh`). `tools/clean_hosts.sh`
   removes only marked directories, only what the tools make, and only after `tools/check_pull.sh`
-  shows that every result on the host is in the repo.
+  shows that every result on the host is in the repo; a digest of the host's results taken before
+  that comparison must still hold under the lock when it removes, so a result written since is
+  never removed unseen.
 
 ## Records identify what they are
 

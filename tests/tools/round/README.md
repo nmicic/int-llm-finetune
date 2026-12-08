@@ -9,7 +9,7 @@ into new folders of `TMPDIR` and leave no bytecode; `results/` is only read.
 ```sh
 python3 -B tests/tools/round/check_manifest.py   # last line: check_manifest: all 3364 passed (26 pieces, 85 steps ...)
 python3 -B tests/tools/round/check_catches.py    # last line: check_catches: all 36 passed
-sh tests/tools/round/check_round.sh              # last line: check_round: all 43 passed
+sh tests/tools/round/check_round.sh              # last line: check_round: all 48 passed
 SH=dash sh tests/tools/round/check_round.sh      # the same under dash
 python3 -B tests/tools/round/check_round_compare.py  # last line: check_round_compare: all 28 passed (18 cases, ...)
 ```
@@ -76,19 +76,25 @@ text of `tools/round_compare.py` not found once in it).
     name them) on stdout and stderr and ends 0, and one that ends 7: afterwards neither log holds a value and the
     placeholders are there; a scrub that fails stops the round (exit 1, `KEEP_GOING=1` too) with a message naming
     the log, the step's own status in `round.tsv` and no later step;
+  - the marker of a log not yet scrubbed (`LOG.unscrubbed`, empty, made before the step and removed only after a
+    scrub of the log succeeded): a step that succeeds and whose scrub then fails leaves it (exit 1, the row 0);
+    `DRY=1` then lists the log, does not count the step as done and writes nothing; the resume scrubs that log
+    before any step, does not call the step again, removes the marker and completes; a marker whose scrub keeps
+    failing stops every resume (exit 1, `KEEP_GOING=1` too) with no step run and the marker kept; a marker whose
+    log is gone is removed; no marker stays after a successful scrub, in the step loop or on an interrupt;
   - an interrupted round: the driver runs in the background in a process group of its own (with INT, QUIT, HUP and
     TERM at their defaults: a shell starts a background command with INT ignored, which no trap can then catch);
     while a step that printed every value of the two configs waits, INT goes to the driver's process group (as
     Ctrl-C sends it), TERM and HUP to the driver alone: exit 130, 143 and 129, no value in any file under `OUT`
-    (the step's log scrubbed), no `round.lock`, no temporary file, and a resume afterwards that completes. Every
-    wait is bounded, so a hang fails the case after about 20 s.
+    (the step's log scrubbed and its marker removed), no `round.lock`, no temporary file, and a resume afterwards
+    that completes. Every wait is bounded, so a hang fails the case after about 20 s.
 
   The tools of the sandbox find a `mktemp` first on their `PATH` that makes its file in the sandbox's `TMPDIR`: the
   Mac's `mktemp` without a template ignores `TMPDIR`, so "a temporary file stayed" would otherwise see nothing.
 
   `DRIVER=FILE` runs the cases on another copy of the driver: a copy whose steps run as
   `sh -c "$cmd" 2>&1 | tee "$log"` (the exit status of tee recorded) fails 9 cases, one whose `step_done` always
-  returns 1 (no step counts as done) fails 5, one whose last `exit 3` is `exit 0` fails 1. `KEEP_SANDBOX=1` keeps
+  returns 1 (no step counts as done) fails 7, one whose last `exit 3` is `exit 0` fails 1. `KEEP_SANDBOX=1` keeps
   the sandbox and prints where it is.
 - `check_round_compare.py`: `tools/round_compare.py` on a synthetic repo (its `tools/rounds/precision.txt` of
   three pieces, one recorded folder nested, and `tools/readme_tables.py`) and a round made from copies of the

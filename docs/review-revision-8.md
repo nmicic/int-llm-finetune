@@ -165,6 +165,23 @@ checks ran again with `tests/tools/flags/gpu_checks.sh` from commit e8827ce into
 `results/rev8-gpu-checks`: all five hold, and the folder records the commands, their exit statuses
 and the hashes of the sources, which `results/rev8-checks` lacks (findings 9 and 15).
 
+## A second outside review, of the finished revision
+
+An outside reviewer read commit 4969e3c (source and committed results; no suite run, no host). It
+confirmed the largest-checkpoint result from the records and found four things, each fixed after a
+check that failed first:
+
+| finding | fix and check |
+|---|---|
+| **The host clean-up could delete results produced after its check** (high): it compared the GPU host's results with HEAD, then took the lock for the removal in a later connection, so a job that finished in between lost its results; and its folder pass walked again without the device check. | `tools/clean_hosts.sh` takes a digest of the host's results under the lock before the comparison and takes it again under the exclusive lock of the removal: a difference is refused. Folders are removed only where the device-checked file pass went. `tests/tools/hosts/check_hosts.py`, `clean_refuses_results_changed`, `clean_other_file_system`. |
+| **A resumed round could skip a failed log scrub** (medium): a step that succeeded with a failed scrub was recorded as done. | A marker `logs/PIECE.STEP.log.unscrubbed` exists from before the step until a scrub of its log succeeded; every run scrubs marked logs first, without rerunning their steps, and a step with a marked log is not done. `tests/tools/round/check_round.sh` (48 cases). |
+| **Two labels of the TinyLlama ladder table** (reporting): "loss after 12 steps" is the loss computed before update 12, and the step-0 gradient error is measured on layers 11 and 20 while the codes are those of `mlp@17`. | Both labels say so, from the records (`tools/readme_tables.py`). |
+| **The two Phi-3 tables were written by hand** (reporting). | They are generated tables now (`large`, `large-pairs`), checked with the other nine against the README (`tests/tools/docs/check_readme_tables.py`). |
+
+Fixing these turned up one more: under dash, a log that could not be written although its folder
+existed ended the whole script with dash's own status instead of `run_logged`'s message and status
+1 (`tests/tools/lib/check_lib.sh`, `rl_log_is_folder`).
+
 ## Open after the review
 
 - Ten pieces of the manifest state what their records do not hold (`not-recorded:` lines): among
@@ -177,6 +194,9 @@ and the hashes of the sources, which `results/rev8-checks` lacks (findings 9 and
 - `tools/remote.sh` (its header) does not cover another checkout with the same work folder on the
   host, a job started on the host by hand, or a remote command still running after it was stopped.
 - No reviewer contacted a host: whether real ssh prints N2's lines was not checked.
+- `tests/tools/hosts/check_hosts.py`, case `remote_one_at_a_time`, waits for a second `remote.sh`
+  with a bound of 60 s. It failed once in a full run while other builds loaded the workstation and
+  passed alone, twice more, and in the full rerun: a check that depends on the machine's load.
 - `tests/tools/docs/check_mutant_docs.py` reads only the phrasings its header lists: a count before
   the tool's name, "applies 14 single changes" and the last run's caught count pass unread.
 - The scrub leaves a bare number equal to a port, and a configured value broken across two lines;

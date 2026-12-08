@@ -7,7 +7,8 @@ tools/clean_hosts.sh, tools/second_machine.sh, tools/remote.sh and tools/setup_c
 Every case gets a fresh sandbox under $TMPDIR: a git repo standing in for the workstation's (the tools under test,
 a determinism.py stand-in, a few committed results), two hosts (gpu-box.invalid and cpu-box.invalid, folders with a
 home, checkpoints and lock files) reached through standin/ssh and standin/rsync, and the hosts' commands of remote/
-(flock, nvidia-smi, the determinism.py stand-in). No real host is contacted: standin/ssh refuses any host name that
+(flock, nvidia-smi, the determinism.py stand-in, and python3, which runs the real one and can make a folder named
+other-fs stand for another file system). No real host is contacted: standin/ssh refuses any host name that
 does not end in .invalid. Nothing outside the sandbox is written; the system paths a refusal case names do not
 exist and are refused before any listing.
   --rev REV   take the tools from git revision REV (a tool missing there stays missing) instead of the working
@@ -1270,6 +1271,53 @@ def clean_removal_failure(c):
         c.leaks(p.stdout, "the failed removal")
     finally:
         os.chmod(stuck, 0o755)
+    c.ok("tools/clean_hosts.sh", "--yes", "gpu")
+    c.expect(not (c.gpu / "work").exists(), "the rerun did not finish the removal")
+
+
+@case
+def clean_refuses_results_changed(c):
+    """a result written on the GPU host after tools/check_pull.sh compared them is refused under the lock: nothing is
+    removed on either host; unchanged results are removed as before"""
+    c.populate(model=False)
+    hook, real = c.ws / "tools/check_pull.sh", c.ws / "tools/check_pull.real.sh"
+    hook.rename(real)
+    late = c.gpu / "work/repo/results/a/late.json"
+    # the sandbox's hook: compare as tools/check_pull.sh does, then a job on the host writes one more result
+    hook.write_text("#!/bin/sh\nst=0; sh \"$(dirname \"$0\")/check_pull.real.sh\" \"$@\" || st=$?\n"
+                    f"printf '{{\"late\": 1}}\\n' > '{late}'\nexit $st\n")
+    before = snap(c.root / "hosts")
+    p = c.run("tools/clean_hosts.sh", "--yes")
+    c.status(p, 2, "--yes with a result written after the comparison")
+    c.expect("changed since they were compared" in p.stdout, "the refusal does not say the results changed")
+    after = snap(c.root / "hosts")
+    moved = {k for k in set(before) | set(after) if before.get(k) != after.get(k)}
+    c.expect(moved == {"gpu-box.invalid/work/repo/results/a", "gpu-box.invalid/work/repo/results/a/late.json"},
+             f"the hosts changed beyond the late result: {sorted(moved)[:6]}")
+    c.leaks(p.stdout, "the refusal of changed results")
+    c.no_abs_paths(p.stdout, "the refusal of changed results")
+    real.rename(hook)
+    late.unlink(missing_ok=True)
+    c.ok("tools/clean_hosts.sh", "--yes")
+    c.expect(not (c.gpu / "work").exists() and not (c.cpu / "work").exists(), "unchanged results were not removed")
+
+
+@case
+def clean_other_file_system(c):
+    """a folder on another file system inside an entry (SBX_MODE other_fs) is entered by neither pass: its files and
+    its empty folders stay, the entry is left (1) and the marker stays"""
+    c.populate(model=False)
+    mnt = c.gpu / "work/repo/runs/other-fs"
+    (mnt / "empty").mkdir(parents=True)
+    (mnt / "data.bin").write_bytes(b"d" * 10)
+    p = c.run("tools/clean_hosts.sh", "--yes", "gpu", env={"SBX_MODE": "other_fs"})
+    c.status(p, 1, "--yes with another file system inside repo/")
+    c.expect((mnt / "data.bin").is_file(), "a file on the other file system was removed")
+    c.expect((mnt / "empty").is_dir(), "an empty folder on the other file system was removed")
+    c.expect("LEFT" in p.stdout and (c.gpu / "work/.intft-work").is_file(), "the entry left is not reported")
+    c.expect(not (c.gpu / "work/repo/runs/a").exists(), "a folder on the work directory's file system stays")
+    c.leaks(p.stdout, "the removal around another file system")
+    remove_tree(mnt)                                         # the operator unmounts it; then a rerun finishes
     c.ok("tools/clean_hosts.sh", "--yes", "gpu")
     c.expect(not (c.gpu / "work").exists(), "the rerun did not finish the removal")
 

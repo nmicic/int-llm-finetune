@@ -1,7 +1,7 @@
 """The numeric tables of the README section "Precision, speed and memory", regenerated from results/.
 
   python3 tools/readme_tables.py                          # print every table as markdown
-  python3 tools/readme_tables.py --table ladder,cost      # only these tables
+  python3 tools/readme_tables.py --table ladder,cost      # only these tables (names below)
   python3 tools/readme_tables.py --check README.md        # does each README table equal the regenerated one?
   python3 tools/readme_tables.py --write README.md        # put the regenerated tables into the README
   git show core-revision-7:README.md | python3 tools/readme_tables.py --check -
@@ -42,6 +42,11 @@ Tables, their README subsection (the heading starts with the text given) and sou
   models       "The other checkpoints against float32": models-first: models, models-moved: models-moved,
                models-f24: models-f24-g32 (MODEL/results.json, or MODEL-fp, MODEL-int and
                MODEL-arms-codes.json for a model run one arm per process; read by tools/summarize_models.py)
+  large        "The largest checkpoint, against float32 and float64", first table, a row per process:
+               large: large-model (phi3-int, phi3-fp, phi3-fp64x-lean, phi3-fp64x: results.json; the codes moved
+               from phi3-arms-codes.json, each tensor file matched to its process by
+               summarize_models.process_of)
+  large-pairs  the same subsection, second table: the pairs of phi3-arms-codes.json (large)
   end2end      "The first recipe end to end at f24-g32": tiny-first: tinyllama, tiny-f24: tinyllama-f24-g32
                (results.json), and ladder-first for the moved counts of the first results
   text         "Whole-model fine-tune on text": text-wide: text-finetune, text-state: text-finetune-state,
@@ -57,12 +62,23 @@ Not regenerated: the "Options" table of the section documents the flags (intft/f
 
 Labels: the first results' arithmetic (core options frac 16, res_frac 16, grad_bits None; intft/flags.py words
 gives --legacy) is called "legacy" in every label and column; the ladder table's options column is flags.words of
-each integer row's recorded core_options (for a record without them, --legacy).
+each integer row's recorded core_options (for a record without them, --legacy). The ladder header names what its
+numbers are: the step-0 error is measured on the tensors of the checks it reads (their "train", in words by
+layers_text: "layers 11 and 20" for all@11,all@20), not on the tensors the runs train (summary.json's recipe
+train, named in the header too); the loss is a row's final_full_loss, which finetune.py records at the last step
+before that step's update (the step is the rows' steps_run). Checks of different tensors, or rows of different
+step counts, are refused (status 2): the header names one. The large table's float rows have fixed labels ("what
+it is"), each checked against the record's fp_dtype and float64x_lean (LARGE_ROWS; refused if the record says
+otherwise); its integer row's is flags.words of the recorded core_options.
 
 How the cells are written (one rule per kind, so a rerun with new numbers renders the same way):
   - rounding is half up on the recorded decimal text (16.55 -> 16.6), not on the binary float;
   - a relative error is two significant digits in e-notation without a leading exponent zero (8.5e-4);
   - a count has thousands separators; "-" marks a row or file the folder does not have;
+  - large: s/step as the seconds rule (from the arm's recorded seconds_per_step, not the summary's rounded
+    copy), peak GiB two decimals as recorded, the integer arm's peak with the float model loaded in brackets;
+    a process with did_not_fit (recorded for an out-of-memory error only) reads "did not fit", an empty s/step
+    and "out of memory at PEAK of TOTAL"; the identical share of moved as pct_fine (three decimals from 99.9%);
   - the labels of rows and columns are this tool's text (ROW_LABELS and the headers below); every number in
     them (a total, a common float32 figure, a build peak) is read from the files.
 Cells that are not a recorded number are derived as follows, and --list-unsourced names them:
@@ -92,6 +108,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import difflib
 import json
 from pathlib import Path
+import re
 import sys
 
 sys.dont_write_bytecode = True        # importing summarize_models must not leave __pycache__ in tools/
@@ -108,7 +125,7 @@ FOLDERS = {
     "models-first": "models", "models-moved": "models-moved",
     "models-f24": "models-f24-g32", "tiny-first": "tinyllama", "tiny-f24": "tinyllama-f24-g32",
     "text-wide": "text-finetune", "text-state": "text-finetune-state", "text-f24": "text-finetune-f24-g32-40",
-    "cost": "cost-first", "cost-states": "cost-states", "determinism": "determinism",
+    "cost": "cost-first", "cost-states": "cost-states", "determinism": "determinism", "large": "large-model",
 }
 FAILED = []                           # (table, model, what failed): a row shown as "failed" (exit status 3)
 
@@ -137,6 +154,18 @@ STATES = [("64, 64, 64, 64 (the wide state)", "f24-g32", "pick-release-float"),
           ("32, 16, 8, 32", "f24-g32-s4", None),
           ("legacy with S3", "legacy-s3", "legacy-s3-release-float"),
           ("float32 arm", "fp32", "fp32")]
+# large: the largest checkpoint, one arm per process (summarize_models.PROCESSES): (row label, process folder
+# tail, its fixed "what it is" text and (fp_dtype, float64x lean) its record must give; None for the integer arm,
+# whose text is flags.words of its core_options)
+LARGE_MODEL = "phi3"
+LARGE_ROWS = [("integer", "-int", None),
+              ("float32", "-fp", ("the model as transformers runs it in float32", "float32", False)),
+              ("float64", "-fp64x-lean", ("exact float64, the frozen projection weights stored as float32 and "
+                                          "converted at use (`--fp-lean`)", "float64x", True)),
+              ("float64, every weight stored as float64", "-fp64x",
+               ("the full form of the same reference", "float64x", False))]
+LARGE_PAIRS = [("integer against float64", "-int", "-fp64x-lean"), ("float32 against float64", "-fp", "-fp64x-lean"),
+               ("integer against float32", "-int", "-fp")]
 DET_INPUTS = ["tiny", "tiny-wide", "smol135", "smol135-l28"]
 DET_HOSTS = ("gpu-host", "second-machine")
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
@@ -253,11 +282,26 @@ def options_text(name, r):
     return f"`{' '.join(summarize_models.flags().words(co if isinstance(co, dict) else None))}`"
 
 
+def layers_text(spec):
+    """The tensors of a step-0 check (its "train") in words: all@N,... (every projection of those layers) ->
+    "layers 11 and 20"; any other spec as written, in backticks."""
+    parts = spec.split(",") if spec else []
+    if not parts or not all(re.fullmatch(r"all@[0-9]+", x) for x in parts):
+        return f"`{spec}`"
+    n = [x[len("all@"):] for x in parts]
+    return f"layer {n[0]}" if len(n) == 1 else f"layers {', '.join(n[:-1])} and {n[-1]}"
+
+
 def t_ladder(folders):
     s, rows = ladder(folders, "first")
     default = check(folders, "tinyllama", "default")
     if default is None:
         raise Refused(f"missing source file: check.tinyllama.default.json in {folders['step0']}")
+    steps = {rows[n]["steps_run"] for n in LADDER_ROWS}
+    if len(steps) != 1:
+        raise Refused(f"the ladder rows of {folders['ladder-first']} ran different numbers of steps "
+                      f"({', '.join(map(str, sorted(steps)))}); the loss column names one step")
+    trains = {default.get("train")}                 # the tensors of every step-0 check the column shows
     gp = default["grad_pairs"]
     out = []
     for n in LADDER_ROWS:
@@ -272,9 +316,15 @@ def t_ladder(folders):
         else:
             c = check(folders, "tinyllama", LADDER_CHECK.get(n, n))
             err = sci(c["grad_pairs"]["int-fp64xn"]["max_rel_l2"]) if c else "-"
+            trains |= {c.get("train")} if c else set()
         out.append([n, options_text(n, r), err, fixed(r["final_full_loss"], 5), count(r["vs_ref"]["differ"]),
                     count(r["vs_fp32"]["differ"]), fixed(r["seconds_per_step"], 3)])
-    return table(["run", "options", "largest relative gradient error at step 0", "loss after 12 steps",
+    if len(trains) != 1 or None in trains:
+        raise Refused(f"the step-0 checks of the ladder table in {folders['step0']} measure different tensors "
+                      f"({', '.join(sorted(map(str, trains)))}; None: not recorded); its header names one set")
+    return table(["run", "options", f"largest relative gradient error at step 0, measured on "
+                  f"{layers_text(trains.pop())} (the runs train `{s['recipe']['train']}`)",
+                  f"loss at step {steps.pop()}, computed before that step's update",
                   "codes differing from the float64 arm", "from the float32 arm", "s/step"], out)
 
 
@@ -327,6 +377,58 @@ def t_models(folders):
         out.append([m, old_cells[0], new_cells[0], old_cells[1]] + new_cells[1:])
     return table(["model", "codes differing: legacy", "at f24-g32", "identical share of moved: legacy",
                   "at f24-g32", "s/step float / integer", "peak GiB float / integer"], out)
+
+
+def large_codes(folders):
+    """LARGE_MODEL's arms-codes record (tools/compare_trained.py) and {process tail: its tensor file name there},
+    each file matched to its process by summarize_models.process_of."""
+    codes = load(Path(folders["large"]) / f"{LARGE_MODEL}-arms-codes.json")
+    names = [codes["reference"], *codes["files"]]
+    procs = {f: summarize_models.process_of(LARGE_MODEL, f, codes.get("checked") or {}) for f in names}
+    return codes, {p[len(LARGE_MODEL):]: f for f, p in procs.items()}
+
+
+def t_large(folders):
+    codes, files = large_codes(folders)
+    moved = codes.get("moved") or {codes["reference"]: codes.get("reference_moved"),
+                                   **{f: v.get("moved") for f, v in codes["files"].items()}}
+    out = []
+    for label, tail, fixed_text in LARGE_ROWS:
+        p = LARGE_MODEL + tail
+        r = load(Path(folders["large"]) / p / "results.json")
+        arm = "fp" if fixed_text else "int"
+        if fixed_text and ((r.get("fp_dtype") or "float32"), bool(r.get("float64x_lean"))) != fixed_text[1:]:
+            raise Refused(f"{p}: the record's fp_dtype {r.get('fp_dtype')!r} and float64x_lean "
+                          f"{bool(r.get('float64x_lean'))} are not the row {label!r} ({fixed_text[1]}, lean "
+                          f"{fixed_text[2]})")
+        x = (((r.get("runs") or [None])[0] or {}).get("arms") or {}).get(arm)
+        what = (fixed_text[0] if fixed_text else
+                f"`{' '.join(summarize_models.flags().words(x.get('core_options')))}`" if x else "-")
+        dnf = r.get("did_not_fit")
+        if dnf:                       # finetune.py records did_not_fit for an out-of-memory error only
+            out.append([label, what, "did not fit", "",
+                        f"out of memory at {fixed(dnf['peak_gpu_gib'], 2)} of {fixed(dnf['total_gib'], 2)}"])
+            continue
+        if x is None:
+            raise Refused(f"{p}: the record holds no {arm} arm and no did_not_fit")
+        peak = fixed(x["peak_gpu_gib"], 2)
+        if x.get("peak_gpu_gib_with_float") is not None:
+            peak += f" ({fixed(x['peak_gpu_gib_with_float'], 2)} while the float model is loaded)"
+        out.append([label, what, count(moved.get(files.get(tail))), seconds(x["seconds_per_step"]), peak])
+    return table(["arm", "what it is", "codes moved", "s/step", "peak GiB"], out)
+
+
+def t_large_pairs(folders):
+    codes, files = large_codes(folders)
+    pairs = codes.get("pairs") or [dict(a=codes["reference"], b=f, **v) for f, v in codes["files"].items()]
+    out = []
+    for label, x, y in LARGE_PAIRS:
+        q = next((q for q in pairs if {q["a"], q["b"]} == {files.get(x), files.get(y)}), None)
+        share = (q or {}).get("identical_share_of_moved")
+        out.append([label, count(q["differ"]) if q else "-", count((q or {}).get("moved_either")),
+                    "-" if share is None else pct_fine(share)])
+    return table(["pair", "final codes that differ", "of the codes that moved in either arm",
+                  "identical share of moved"], out)
 
 
 def tiny_run(folders, key):
@@ -526,6 +628,8 @@ TABLES = {
     "ladder": ("### Trained codes against the exact float64 arm", 0, t_ladder),
     "ladders": ("### Trained codes against the exact float64 arm", 1, t_ladders),
     "models": ("### The other checkpoints against float32", 0, t_models),
+    "large": ("### The largest checkpoint, against float32 and float64", 0, t_large),
+    "large-pairs": ("### The largest checkpoint, against float32 and float64", 1, t_large_pairs),
     "end2end": ("### The first recipe end to end at f24-g32", 0, t_end2end),
     "text": ("### Whole-model fine-tune on text", 0, t_text),
     "cost": ("### Speed and memory", 0, t_cost),

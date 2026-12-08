@@ -1,0 +1,48 @@
+#!/bin/sh
+# python3 stand-in of tests/tools/hosts (see README.md) on the sandbox hosts: runs the real python3, the first one on
+# PATH outside this stand-in's folder, with the same arguments and standard input.
+#   python3 ARG...
+# Seam: with the SBX_MODE word other_fs, a program read from standard input ("python3 -I - ARG...", as
+# tools/clean_hosts.sh runs its program on a host) gets a prologue first that wraps os.lstat: every path with a
+# component named other-fs reports another st_dev, so a folder of that name stands for a mount of another file
+# system. Nothing else changes; without the word the real python3 runs as is.
+# Exit status: the real python3's; 127 when PATH has none.
+set -u
+self=$(dirname "$0")
+real=""; rest=${PATH:-}
+while [ -n "$rest" ]; do
+  d=${rest%%:*}
+  case "$rest" in *:*) rest=${rest#*:} ;; *) rest="" ;; esac
+  [ "$d" != "$self" ] && [ -f "$d/python3" ] && [ -x "$d/python3" ] || continue
+  real=$d/python3
+  break
+done
+[ -n "$real" ] || { echo "python3 stand-in: no python3 on PATH outside $self" >&2; exit 127; }
+case " ${SBX_MODE:-} " in *" other_fs "*) ;; *) exec "$real" "$@" ;; esac
+case "${1:-}:${2:-}" in -I:-) ;; *) exec "$real" "$@" ;; esac
+{
+  cat <<'PY'
+import os as _sbx_os
+
+
+def _sbx_seam():
+    lstat = _sbx_os.lstat
+
+    class Other:  # the stat result of a path on "another file system": st_dev differs, the rest is the real one
+        def __init__(self, st):
+            self._st = st
+
+        def __getattr__(self, k):
+            return self._st.st_dev + 1 if k == "st_dev" else getattr(self._st, k)
+
+    def other(p, *a, **k):
+        st = lstat(p, *a, **k)
+        return Other(st) if isinstance(p, str) and "other-fs" in p.split("/") else st
+    _sbx_os.lstat = other
+
+
+_sbx_seam()
+del _sbx_seam
+PY
+  cat
+} | "$real" "$@"

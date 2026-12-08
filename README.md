@@ -12,6 +12,17 @@ same codes, on the same data, with the same update rule:
 The task is one factual edit on TinyLlama-1.1B-Chat-v1.0: the capital of France becomes Versailles,
 and other answers should stay as they were.
 
+**The result this repo was built for** (`results/large-model`, core revision 8; section "The
+largest checkpoint, against float32 and float64"). On Phi-3-mini, a checkpoint of 3.82 billion
+parameters and the largest on the GPU host for which both arms fit its 32 GB, the integer trainer
+fine-tuned one MLP of 75.5 million weights for 20 steps. Of the 71,801 codes that moved in the
+integer arm or in an exact float64 arm, 71,794 ended identical and 7 differ. A float32 arm ended 50
+codes from the same float64 reference. Each arm ran as its own process from the same starting
+weights (every process records one SHA-256 over the 195 starting tensors), and the three arms
+decode the same 60 answers. The float64 arm keeps the frozen projection weights stored as float32
+and converts them exactly where they are used; with every weight stored as float64 it does not fit
+the GPU.
+
 **Result of the first recipe** (below; the first results' arithmetic, today `CORE=--legacy ./run.sh`). After 12 steps on one MLP layer, both
 arms answer Versailles on 6/6 training, 4/5 held-out and 5/5 test prompts. They keep 24/24 preserve
 answers unchanged and 20/20 control facts, 10 of them on test prompts never used for choosing.
@@ -51,10 +62,7 @@ TinyLlama (0 of 29,181 moved codes differ after 12 steps; float32: 7; the first 
 (float32: 13 to 409). On recipe v2.1 its gate now keeps as many tokens active as the float64 arm's
 at every step, the run ends at the same step and differs in 1 code of 28,529 (float32: 2,272; the
 first integer results: 13,294). On OLMo, where the recipe amplifies any difference, it is on the
-float64 arm's codes after 8 steps and 1,304 codes away after 24 (float32: 46 and 8,020). On
-Phi-3-mini (3.8 billion parameters, the largest checkpoint on the GPU host for which both arms fit
-its 32 GB; one MLP trained, 20 steps) it ends 7 codes from an exact float64 arm, of 71,801 that moved, and
-float32 ends 50 from it (`results/large-model`, core revision 8). Rerun end
+float64 arm's codes after 8 steps and 1,304 codes away after 24 (float32: 46 and 8,020). Rerun end
 to end at this setting, the two arms of the first recipe differ in 7 codes instead of 159, and the
 release engine answers Versailles with either. A step costs 0.36 s against 0.27 s with the first
 results' arithmetic and 0.095 s for float32. With int32 activations and the float weights released the integer arm
@@ -675,7 +683,8 @@ settings are named the same way: fNN-gMM is `--frac NN --res-frac NN+8` (at most
 first recording, made at revisions 4 to 7. `tools/precision_round.sh` ran every one of them again
 at revision 8 into `results/rev8/PIECE` (`tools/rounds/precision.txt` pairs each piece with its
 folder), and `tools/readme_tables.py --round results/rev8 --write README.md` wrote the tables from
-those files. Against the first recording, seconds per step differ by 0.001 s (one cell by 0.011 s)
+those files (the two tables of "The largest checkpoint" were recorded at revision 8 itself and
+are read from `results/large-model`). Against the first recording, seconds per step differ by 0.001 s (one cell by 0.011 s)
 and five other cells moved; "The precision round again at revision 8" below lists them. The prose of this
 section was written at revision 7 and quotes that recording where it gives a figure the tables do
 not hold.
@@ -787,7 +796,7 @@ phi3 were not checked against float64 here (their in-run check against float32 i
 each setting from the same codes on the same batches, then counts the trained codes that differ
 from the float64 arm's. TinyLlama, first recipe, 12 steps; 29,181 of 34,603,008 codes move:
 
-| run | options | largest relative gradient error at step 0 | loss after 12 steps | codes differing from the float64 arm | from the float32 arm | s/step |
+| run | options | largest relative gradient error at step 0, measured on layers 11 and 20 (the runs train `mlp@17`) | loss at step 12, computed before that step's update | codes differing from the float64 arm | from the float32 arm | s/step |
 |---|---|---|---|---|---|---|
 | fp64x | exact float64 arm (the reference) | 0 | 78.87236 | 0 | 7 | 2.670 |
 | fp64 | float64 as transformers runs it | under 1e-6 | 78.87235 | 0 | 7 | 2.671 |
@@ -880,7 +889,8 @@ own process from the same starting weights: each process records the SHA-256 of 
 tensors, and the four digests are equal. Everything is frozen except the MLP of layer 25
 (`gate_up_proj` and `down_proj`: 75,497,472 weights, 1.98% of the model); 20 steps of the first
 recipe (deadzone 4096, 30 batch rows), the integer arm at the default setting with the float
-weights released after its build. From `results/large-model/summary.md`:
+weights released after its build. Both tables are generated from the processes' `results.json`
+files and `phi3-arms-codes.json` (`tools/readme_tables.py`, tables `large` and `large-pairs`):
 
 | arm | what it is | codes moved | s/step | peak GiB |
 |---|---|---|---|---|

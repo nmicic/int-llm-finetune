@@ -50,7 +50,8 @@ _drop_warnings() {
 run_logged() {
   _rl_log=$1; shift
   # the log has to be writable before the command starts: a run without its log is not started
-  if ! mkdir -p "$(dirname "$_rl_log")" || ! : > "$_rl_log"; then
+  # "true >", not ": >": a failed redirection on a special builtin makes dash exit the whole script
+  if ! mkdir -p "$(dirname "$_rl_log")" || ! true > "$_rl_log"; then
     echo "run_logged: cannot write the log $_rl_log; the command was not run" >&2
     return 1
   fi

@@ -6,7 +6,7 @@ push-results, fetch, and scrub, which reaches no host), `tools/check_pull.sh`, `
 `tools/host_text.sh`, which three of them source. Python 3 and the standard library; no host is contacted.
 
 ```sh
-python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 51 passed
+python3 tests/tools/hosts/check_hosts.py                       # last line: check_hosts: all 53 passed
 python3 tests/tools/hosts/check_hosts.py --shell dash          # the same under dash
 python3 tests/tools/hosts/check_hosts.py --rev core-revision-7 # the tools before these fixes: the defects show
 python3 tests/tools/hosts/check_hosts.py -k clean --keep       # some cases; keep the sandbox to look at it
@@ -53,6 +53,10 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   holds is seen as busy. It never waits; `SBX_BUSY=TEXT` and `SBX_BUSY_CMD=TEXT` make a lock busy by path or by
   path and command, `SBX_MODE` words `lock_busy`, `lock_error`.
 - `remote/nvidia-smi`: one fixed GPU line.
+- `remote/python3`: runs the real python3 (the first on `PATH` outside `remote/`) with the same arguments. Seam:
+  with the `SBX_MODE` word `other_fs`, a program read from standard input (`python3 -I - ...`, as
+  `tools/clean_hosts.sh` runs its program) first gets `os.lstat` wrapped so that every path with a component
+  named `other-fs` reports another `st_dev`: such a folder stands for a mount of another file system.
 - `remote/fakepy`: determinism.py, as `CPU_PY` or as the repo's `tools/determinism.py`. It writes a small JSON
   with `run_id` `$SBX_RUNID` (unique per tool call, so a case can tell this run's result from an earlier one)
   and the settings' names `legacy`, `f24-g32`. `SBX_MODE` words `py_import_error`, `py_argparse_error` (2, no
@@ -111,8 +115,13 @@ The tools run with a fixed environment (`PATH` = `standin/` then the caller's `P
   (symbolic links are not followed; checkpoints and lock files stay); refusals of system, home and temporary
   folders, of a work directory without the marker until `--adopt`, of a held lock on either host, of results on
   the GPU host that differ from HEAD, of entries the tools do not make unless `EXTRA` names them, of entries that
-  hold the lock, a configured checkpoint or `CPU_PY`; an entry that cannot be removed (1, the marker stays, a
-  rerun finishes); which hosts are cleaned by default.
+  hold the lock, a configured checkpoint or `CPU_PY`; results written on the GPU host after `tools/check_pull.sh`
+  compared them (a hook in place of `tools/check_pull.sh` runs it, then writes a result on the host): the digest
+  of `repo/results` taken again under the exclusive lock differs, so it is refused (2) with nothing removed on
+  either host, and once the results are as compared again they are removed as before; a folder on another file
+  system inside an entry (`remote/python3`'s `other_fs`) is entered by neither the file pass nor the folder pass,
+  so its files and its empty folders stay (1, the marker stays); an entry that cannot be removed (1, the marker
+  stays, a rerun finishes); which hosts are cleaned by default.
 - second_machine.sh: a run with `EXPECT`; values only from `config.cpu.local.sh`; the forms of `CPU_PY`; every
   refused input, before any contact; checkpoints missing, empty, or a copy with folders and no files (2); the
   copy (once, equal, a later difference is 1); busy locks (75 with the workstation exactly as it was: the local

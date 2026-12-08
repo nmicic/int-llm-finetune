@@ -14,8 +14,9 @@
 #               folder with files but no round.tsv (no round wrote it). A committed folder is never written.
 #   MANIFEST    the manifest (default tools/rounds/precision.txt).
 #   PIECES      the pieces to run, by name, separated by blanks (default: all); they run in the manifest's order.
-#   DRY         1: check everything, then print every step's command (placeholders filled in) and whether it would
-#               run or is done, and stop. Nothing is run, written or deleted (default 0).
+#   DRY         1: check everything, then print the logs an earlier round left unscrubbed (below) and every step's
+#               command (placeholders filled in) and whether it would run or is done, and stop. Nothing is run,
+#               scrubbed, written or deleted (default 0).
 #   KEEP_GOING  1: after a failed step, skip the rest of that piece and go on with the next piece (default 0: stop).
 #
 # What it writes, in OUT:
@@ -27,27 +28,35 @@
 #               in the log (see its header; the terminal shows the output as the tools printed it), also when the
 #               round is interrupted. A failed scrub stops the round (exit 1, KEEP_GOING=1 too) with a message
 #               naming the log; the step's row is still written, with the step's own status.
+#   logs/LOG.unscrubbed  an empty marker, made before the step runs and removed only once a scrub of LOG succeeded
+#               (in the step loop or on an interrupt). Every round that is not DRY=1 first scrubs each log that
+#               still has its marker, before any step, and removes the marker; a marker whose log is gone is removed
+#               (nothing to scrub). A scrub that fails there stops the round (exit 1) naming the log, and no step
+#               runs. DRY=1 lists those logs.
 #   round.lock  a folder that exists while a round runs here; a second round on the same OUT is refused (75).
 #   PIECE/      written by the piece's tools, never by this script.
 # Each step runs as  sh -c COMMAND  from the repo root with stdin from /dev/null (an ssh would otherwise read the
 # rest of the step list).
 #
 # Complete and resume. A step is done when OUT/PIECE exists and the latest row of OUT/round.tsv for that piece and
-# step has exit status 0 and the same command (after placeholders). A piece is complete when all of its steps are
+# step has exit status 0 and the same command (after placeholders), and the log of that row has no marker (its
+# scrub succeeded; a round scrubs a marked log before any step). A piece is complete when all of its steps are
 # done. A rerun skips the leading done steps of each piece; from the first step that is not done, that step and
 # every later step of the piece run again (a changed command, or a step after one that reran, may depend on what
 # came before). A failed step can leave partial output in OUT/PIECE, which the tools refuse to write over: move it
 # aside (not into results/) before the rerun. Removing OUT/PIECE makes the whole piece run again.
 #
 # Interrupts. On HUP, INT or TERM the round stops: it ignores further signals, scrubs the log of the step that was
-# running (as above, stdin from /dev/null; a failed scrub is named on stderr), removes round.lock and its temporary
-# files, and exits 129, 130 or 143. The shell acts on a signal when the command it waits for has ended: Ctrl-C (INT
-# to the terminal's process group) stops the step too; HUP or TERM sent to this script alone lets the step end first.
+# running (as above, stdin from /dev/null) and removes its marker (a failed scrub is named on stderr, and the marker
+# kept for the next round), removes round.lock and its temporary files, and exits 129, 130 or 143. The shell acts
+# on a signal when the command it waits for has ended: Ctrl-C (INT to the terminal's process group) stops the step
+# too; HUP or TERM sent to this script alone lets the step end first.
 #
 # Exit status (docs/conventions.md):
 #   0   every selected piece is complete (DRY=1: the listing was printed);
 #   1   a step failed and the round stopped there (KEEP_GOING=0), or KEEP_GOING=1 and no selected piece is complete,
-#       or the scrub of a step's log failed (the round stops there);
+#       or the scrub of a step's log failed (the round stops there), or a log an earlier round left unscrubbed
+#       still cannot be scrubbed (no step ran), or a marker could not be written or removed;
 #   2   refused input (a variable above, the manifest's format, an unknown piece): nothing was run or written;
 #   3   KEEP_GOING=1: some selected pieces are complete and others failed; round.tsv and the summary name them;
 #   75  another round holds OUT/round.lock; nothing ran.
@@ -113,8 +122,12 @@ interrupted() {
   [ -z "${_rl_st:-}" ] || rm -f "$_rl_st"
   if [ -n "$CUR_LOG" ] && [ -f "$CUR_LOG" ]; then
     _isc=0; sh tools/sync.sh scrub "$CUR_LOG" < /dev/null > /dev/null 3<&- || _isc=$?
-    [ "$_isc" = 0 ] || echo "precision_round: tools/sync.sh scrub failed (status $_isc) on the log $CUR_LOG," \
-      "which may hold the hosts' details" >&2
+    if [ "$_isc" = 0 ]; then
+      rm -f "$CUR_LOG.unscrubbed" || :                     # if it stays, the next round scrubs the log again
+    else
+      echo "precision_round: tools/sync.sh scrub failed (status $_isc) on the log $CUR_LOG, which may hold the" \
+        "hosts' details; its marker stays, so the next round scrubs it before any step" >&2
+    fi
   fi
   exit "$1"
 }
@@ -200,11 +213,13 @@ selected() {
 
 TAB=$(printf '\t')
 PULL_BASE=${OUT#results/}
-# done PIECE STEP COMMAND: whether the latest row of round.tsv for PIECE.STEP has status 0 and this COMMAND.
+# step_done PIECE STEP COMMAND: whether the latest row of round.tsv for PIECE.STEP has status 0 and this COMMAND, and
+# the log it names has no marker (LOG.unscrubbed: its scrub has not succeeded).
 step_done() {
   [ -d "$OUT/$1" ] && [ -f "$OUT/round.tsv" ] || return 1
-  RC_COMMAND=$3 awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { st = $3; c = $7 }
-    END { exit !(st == "0" && c == ENVIRON["RC_COMMAND"]) }' "$OUT/round.tsv"
+  _sd_log=$(RC_COMMAND=$3 awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { st = $3; c = $7; l = $6 }
+    END { if (st != "0" || c != ENVIRON["RC_COMMAND"]) exit 1; print l }' "$OUT/round.tsv") || return 1
+  [ -n "$_sd_log" ] && [ ! -e "$_sd_log.unscrubbed" ] && [ ! -L "$_sd_log.unscrubbed" ]
 }
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
@@ -221,6 +236,30 @@ else
   [ -f "$OUT/round.tsv" ] || printf 'piece\tstep\tstatus\tstarted\tended\tlog\tcommand\n' > "$OUT/round.tsv"
   echo "precision_round: OUT=$OUT MANIFEST=$MANIFEST${PIECES:+ PIECES=$PIECES}"
 fi
+
+# The logs an earlier round left unscrubbed (LOG with its marker LOG.unscrubbed, see logs/ above), before any step:
+# DRY=1 lists them; otherwise each is scrubbed again and its marker removed, and a scrub that fails stops the round.
+for mark in "$OUT"/logs/*.unscrubbed; do
+  [ -e "$mark" ] || [ -L "$mark" ] || continue
+  ulog=${mark%.unscrubbed}
+  if [ "$DRY" = 1 ]; then
+    echo "precision_round: DRY=1: $ulog was not scrubbed (its marker is there); a round scrubs it before any step," \
+      "and until then the step that wrote it is not done"
+    continue
+  fi
+  if [ -e "$ulog" ] || [ -L "$ulog" ]; then
+    sc=0; sh tools/sync.sh scrub "$ulog" < /dev/null > /dev/null || sc=$?
+    if [ "$sc" != 0 ]; then
+      echo "precision_round: tools/sync.sh scrub failed (status $sc) on the log $ulog, which an earlier round left" \
+        "unscrubbed and which may hold the hosts' details: no step runs until it is scrubbed" >&2
+      exit 1
+    fi
+    echo "precision_round: scrubbed $ulog, which an earlier round left unscrubbed"
+  else
+    echo "precision_round: removed the marker $mark: its log is gone, there is nothing to scrub"
+  fi
+  rm -f "$mark" || { echo "precision_round: cannot remove the marker $mark; no step ran" >&2; exit 1; }
+done
 
 failed=0 complete=0 stopped=0 summary=
 piece= skip=0 rerun=0 pfail=
@@ -270,11 +309,19 @@ while IFS= read -r line <&3; do
   while [ -e "$log" ]; do k=$((k + 1)); log=$OUT/logs/$piece.$n-$k.log; done
   echo "$piece.$n run  $cmd"
   started=$(now)
+  # the marker goes before the step, and only a scrub of the log that succeeds removes it
+  if ! mkdir -p "$OUT/logs" || ! true > "$log.unscrubbed"; then
+    echo "precision_round: cannot write the marker $log.unscrubbed; $piece.$n was not run" >&2
+    exit 1
+  fi
   CUR_LOG=$log                                                                # scrubbed also when interrupted
   st=0; run_logged "$log" sh -c "$cmd" < /dev/null 3<&- || st=$?
   sc=0; sh tools/sync.sh scrub "$log" < /dev/null > /dev/null 3<&- || sc=$?   # whatever st is
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$piece" "$n" "$st" "$started" "$(now)" "$log" "$cmd" >> "$OUT/round.tsv"
-  [ "$sc" != 0 ] || CUR_LOG=
+  if [ "$sc" = 0 ]; then
+    rm -f "$log.unscrubbed" || { echo "precision_round: cannot remove the marker $log.unscrubbed" >&2; exit 1; }
+    CUR_LOG=
+  fi
   if [ "$sc" != 0 ]; then
     echo "precision_round: tools/sync.sh scrub failed (status $sc) on the log $log, which may hold the hosts'" \
       "details: the round stops (the step's own status, $st, is in round.tsv)" >&2

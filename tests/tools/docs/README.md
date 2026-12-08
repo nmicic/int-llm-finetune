@@ -6,17 +6,25 @@ the README section "Precision, speed and memory", regenerated from `results/`) a
 the texts quote (abbreviated hashes, the mutation harness's size and time). All run with `python3` and the
 standard library, write nothing in the repo and leave no bytecode.
 
-- `check_readme_tables.py`: the cell rules (half up on the decimal text, e-notation, percentages, seconds),
-  the labels (the first results are "legacy" in every table; the ladder's options are `intft/flags.py`
-  words of each row's core options), the refusals (exit status 2), and `--check` of the README at tag
-  `core-revision-7` against the committed results, after the label renames of revision 8: exactly three
-  known differences (two README cells rounded twice, 0.401 and 0.370, which the results give as 0.400 and
-  0.369; and the states header, reworded in revision 8). `--tag TAG` compares another commit's README. Then
-  the two layouts: `--folder ladder=DIR` (results/precision-ladder) and `--round OUT` on a synthetic round
-  folder of symbolic links to the recorded files (every piece of `tools/rounds/precision.txt` as OUT/PIECE),
-  which must render the same tables; and a model record holding an error, which must show as a "failed" row
-  with exit status 3. Last, the README of the working tree: it names the round its tables were written from
-  (`--round results/rev8 --write README.md`) and every table equals the one regenerated from that round.
+- `check_readme_tables.py`: the cell rules (half up on the decimal text, e-notation, percentages, seconds,
+  the layers of a step-0 check in words), the labels (the first results are "legacy" in every table that has
+  them; the ladder's options are `intft/flags.py` words of each row's core options; the ladder header names
+  the layers its step-0 checks measure, 11 and 20, apart from the trained `mlp@17`, and its loss as the one of
+  step 12 before that step's update, and a copy with another step count, other measured layers or rows of
+  different step counts changes or refuses the header), the refusals (exit status 2), and `--check` of the
+  README at tag `core-revision-7` against the committed results, after the label renames of revision 8: its
+  nine tables (`TAG_TABLES`; the two of the largest checkpoint are "no table" there) with exactly three known
+  differences (two README cells rounded twice, 0.401 and 0.370, which the results give as 0.400 and 0.369; and
+  the states header, reworded in revision 8). `--tag TAG` compares another commit's README. Then the two
+  layouts: `--folder ladder=DIR` (results/precision-ladder) and `--round OUT` on a synthetic round folder of
+  symbolic links to the recorded files (every piece of `tools/rounds/precision.txt` as OUT/PIECE), which must
+  render the same tables; a model record holding an error, which must show as a "failed" row with exit status
+  3; and the two tables of the largest checkpoint (`results/large-model`): the recorded cells, then a changed
+  copy (codes moved, s/step, a peak rounded half up, a pair, a process that did not fit) that must show, and a
+  float record whose `fp_dtype` contradicts its row's label, refused. `--write` on the tag's README writes its
+  nine tables and refuses all eleven. Last, the README of the working tree: it names the round its tables were
+  written from (`--round results/rev8 --write README.md`) and all eleven tables equal the ones regenerated from
+  that round.
 - `check_privacy.py`: a sandbox git repo in a temporary folder with invented configs (`.invalid` hosts,
   example users, a documentation address), an invented `privacy.local.txt`, tracked, untracked, ignored and
   deleted files. It checks which lines are flagged, the digit and name boundaries, that a host matches in any
@@ -66,7 +74,7 @@ is missing (the tag or a `results/` folder; git; `MUTANTS` or the recorded last 
 
 ```sh
 python3 tools/privacy_check.py                     # last line: privacy_check: 0 matches in 0 of N files; ...
-python3 tools/readme_tables.py --check README.md   # last line: 9 of 9 tables equal
+python3 tools/readme_tables.py --round results/rev8 --check README.md   # last line: 11 of 11 tables equal
 ```
 
 `privacy_check.py` reads its patterns from the untracked `config.local.sh`, `config.cpu.local.sh` and

@@ -26,6 +26,11 @@
 #     traceback name them) on stdout and stderr, ending 0, and one ending 7: neither log holds a value afterwards,
 #     the placeholders are there, one scrub per step; a scrub that fails (the stand-in's exit 1) stops the round
 #     (exit 1, even with KEEP_GOING=1) naming the log, with the step's own status in round.tsv and no later step;
+#   - the marker of a log not yet scrubbed (LOG.unscrubbed): a step that succeeds and whose scrub then fails leaves
+#     it, empty (exit 1, the row 0); DRY=1 then lists the log, does not count the step as done and writes nothing;
+#     the resume scrubs that log first, does not run the step again, removes the marker and completes; a marker
+#     whose scrub keeps failing stops every resume (exit 1, KEEP_GOING=1 too) before any step, and stays; a marker
+#     whose log is gone is removed; after a successful scrub no marker stays (also on an interrupt);
 #   - an interrupted round (the driver in the background, in a process group of its own): while a step that printed
 #     every value of the configs waits, INT to the driver's process group (as Ctrl-C sends it), TERM and HUP to the
 #     driver alone: exit 130, 143 and 129, no value in any file under OUT, no round lock, no temporary file left
@@ -74,6 +79,9 @@ scrubs() { grep -c '^sync\.sh \[scrub\]' "$SB/calls.log" || :; }
 row() { awk -F '\t' -v p="$1" -v n="$2" '$1 == p && $2 == n { s = $3 } END { print s }' "$SB/repo/$R/round.tsv"; }
 nrows() { awk 'END { print NR }' "$SB/repo/$R/round.tsv"; }
 tmp_empty() { [ -z "$(ls -A "$SB/tmp")" ]; }
+# no_marker DIR: no file under DIR is the marker of a log not yet scrubbed (LOG.unscrubbed).
+no_marker() { [ -z "$(find "$1" -name '*.unscrubbed')" ]; }
+empty_file() { [ -f "$1" ] && [ ! -s "$1" ]; }
 snap() { (cd "$SB/repo" && find . -path ./.git -prune -o -print | sort) > "$1"; }
 
 SB=
@@ -221,6 +229,7 @@ need "the summary does not name the stop" has "$SB/out" "b failed at step 2 (sta
 need "the summary does not say c did not run" has "$SB/out" "c not run"
 need "stderr does not name the log" has "$SB/err" "log $R/logs/b.2.log"
 need "logs/b.2.log lacks the step's output" has "$SB/repo/$R/logs/b.2.log" "exit 7"
+need "a marker of a scrubbed log stayed" no_marker "$SB/repo/$R"
 need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
 need "a temporary file stayed" tmp_empty
 end
@@ -426,6 +435,7 @@ for _l in b.1 b.2; do
   done
 done
 need "logs/b.2.log lacks the stand-in's exit" has "$SB/repo/$R/logs/b.2.log" "exit 7"
+need "a marker of a scrubbed log stayed" no_marker "$SB/repo/$R"
 need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
 end
 
@@ -440,6 +450,82 @@ need "a later step ran or has a row" eq "$(calls)/$(row a 2)" "$((_calls + 1))/"
 need "the driver does not name the log ($(head -c 300 "$SB/err"))" has "$SB/err" \
   "precision_round: tools/sync.sh scrub failed (status 1) on the log $R/logs/a.1.log"
 need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+end
+
+# ---- a log whose scrub failed: its marker ------------------------------------------------------------------------
+# Before a step runs, the driver makes OUT/logs/PIECE.STEP.log.unscrubbed, and removes it only after a scrub of that
+# log succeeded. Every round that is not DRY=1 scrubs the marked logs again before any step.
+begin "a step that succeeds and whose scrub then fails: exit 1, its row 0, the log's empty marker left"
+R=results/t7
+echo "[scrub] [$R/logs/a.1.log] 1" > "$SB/fail.txt"
+_calls=$(calls)
+rr $M OUT=$R
+need "exit status $status, expected 1" eq "$status" 1
+need "round.tsv: not a header and a.1 with 0" eq "$(nrows)/$(row a 1)" 2/0
+need "a later step ran" eq "$(calls)" "$((_calls + 1))"
+need "no empty marker logs/a.1.log.unscrubbed" empty_file "$SB/repo/$R/logs/a.1.log.unscrubbed"
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+end
+
+begin "DRY=1 then lists the unscrubbed log, does not count its step as done, and writes nothing"
+_calls=$(calls) _scrubs=$(scrubs)
+snap "$SB/before"
+rr $M OUT=$R DRY=1
+snap "$SB/after"
+need "exit status $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+need "the unscrubbed log is not listed" has "$SB/out" "$R/logs/a.1.log was not scrubbed"
+need "a.1 counts as done" has "$SB/out" "a.1 run  "
+need "it wrote into the repo" same "$SB/before" "$SB/after"
+need "it called a tool" eq "$(calls)" "$_calls"
+need "it scrubbed a file" eq "$(scrubs)" "$_scrubs"
+end
+
+begin "the resume scrubs that log before any step, does not run its step again, removes the marker, completes"
+: > "$SB/fail.txt"
+_next=$(($(wc -l < "$SB/calls.log") + 1))
+rows=$(nrows)
+rr $M OUT=$R
+need "exit status $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+need "the first call is not the scrub of logs/a.1.log" eq "$(sed -n "${_next}p" "$SB/calls.log")" \
+  "sync.sh [scrub] [$R/logs/a.1.log]"
+need "a.1 ran again" eq "$(grep -cF -- "[OUT=$R/a] [RUNS='x y'] [STEP=a1]" "$SB/calls.log")" 1
+need "a.1 is not done" has "$SB/out" "a.1 done "
+need "round.tsv: not 5 new rows (a.2, b.1, b.2, b.3, c.1)" eq "$(nrows)" "$((rows + 5))"
+need "the driver does not say it scrubbed the log" has "$SB/out" "scrubbed $R/logs/a.1.log"
+need "a marker stayed" no_marker "$SB/repo/$R"
+need "the summary does not say complete" eq "$(grep -c '^  [abc] complete$' "$SB/out")" 3
+need "the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+end
+
+begin "a marker whose scrub keeps failing stops every resume (exit 1, KEEP_GOING=1 too): no step, the marker kept"
+R=results/t8
+echo "[scrub] [$R/logs/a.1.log] 1" > "$SB/fail.txt"
+rr $M OUT=$R
+need "the first round: exit status $status, expected 1" eq "$status" 1
+for _kg in 0 1; do
+  _calls=$(calls) _scrubs=$(scrubs)
+  cp "$SB/repo/$R/round.tsv" "$SB/tsv.before"
+  rr $M OUT=$R KEEP_GOING=$_kg
+  need "KEEP_GOING=$_kg: exit status $status, expected 1" eq "$status" 1
+  need "KEEP_GOING=$_kg: a step ran" eq "$(calls)" "$_calls"
+  need "KEEP_GOING=$_kg: not one scrub" eq "$(scrubs)" "$((_scrubs + 1))"
+  need "KEEP_GOING=$_kg: round.tsv changed" same "$SB/repo/$R/round.tsv" "$SB/tsv.before"
+  need "KEEP_GOING=$_kg: the marker went" empty_file "$SB/repo/$R/logs/a.1.log.unscrubbed"
+  need "KEEP_GOING=$_kg: the driver does not name the log ($(head -c 300 "$SB/err"))" has "$SB/err" \
+    "precision_round: tools/sync.sh scrub failed (status 1) on the log $R/logs/a.1.log"
+  need "KEEP_GOING=$_kg: the lock stayed" test ! -d "$SB/repo/$R/round.lock"
+done
+end
+
+begin "a marker whose log is missing is removed (nothing to scrub); the round goes on"
+: > "$SB/fail.txt"
+R=results/t7
+: > "$SB/repo/$R/logs/gone.1.log.unscrubbed"
+_calls=$(calls) _scrubs=$(scrubs)
+rr $M OUT=$R
+need "exit status $status, expected 0 ($(head -c 300 "$SB/err"))" eq "$status" 0
+need "the marker stayed" test ! -e "$SB/repo/$R/logs/gone.1.log.unscrubbed"
+need "it called a tool or scrubbed" eq "$(calls)/$(scrubs)" "$_calls/$_scrubs"
 end
 
 # ---- an interrupted round --------------------------------------------------------------------------------------
@@ -503,6 +589,7 @@ interrupted() {
   need "logs/s.1.log lacks the step's output" has "$_log" "Permission denied (publickey)."
   need "logs/s.1.log lacks the placeholders" has "$_log" "<CPU_HOST>: Permission"
   need "a file under $R holds a value of the configs" no_value "$SB/repo/$R"
+  need "the marker of the scrubbed log stayed" no_marker "$SB/repo/$R"
   need "the round lock stayed" test ! -d "$SB/repo/$R/round.lock"
   need "a temporary file stayed" tmp_empty
   rr MANIFEST=tools/rounds/sig.txt OUT="$R" STANDIN_ECHO="$SB/echo.txt" SIG_GO="$SB/go"
