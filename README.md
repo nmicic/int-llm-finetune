@@ -10,6 +10,8 @@ The original `int-llm` trained MicroGPT in Q16.48 fixed-point arithmetic and ran
 
 Each run starts with pretrained weights rounded to the same 16-bit grid used by the integer inference engine. On the edit task, the model learns to answer “Versailles” to questions about the capital of France. Other prompts measure what the edit disturbs. The integer trainer computes the forward pass, gradients and weight updates in fixed-point arithmetic. At the measured setting, activations have 24 fractional bits and gradients retain 32 bits through backward matrix products. Two floating-point runs use the same examples and update rule. Each update can move a weight by one grid position, so the final values can be compared directly. [Edit prompts](data/capital_edit.json) · [Integer trainer](intft/core.py) · [Floating-point references](intft/floatref.py) · [Weight export](tools/patch_mgwi.py)
 
+On the capital-edit prompt, the TinyLlama inference engine answered “Paris” before training and “Versailles” after either integer or floating-point fine-tuning. [Recorded answers](results/rev8/tinyllama/release_answers.tsv)
+
 On Phi-3-mini, the experiment trained **75,497,472 weights in the MLP of layer 25** and froze the rest of the model. In the integer and float64 runs, 71,801 weights changed in at least one run. Of those, 71,794 finished at the same value. Each run started in a separate process and recorded the same digest over 195 weight tensors. To fit the float64 reference on the 32 GB GPU, it stored the frozen projection weights in float32 and converted them exactly to float64 for each calculation. [Run settings, memory and timings](results/large-model/summary.md)
 
 ## Results across ten checkpoints
@@ -53,17 +55,20 @@ PULL=phi3-rerun tools/remote.sh FROM=results/models-f24-g32 MODELS=phi3 CHECK=no
 
 The run records identify the checkpoint by its local name and a SHA-256 digest of the starting weights after rounding. They do not give an upstream revision for the tokenizer or checkpoint. [Starting-weight record](results/large-model/phi3-int/results.json) · [Recorded software versions](docs/as-run/2026-12-06/env_check.json) · [Full report and other recipes](RESULTS.md) · [Citation](citation.md)
 
-## Related int-llm repositories
+<a name="related-int-llm-repositories"></a>
 
-| Repository | What it covers |
-|---|---|
-| [int-llm](https://github.com/nmicic/int-llm) | The original Q16.48 C implementation. It trains MicroGPT entirely in integer arithmetic and runs TinyLlama inference. |
-| [int-llm-q16-16](https://github.com/nmicic/int-llm-q16-16) | Measures how narrowing MicroGPT’s parameters, gradients and Adam moments changes convergence and training memory. |
-| [int-llm-precision-ladder](https://github.com/nmicic/int-llm-precision-ladder) | Studies how many bits a checkpoint needs for inference and provides the two-byte weight format. |
-| [int-llm-exact-inference](https://github.com/nmicic/int-llm-exact-inference) | Runs fixed-point inference on CPU and CUDA. Its TinyLlama engine answered “Paris” before training and “Versailles” with either set of trained weights. [Recorded answers](results/rev8/tinyllama/release_answers.tsv) |
+## All/Related int-llm repositories
+
+| Repository | Contribution |
+| --- | --- |
+| [int-llm](https://github.com/nmicic/int-llm) | Provides the Q16.48 C reference for end-to-end MicroGPT training and TinyLlama-1.1B inference. |
+| [int-llm-exact-inference](https://github.com/nmicic/int-llm-exact-inference) | CPU and CUDA matched the integer reference’s next-token scores on all 11 tested checkpoints, including Qwen2.5-7B-Instruct. [Benchmarks against PyTorch BF16](https://github.com/nmicic/int-llm-exact-inference/blob/6447d77fa4614942f51670f527c9884ab964458d/docs/MODEL_SUPPORT.md) |
+| [int-llm-finetune](https://github.com/nmicic/int-llm-finetune) | Compares fixed-point and floating-point fine-tuning on ten pretrained checkpoints. The Phi-3-mini run trained one feed-forward layer with 75.5 million weights in a 3.82B-parameter model. [Phi-3 measurements](https://github.com/nmicic/int-llm-finetune/blob/b3fd3bd31f48e1ba0ab5e4b195fa41cbf2f9ac85/results/large-model/summary.md) |
 | [int-llm-verilog](https://github.com/nmicic/int-llm-verilog) | A physical ULX3S FPGA reproduced all 417 bytes of MicroGPT inference output. In RTL simulation, training matched the quantized C reference after 32 optimizer steps. [Board captures](https://github.com/nmicic/int-llm-verilog/blob/55cfc6f24e0b4fbafa9a50e58d9c864861294169/docs/hardware/ulx3s-12f/README.md) |
-| [int-llm-coordinate-permutation](https://github.com/nmicic/int-llm-coordinate-permutation) | Tests reversible reorderings of tokens, neurons and attention heads in Llama checkpoints. |
-| [int-llm-sql](https://github.com/nmicic/int-llm-sql) | Runs integer MicroGPT inference in SQLite. |
-| [int-llm-postscript](https://github.com/nmicic/int-llm-postscript) | Trains and runs integer MicroGPT in PostScript. |
-| [int-llm-brainfuck](https://github.com/nmicic/int-llm-brainfuck) | Generates Brainfuck programs for integer MicroGPT training and inference. |
-| [int-llm-viz](https://github.com/nmicic/int-llm-viz) | Shows the weights and intermediate values of a Q16.48 MicroGPT forward pass in a browser. |
+| [int-llm-precision-ladder](https://github.com/nmicic/int-llm-precision-ladder) | Converts TinyLlama to mixed F11/F12 two-byte weights and checks its greedy choices against the Q16.48 reference. |
+| [int-llm-q16-16](https://github.com/nmicic/int-llm-q16-16) | Measures how narrowing parameters, gradients and Adam moments changes MicroGPT training memory and held-out loss. |
+| [int-llm-coordinate-permutation](https://github.com/nmicic/int-llm-coordinate-permutation) | Tests reversible changes to token, neuron, attention-head and residual-coordinate order in Llama checkpoints. |
+| [int-llm-sql](https://github.com/nmicic/int-llm-sql) | Runs integer MicroGPT inference inside SQLite and compares the generated output with the C reference. |
+| [int-llm-postscript](https://github.com/nmicic/int-llm-postscript) | Trains and samples MicroGPT in PostScript, reproducing the integer C checkpoint and training output byte for byte. |
+| [int-llm-brainfuck](https://github.com/nmicic/int-llm-brainfuck) | Generates Brainfuck programs for integer MicroGPT inference and training and records their results against C. |
+| [int-llm-viz](https://github.com/nmicic/int-llm-viz) | Shows the weights in a browser and replays all 122 recorded MicroGPT inference steps using BigInt. |
