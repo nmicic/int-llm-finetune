@@ -1,6 +1,6 @@
 # Integer fine-tuning on the release grid
 
-Nenad Mićić · [ORCID](https://orcid.org/0009-0005-6816-8621) · [How to cite](citation.md) · [Apache License 2.0](LICENSE)
+Nenad Mićić · [ORCID](https://orcid.org/0009-0005-6816-8621) · [How to cite](citation.md) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25017347) · [Apache License 2.0](LICENSE)
 
 **Integer arithmetic can fine-tune part of a language model with billions of parameters.** On Phi-3-mini (3.82 billion parameters), an integer trainer updated one feed-forward layer for 20 steps. Compared with a float64 run from the same starting weights, **7 final weight values differed**. Training the same layer in float32 left **50** differences. All three runs gave the same answers on the 60 prompts. [Phi-3 measurements](results/large-model/summary.md) · [Pairwise weight counts](results/large-model/phi3-arms-codes.json)
 

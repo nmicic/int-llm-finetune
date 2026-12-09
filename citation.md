@@ -2,7 +2,7 @@
 
 ## Current software release
 
-Mićić, Nenad (2026). *Integer fine-tuning on the release grid* (version 0.1.0). Computer software. [Tagged source](https://github.com/nmicic/int-llm-finetune/tree/v0.1.0) · [Citation metadata](CITATION.cff)
+Mićić, Nenad (2026). *Integer fine-tuning on the release grid* (version 0.1.0). Computer software. [Version DOI](https://doi.org/10.5281/zenodo.25017350) · [Tagged source](https://github.com/nmicic/int-llm-finetune/tree/v0.1.0) · [Citation metadata](CITATION.cff)
 
 ```bibtex
 @misc{micic2026integerfinetuning010,
@@ -10,6 +10,7 @@ Mićić, Nenad (2026). *Integer fine-tuning on the release grid* (version 0.1.0)
   title        = {{Integer fine-tuning on the release grid}},
   year         = {2026},
   version      = {0.1.0},
+  doi          = {10.5281/zenodo.25017350},
   howpublished = {Computer software},
   url          = {https://github.com/nmicic/int-llm-finetune/tree/v0.1.0}
 }
