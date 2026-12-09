@@ -60,7 +60,8 @@ The run records identify the checkpoint by its local name and a SHA-256 digest o
 | [int-llm](https://github.com/nmicic/int-llm) | The original Q16.48 C implementation. It trains MicroGPT entirely in integer arithmetic and runs TinyLlama inference. |
 | [int-llm-q16-16](https://github.com/nmicic/int-llm-q16-16) | Measures how narrowing MicroGPT’s parameters, gradients and Adam moments changes convergence and training memory. |
 | [int-llm-precision-ladder](https://github.com/nmicic/int-llm-precision-ladder) | Studies how many bits a checkpoint needs for inference and provides the two-byte weight format. |
-| `int-llm-exact-inference` | Runs fixed-point inference on CPU and CUDA. Its TinyLlama engine answered “Paris” before training and “Versailles” with either set of trained weights. [Recorded answers](results/rev8/tinyllama/release_answers.tsv) |
+| [int-llm-exact-inference](https://github.com/nmicic/int-llm-exact-inference) | Runs fixed-point inference on CPU and CUDA. Its TinyLlama engine answered “Paris” before training and “Versailles” with either set of trained weights. [Recorded answers](results/rev8/tinyllama/release_answers.tsv) |
+| [int-llm-verilog](https://github.com/nmicic/int-llm-verilog) | A physical ULX3S FPGA reproduced all 417 bytes of MicroGPT inference output. In RTL simulation, training matched the quantized C reference after 32 optimizer steps. [Board captures](https://github.com/nmicic/int-llm-verilog/blob/55cfc6f24e0b4fbafa9a50e58d9c864861294169/docs/hardware/ulx3s-12f/README.md) |
 | [int-llm-coordinate-permutation](https://github.com/nmicic/int-llm-coordinate-permutation) | Tests reversible reorderings of tokens, neurons and attention heads in Llama checkpoints. |
 | [int-llm-sql](https://github.com/nmicic/int-llm-sql) | Runs integer MicroGPT inference in SQLite. |
 | [int-llm-postscript](https://github.com/nmicic/int-llm-postscript) | Trains and runs integer MicroGPT in PostScript. |
