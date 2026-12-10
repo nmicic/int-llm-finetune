@@ -1,4 +1,4 @@
-# Integer fine-tuning on the release grid
+# Integer fine-tuning on the release grid (int-llm-finetune)
 
 Nenad Mićić · [ORCID](https://orcid.org/0009-0005-6816-8621) · [How to cite](citation.md) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25017347) · [Apache License 2.0](LICENSE)
 

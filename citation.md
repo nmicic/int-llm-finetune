@@ -2,14 +2,14 @@
 
 ## Current software release
 
-Mićić, Nenad (2026). *Integer fine-tuning on the release grid* (version 0.1.0). Computer software. <https://github.com/nmicic/int-llm-finetune> · [Doi](https://doi.org/10.5281/zenodo.25017350)
+Mićić, Nenad (2026). *Integer fine-tuning on the release grid (int-llm-finetune)* (version 0.1.0). Computer software. <https://github.com/nmicic/int-llm-finetune> · [Doi](https://doi.org/10.5281/zenodo.25017350)
 
 [Tagged source](https://github.com/nmicic/int-llm-finetune/tree/v0.1.0) · [Citation metadata](CITATION.cff)
 
 ```bibtex
 @misc{micic2026integerfinetuning010,
   author       = {Mićić, Nenad},
-  title        = {{Integer fine-tuning on the release grid}},
+  title        = {{Integer fine-tuning on the release grid (int-llm-finetune)}},
   year         = {2026},
   version      = {0.1.0},
   howpublished = {Computer software. https://github.com/nmicic/int-llm-finetune},
@@ -20,14 +20,14 @@ Mićić, Nenad (2026). *Integer fine-tuning on the release grid* (version 0.1.0)
 
 ## Measured trainer at core revision 8
 
-Mićić, Nenad (2026). *Integer fine-tuning on the release grid*. Computer software and measurements, core revision 8. <https://github.com/nmicic/int-llm-finetune>
+Mićić, Nenad (2026). *Integer fine-tuning on the release grid (int-llm-finetune)*. Computer software and measurements, core revision 8. <https://github.com/nmicic/int-llm-finetune>
 
 [Measured trainer](https://github.com/nmicic/int-llm-finetune/tree/core-revision-8) · [Software citation](CITATION.cff) · [Experimental report](RESULTS.md)
 
 ```bibtex
 @misc{micic2026integerfinetuning,
   author       = {Mićić, Nenad},
-  title        = {Integer fine-tuning on the release grid},
+  title        = {Integer fine-tuning on the release grid (int-llm-finetune)},
   year         = {2026},
   howpublished = {Computer software and measurements. https://github.com/nmicic/int-llm-finetune},
   url          = {https://github.com/nmicic/int-llm-finetune/tree/core-revision-8},
